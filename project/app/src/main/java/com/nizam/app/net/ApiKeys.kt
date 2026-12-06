@@ -37,6 +37,9 @@ object ApiKeys {
         spSlot("jamendo", "Jamendo", "Free music catalogue in Music › Discover", BuildConfig.KEY_JAMENDO, "music", "jamendo"),
         spSlot("tomtom", "TomTom", "Live traffic on Maps (free key at developer.tomtom.com)", BuildConfig.KEY_TOMTOM, "maps", "tomtom"),
         spSlot("hf", "Hugging Face", "Gated offline models (Gemma, Llama)", BuildConfig.KEY_HF, "local_model", "hf_token"),
+        spSlot("telegram", "Telegram bot", "Your Atlas line on Telegram (token from @BotFather)", BuildConfig.KEY_TELEGRAM, "reach", "tg_token"),
+        spSlot("twilio", "Twilio", "Atlas phone calls — AccountSID:AuthToken", BuildConfig.KEY_TWILIO, "reach", "twilio"),
+        spSlot("twilio_from", "Twilio number", "The number Atlas calls from, like +12025550123", BuildConfig.KEY_TWILIO_FROM, "reach", "twilio_from"),
     )
 
     private fun state(c: Context) = sp(c, "api_keys")
@@ -58,7 +61,7 @@ object ApiKeys {
     /** First run of a build that carries keys: fill any empty, switched-on slot with its built-in key (and the endpoints that go with them). */
     suspend fun seed(c: Context, s: SettingsRepository) {
         val marker = "seeded_" + (BuildConfig.KEY_GEMINI + BuildConfig.KEY_OPENROUTER + BuildConfig.KEY_CUSTOM + BuildConfig.KEY_FAST +
-            BuildConfig.KEY_TMDB + BuildConfig.KEY_HF).hashCode()
+            BuildConfig.KEY_TMDB + BuildConfig.KEY_HF + BuildConfig.KEY_TELEGRAM + BuildConfig.KEY_TWILIO + BuildConfig.KEY_TWILIO_FROM).hashCode()
         if (state(c).getBoolean(marker, false)) return
         SLOTS.forEach { slot -> if (slot.builtIn.isNotBlank() && enabled(c, slot.id) && slot.read(c, s).isBlank()) slot.write(c, s, slot.builtIn) }
         if (BuildConfig.KEY_CUSTOM_URL.isNotBlank() && s.customUrl.first().isBlank())
@@ -97,6 +100,9 @@ object ApiKeys {
                 "jamendo" -> Http.getJson("https://api.jamendo.com/v3.0/tracks/?client_id=$key&limit=1").also { if (it.contains("\"status\":\"failed\"")) error(it.take(120)) }
                 "hf" -> Http.getJson("https://huggingface.co/api/whoami-v2", mapOf("Authorization" to "Bearer $key")).take(40)
                 "tomtom" -> Http.getJson("https://api.tomtom.com/search/2/geocode/Lahore.json?key=$key&limit=1").take(40)
+                "telegram" -> Http.getJson("https://api.telegram.org/bot$key/getMe").also { if (!it.contains("\"ok\":true")) error(it.take(120)) }
+                "twilio" -> key.split(':', limit = 2).let { (sid, tok) -> com.nizam.app.feature.reach.Reach.get("https://api.twilio.com/2010-04-01/Accounts/$sid.json", sid to tok).take(40) }
+                "twilio_from" -> if (key.startsWith("+")) "ok" else error("Write it with the country code, like +1…")
                 else -> "?"
             }
         }.fold({ r -> if (slot.id in listOf("gemini", "openrouter", "custom", "fast")) "Works ✓ — replied “${r.take(40).trim()}”" else "Works ✓" },

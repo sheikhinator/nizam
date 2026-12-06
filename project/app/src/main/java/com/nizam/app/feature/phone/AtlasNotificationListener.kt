@@ -110,6 +110,7 @@ class AtlasNotificationListener : NotificationListenerService() {
         val canReply = sbn.notification.actions?.any { it.remoteInputs?.isNotEmpty() == true } == true
         runCatching { com.nizam.app.feature.future.Earbuds.onNotification(this, appName, sbn.packageName, title, text) }
         runCatching { com.nizam.app.feature.future.Twin.onNotification(this, sbn, appName) }
+        runCatching { com.nizam.app.feature.reach.GroupAtlas.onNotification(this, sbn, appName) }
         runCatching { com.nizam.app.feature.future.Guardian.onMessage(this, appName, title, text) }
         runCatching { com.nizam.app.feature.future.MoneyPilot.onNotification(this, sbn.packageName, title, text) }
 

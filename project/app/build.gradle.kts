@@ -30,7 +30,7 @@ android {
         // Your own API keys, built in: taken from the build machine's environment (GitHub Actions secrets
         // named ATLAS_KEY_…), never written in the source. Empty when a secret isn't set.
         listOf("GEMINI", "OPENROUTER", "CUSTOM", "CUSTOM_URL", "CUSTOM_MODEL", "FAST", "FAST_URL", "FAST_MODEL", "HADITH",
-            "TMDB", "OMDB", "JAMENDO", "HF", "TOMTOM").forEach { k ->
+            "TMDB", "OMDB", "JAMENDO", "HF", "TOMTOM", "TELEGRAM", "TWILIO", "TWILIO_FROM").forEach { k ->
             buildConfigField("String", "KEY_$k", "\"" + (System.getenv("ATLAS_KEY_$k") ?: "").replace("\"", "") + "\"")
         }
     }

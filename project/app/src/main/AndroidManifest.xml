@@ -238,6 +238,9 @@
         <service android:name=".feature.pc.PcService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps the Linux desktop the user started running while they switch apps" />
         </service>
+        <service android:name=".feature.reach.LineService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps the user's own Telegram chat with Atlas open so they can message their assistant" />
+        </service>
         <service android:name=".feature.omni.NodeService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Local server the user turns on so their own browser and AI agents on the same Wi-Fi can use Atlas" />
         </service>

@@ -27,7 +27,7 @@ class AgentLoop(private val container: () -> AppContainer) {
         "delete_module", "clear_module_entries", "set_pin", "disable_module", "set_home_order",
         "call", "send_sms", "reply_notification", "tap", "type_text",
         "delete_mission", "delete_goal", "delete_task", "delete_transaction", "delete_entry",
-        "delete_event", "email", "run_command"
+        "delete_event", "email", "run_command", "call_for_me", "operate_app"
     )
 
     // One call per message unless the model explicitly asks to continue. The previous default of

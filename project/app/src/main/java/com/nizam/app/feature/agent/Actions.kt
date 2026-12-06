@@ -171,6 +171,9 @@ object Actions {
         call               {who}         a contact name or number
         send_sms           {who, body}   opens the message ready to send; the user sends it
         whatsapp           {who, body}   opens WhatsApp with the message ready; the user sends it
+        call_for_me        {who, message, question}   Atlas phones them (Twilio), says the message, asks the question, records and reports the answer
+        operate_app        {goal}        Atlas operates the phone's other apps to do it (taps and types; asks before paying or sending)
+        loose_ends         {}            who owes the user a reply, and their subscriptions with cost and last use
         email              {to, subject, body}
         open_app           {name}        list_apps {}
         navigate           {destination, mode}   mode: driving | walking | transit
@@ -724,6 +727,10 @@ object Actions {
                 PhoneActions.sms(ctx, args.optString("who"), args.optString("body"), args.optBoolean("send", false))
             }
             "whatsapp" -> phone { PhoneActions.whatsapp(ctx, args.optString("who"), args.optString("body")) }
+            "call_for_me" -> com.nizam.app.feature.reach.Calls.place(ctx, args.optString("who"), args.optString("message"), args.optString("question"))
+                .let { Result(!it.startsWith("Add ") && !it.startsWith("I couldn't") && !it.startsWith("Tell me"), it) }
+            "operate_app" -> { com.nizam.app.feature.future.AppAgent.start(ctx, container, args.optString("goal")); Result(true, "Working on it in your apps now: ${args.optString("goal")}") }
+            "loose_ends" -> Result(true, com.nizam.app.feature.reach.LooseEnds.summary(ctx))
             "open_app" -> phone { PhoneActions.openApp(ctx, args.optString("name")) }
             "list_apps" -> phone { PhoneActions.listApps(ctx) }
             "navigate" -> phone { PhoneActions.navigate(ctx, args.optString("destination"), args.optString("mode")) }
