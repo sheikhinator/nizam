@@ -260,8 +260,11 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         DuetStore.note(id, "You stopped this task")
     }
 
+    fun runningIds(): List<String> = synchronized(running) { running.toList() }
+
     fun resume(c: AppContainer, id: String) {
         if (!running.add(id)) return
+        DuetWorkService.start(c.appContext)
         DuetStore.editTask(id) { if (it.state == "working") it else it.copy(state = "working", question = "", options = emptyList()) }
         scope.launch {
             try { work(c, id) } catch (e: Throwable) {
@@ -415,7 +418,9 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         val mem = runCatching { c.agentMemory.recall() }.getOrDefault("")
         val tasks = DuetStore.tasks.value.filter { it.open }.take(12).joinToString("\n") { "- ${it.title}: ${label(it.state)}" + (it.question.takeIf { q -> q.isNotBlank() }?.let { q -> " — asks: $q" } ?: "") }
         val today = java.time.LocalDate.now()
-        return "Today is ${today.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }}, $today, ${java.time.LocalTime.now().withSecond(0).withNano(0)}.\n\n$mem\n\nOpen tasks:\n${tasks.ifBlank { "none" }}\n\nTheir app right now:\n$snap"
+        val phone = runCatching { DuetSignals.today(c.appContext) }.getOrDefault("")
+        return "Today is ${today.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }}, $today, ${java.time.LocalTime.now().withSecond(0).withNano(0)}.\n\n$mem\n\nOpen tasks:\n${tasks.ifBlank { "none" }}\n\nTheir app right now:\n$snap" +
+            (if (phone.isBlank()) "" else "\n\nTheir phone today:\n$phone")
     }
 
     /** The morning brief: one message in the chat, plus up to three suggested tasks on the Tasks page. */
@@ -454,6 +459,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         val ctx = c.appContext
         DuetStore.load(ctx)
         DuetPrefs.markCheckin(ctx)
+        runCatching { DuetSignals.offerAutomations(ctx) }
         if (force) typingOn(DuetStore.MAIN)
         try {
             val talked = DuetStore.inChannel(DuetStore.MAIN).takeLast(12).joinToString("\n") { (if (it.fromUser) "User: " else "Atlas: ") + it.text.take(200) }

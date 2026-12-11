@@ -61,6 +61,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -159,6 +160,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     var draft by rememberSaveable { mutableStateOf("") }
     var menuFor by remember { mutableStateOf<DMsg?>(null) }
     var showChannels by remember { mutableStateOf(false) }
+    var calling by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var showSpaces by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
@@ -202,10 +204,15 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     Text(if (ch.id == DuetStore.MAIN) ch.name else "${ch.emoji} ${ch.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Icon(Icons.Outlined.ExpandMore, "Channels", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Crossfade(targetState = when { isTyping -> "Typing…"; working > 0 -> "Working on $working task${if (working == 1) "" else "s"}"; ready > 0 -> "$ready ready for you"; else -> "Here for you" }, label = "status") { s ->
+                val hctx = androidx.compose.ui.platform.LocalContext.current
+                val offline = remember(isTyping, working) { !com.nizam.app.net.Router.online(hctx) }
+                val onPhone = remember(offline) { offline && com.nizam.app.net.LocalModel.available(hctx) }
+                Crossfade(targetState = when { isTyping -> "Typing…"; working > 0 -> "Working on $working task${if (working == 1) "" else "s"}"; ready > 0 -> "$ready ready for you"
+                    onPhone -> "Offline, answering on this phone"; offline -> "Offline"; else -> "Here for you" }, label = "status") { s ->
                     Text(s, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            IconButton(onClick = { calling = true }) { Icon(Icons.Outlined.Call, "Talk to Atlas") }
             IconButton(onClick = { open(Routes.TODAY) }) { Icon(Icons.Outlined.WbSunny, "Today") }
             IconButton(onClick = { open("duet/tasks") }) {
                 BadgedBox(badge = { if (ready > 0) Badge { Text("$ready") } }) { Icon(Icons.Outlined.TaskAlt, "Tasks") }
@@ -291,6 +298,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     }
 
     // ── channels: separate chats per subject ──
+    if (calling) DuetCall(container, channel) { calling = false }
+
     if (showChannels) ModalBottomSheet(onDismissRequest = { showChannels = false }) {
         var name by remember { mutableStateOf("") }
         Column(Modifier.padding(horizontal = 20.dp)) {
