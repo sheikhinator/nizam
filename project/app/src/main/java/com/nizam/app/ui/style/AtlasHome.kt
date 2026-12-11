@@ -115,6 +115,43 @@ object AtlasThread {
 
 private class Hit(val title: String, val sub: String, val emoji: String, val route: String)
 
+private class Planned(val intent: com.nizam.app.feature.ask.Intent?, val quick: Quick.Step?)
+
+/** More plain commands that run on the phone with no AI: water, prayers, notes, finishing a task, promises. */
+object Quick {
+    class Step(val label: String, val route: String, val run: suspend (Context, AppContainer) -> Boolean)
+
+    private val WATER = Regex("^(?:drank|drink|had|log|add)?\\s*(\\d{1,4})\\s*(glass|glasses|cup|cups|ml)\\s*(?:of\\s+)?(?:water|pani)?$", RegexOption.IGNORE_CASE)
+    private val WATER2 = Regex("^(?:water|pani)\\s+(\\d{1,4})\\s*(glass|glasses|cup|cups|ml)?$", RegexOption.IGNORE_CASE)
+    private val PRAYED = Regex("^(?:i\\s+)?(?:prayed|offered|read|parhi|parh li|did)\\s+(fajr|dhuhr|zuhr|asr|maghrib|isha)(?:\\s+prayer)?$", RegexOption.IGNORE_CASE)
+    private val PRAYED2 = Regex("^(fajr|dhuhr|zuhr|asr|maghrib|isha)\\s+(?:done|prayed|parh li|ho gayi|ho gai)$", RegexOption.IGNORE_CASE)
+    private val NOTE = Regex("^(?:note|save note|note down)\\s*[:\\-]?\\s+(.{2,})$", RegexOption.IGNORE_CASE)
+    private val FINISH = Regex("^(?:done with|finished|completed|complete|mark done)\\s+(.{2,})$", RegexOption.IGNORE_CASE)
+    private val PROMISE = Regex("^(?:i promised(?: to)?|promise(?: to)?)\\s+(.{3,})$", RegexOption.IGNORE_CASE)
+    private val OWES = Regex("^([A-Z][\\p{L}]+)\\s+(?:will|promised to|has to|owes me)\\s+(.{3,})$")
+
+    private fun act(name: String, args: JSONObject): suspend (Context, AppContainer) -> Boolean = { _, ct -> com.nizam.app.feature.agent.Actions.run(ct, name, args).ok }
+
+    fun parse(raw: String): Step? {
+        val t = raw.trim().trimEnd('.', '!')
+        (WATER.find(t) ?: WATER2.find(t))?.let { m ->
+            val n = m.groupValues[1].toInt(); val unit = m.groupValues[2].lowercase()
+            val ml = if (unit.startsWith("ml") || (unit.isEmpty() && n > 20)) n else n * 250
+            if (ml in 50..5000) return Step("Water +$ml ml", Routes.DIET, act("log_water", JSONObject().put("ml", ml)))
+        }
+        (PRAYED.find(t) ?: PRAYED2.find(t))?.let { m -> val pr = m.groupValues[1].lowercase().let { if (it == "zuhr") "dhuhr" else it }
+            return Step("${pr.replaceFirstChar { it.uppercase() }} marked prayed", Routes.PRAYER, act("log_prayer", JSONObject().put("prayer", pr).put("status", "ON_TIME"))) }
+        NOTE.find(t)?.let { m -> val body = m.groupValues[1].trim()
+            return Step("Note saved: " + body.take(40), Routes.NOTES, act("add_note", JSONObject().put("title", body.take(48)).put("body", body))) }
+        FINISH.find(t)?.let { m -> return Step("Task done: " + m.groupValues[1].trim(), Routes.TASKS, act("complete_task", JSONObject().put("title", m.groupValues[1].trim()))) }
+        PROMISE.find(t)?.let { m -> val what = m.groupValues[1].trim()
+            return Step("Promise noted: " + what.take(48), "nx/promises") { c, _ -> Promises.add(c, what, Promises.parseWho(what, "mine"), "mine", Promises.parseDue(what)?.toString().orEmpty()); true } }
+        OWES.find(raw.trim())?.let { m -> val what = m.groupValues[2].trim(); val who = m.groupValues[1]
+            return Step("Waiting on $who: " + what.take(40), "nx/promises") { c, _ -> Promises.add(c, what, who, "theirs", Promises.parseDue(what)?.toString().orEmpty()); true } }
+        return null
+    }
+}
+
 @Composable
 fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
     val c = LocalContext.current
@@ -140,14 +177,18 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
         scope.launch {
             // 1. plain commands run on the phone, each with its own Undo
             val parts = q.split(Regex(",\\s*|;\\s*|\\s+and\\s+(?=(spent|paid|pay|received|earned|got|task|add task|remind|todo|open|kharch|kharcha|yaad))", RegexOption.IGNORE_CASE)).map { it.trim() }.filter { it.isNotEmpty() }
-            val intents = parts.map { Commands.parse(it) }
-            if (intents.isNotEmpty() && intents.all { it != null }) {
+            val plans = parts.map { part -> Commands.parse(part)?.let { Planned(it, null) } ?: Quick.parse(part)?.let { Planned(null, it) } }
+            if (plans.isNotEmpty() && plans.all { it != null }) {
                 val done = JSONArray()
-                intents.filterNotNull().forEach { i ->
-                    runCatching { Commands.run(container, i, onOpen) }.onSuccess {
+                plans.filterNotNull().forEach { pl ->
+                    val i = pl.intent
+                    if (i != null) runCatching { Commands.run(container, i, onOpen) }.onSuccess {
                         val undo = if (i is com.nizam.app.feature.ask.Intent.OpenTool) null else com.nizam.app.feature.agentic.ActionUndo.recent(c).firstOrNull()
                         done.put(JSONObject().put("label", Commands.describe(i)).put("undo", undo?.toString() ?: ""))
                     }
+                    val qk = pl.quick
+                    if (qk != null) { val ok = runCatching { qk.run(c, container) }.getOrDefault(false)
+                        done.put(JSONObject().put("label", if (ok) qk.label else "Couldn't: " + qk.label.replaceFirstChar { it.lowercase() }).put("undo", "").put("route", qk.route)) }
                 }
                 AtlasThread.add(c, "atlas", if (done.length() == 1) "Done." else "Done, ${done.length()} things:", AtlasThread.cardsFor(q), done)
             } else {
@@ -155,6 +196,10 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
                 val prompt = buildString {
                     appendLine("You are Atlas, the user's personal assistant inside the Atlas app. You can use every Atlas tool. Be warm, brief (under 70 words) and concrete; use real numbers from the tools.")
                     appendLine("The app shows live cards under your answer for money, sleep, prayers, tasks and water, so don't repeat long lists of those numbers.")
+                    appendLine("Right now (${LocalTime.now().withNano(0)}, ${d.dateLine}): prayers ${d.prayers.joinToString { (n, ok) -> n + if (ok) " done" else " not yet" }}" +
+                        (d.nextPrayer?.let { "; next ${it.first} in ${countdown(it.second)}" } ?: "") + "; ${d.openCount} open tasks (${open.take(5).joinToString { it.title }}), ${d.doneToday} done today" +
+                        "; spent today ${money(d.spentToday, d.currency)}, this month ${money(d.spentMonth, d.currency)}; water ${d.waterMl}/${d.waterTarget} ml; food ${d.kcal}/${d.kcalTarget} kcal; gym sets ${d.sets}.")
+                    runCatching { com.nizam.app.feature.brain2.PersonalModel.facts(c).take(12) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { appendLine("What you know about them: " + it.joinToString("; ")) }
                     val r = AtlasThread.recall(c, 12); if (r.isNotBlank()) appendLine("\nConversation so far:\n$r")
                     append("\nUser: $q")
                 }
@@ -247,7 +292,8 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
                                         if (k > 0) Divider()
                                         var undone by remember(a) { mutableStateOf(false) }
                                         ListRow(if (undone) "↺" else "✓", if (undone) Color(0xFF8E8E93) else Color(0xFF34C759), a.optString("label"), if (undone) "Undone" else "", onClick = {}) {
-                                            val u = a.optString("undo"); if (u.isNotBlank() && !undone) Pill("Undo") { scope.launch { val ok = runCatching { com.nizam.app.feature.agentic.ActionUndo.undo(container, JSONObject(u)) }.getOrDefault(false); if (ok) undone = true } }
+                                            val u = a.optString("undo"); val r = a.optString("route"); if (u.isBlank() && r.isNotBlank()) Pill("Open") { onOpen(r) }
+                                            if (u.isNotBlank() && !undone) Pill("Undo") { scope.launch { val ok = runCatching { com.nizam.app.feature.agentic.ActionUndo.undo(container, JSONObject(u)) }.getOrDefault(false); if (ok) undone = true } }
                                         } }
                                 }
                                 if (!old) JSONArray(m.optJSONArray("cards")?.toString() ?: "[]").let { arr -> for (k in 0 until arr.length()) LiveCard(arr.optString(k), d, container, card, onOpen) }

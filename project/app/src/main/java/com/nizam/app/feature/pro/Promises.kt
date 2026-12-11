@@ -308,7 +308,9 @@ object Merged {
     val map: Map<String, String> = mapOf("promisekeeper" to "promises", "promisesmade" to "promises", "waitingon" to "promises", "waitwatch" to "promises", "promise" to "promises",
         "impulsebrake" to "wants", "impulse" to "wants", "debtescape" to "debtfree", "snowball" to "debtfree",
         "sleepdebt" to "sleep", "sleepreg" to "sleep", "sleepcausehunt" to "sleep",
-        "bplog" to "vitals", "sugarlog" to "vitals", "cravinglog" to "cravings", "craving" to "cravings")
+        "bplog" to "vitals", "sugarlog" to "vitals", "cravinglog" to "cravings", "craving" to "cravings",
+        // true duplicates: the same tool twice under two names, now one
+        "labreport" to "labexplain", "hajjprep" to "hajj", "hardtalkprep2" to "hardtalk", "fastfriendly" to "fastplan", "eyebreak" to "eyebreaks")
     /** Rebuilt tools draw their own full screen. */
     val own: Set<String> = setOf("promises", "wants", "debtfree", "sleep", "vitals", "cravings")
 }
