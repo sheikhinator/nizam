@@ -128,6 +128,9 @@ object Quick {
     private val NOTE = Regex("^(?:note|save note|note down)\\s*[:\\-]?\\s+(.{2,})$", RegexOption.IGNORE_CASE)
     private val FINISH = Regex("^(?:done with|finished|completed|complete|mark done)\\s+(.{2,})$", RegexOption.IGNORE_CASE)
     private val PROMISE = Regex("^(?:i promised(?: to)?|promise(?: to)?)\\s+(.{3,})$", RegexOption.IGNORE_CASE)
+    private val TOOK = Regex("^(?:i\\s+)?(?:took|taken|have taken)\\s+(?:my\\s+)?(?:(morning|noon|evening|night)\\s+)?(.{2,}?)(?:\\s+(?:tablet|tablets|pill|pills|medicine|dose))?$", RegexOption.IGNORE_CASE)
+    private val FASTING = Regex("^(?:i'?m|i am)?\\s*(?:fasting|keeping a fast|roza (?:hai|rakha|rakha hai))(?:\\s+today)?$", RegexOption.IGNORE_CASE)
+    private val GAVE = Regex("^(?:i\\s+)?(?:gave|donated|paid)\\s+(?:rs\\.?\\s*)?(\\d[\\d,]*)\\s+(?:as\\s+)?(sadaqah|sadqa|sadaqa|charity|khairat|zakat|fitrana|fidya)(?:\\s+to\\s+(.+))?$", RegexOption.IGNORE_CASE)
     private val OWES = Regex("^([A-Z][\\p{L}]+)\\s+(?:will|promised to|has to|owes me)\\s+(.{3,})$")
 
     private fun act(name: String, args: JSONObject): suspend (Context, AppContainer) -> Boolean = { _, ct -> com.nizam.app.feature.agent.Actions.run(ct, name, args).ok }
@@ -146,6 +149,19 @@ object Quick {
         FINISH.find(t)?.let { m -> return Step("Task done: " + m.groupValues[1].trim(), Routes.TASKS, act("complete_task", JSONObject().put("title", m.groupValues[1].trim()))) }
         PROMISE.find(t)?.let { m -> val what = m.groupValues[1].trim()
             return Step("Promise noted: " + what.take(48), "nx/promises") { c, _ -> Promises.add(c, what, Promises.parseWho(what, "mine"), "mine", Promises.parseDue(what)?.toString().orEmpty()); true } }
+        FASTING.find(t)?.let { return Step("Fast logged for today", "nx/fasts") { c, _ -> com.nizam.app.feature.pro.Fasts.log(c, com.nizam.app.feature.pro.Fasts.kindOn(java.time.LocalDate.now()) ?: "Other nafl"); true } }
+        GAVE.find(t)?.let { m -> val amt = m.groupValues[1].replace(",", ""); val k = m.groupValues[2].lowercase(); val to = m.groupValues[3].trim()
+            val kind = when { k.startsWith("zak") -> "Zakat"; k.startsWith("fit") -> "Fitrana"; k.startsWith("fid") -> "Fidya"; else -> "Sadaqah" }
+            return Step("$kind Rs $amt recorded" + (if (to.isNotBlank()) " to $to" else ""), "nx/giving") { c, _ ->
+                if (kind == "Zakat") com.nizam.app.feature.pro.Zakat.payments(c).add(JSONObject().put("date", java.time.LocalDate.now().toString()).put("amount", amt.toDouble()).put("to", to))
+                else com.nizam.app.feature.pro.Giving.store(c).add(JSONObject().put("amt", amt).put("to", to).put("kind", kind).put("date", java.time.LocalDate.now().toString())); true } }
+        TOOK.find(t)?.let { m -> val slot = m.groupValues[1].replaceFirstChar { it.uppercase() }; val what = m.groupValues[2].trim()
+            return Step("Took $what", "nx/medicines") { c, _ -> val meds = com.nizam.app.feature.pro.Meds
+                val med = meds.list(c).all().firstOrNull { it.optString("name").equals(what, true) || it.optString("name").lowercase().startsWith(what.lowercase().split(" ").first()) }
+                if (med == null) false else {
+                    val slots = meds.slots(med.optString("when"))
+                    val s = slot.takeIf { it.isNotBlank() && it in slots } ?: slots.firstOrNull { meds.status(c, med.optString("name"), it) == null } ?: "As needed " + java.time.LocalTime.now().withSecond(0).withNano(0)
+                    meds.mark(c, med, s, "Taken"); true } } }
         OWES.find(raw.trim())?.let { m -> val what = m.groupValues[2].trim(); val who = m.groupValues[1]
             return Step("Waiting on $who: " + what.take(40), "nx/promises") { c, _ -> Promises.add(c, what, who, "theirs", Promises.parseDue(what)?.toString().orEmpty()); true } }
         return null
@@ -177,8 +193,9 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
         scope.launch {
             // 1. plain commands run on the phone, each with its own Undo
             val whole = Regex("^(note|save note|note down|i promised|promise)\\b", RegexOption.IGNORE_CASE).containsMatchIn(q)
-            val parts = if (whole) listOf(q) else q.split(Regex(",\\s*|;\\s*|\\s+and\\s+(?=(spent|paid|pay|received|earned|got|task|add task|remind|todo|open|kharch|kharcha|yaad))", RegexOption.IGNORE_CASE)).map { it.trim() }.filter { it.isNotEmpty() }
-            val plans = parts.map { part -> Commands.parse(part)?.let { Planned(it, null) } ?: Quick.parse(part)?.let { Planned(null, it) } }
+            val parts = if (whole) listOf(q) else q.split(Regex(",\\s*|;\\s*|\\s+and\\s+(?=(spent|paid|pay|received|earned|got|task|add task|remind|todo|open|kharch|kharcha|yaad|drank|prayed|took|gave|donated|done with|finished|note))", RegexOption.IGNORE_CASE)).map { it.trim() }.filter { it.isNotEmpty() }
+            val plans = parts.map { part -> (if (Regex("^(?:i\\s+)?(?:gave|donated|paid)\\s.*(sadaqah|sadqa|sadaqa|charity|khairat|zakat|fitrana|fidya)", RegexOption.IGNORE_CASE).containsMatchIn(part)) Quick.parse(part)?.let { Planned(null, it) } else null)
+                ?: Commands.parse(part)?.let { Planned(it, null) } ?: Quick.parse(part)?.let { Planned(null, it) } }
             if (plans.isNotEmpty() && plans.all { it != null }) {
                 val done = JSONArray()
                 plans.filterNotNull().forEach { pl ->
@@ -200,6 +217,9 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
                     appendLine("Right now (${LocalTime.now().withNano(0)}, ${d.dateLine}): prayers ${d.prayers.joinToString { (n, ok) -> n + if (ok) " done" else " not yet" }}" +
                         (d.nextPrayer?.let { "; next ${it.first} in ${countdown(it.second)}" } ?: "") + "; ${d.openCount} open tasks (${open.take(5).joinToString { it.title }}), ${d.doneToday} done today" +
                         "; spent today ${money(d.spentToday, d.currency)}, this month ${money(d.spentMonth, d.currency)}; water ${d.waterMl}/${d.waterTarget} ml; food ${d.kcal}/${d.kcalTarget} kcal; gym sets ${d.sets}.")
+                    runCatching { val f = com.nizam.app.feature.pro.Fasts; val t = f.store(c).all().firstOrNull { it.optString("d") == java.time.LocalDate.now().toString() }
+                        val k = f.kindOn(java.time.LocalDate.now()); if (t != null || k != null || f.qazaLeft(c) > 0) appendLine("Fasting: " + (if (t != null) "fasting today (${t.optString("kind")})" else k?.let { "today is a $it fast day, not logged" } ?: "not fasting today") + ", qaza fasts left ${f.qazaLeft(c)} (tool: open nx/fasts).") }
+                    runCatching { com.nizam.app.feature.pro.Meds.digest(c)?.let { appendLine("$it (tool: open nx/medicines).") } }
                     runCatching { val z = com.nizam.app.feature.pro.Zakat; val due = z.dueDate(c); val r = z.compute(c)
                         if (due != null || r.above) appendLine("Zakat: " + (if (r.above) "about ${money(r.due, d.currency)} due on wealth of ${money(r.net, d.currency)}" else "below nisab") +
                             (due?.let { ", zakat year ends $it" } ?: "") + ", paid this year ${money(z.paidThisYear(c), d.currency)} (tool: open nx/zakat).") }

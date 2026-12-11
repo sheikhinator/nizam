@@ -1,6 +1,9 @@
 package com.nizam.app.feature.pro
 
 import androidx.compose.material.icons.outlined.Mosque
+import androidx.compose.material.icons.outlined.Medication
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.VolunteerActivism
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -311,9 +314,9 @@ object Merged {
         "sleepdebt" to "sleep", "sleepreg" to "sleep", "sleepcausehunt" to "sleep",
         "bplog" to "vitals", "sugarlog" to "vitals", "cravinglog" to "cravings", "craving" to "cravings",
         // true duplicates: the same tool twice under two names, now one
-        "labreport" to "labexplain", "hajjprep" to "hajj", "hardtalkprep2" to "hardtalk", "fastfriendly" to "fastplan", "eyebreak" to "eyebreaks", "zakatyear" to "zakat", "zakatquick" to "zakat")
+        "labreport" to "labexplain", "hajjprep" to "hajj", "hardtalkprep2" to "hardtalk", "fastfriendly" to "fasts", "fasting" to "fasts", "fastplan" to "fasts", "hydrationheat" to "fasts", "qazaplan" to "qaza", "eyebreak" to "eyebreaks", "zakatyear" to "zakat", "zakatquick" to "zakat", "meds" to "medicines", "adherence" to "medicines", "medbuddy" to "medicines", "sadaqahgiven" to "giving", "charityjournal" to "giving", "sadaqahrule" to "giving", "zakatfitr" to "giving")
     /** Rebuilt tools draw their own full screen. */
-    val own: Set<String> = setOf("promises", "wants", "debtfree", "sleep", "vitals", "cravings")
+    val own: Set<String> = setOf("promises", "wants", "debtfree", "sleep", "vitals", "cravings", "zakat", "medicines", "giving", "fasts")
 }
 
 val ProSpecs: List<Spec> get() = listOf(
@@ -330,5 +333,11 @@ val ProSpecs: List<Spec> get() = listOf(
     ScreenSpec("cravings", "Cravings", "Ride an urge out with a 10-minute timer and see your win rate, triggers and hardest hours", androidx.compose.material.icons.Icons.Outlined.Timer, Hub.Health,
         "craving urge timer quit smoking sugar habit trigger surf beat") { _, _ -> CravingsScreen() },
     ScreenSpec("zakat", "Zakat", "What you own, the nisab, exactly what's due, when your zakat year ends, and what you've paid", androidx.compose.material.icons.Icons.Outlined.Mosque, Hub.Deen,
-        "zakat nisab gold silver tola cash savings due year lunar paid charity 2.5") { _, _ -> ZakatScreen() }
+        "zakat nisab gold silver tola cash savings due year lunar paid charity 2.5") { _, _ -> ZakatScreen() },
+    ScreenSpec("medicines", "Medicines", "Today's doses to tick off, stock that counts down, refill warnings, adherence and questions for your pharmacist", androidx.compose.material.icons.Icons.Outlined.Medication, Hub.Health,
+        "medicine medicines dose pills tablet refill reminder adherence taken missed pharmacist dawai") { _, _ -> MedicinesScreen() },
+    ScreenSpec("giving", "Giving", "Sadaqah, zakat, fidya and gifts in one record, a monthly goal, and fitrana", androidx.compose.material.icons.Icons.Outlined.VolunteerActivism, Hub.Deen,
+        "sadaqah charity giving donation fitrana fidya gift khairat record goal") { _, _ -> GivingScreen() },
+    ScreenSpec("fasts", "Fasts", "Log fasts in one tap, qaza fasts left, the next sunnah fasts, and a sehri and iftar plan", androidx.compose.material.icons.Icons.Outlined.DarkMode, Hub.Deen,
+        "fast fasting roza ramadan sehri iftar qaza nafl monday thursday white days arafah ashura shawwal hydration") { _, _ -> FastsScreen() }
 )
