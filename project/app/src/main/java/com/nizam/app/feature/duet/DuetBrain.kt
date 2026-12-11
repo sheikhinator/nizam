@@ -117,7 +117,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         }
         val waiting = DuetStore.tasks.value.filter { it.readyForYou }.take(5)
         val taskNote = if (waiting.isEmpty()) "" else "Tasks waiting on the user: " + waiting.joinToString("; ") { "${it.title} (${label(it.state)})" }
-        val screenNote = if ($S) AtlasMind.screenNote(text) else ""
+        val screenNote = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) AtlasMind.screenNote(text) else ""
         try {
             val servers = runCatching { com.nizam.app.feature.mcp.Mcp.servers(c.appContext).filter { it.enabled }.map { it.name } }.getOrDefault(emptyList())
             val lane = Router.classify(text, false, false, servers)
@@ -144,9 +144,9 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 val routes = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.distinct().take(3)
                 DuetStore.post(channel, "", kind = "card", card = DCard(
                     "What I did", sections = outcome.steps.take(8).map { (if (it.ok) "✓ " else "✕ ") + AtlasMind.clean(it.summary).take(160) },
-                    buttons = if ($S) emptyList() else routes.map { r -> DButton("open:$r", "Open " + AtlasMind.titleFor(r)) }))
+                    buttons = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) emptyList() else routes.map { r -> DButton("open:$r", "Open " + AtlasMind.titleFor(r)) }))
             }
-            if ($S) {
+            if (com.nizam.app.ui.nav.OneAtlas.SINGLE) {
                 // one screen: what the reply shows, it shows live in the chat. A screen a step only mentions shows when they asked to see it
                 val said = AtlasMind.opens(outcome.reply)
                 val stepped = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.filter { DuetScreens.asked(text) || it == com.nizam.app.ui.nav.Routes.KEYS }
