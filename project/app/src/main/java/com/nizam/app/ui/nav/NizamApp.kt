@@ -161,6 +161,8 @@ import com.nizam.app.ui.screens.today.TodayScreen
 
 object Routes {
     const val TODAY = "today"
+    /** Duet: the chat-first home */
+    const val DUET = "duet"
     const val MODULES = "modules"
     const val ASK = "ask"
     const val SEARCH = "search"
@@ -377,7 +379,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             seenRefresh = refreshTick
             val entry = navController.currentBackStackEntry
             val pattern = entry?.destination?.route
-            if (pattern != null && pattern !in setOf(Routes.TODAY, Routes.PLAYER, Routes.IPTV_PLAYER, Routes.BEDSIDE, Routes.AMBIENT)) {
+            if (pattern != null && pattern !in setOf(Routes.TODAY, Routes.DUET, Routes.PLAYER, Routes.IPTV_PLAYER, Routes.BEDSIDE, Routes.AMBIENT)) {
                 var actual: String = pattern
                 Regex("\\{(\\w+)\\}").findAll(pattern).forEach { m ->
                     @Suppress("DEPRECATION") val v = entry.arguments?.get(m.groupValues[1])?.toString().orEmpty()
@@ -467,7 +469,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             }
         },
         topBar = {
-            if (currentRoute != Routes.PLAYER && currentRoute != Routes.BEDSIDE && currentRoute != Routes.IPTV_PLAYER && currentRoute != Routes.AMBIENT && currentRoute != Routes.TODAY) {
+            if (currentRoute != Routes.PLAYER && currentRoute != Routes.BEDSIDE && currentRoute != Routes.IPTV_PLAYER && currentRoute != Routes.AMBIENT && currentRoute != Routes.TODAY && currentRoute?.startsWith(Routes.DUET) != true) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -511,7 +513,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             }
         },
         bottomBar = {
-            if (currentRoute != Routes.PLAYER && currentRoute != Routes.BEDSIDE && currentRoute != Routes.IPTV_PLAYER && currentRoute != Routes.AMBIENT && currentRoute != Routes.TODAY) {
+            if (currentRoute != Routes.PLAYER && currentRoute != Routes.BEDSIDE && currentRoute != Routes.IPTV_PLAYER && currentRoute != Routes.AMBIENT && currentRoute != Routes.TODAY && currentRoute?.startsWith(Routes.DUET) != true) {
                 androidx.compose.foundation.layout.Column(Modifier.padding(start = if (wide) 80.dp else 0.dp)) {
                 com.nizam.app.ui.design.ContextStrip(currentRoute) { r -> navController.navigate(r) { launchSingleTop = true } }
                 // the classic tab bar is retired: the spaces and the dock are Atlas's one navigation (back returns home)
@@ -556,12 +558,18 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             popEnterTransition = { com.nizam.app.ui.design.NavMotion.popEnter() },
             popExitTransition = { com.nizam.app.ui.design.NavMotion.popExit() },
             navController = navController,
-            startDestination = startRoute ?: if (startOnCurator) Routes.ASSISTANT else Routes.TODAY,
+            // Duet: the conversation is home; Today stays one tap away
+            startDestination = startRoute ?: if (startOnCurator) Routes.ASSISTANT else Routes.DUET,
             modifier = Modifier.padding(innerPadding).padding(start = if (wide && currentRoute != Routes.PLAYER && currentRoute != Routes.IPTV_PLAYER && currentRoute != Routes.BEDSIDE && currentRoute != Routes.AMBIENT) 80.dp else 0.dp)
         ) {
             composable(Routes.TODAY) {
                 com.nizam.app.ui.screens.spaces.SpacesHome(container) { navController.navigate(it) }
             }
+            composable(Routes.DUET) { com.nizam.app.feature.duet.DuetHome(container) { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } } }
+            composable("duet/tasks") { com.nizam.app.feature.duet.DuetTasksScreen(container, { r -> runCatching { navController.navigate(r) } }) { navController.popBackStack() } }
+            composable("duet/task/{id}") { e -> com.nizam.app.feature.duet.DuetTaskPage(container, e.arguments?.getString("id").orEmpty(), { r -> runCatching { navController.navigate(r) } }) { navController.popBackStack() } }
+            composable("duet/memory") { com.nizam.app.feature.duet.DuetMemoryScreen(container) { navController.popBackStack() } }
+            composable("duet/settings") { com.nizam.app.feature.duet.DuetSettingsScreen(container) { navController.popBackStack() } }
             composable(Routes.MODULES) {
                 com.nizam.app.ui.screens.hubs.LifeScreen(container) { navController.navigate(it) }
             }

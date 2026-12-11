@@ -1,0 +1,399 @@
+package com.nizam.app.feature.duet
+
+import android.app.Activity
+import android.content.Intent
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Book
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Handyman
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.LocalLibrary
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Tag
+import androidx.compose.material.icons.outlined.TaskAlt
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.nizam.app.AppContainer
+import com.nizam.app.ui.nav.Routes
+import kotlinx.coroutines.launch
+
+private sealed class HomeRow(val key: String) {
+    class Day(val label: String, k: String) : HomeRow(k)
+    class M(val m: DMsg, val tail: Boolean) : HomeRow("m${m.id}")
+}
+
+private data class Space(val label: String, val icon: ImageVector, val route: String)
+
+private val SPACES = listOf(
+    Space("Today", Icons.Outlined.WbSunny, Routes.TODAY),
+    Space("All of Atlas", Icons.Outlined.Apps, Routes.MODULES),
+    Space("Money", Icons.Outlined.AccountBalanceWallet, Routes.FINANCE),
+    Space("Gym", Icons.Outlined.FitnessCenter, Routes.GYM),
+    Space("Diet", Icons.Outlined.Restaurant, Routes.DIET),
+    Space("Diary", Icons.Outlined.Book, Routes.DIARY),
+    Space("Knowledge", Icons.Outlined.Lightbulb, Routes.NOTES),
+    Space("Books", Icons.Outlined.LocalLibrary, Routes.LIBRARY),
+    Space("Planner", Icons.Outlined.EventNote, Routes.PLAN),
+    Space("Deen", Icons.Outlined.AutoStories, Routes.DEEN),
+    Space("Missions", Icons.Outlined.Flag, Routes.MISSIONS),
+    Space("Reach", Icons.Outlined.Hub, "nx/reach"),
+    Space("Voice", Icons.Outlined.GraphicEq, Routes.VOICE),
+    Space("Chief", Icons.Outlined.Handyman, "nx/chief"),
+    Space("Search", Icons.Outlined.Search, Routes.SEARCH),
+    Space("Settings", Icons.Outlined.Settings, Routes.SETTINGS)
+)
+
+/**
+ * Atlas's home: one conversation, like texting a chief of staff. Bigger jobs become tasks that
+ * report back here; the morning brief and check-ins arrive here too. Today stays one tap away.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@Composable
+fun DuetHome(container: AppContainer, open: (String) -> Unit) {
+    val ctx = LocalContext.current
+    remember { DuetStore.load(ctx); DuetBrain.welcome(ctx); 0 }
+    val all by DuetStore.msgs.collectAsState()
+    val tasks by DuetStore.tasks.collectAsState()
+    val channels by DuetStore.channels.collectAsState()
+    val typing by DuetBrain.typing.collectAsState()
+    val streaming by DuetBrain.streaming.collectAsState()
+    var channel by rememberSaveable { mutableStateOf(DuetStore.MAIN) }
+    if (channels.none { it.id == channel }) channel = DuetStore.MAIN
+    val msgs = remember(all, channel) { all.filter { it.channel == channel } }
+    // what's already on screen when a channel opens doesn't animate in; new messages do
+    remember(channel) { DuetUi.seen.addAll(msgs.map { "m${it.id}" }); 0 }
+    val rows = remember(msgs) {
+        buildList<HomeRow> {
+            var lastDay = ""
+            msgs.forEachIndexed { i, m ->
+                val d = dayLabel(m.at)
+                if (d != lastDay) { add(HomeRow.Day(d, "d${m.id}")); lastDay = d }
+                val next = msgs.getOrNull(i + 1)
+                add(HomeRow.M(m, next == null || next.fromUser != m.fromUser || next.kind == "card" || next.at - m.at > 5 * 60_000L))
+            }
+        }
+    }
+    var draft by rememberSaveable { mutableStateOf("") }
+    var menuFor by remember { mutableStateOf<DMsg?>(null) }
+    var showChannels by remember { mutableStateOf(false) }
+    var showMenu by remember { mutableStateOf(false) }
+    var showSpaces by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val uiScope = com.nizam.app.ui.design.rememberSafeScope()
+    val clipboard = LocalClipboardManager.current
+    val ch = channels.firstOrNull { it.id == channel } ?: channels.first()
+    val isTyping = channel in typing
+    val partial = streaming[channel].orEmpty()
+    val working = tasks.count { it.state == "working" }
+    val ready = tasks.count { it.readyForYou }
+
+    fun send(t: String) { if (t.isNotBlank()) { DuetBrain.send(container, channel, t); draft = "" } }
+
+    val listener = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == Activity.RESULT_OK) {
+            val spoken = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+            if (!spoken.isNullOrBlank()) draft = if (draft.isBlank()) spoken else "$draft $spoken"
+        }
+    }
+    fun listen() = runCatching {
+        listener.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Talk to Atlas"))
+    }.onFailure { com.nizam.app.ui.components.Feedback.show("Voice input isn't available on this phone") }
+
+    LaunchedEffect(rows.size, isTyping, partial.length / 80) {
+        com.nizam.app.ui.design.guard {
+            val n = listState.layoutInfo.totalItemsCount
+            if (n > 0) runCatching { listState.animateScrollToItem(n - 1) }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().imePadding()) {
+        // ── header: the Atlas mark, the channel, and Today / Tasks one tap away ──
+        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            com.nizam.app.ui.style.AtlasLogo(if (isTyping || working > 0) com.nizam.app.ui.design.PulseState.THINKING else com.nizam.app.ui.design.PulseState.IDLE,
+                diameter = 34.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { showChannels = true }.padding(horizontal = 4.dp, vertical = 2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (ch.id == DuetStore.MAIN) ch.name else "${ch.emoji} ${ch.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Icon(Icons.Outlined.ExpandMore, "Channels", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Crossfade(targetState = when { isTyping -> "Typing…"; working > 0 -> "Working on $working task${if (working == 1) "" else "s"}"; ready > 0 -> "$ready ready for you"; else -> "Here for you" }, label = "status") { s ->
+                    Text(s, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            IconButton(onClick = { open(Routes.TODAY) }) { Icon(Icons.Outlined.WbSunny, "Today") }
+            IconButton(onClick = { open("duet/tasks") }) {
+                BadgedBox(badge = { if (ready > 0) Badge { Text("$ready") } }) { Icon(Icons.Outlined.TaskAlt, "Tasks") }
+            }
+            Box {
+                IconButton(onClick = { showMenu = true }) { Icon(Icons.Outlined.MoreVert, "More") }
+                DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                    DropdownMenuItem(text = { Text("Memory") }, leadingIcon = { Icon(Icons.Outlined.Psychology, null) }, onClick = { showMenu = false; open("duet/memory") })
+                    DropdownMenuItem(text = { Text("Brief and check-ins") }, leadingIcon = { Icon(Icons.Outlined.NotificationsActive, null) }, onClick = { showMenu = false; open("duet/settings") })
+                    DropdownMenuItem(text = { Text("Channels") }, leadingIcon = { Icon(Icons.Outlined.Tag, null) }, onClick = { showMenu = false; showChannels = true })
+                    DropdownMenuItem(text = { Text("All of Atlas") }, leadingIcon = { Icon(Icons.Outlined.Apps, null) }, onClick = { showMenu = false; open(Routes.MODULES) })
+                    DropdownMenuItem(text = { Text("Classic chat") }, leadingIcon = { Icon(Icons.Outlined.Forum, null) }, onClick = { showMenu = false; open(Routes.ASSISTANT) })
+                    DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { Icon(Icons.Outlined.Settings, null) }, onClick = { showMenu = false; open(Routes.SETTINGS) })
+                }
+            }
+        }
+
+        // ── the conversation ──
+        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
+            items(rows, key = { it.key }) { row ->
+                Box(Modifier.animateItem()) {
+                    when (row) {
+                        is HomeRow.Day -> DaySeparator(row.label)
+                        is HomeRow.M -> Appear(row.key) {
+                            MessageRow(row.m, row.tail, tasks, onLong = { menuFor = row.m }, open = open,
+                                onButton = { b ->
+                                    if (b.id.startsWith("open:")) open(b.id.removePrefix("open:")) else DuetBrain.press(container, row.m.id, b)
+                                })
+                        }
+                    }
+                }
+            }
+            if (partial.isNotBlank()) item(key = "streaming") {
+                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                    Surface(shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth(0.86f)) {
+                        Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) { com.nizam.app.ui.components.RichText(partial) }
+                    }
+                }
+            } else if (isTyping) item(key = "typing") { Box(Modifier.animateItem()) { Appear("typing-${rows.size}") { TypingBubble() } } }
+            val last = msgs.lastOrNull()
+            if (last != null && !last.fromUser && last.chips.isNotEmpty() && !isTyping) item(key = "chips-${last.id}") {
+                ChipsRow("m${last.id}", last.chips) { send(it) }
+            }
+            item(key = "end") { Spacer(Modifier.height(4.dp)) }
+        }
+
+        DuetComposer(draft, { draft = it }, if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
+            onSend = { send(draft) }, onMic = { listen() }, onPlus = { showSpaces = true })
+    }
+
+    // ── long-press: tapbacks and actions ──
+    menuFor?.let { m ->
+        ModalBottomSheet(onDismissRequest = { menuFor = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                DuetUi.reactions.forEachIndexed { i, r ->
+                    Appear("react-${m.id}-$i-${System.identityHashCode(m)}", delayMs = i * 40L) {
+                        Surface(shape = CircleShape, color = if (m.reaction == r) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { DuetBrain.react(m.id, r); menuFor = null }) {
+                            Box(contentAlignment = Alignment.Center) { Text(r, style = MaterialTheme.typography.titleLarge) }
+                        }
+                    }
+                }
+            }
+            val itemColors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+            if (m.text.isNotBlank()) ListItem(headlineContent = { Text("Copy") }, leadingContent = { Icon(Icons.Outlined.ContentCopy, null) }, colors = itemColors,
+                modifier = Modifier.clickable { clipboard.setText(AnnotatedString(m.text)); com.nizam.app.ui.components.Feedback.show("Copied"); menuFor = null })
+            if (m.text.isNotBlank()) ListItem(headlineContent = { Text("Make it a task") }, leadingContent = { Icon(Icons.Outlined.Bolt, null) }, colors = itemColors,
+                modifier = Modifier.clickable {
+                    val t = DuetBrain.startTask(container, m.text, channel)
+                    DuetStore.post(channel, "I've made that a task and started on it.", kind = "taskref", taskId = t.id)
+                    menuFor = null
+                })
+            if (m.fromUser && m.text.isNotBlank()) ListItem(headlineContent = { Text("Remember this") }, leadingContent = { Icon(Icons.Outlined.Psychology, null) }, colors = itemColors,
+                modifier = Modifier.clickable {
+                    uiScope.launch { runCatching { container.agentMemory.remember(m.text, "stated") } }
+                    com.nizam.app.ui.components.Feedback.show("Got it, I'll remember that"); menuFor = null
+                })
+            ListItem(headlineContent = { Text("Delete") }, leadingContent = { Icon(Icons.Outlined.Delete, null) }, colors = itemColors,
+                modifier = Modifier.clickable { DuetStore.remove(m.id); menuFor = null })
+            Spacer(Modifier.navigationBarsPadding().height(12.dp))
+        }
+    }
+
+    // ── channels: separate chats per subject ──
+    if (showChannels) ModalBottomSheet(onDismissRequest = { showChannels = false }) {
+        var name by remember { mutableStateOf("") }
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            Text("Channels", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text("A separate chat for one lasting subject, like a move or a project.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(10.dp))
+            channels.forEach { c ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { channel = c.id; showChannels = false }.padding(vertical = 10.dp, horizontal = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(c.emoji, style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
+                    Spacer(Modifier.width(8.dp))
+                    Text(c.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    if (c.id == channel) Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
+                    if (c.id != DuetStore.MAIN) IconButton(onClick = { DuetStore.deleteChannel(c.id); if (channel == c.id) channel = DuetStore.MAIN }) {
+                        Icon(Icons.Outlined.Delete, "Delete channel", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(name, { name = it }, label = { Text("New channel") }, singleLine = true, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                Button(onClick = {
+                    if (name.isNotBlank()) {
+                        val c = DuetStore.addChannel(name)
+                        DuetStore.post(c.id, "This is the ${c.name} channel. Anything about ${c.name} can live here, apart from the main chat.")
+                        channel = c.id; name = ""; showChannels = false
+                    }
+                }) { Text("Create") }
+            }
+            Spacer(Modifier.navigationBarsPadding().height(16.dp))
+        }
+    }
+
+    // ── + : every space and tool in Atlas, one tap away ──
+    if (showSpaces) ModalBottomSheet(onDismissRequest = { showSpaces = false }) {
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                QuickAction("Start a task", Icons.Outlined.Bolt, Modifier.weight(1f)) { draft = "/task "; showSpaces = false }
+                QuickAction("Brief me now", Icons.Outlined.WbSunny, Modifier.weight(1f)) { DuetBrain.briefNow(container); channel = DuetStore.MAIN; showSpaces = false }
+                QuickAction("Check in", Icons.Outlined.NotificationsActive, Modifier.weight(1f)) { DuetBrain.checkinNow(container); channel = DuetStore.MAIN; showSpaces = false }
+            }
+            Spacer(Modifier.height(16.dp))
+            Text("Spaces", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            SPACES.chunked(4).forEachIndexed { r, row ->
+                Row(Modifier.fillMaxWidth()) {
+                    row.forEachIndexed { i, s ->
+                        Box(Modifier.weight(1f)) {
+                            Appear("space-$r-$i-${showSpaces.hashCode()}-${System.identityHashCode(row)}", delayMs = (r * 4 + i) * 22L) {
+                                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { showSpaces = false; open(s.route) }.padding(vertical = 10.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.size(52.dp)) {
+                                        Box(contentAlignment = Alignment.Center) { Icon(s.icon, null, tint = MaterialTheme.colorScheme.primary) }
+                                    }
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(s.label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+            Spacer(Modifier.navigationBarsPadding().height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun QuickAction(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = modifier.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick)) {
+        Column(Modifier.padding(12.dp)) {
+            Icon(icon, null)
+            Spacer(Modifier.height(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** One message in the chat, drawn by its kind: a text, a card, a task's report, the brief or a check-in. */
+@Composable
+fun MessageRow(m: DMsg, tail: Boolean, tasks: List<DTask>, onLong: () -> Unit, open: (String) -> Unit, onButton: (DButton) -> Unit) {
+    val task = m.taskId?.let { id -> tasks.firstOrNull { it.id == id } }
+    Column(Modifier.fillMaxWidth().padding(bottom = if (tail) 6.dp else 0.dp)) {
+        when (m.kind) {
+            "brief", "checkin" -> Text((if (m.kind == "brief") "Morning brief" else "Check-in") + " · " + timeLabel(m.at),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp, top = 4.dp))
+        }
+        if (task != null && !m.fromUser) Box(Modifier.padding(bottom = 4.dp, top = 2.dp)) { TaskRef(task) { open("duet/task/${task.id}") } }
+        val card = m.card
+        if (m.kind == "card" && card != null) {
+            CardView(card, Modifier.padding(vertical = 4.dp), onButton)
+        } else if (m.text.isNotBlank()) {
+            MsgBubble(m, tail, onLong, onLink = null)
+        }
+        if (tail && m.fromUser) Text(timeLabel(m.at), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.align(Alignment.End).padding(end = 6.dp, top = 2.dp))
+    }
+}
+
+@Suppress("unused")
+@Composable
+private fun Hidden(v: Boolean, content: @Composable () -> Unit) =
+    AnimatedVisibility(v, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) { content() }

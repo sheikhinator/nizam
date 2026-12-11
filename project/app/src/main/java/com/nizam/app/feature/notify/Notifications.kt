@@ -187,6 +187,8 @@ class AtlasWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         runCatching { com.nizam.app.feature.reach.SkillCurator.tick(applicationContext, container) }
         runCatching { com.nizam.app.feature.reach.SoulPlus.tick(applicationContext, container) }
         runCatching { com.nizam.app.feature.reach.LooseEnds.tickWaits(applicationContext, container) }
+        // Duet: the morning brief, check-ins, and tasks that were cut off when the app closed
+        runCatching { com.nizam.app.feature.duet.DuetClock.tick(applicationContext, container) }
         if (!settings.notificationsOn.first()) return Result.success()
 
         val now = LocalTime.now().let { it.hour + it.minute / 60.0 }

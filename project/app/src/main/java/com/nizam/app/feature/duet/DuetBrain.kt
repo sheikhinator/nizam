@@ -1,0 +1,495 @@
+package com.nizam.app.feature.duet
+
+import android.content.Context
+import com.nizam.app.AppContainer
+import com.nizam.app.feature.agent.Actions
+import com.nizam.app.feature.agent.AgentLoop
+import com.nizam.app.feature.agent.ChatModes
+import com.nizam.app.feature.agent.Converse
+import com.nizam.app.feature.agent.Learner
+import com.nizam.app.feature.agent.Snapshot
+import com.nizam.app.net.Ai
+import com.nizam.app.net.Router
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asContextElement
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * How Atlas works in Duet mode: answers in short texts, hands long work to background tasks that
+ * report back, asks before anything that sends, spends or deletes, and keeps the Tasks page true.
+ */
+object DuetBrain {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val _typing = MutableStateFlow<Set<String>>(emptySet())
+    /** Channels (and task threads) where Atlas is writing right now. */
+    val typing: StateFlow<Set<String>> = _typing
+    private val _streaming = MutableStateFlow<Map<String, String>>(emptyMap())
+    /** The reply as it streams in, per channel. */
+    val streaming: StateFlow<Map<String, String>> = _streaming
+    private val running = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+    fun isRunning(id: String) = id in running
+
+    private fun typingOn(ch: String) { _typing.value = _typing.value + ch }
+    private fun typingOff(ch: String) { _typing.value = _typing.value - ch; _streaming.value = _streaming.value - ch }
+
+    private const val STYLE = """Write the way a friendly, sharp chief of staff texts: lead with the answer or the point in one short sentence,
+then at most two short paragraphs (blank line between them). Keep most replies under 60 words unless they asked for detail or a list.
+Plain everyday words, contractions, no headings, no stock phrases. Options go as a numbered list, one line each, opening with the
+option's name in bold and a colon. Ask at most one question, at the end. When you need their yes for a step, start that question with "Should I"."""
+
+    // ─────────────────────────────── the chat ───────────────────────────────
+
+    /** Welcome once, so the home never opens empty. */
+    fun welcome(c: Context) {
+        DuetStore.load(c)
+        if (DuetPrefs.tipsShown(c) || DuetStore.inChannel(DuetStore.MAIN).isNotEmpty()) return
+        DuetPrefs.markTips(c)
+        val name = runCatching { com.nizam.app.feature.presence.Presence.atlasName(c) }.getOrDefault("Atlas")
+        DuetStore.post(DuetStore.MAIN, "Hi, I'm $name. Text me anything you'd hand to a chief of staff.")
+        DuetStore.post(DuetStore.MAIN, "Quick questions get a quick answer here. Bigger jobs become tasks that I work on in the background, and I'll report back in this chat.\n\nEvery morning you'll get a brief, and I'll check in through the day when something needs you.",
+            chips = listOf("What's on my plate today?", "Plan my week", "What can you do?"))
+    }
+
+    private val TASK_VERB = Regex("^(/task\\b|research|plan|find me|find out|look into|compare|write me|draft|build|prepare|organi[sz]e|make me a|create a plan|work out|figure out|put together|shortlist|investigate|track down|sort out|go through)")
+
+    /** Would Duet hand this to a thread? Long, multi-step jobs: yes. Quick questions and small actions: no. */
+    fun wantsTask(text: String): Boolean {
+        val t = text.trim().lowercase()
+        if (t.startsWith("/task")) return true
+        return (TASK_VERB.containsMatchIn(t) && t.length > 40) || t.length > 320
+    }
+
+    fun send(c: AppContainer, channel: String, raw: String) {
+        val text = raw.trim()
+        if (text.isEmpty()) return
+        DuetStore.load(c.appContext)
+        DuetStore.clearChips(channel)
+        DuetStore.post(channel, text, fromUser = true)
+        scope.launch {
+            if (!ChatModes.private) runCatching { c.agentMemory.addTurn(true, text) }
+            if (wantsTask(text)) {
+                val req = text.removePrefix("/task").trim()
+                typingOn(channel)
+                delay(450)
+                val ack = listOf("On it.", "Starting on that now.", "I'll take that on.", "Leave it with me.").random()
+                typingOff(channel)
+                val t = startTask(c, req, channel)
+                DuetStore.post(channel, ack, kind = "taskref", taskId = t.id)
+                return@launch
+            }
+            reply(c, channel, text)
+        }
+    }
+
+    private suspend fun reply(c: AppContainer, channel: String, text: String) {
+        typingOn(channel)
+        val channelNote = if (channel == DuetStore.MAIN) "" else {
+            val ch = DuetStore.channel(channel)
+            val recent = DuetStore.inChannel(channel).takeLast(10).joinToString("\n") { (if (it.fromUser) "User: " else "Atlas: ") + it.text.take(300) }
+            "This conversation is in the user's \"${ch.name}\" channel, kept for that subject.\nRecent in this channel:\n$recent"
+        }
+        val waiting = DuetStore.tasks.value.filter { it.readyForYou }.take(5)
+        val taskNote = if (waiting.isEmpty()) "" else "Tasks waiting on the user: " + waiting.joinToString("; ") { "${it.title} (${label(it.state)})" }
+        try {
+            val servers = runCatching { com.nizam.app.feature.mcp.Mcp.servers(c.appContext).filter { it.enabled }.map { it.name } }.getOrDefault(emptyList())
+            val lane = Router.classify(text, false, false, servers)
+            val chat: String? = if (lane != Router.Lane.CHAT) null else runCatching {
+                Converse.chat(c, text, extraContext = listOf(STYLE, channelNote, taskNote).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
+                    _streaming.value = _streaming.value + (channel to ((_streaming.value[channel] ?: "") + d))
+                }
+            }.getOrNull()
+            _streaming.value = _streaming.value - channel
+            val outcome = if (chat != null) AgentLoop.Outcome(chat, emptyList()) else
+                runCatching { c.agentLoop.run(if (channelNote.isBlank()) text else "$text\n\n($channelNote)", false, false) }
+                    .getOrElse { e -> AgentLoop.Outcome("I couldn't do that just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList()) }
+            val replyText = outcome.reply.trim().ifBlank { "Done." }
+            val parts = if (DuetPrefs.splitBubbles(c.appContext)) bubbles(replyText) else listOf(replyText)
+            parts.forEachIndexed { i, p ->
+                if (i > 0) delay(520L + minOf(900L, p.length * 6L))
+                val last = i == parts.lastIndex
+                DuetStore.post(channel, p, chips = if (last && outcome.pendingApproval.isEmpty()) chipsFor(replyText) else emptyList())
+            }
+            if (outcome.steps.isNotEmpty()) DuetStore.post(channel, "", kind = "card", card = DCard(
+                "What I did", sections = outcome.steps.take(8).map { (if (it.ok) "✓ " else "✕ ") + it.summary.take(160) }))
+            if (outcome.pendingApproval.isNotEmpty()) postApproval(channel, outcome.pendingApproval, null)
+            if (!ChatModes.private) runCatching { c.agentMemory.addTurn(false, replyText) }
+            if (!ChatModes.private) runCatching { Learner.learn(c, text, replyText) }
+        } finally { typingOff(channel) }
+    }
+
+    /** One thought per bubble: short replies are split at paragraph breaks, at most three bubbles. Lists, code and tables stay whole. */
+    fun bubbles(reply: String): List<String> {
+        val r = reply.trim()
+        if (r.length > 1100 || r.contains("```") || r.contains("\n|") || r.contains("$$")) return listOf(r)
+        val paras = r.split(Regex("\\n\\s*\\n")).map { it.trim() }.filter { it.isNotEmpty() }
+        if (paras.size <= 1) return listOf(r)
+        // a list stays with the line that introduces it
+        val merged = mutableListOf<String>()
+        paras.forEach { p ->
+            val isList = p.lines().all { l -> l.isBlank() || Regex("^\\s*([-•*]|\\d+[.)])\\s").containsMatchIn(l) }
+            if (isList && merged.isNotEmpty() && merged.last().endsWith(":")) merged[merged.lastIndex] = merged.last() + "\n" + p else merged += p
+        }
+        if (merged.size <= 3) return merged
+        return merged.take(2) + merged.drop(2).joinToString("\n\n")
+    }
+
+    /** One-tap replies: Yes / Not yet under a "Should I" question, or the names of numbered options. */
+    fun chipsFor(reply: String): List<String> {
+        val tail = reply.trim().split(Regex("\\n\\s*\\n")).last()
+        if (Regex("\\bshould i\\b[^?]*\\?", RegexOption.IGNORE_CASE).containsMatchIn(tail)) return listOf("Yes", "Not yet")
+        val opts = Regex("^\\s*\\d+[.)]\\s+\\*\\*([^*]{2,40}?):?\\*\\*", RegexOption.MULTILINE).findAll(reply).map { it.groupValues[1].trim().trimEnd(':') }.toList()
+        if (opts.size in 2..4) return opts
+        if (tail.trim().endsWith("?") && Regex("^(do|did|is|are|can|could|would|will|shall|want)\\b", RegexOption.IGNORE_CASE).containsMatchIn(tail.substringAfterLast(". ").trim()))
+            return listOf("Yes", "No")
+        return emptyList()
+    }
+
+    private fun readable(name: String, args: JSONObject): String {
+        val detail = args.keys().asSequence().joinToString(", ") { k -> "$k: ${args.optString(k).take(70)}" }
+        return name.replace('_', ' ').replaceFirstChar { it.uppercase() } + if (detail.isNotBlank()) " · $detail" else ""
+    }
+
+    private fun pendingJson(p: List<Pair<String, JSONObject>>) = JSONArray().apply { p.forEach { (n, a) -> put(JSONObject().put("a", n).put("args", a)) } }.toString()
+
+    private fun postApproval(channel: String, pending: List<Pair<String, JSONObject>>, taskId: String?) {
+        DuetStore.post(channel, "", kind = "card", taskId = taskId, payload = pendingJson(pending), card = DCard(
+            if (pending.size == 1) "Should I go ahead with this?" else "Should I go ahead with these ${pending.size} steps?",
+            sections = pending.map { (n, a) -> readable(n, a) },
+            buttons = listOf(DButton("approve", "Go ahead", "primary"), DButton("decline", "Not now"))))
+    }
+
+    private suspend fun runPending(c: AppContainer, payload: String): List<String> {
+        val arr = runCatching { JSONArray(payload) }.getOrElse { JSONArray() }
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            val r = runCatching { Actions.run(c, o.optString("a"), o.optJSONObject("args") ?: JSONObject()) }
+                .getOrElse { Actions.Result(false, "failed: ${it.message}") }
+            (if (r.ok) "✓ " else "✕ ") + r.summary.take(160)
+        }
+    }
+
+    /** A button on one of Atlas's cards. Buttons that open a screen are handled by the screen itself. */
+    fun press(c: AppContainer, msgId: Long, b: DButton) {
+        val m = DuetStore.msg(msgId) ?: return
+        val card = m.card ?: return
+        when {
+            b.id == "approve" -> {
+                DuetStore.update(msgId) { it.copy(card = card.copy(header = "Working on it", buttons = emptyList())) }
+                scope.launch {
+                    val done = runPending(c, m.payload)
+                    DuetStore.update(msgId) { it.copy(card = DCard(if (done.all { d -> d.startsWith("✓") }) "Done" else "Partly done", sections = done), payload = "") }
+                    if (!ChatModes.private) runCatching { c.agentMemory.addTurn(false, done.joinToString("\n")) }
+                    m.taskId?.let { id ->
+                        DuetStore.editTask(id) { it.copy(pending = "", question = "", options = emptyList(), state = "working") }
+                        DuetStore.note(id, "You said go ahead: " + done.joinToString("; ").take(200))
+                        resume(c, id)
+                    }
+                }
+            }
+            b.id == "decline" -> {
+                DuetStore.update(msgId) { it.copy(card = card.copy(header = "Left it for now", buttons = emptyList()), payload = "") }
+                m.taskId?.let { id ->
+                    DuetStore.editTask(id) { it.copy(pending = "", question = "", options = emptyList(), state = "stopped") }
+                    DuetStore.note(id, "You said not now, so I stopped here.")
+                }
+            }
+            b.id == "done" -> m.taskId?.let { id -> markDone(id); DuetStore.update(msgId) { it.copy(card = card.copy(buttons = emptyList(), header = "Marked done")) } }
+        }
+    }
+
+    fun react(msgId: Long, emoji: String?) = DuetStore.update(msgId) { it.copy(reaction = if (it.reaction == emoji) null else emoji) }
+
+    // ─────────────────────────────── tasks ───────────────────────────────
+
+    fun label(state: String) = when (state) {
+        "working" -> "Working"; "review" -> "Ready to review"; "input" -> "Needs input"; "stopped" -> "Stopped"
+        "upnext" -> "Up next"; "suggested" -> "Suggested"; "resolved" -> "Resolved"; else -> state
+    }
+
+    private fun guessTitle(request: String): String {
+        val first = request.lines().first().trim().trimEnd('.', '?', '!')
+        val t = if (first.length <= 60) first else first.take(57).substringBeforeLast(' ') + "…"
+        return t.replaceFirstChar { it.uppercase() }
+    }
+
+    fun startTask(c: AppContainer, request: String, channel: String = DuetStore.MAIN): DTask {
+        DuetStore.load(c.appContext)
+        val t = DTask(id = "t" + DuetStore.newId(), title = guessTitle(request), request = request, state = "working", channel = channel,
+            summary = "Getting started.", steps = listOf(DStep("Plan the work", "doing")))
+        DuetStore.putTask(t)
+        DuetStore.note(t.id, "Started from your message")
+        resume(c, t.id)
+        return t
+    }
+
+    /** Add a task without starting it (from a suggestion or the + button). */
+    fun addTask(c: Context, title: String, request: String = title, state: String = "upnext"): DTask {
+        DuetStore.load(c)
+        val t = DTask(id = "t" + DuetStore.newId(), title = guessTitle(title), request = request, state = state,
+            summary = if (state == "suggested") "" else "Waiting to start.")
+        DuetStore.putTask(t)
+        return t
+    }
+
+    fun markDone(id: String) {
+        DuetStore.editTask(id) { it.copy(state = "resolved", question = "", options = emptyList(), pending = "",
+            steps = it.steps.map { s -> if (s.status == "done") s else s.copy(status = "skipped") }) }
+        DuetStore.note(id, "Marked done")
+    }
+
+    fun reopen(c: AppContainer, id: String) {
+        DuetStore.editTask(id) { it.copy(state = "upnext") }
+        DuetStore.note(id, "Reopened")
+    }
+
+    fun stop(id: String) {
+        DuetStore.editTask(id) { it.copy(state = "stopped") }
+        DuetStore.note(id, "You stopped this task")
+    }
+
+    fun resume(c: AppContainer, id: String) {
+        if (!running.add(id)) return
+        DuetStore.editTask(id) { if (it.state == "working") it else it.copy(state = "working", question = "", options = emptyList()) }
+        scope.launch {
+            try { work(c, id) } catch (e: Throwable) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                DuetStore.editTask(id) { it.copy(state = "stopped") }
+                DuetStore.note(id, "Stopped: " + com.nizam.app.ui.components.Feedback.friendly(e).take(160))
+                DuetStore.task(id)?.let { t -> DuetStore.post(t.channel, "I had to stop on ${t.title}: ${com.nizam.app.ui.components.Feedback.friendly(e).take(160)}", kind = "taskref", taskId = id) }
+            } finally { running.remove(id) }
+        }
+    }
+
+    private suspend fun plan(c: AppContainer, id: String) {
+        val t = DuetStore.task(id) ?: return
+        val raw = Ai.generate(c.settingsRepository,
+            prompt = "The user asked their assistant, in their own words:\n\"\"\"${t.request.take(2500)}\"\"\"\n\n" +
+                "Plan the background work. Reply as JSON only: {\"title\": a few plain words naming the job, " +
+                "\"summary\": one or two sentences on what this task is for, " +
+                "\"steps\": 2 to 4 steps, each an instruction that starts with a verb and says what it gets done, " +
+                "\"outcome\": what the user gets back when it is done, in one short line}",
+            system = "You plan work for a personal assistant app. Output only JSON.", maxOutputTokens = 600)
+        val o = runCatching { JSONObject(Ai.cleanJson(raw)) }.getOrNull()
+        val steps = o?.optJSONArray("steps")?.let { a -> (0 until a.length()).map { a.optString(it).trim() }.filter { it.isNotBlank() } }.orEmpty()
+            .ifEmpty { listOf("Look into the request", "Put the result together") }.take(4)
+        DuetStore.editTask(id) { it.copy(
+            title = o?.optString("title")?.takeIf { s -> s.isNotBlank() }?.take(70) ?: it.title,
+            summary = o?.optString("summary")?.takeIf { s -> s.isNotBlank() } ?: it.summary,
+            steps = listOf(DStep("Plan the work", "done", steps.size.toString() + " steps")) + steps.map { s -> DStep(s) },
+            resources = it.resources
+        ) }
+        DuetStore.note(id, "Planned ${steps.size} steps")
+    }
+
+    private suspend fun work(c: AppContainer, id: String) {
+        var t = DuetStore.task(id) ?: return
+        if (t.steps.size <= 1) { plan(c, id); t = DuetStore.task(id) ?: return }
+        while (true) {
+            t = DuetStore.task(id) ?: return
+            if (t.state != "working") return
+            val idx = t.steps.indexOfFirst { it.status == "doing" || it.status == "todo" }
+            if (idx < 0) break
+            DuetStore.editTask(id) { it.copy(steps = it.steps.mapIndexed { i, s -> if (i == idx) s.copy(status = "doing") else s }) }
+            val step = t.steps[idx]
+            val so_far = t.steps.filter { it.status == "done" && it.finding.isNotBlank() }.joinToString("\n") { "- ${it.text}: ${it.finding}" }
+            val prompt = buildString {
+                appendLine("You're working through a task for the user in the background. They'll read your report later.")
+                appendLine("Task: ${t.title}")
+                appendLine("What they asked: ${t.request.take(2000)}")
+                if (so_far.isNotBlank()) { appendLine("Done so far:"); appendLine(so_far) }
+                appendLine()
+                appendLine("Now do this step fully: ${step.text}")
+                append("Use your actions and the web where they help. Then reply with what you found or did, in 1 to 3 plain sentences with the facts that matter.")
+            }
+            val out = runCatching { c.agentLoop.run(prompt, true, false) }.getOrElse { e ->
+                AgentLoop.Outcome("Couldn't finish this step: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList())
+            }
+            if (out.pendingApproval.isNotEmpty()) {
+                val q = if (out.pendingApproval.size == 1) "Should I go ahead: ${readable(out.pendingApproval[0].first, out.pendingApproval[0].second)}?"
+                    else "Should I go ahead with ${out.pendingApproval.size} steps for ${t.title}?"
+                DuetStore.editTask(id) { it.copy(state = "input", question = q.take(200), options = listOf("Go ahead", "Not yet"), pending = pendingJson(out.pendingApproval),
+                    steps = it.steps.mapIndexed { i, s -> if (i == idx) s.copy(finding = out.reply.take(300)) else s }) }
+                DuetStore.note(id, "Waiting for your yes")
+                DuetStore.post(t.channel, "${t.title} needs your yes before I go on.", kind = "taskref", taskId = id)
+                postApproval(t.channel, out.pendingApproval, id)
+                notify(c.appContext, t.title, "Needs your yes before I go on.", id)
+                return
+            }
+            DuetStore.editTask(id) { it.copy(steps = it.steps.mapIndexed { i, s -> if (i == idx) s.copy(status = "done", finding = out.reply.trim().take(500)) else s }) }
+            DuetStore.note(id, "Finished: ${step.text}")
+        }
+        // the report: what the task was, what came of it, and what's theirs to do
+        t = DuetStore.task(id) ?: return
+        val findings = t.steps.drop(1).joinToString("\n") { "- ${it.text}: ${it.finding}" }
+        val report = runCatching { Ai.generate(c.settingsRepository,
+            prompt = "Task: ${t.title}\nWhat they asked: ${t.request.take(1500)}\n\nFindings:\n$findings\n\n" +
+                "Write the report the user reads on their phone. The first sentence says what the task was and what came of it. " +
+                "Then only what they'd act on, in at most two short paragraphs or a short list. Under 90 words unless it's a list they asked for. " +
+                "End with one question that starts with \"Should I\" only if there's a clear next step you could take for them.",
+            system = STYLE, maxOutputTokens = 700) }.getOrElse { findings.take(600) }.trim()
+        DuetStore.editTask(id) { it.copy(state = "review", outcome = report.lines().first().take(200), question = "", options = emptyList()) }
+        DuetStore.note(id, "Report ready")
+        DuetStore.post("task:$id", report)
+        DuetStore.post(t.channel, report, kind = "report", taskId = id, chips = chipsFor(report))
+        notify(c.appContext, t.title, report.lines().first().take(160), id)
+    }
+
+    /** A message written on a task's own page. */
+    fun sendInTask(c: AppContainer, id: String, raw: String) {
+        val text = raw.trim(); if (text.isEmpty()) return
+        val ch = "task:$id"
+        DuetStore.post(ch, text, fromUser = true)
+        val t = DuetStore.task(id) ?: return
+        val goOn = Regex("^(yes|yeah|yep|go|go ahead|go on|continue|resume|start|carry on|do it)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)
+        if (t.pending.isNotBlank() && goOn) { answer(c, id, t.options.firstOrNull() ?: "Go ahead"); return }
+        if (goOn && (t.state == "stopped" || t.state == "upnext" || t.state == "suggested")) {
+            DuetStore.post(ch, "Picking it back up.")
+            resume(c, id); return
+        }
+        DuetStore.note(id, "You wrote: " + text.take(80))
+        scope.launch {
+            typingOn(ch)
+            try {
+                val prompt = buildString {
+                    appendLine("This message is about one of the user's tasks.")
+                    appendLine("Task: ${t.title} (${label(t.state)})")
+                    appendLine("What they asked: ${t.request.take(1500)}")
+                    t.steps.forEach { appendLine("- [${it.status}] ${it.text}${if (it.finding.isNotBlank()) ": " + it.finding.take(300) else ""}") }
+                    if (t.outcome.isNotBlank()) appendLine("Report so far: ${t.outcome}")
+                    appendLine(); append("They now say: $text")
+                }
+                val out = runCatching { c.agentLoop.run(prompt, false, false) }.getOrElse { e -> AgentLoop.Outcome("I couldn't do that just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList()) }
+                DuetStore.post(ch, out.reply.trim().ifBlank { "Done." }, chips = chipsFor(out.reply))
+                if (out.pendingApproval.isNotEmpty()) postApproval(ch, out.pendingApproval, id)
+                if (t.state == "review" || t.state == "resolved") DuetStore.editTask(id) { it.copy(state = "review") }
+            } finally { typingOff(ch) }
+        }
+    }
+
+    /** One of the answers shown with a task's question. */
+    fun answer(c: AppContainer, id: String, option: String) {
+        val t = DuetStore.task(id) ?: return
+        if (t.pending.isNotBlank()) {
+            val yes = option == t.options.firstOrNull()
+            // close the matching card in the chat too
+            DuetStore.msgs.value.filter { it.taskId == id && it.payload.isNotBlank() && it.card != null }.forEach { m ->
+                DuetStore.update(m.id) { it.copy(card = it.card?.copy(header = if (yes) "Going ahead" else "Left it for now", buttons = emptyList()), payload = "") }
+            }
+            if (yes) scope.launch {
+                val done = runPending(c, t.pending)
+                DuetStore.editTask(id) { it.copy(pending = "", question = "", options = emptyList(), state = "working") }
+                DuetStore.note(id, "You said go ahead: " + done.joinToString("; ").take(200))
+                resume(c, id)
+            } else {
+                DuetStore.editTask(id) { it.copy(pending = "", question = "", options = emptyList(), state = "stopped") }
+                DuetStore.note(id, "You said not yet, so I stopped here.")
+            }
+            return
+        }
+        DuetStore.editTask(id) { it.copy(question = "", options = emptyList()) }
+        sendInTask(c, id, option)
+    }
+
+    // ─────────────────────────── brief and check-ins ───────────────────────────
+
+    private fun notify(c: Context, title: String, body: String, taskId: String?) = runCatching {
+        com.nizam.app.feature.notify.Notifications.post(c, com.nizam.app.feature.notify.Notifications.CHANNEL_NUDGE,
+            3100 + ((taskId ?: title).hashCode() and 0x3ff), title, body, if (taskId != null) "duet/tasks" else "duet")
+    }
+
+    private suspend fun context(c: AppContainer): String {
+        val snap = runCatching { Snapshot.of(c) }.getOrDefault("")
+        val mem = runCatching { c.agentMemory.recall() }.getOrDefault("")
+        val tasks = DuetStore.tasks.value.filter { it.open }.take(12).joinToString("\n") { "- ${it.title}: ${label(it.state)}" + (it.question.takeIf { q -> q.isNotBlank() }?.let { q -> " — asks: $q" } ?: "") }
+        val today = java.time.LocalDate.now()
+        return "Today is ${today.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }}, $today, ${java.time.LocalTime.now().withSecond(0).withNano(0)}.\n\n$mem\n\nOpen tasks:\n${tasks.ifBlank { "none" }}\n\nTheir app right now:\n$snap"
+    }
+
+    /** The morning brief: one message in the chat, plus up to three suggested tasks on the Tasks page. */
+    suspend fun brief(c: AppContainer, force: Boolean = false): Boolean {
+        val ctx = c.appContext
+        DuetStore.load(ctx)
+        if (!force && DuetPrefs.lastBrief(ctx) == java.time.LocalDate.now().toString()) return false
+        DuetPrefs.markBrief(ctx)
+        if (force) typingOn(DuetStore.MAIN)
+        try {
+            val raw = Ai.generate(c.settingsRepository,
+                prompt = context(c) + "\n\nWrite their morning brief. Reply as JSON only: {\"brief\": the message, " +
+                    "\"suggest\": up to 3 tasks you could finish for them today, each {\"title\": a few words, \"why\": one short sentence}}",
+                system = STYLE + "\n\nThe brief's first sentence stands alone and says what matters most today. Then a short numbered list of what " +
+                    "needs them, nearest deadline first (name, what to do, by when), then one line on anything that's going fine. Under 120 words. " +
+                    "Only use facts from the data you were given; never invent appointments or numbers. Output only JSON.",
+                maxOutputTokens = 900)
+            val o = runCatching { JSONObject(Ai.cleanJson(raw)) }.getOrNull()
+            val text = (o?.optString("brief") ?: raw).trim().ifBlank { return false }
+            DuetStore.post(DuetStore.MAIN, text, kind = "brief")
+            o?.optJSONArray("suggest")?.let { a ->
+                val have = DuetStore.tasks.value.map { it.title.lowercase() }
+                (0 until a.length()).mapNotNull { a.optJSONObject(it) }.take(3).forEach { s ->
+                    val title = s.optString("title").trim()
+                    if (title.isNotBlank() && have.none { h -> h.contains(title.lowercase().take(20)) })
+                        addTask(ctx, title, title + (s.optString("why").takeIf { w -> w.isNotBlank() }?.let { w -> ". $w" } ?: ""), "suggested")
+                }
+            }
+            notify(ctx, "Morning brief", text.lines().first().take(160), null)
+            return true
+        } finally { if (force) typingOff(DuetStore.MAIN) }
+    }
+
+    /** A check-in only speaks when something needs them; otherwise it stays quiet. */
+    suspend fun checkin(c: AppContainer, force: Boolean = false): Boolean {
+        val ctx = c.appContext
+        DuetStore.load(ctx)
+        DuetPrefs.markCheckin(ctx)
+        if (force) typingOn(DuetStore.MAIN)
+        try {
+            val talked = DuetStore.inChannel(DuetStore.MAIN).takeLast(12).joinToString("\n") { (if (it.fromUser) "User: " else "Atlas: ") + it.text.take(200) }
+            val raw = Ai.generate(c.settingsRepository,
+                prompt = context(c) + "\n\nWhat was already said today in the chat:\n$talked\n\n" +
+                    "Is there anything that needs the user in the next few hours that they haven't already heard about? " +
+                    "If yes, write the check-in message. If nothing needs them, reply with exactly: NOTHING",
+                system = STYLE + "\n\nA check-in's first sentence stands alone and says what needs them. Under 70 words. Never repeat what the chat already covered.",
+                maxOutputTokens = 500).trim()
+            if (raw.isBlank() || raw.uppercase().startsWith("NOTHING")) {
+                if (force) DuetStore.post(DuetStore.MAIN, "Nothing needs you right now.", kind = "checkin")
+                return false
+            }
+            DuetStore.post(DuetStore.MAIN, raw, kind = "checkin", chips = chipsFor(raw))
+            notify(ctx, "Check-in", raw.lines().first().take(160), null)
+            return true
+        } finally { if (force) typingOff(DuetStore.MAIN) }
+    }
+
+    fun briefNow(c: AppContainer) { scope.launch { runCatching { brief(c, true) } } }
+    fun checkinNow(c: AppContainer) { scope.launch { runCatching { checkin(c, true) } } }
+}
+
+/** Called from Atlas's 15-minute background check: the brief, check-ins, and tasks that were cut off. */
+object DuetClock {
+    suspend fun tick(ctx: Context, c: AppContainer) {
+        DuetStore.load(ctx)
+        // tasks that were working when the app closed carry on
+        DuetStore.tasks.value.filter { it.state == "working" && !DuetBrain.isRunning(it.id) }.forEach { DuetBrain.resume(c, it.id) }
+        if (DuetPrefs.quiet(ctx)) return
+        val hour = java.time.LocalTime.now().hour
+        withContext(Router.quiet.asContextElement(true)) {
+            if (DuetPrefs.briefOn(ctx) && DuetPrefs.lastBrief(ctx) != java.time.LocalDate.now().toString() && hour < 13) {
+                runCatching { DuetBrain.brief(c) }
+                return@withContext
+            }
+            val every = DuetPrefs.checkinHours(ctx).coerceAtLeast(1) * 3_600_000L
+            if (DuetPrefs.checkinsOn(ctx) && System.currentTimeMillis() - DuetPrefs.lastCheckin(ctx) >= every &&
+                DuetPrefs.lastBrief(ctx) == java.time.LocalDate.now().toString())
+                runCatching { DuetBrain.checkin(c) }
+        }
+    }
+}
