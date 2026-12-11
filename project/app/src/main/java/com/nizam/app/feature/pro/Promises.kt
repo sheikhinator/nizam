@@ -1,5 +1,6 @@
 package com.nizam.app.feature.pro
 
+import androidx.compose.material.icons.outlined.Mosque
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -310,7 +311,7 @@ object Merged {
         "sleepdebt" to "sleep", "sleepreg" to "sleep", "sleepcausehunt" to "sleep",
         "bplog" to "vitals", "sugarlog" to "vitals", "cravinglog" to "cravings", "craving" to "cravings",
         // true duplicates: the same tool twice under two names, now one
-        "labreport" to "labexplain", "hajjprep" to "hajj", "hardtalkprep2" to "hardtalk", "fastfriendly" to "fastplan", "eyebreak" to "eyebreaks")
+        "labreport" to "labexplain", "hajjprep" to "hajj", "hardtalkprep2" to "hardtalk", "fastfriendly" to "fastplan", "eyebreak" to "eyebreaks", "zakatyear" to "zakat", "zakatquick" to "zakat")
     /** Rebuilt tools draw their own full screen. */
     val own: Set<String> = setOf("promises", "wants", "debtfree", "sleep", "vitals", "cravings")
 }
@@ -327,5 +328,7 @@ val ProSpecs: List<Spec> get() = listOf(
     ScreenSpec("vitals", "Vitals", "Blood pressure and sugar with the standard ranges, trends and a PDF for your doctor", androidx.compose.material.icons.Icons.Outlined.MonitorHeart, Hub.Health,
         "blood pressure bp sugar glucose diabetes vitals readings doctor report") { _, _ -> VitalsScreen() },
     ScreenSpec("cravings", "Cravings", "Ride an urge out with a 10-minute timer and see your win rate, triggers and hardest hours", androidx.compose.material.icons.Icons.Outlined.Timer, Hub.Health,
-        "craving urge timer quit smoking sugar habit trigger surf beat") { _, _ -> CravingsScreen() }
+        "craving urge timer quit smoking sugar habit trigger surf beat") { _, _ -> CravingsScreen() },
+    ScreenSpec("zakat", "Zakat", "What you own, the nisab, exactly what's due, when your zakat year ends, and what you've paid", androidx.compose.material.icons.Icons.Outlined.Mosque, Hub.Deen,
+        "zakat nisab gold silver tola cash savings due year lunar paid charity 2.5") { _, _ -> ZakatScreen() }
 )

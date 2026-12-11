@@ -176,7 +176,8 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
         busy = true
         scope.launch {
             // 1. plain commands run on the phone, each with its own Undo
-            val parts = q.split(Regex(",\\s*|;\\s*|\\s+and\\s+(?=(spent|paid|pay|received|earned|got|task|add task|remind|todo|open|kharch|kharcha|yaad))", RegexOption.IGNORE_CASE)).map { it.trim() }.filter { it.isNotEmpty() }
+            val whole = Regex("^(note|save note|note down|i promised|promise)\\b", RegexOption.IGNORE_CASE).containsMatchIn(q)
+            val parts = if (whole) listOf(q) else q.split(Regex(",\\s*|;\\s*|\\s+and\\s+(?=(spent|paid|pay|received|earned|got|task|add task|remind|todo|open|kharch|kharcha|yaad))", RegexOption.IGNORE_CASE)).map { it.trim() }.filter { it.isNotEmpty() }
             val plans = parts.map { part -> Commands.parse(part)?.let { Planned(it, null) } ?: Quick.parse(part)?.let { Planned(null, it) } }
             if (plans.isNotEmpty() && plans.all { it != null }) {
                 val done = JSONArray()
@@ -199,6 +200,9 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
                     appendLine("Right now (${LocalTime.now().withNano(0)}, ${d.dateLine}): prayers ${d.prayers.joinToString { (n, ok) -> n + if (ok) " done" else " not yet" }}" +
                         (d.nextPrayer?.let { "; next ${it.first} in ${countdown(it.second)}" } ?: "") + "; ${d.openCount} open tasks (${open.take(5).joinToString { it.title }}), ${d.doneToday} done today" +
                         "; spent today ${money(d.spentToday, d.currency)}, this month ${money(d.spentMonth, d.currency)}; water ${d.waterMl}/${d.waterTarget} ml; food ${d.kcal}/${d.kcalTarget} kcal; gym sets ${d.sets}.")
+                    runCatching { val z = com.nizam.app.feature.pro.Zakat; val due = z.dueDate(c); val r = z.compute(c)
+                        if (due != null || r.above) appendLine("Zakat: " + (if (r.above) "about ${money(r.due, d.currency)} due on wealth of ${money(r.net, d.currency)}" else "below nisab") +
+                            (due?.let { ", zakat year ends $it" } ?: "") + ", paid this year ${money(z.paidThisYear(c), d.currency)} (tool: open nx/zakat).") }
                     runCatching { com.nizam.app.feature.brain2.PersonalModel.facts(c).take(12) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { appendLine("What you know about them: " + it.joinToString("; ")) }
                     val r = AtlasThread.recall(c, 12); if (r.isNotBlank()) appendLine("\nConversation so far:\n$r")
                     append("\nUser: $q")
