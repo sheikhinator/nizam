@@ -213,6 +213,7 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
                 // 2. everything else: Atlas's agent, with every tool and the conversation so far
                 val prompt = buildString {
                     appendLine("You are Atlas, the user's personal assistant inside the Atlas app. You can use every Atlas tool. Be warm, brief (under 70 words) and concrete; use real numbers from the tools.")
+                    appendLine("Atlas has about 900 tools (planners, checklists, writers, calculators, logs, Deen, health, money). For anything specialised, call find_tool, then use_tool with the best id, and tell them which tool you used.")
                     appendLine("The app shows live cards under your answer for money, sleep, prayers, tasks and water, so don't repeat long lists of those numbers.")
                     appendLine("Right now (${LocalTime.now().withNano(0)}, ${d.dateLine}): prayers ${d.prayers.joinToString { (n, ok) -> n + if (ok) " done" else " not yet" }}" +
                         (d.nextPrayer?.let { "; next ${it.first} in ${countdown(it.second)}" } ?: "") + "; ${d.openCount} open tasks (${open.take(5).joinToString { it.title }}), ${d.doneToday} done today" +

@@ -216,6 +216,7 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
     var history by remember { mutableStateOf(store.all().reversed()) }
     val ready = spec.fields.all { it.optional || values[it.key].orEmpty().isNotBlank() }
     AtlasScreen(title = spec.title, subtitle = spec.blurb, hub = spec.hub) {
+        item("kind") { KindBadge(spec) }
         item("form") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 spec.fields.forEach { f -> FieldInput(f, values[f.key].orEmpty(), { values[f.key] = it }, Modifier.padding(bottom = Space.s)) }
@@ -230,7 +231,7 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
                             if (snapshot["use"] == LifeContext.YES) Roads.warm(container)
                             val ask = spec.prompt(snapshot)
                             val known = if (spec.fields.none { it.key == "use" }) EngineX.context(ctx, spec.id, ask) else ""
-                            Ai.generate(container.settingsRepository, if (known.isBlank()) ask else "$known\n\n$ask", system = spec.system, maxOutputTokens = spec.tokens, useWeb = spec.web)
+                            Ai.generate(container.settingsRepository, if (known.isBlank()) ask else "$known\n\n$ask", system = spec.system + "\n\nHow to lay out your answer: " + Kinds.of(spec).format, maxOutputTokens = maxOf(spec.tokens, 900), useWeb = spec.web)
                         }
                             .onSuccess { r ->
                                 result = r
@@ -247,7 +248,7 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
             }
         }
         result?.let { r ->
-            item("out") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) { Md(r) } }
+            item("out") { KindResult(spec, r, values.toMap(), container) }
             item("act") { ResultActions(spec.title, r) }
             item("actonit") { ActOnIt(container, spec.title, r, Modifier.padding(horizontal = Space.page, vertical = 4.dp)) }
             val prev = history.getOrNull(1)?.optString("out")
@@ -434,6 +435,7 @@ fun ChatToolScreen(spec: ChatSpec, container: AppContainer) {
                     msgs += false to it.trim().removePrefix("You:").trim()
                     // kept in the chat history drawer (stories keep their own shelf)
                     if (!spec.persistent) runCatching { com.nizam.app.feature.chats.ChatHistory.syncTool(ctx, spec.id, spec.title, historySession, msgs.toList()) }
+                    if (!spec.persistent && msgs.count { m -> m.first } == 1) com.nizam.app.ui.design.AtlasMemory.note(ctx, spec.title, "talked about: " + text.take(140), "nx/${spec.id}")
                     if (spec.persistent && persistStory()) {
                         while (msgs.size > MAX_STORY_MESSAGES) msgs.removeAt(0)
                     }
@@ -598,6 +600,7 @@ fun LogToolScreen(spec: LogSpec, container: AppContainer? = null) {
             }
         }
         if (list.size >= 2) item("stats") { LogStatsCard(spec, list, Modifier.padding(horizontal = Space.page, vertical = Space.s)) }
+        if (list.isNotEmpty() && !spec.sealed) item("kindcards") { LogKindCards(spec, list, Modifier.padding(horizontal = Space.page, vertical = Space.s)) }
         item("logtools") {
             LogTools(spec, list, container, { m -> spec.fields.forEach { f -> m[f.key]?.let { values[f.key] = it } }; editing = null; adding = true },
                 Modifier.padding(horizontal = Space.page, vertical = 4.dp))
@@ -672,6 +675,7 @@ fun CalcToolScreen(spec: CalcSpec, container: AppContainer? = null) {
                 }
             }
         }
+        item("calcbars") { CalcBars(spec, results, Modifier.padding(horizontal = Space.page, vertical = Space.s)) }
         item("calcx") { CalcPowers(spec, values, results, Modifier.padding(horizontal = Space.page, vertical = Space.s)) }
         item("share") { Row(Modifier.padding(horizontal = Space.page)) { Capsule("Share result", false) {
             Share.text(ctx, spec.title + "\n" + spec.inputs.joinToString("\n") { "${it.label}: ${values[it.key]}" } + "\n\n" + results.joinToString("\n") { "${it.first}: ${it.second}" })

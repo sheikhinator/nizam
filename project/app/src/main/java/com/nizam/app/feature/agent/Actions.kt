@@ -114,6 +114,8 @@ object Actions {
                                               status: ON_TIME|LATE|JAMAAH|QADA|NOT_PRAYED
         log_study          {trackId, minutes}
         add_note           {title, body}
+        find_tool          {query}                      search Atlas's ~900 tools; returns ids, names and kinds
+        use_tool           {id, request}                run one tool: an AI tool answers the request; a log tool saves it as an entry
         add_quote          {text, source}
         add_diary          {body, mood}
         add_identity       {text}
@@ -379,6 +381,42 @@ object Actions {
                     ?: return Result(false, "No learning track to log against")
                 container.learningRepository.logSession(trackId, args.optInt("minutes", 30))
                 Result(true, "${args.optInt("minutes", 30)} minutes logged")
+            }
+
+            "find_tool" -> {
+                val q = args.optString("query").lowercase().split(Regex("\\s+")).filter { it.length > 2 }
+                val hits = com.nizam.app.feature.nx.Nx.all.map { sp -> sp to q.count { w -> (sp.id + " " + sp.title + " " + sp.blurb + " " + sp.words).lowercase().contains(w) } }
+                    .filter { it.second > 0 }.sortedByDescending { it.second }.take(8).map { it.first }
+                if (hits.isEmpty()) Result(false, "No tool matches") else Result(true, hits.joinToString("; ") { sp ->
+                    "${sp.id}: ${sp.title} (" + when (sp) { is com.nizam.app.feature.nx.AiSpec -> com.nizam.app.feature.nx.Kinds.of(sp).label; is com.nizam.app.feature.nx.LogSpec -> "log"; is com.nizam.app.feature.nx.CalcSpec -> "calculator"; is com.nizam.app.feature.nx.ChatSpec -> "chat"; else -> "screen" } + ") — ${sp.blurb}" })
+            }
+
+            "use_tool" -> {
+                val sp = com.nizam.app.feature.nx.Nx.find(args.optString("id"))
+                val req = args.optString("request")
+                when (sp) {
+                    is com.nizam.app.feature.nx.AiSpec -> {
+                        val kind = com.nizam.app.feature.nx.Kinds.of(sp)
+                        val out = com.nizam.app.net.Ai.generate(container.settingsRepository, "The user wants help from the tool '${sp.title}' (${sp.blurb}).\n\nTheir request: $req",
+                            system = sp.system + "\n\nHow to lay out your answer: " + kind.format, maxOutputTokens = maxOf(sp.tokens, 900), useWeb = sp.web)
+                        runCatching { com.nizam.app.feature.next.JsonStore(container.appContext, "nx_${sp.id}").add(JSONObject().put("in", req.take(120)).put("out", out).put("t", System.currentTimeMillis())) }
+                        com.nizam.app.ui.design.AtlasMemory.note(container.appContext, sp.title, "asked via Atlas: ${req.take(80)}. Answer: ${out.take(160)}", "nx/${sp.id}")
+                        Result(true, "${sp.title}:\n" + out.take(1800))
+                    }
+                    is com.nizam.app.feature.nx.LogSpec -> {
+                        if (sp.sealed) Result(false, "That log is private; open it yourself") else {
+                            val vals = com.nizam.app.feature.nx.LogX.fill(container, sp, req)
+                            if (vals.isEmpty()) Result(false, "Couldn't fill ${sp.title} from that") else {
+                                val o = JSONObject(); vals.forEach { (k, v) -> o.put(k, v) }
+                                com.nizam.app.feature.next.JsonStore(container.appContext, "nxlog_${sp.id}").add(o.put("t", System.currentTimeMillis()))
+                                com.nizam.app.ui.design.AtlasMemory.note(container.appContext, sp.title, "logged via Atlas: " + vals.values.joinToString(" · ").take(120), "nx/${sp.id}")
+                                Result(true, "Saved in ${sp.title}: " + vals.entries.joinToString(", ") { "${it.key}=${it.value}" })
+                            }
+                        }
+                    }
+                    null -> Result(false, "No tool with id ${args.optString("id")}")
+                    else -> Result(true, "Open it here: nx/${sp.id} (${sp.title})")
+                }
             }
 
             "add_note" -> {
