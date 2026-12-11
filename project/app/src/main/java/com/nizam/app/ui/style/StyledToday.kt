@@ -99,7 +99,8 @@ fun countdown(min: Int): String = if (min >= 60) "${min / 60}h ${min % 60}m" els
 /** The Today page in the chosen style (Classic is drawn by TodayScreen itself). */
 @Composable
 fun StyledToday(style: UiStyle, d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
-    if (style != UiStyle.CLASSIC) SciToday(style, d, container, onOpen)
+    if (style == UiStyle.ATLAS) AtlasHome(d, container, onOpen)
+    else if (style != UiStyle.CLASSIC) SciToday(style, d, container, onOpen)
 }
 
 /** Numbers that roll up when they change, like an odometer. */

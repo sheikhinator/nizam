@@ -136,7 +136,8 @@ private fun SpacesHomeBody(container: AppContainer, open: (String) -> Unit) {
     val spaceTint by animateColorAsState(accent, label = "spaceTint")
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(wash(spaceTint, 0.07f), MaterialTheme.colorScheme.background.copy(alpha = 0f))))) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-            if (uiStyle.sci) com.nizam.app.ui.style.SciTopBar(spaces.map { it.name }, pager.currentPage, searching, { i -> scope.launch { pager.animateScrollToPage(i) } }, { searching = !searching; if (!searching) q = "" }) else {
+            val atlasHome = uiStyle == com.nizam.app.ui.style.UiStyle.ATLAS && pager.currentPage == 0
+            if (atlasHome) Unit else if (uiStyle.sci) com.nizam.app.ui.style.SciTopBar(spaces.map { it.name }, pager.currentPage, searching, { i -> scope.launch { pager.animateScrollToPage(i) } }, { searching = !searching; if (!searching) q = "" }) else {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 // Today is home: everywhere else gets a real back arrow, not just a chip you have to notice.
                 if (pager.currentPage != 0) {
@@ -181,18 +182,20 @@ private fun SpacesHomeBody(container: AppContainer, open: (String) -> Unit) {
             } else {
                 HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = 0) { page ->
                     when (val s = spaces[page]) {
-                        Space.Today -> Box(Modifier.fillMaxSize().padding(bottom = 88.dp)) { TodayScreen(container) { openOrPeek(it) } }
+                        Space.Today -> Box(Modifier.fillMaxSize().padding(bottom = if (uiStyle == com.nizam.app.ui.style.UiStyle.ATLAS) 0.dp else 88.dp)) { TodayScreen(container) { openOrPeek(it) } }
                         Space.You -> Box(Modifier.fillMaxSize().padding(bottom = 88.dp)) { MeScreen(container) { openOrPeek(it) } }
                         is Space.Life -> if (uiStyle.sci) com.nizam.app.ui.style.LabHub(s.hub, container, ::openOrPeek) else SpacePage(s.hub, ::openOrPeek)
                     }
                 }
             }
         }
+        if (!(uiStyle == com.nizam.app.ui.style.UiStyle.ATLAS && pager.currentPage == 0)) {
         Dock(Modifier.align(Alignment.BottomCenter).parallax(0.3f), accent,
             onAsk = { openOrPeek(com.nizam.app.feature.nx.Nx.route("atlastalk")) }, onTalk = { open(Routes.VOICE) }, onAll = { open(Routes.MODULES) },
             onSearch = { openOrPeek(com.nizam.app.feature.nx.Nx.route("find")) },
             onLycho = { open(com.nizam.app.feature.nx.Nx.route("command")) }, onLychoHold = { open(com.nizam.app.feature.nx.Nx.route("pulse")) }, container = container)
         QuickCaptureFab(container, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 92.dp))
+        }
         com.nizam.app.feature.next.ShakeToUndo()
         val peek = sheetRoute
         if (peek != null) {

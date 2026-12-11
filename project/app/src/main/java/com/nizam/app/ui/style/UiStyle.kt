@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
  * Classic is the look you already have and is never changed by the others.
  */
 enum class UiStyle(val title: String, val blurb: String, val emoji: String, val sci: Boolean = false) {
+    ATLAS("Atlas", "The new Atlas: one place to ask, do and find anything, in your theme", "✦"),
     CLASSIC("Classic", "The Atlas you know, exactly as it is", "◐"),
     LAB("Atlas Lab", "A scientific dashboard on every screen: KPIs, live charts, flat panels", "⌬", true)
 }
@@ -37,7 +38,10 @@ object UiStyles {
         loaded = true
         val raw = c.getSharedPreferences("ui_style", 0).getString("style", "CLASSIC") ?: "CLASSIC"
         // the nine earlier scientific views became one: anyone on one of them lands on Atlas Lab; retired looks fall back to Classic
-        current = when (raw) { "LAB", "NOTEBOOK", "INSTRUMENT", "PAPER", "HEATGRID", "TERMINAL", "GITLOG", "CELLS", "PROCESS", "GRAPH" -> UiStyle.LAB; else -> UiStyle.CLASSIC }
+        current = when (raw) { "ATLAS" -> UiStyle.ATLAS; "LAB", "NOTEBOOK", "INSTRUMENT", "PAPER", "HEATGRID", "TERMINAL", "GITLOG", "CELLS", "PROCESS", "GRAPH" -> UiStyle.LAB; else -> UiStyle.CLASSIC }
+        // the new Atlas became the home of the app: switch to it once; Classic and Atlas Lab stay one tap away in Atlas styles
+        val p = c.getSharedPreferences("ui_style", 0)
+        if (!p.getBoolean("atlas_new_v1", false)) { p.edit().putBoolean("atlas_new_v1", true).putString("style", "ATLAS").apply(); current = UiStyle.ATLAS }
     }
 
     fun set(c: Context, s: UiStyle) {
