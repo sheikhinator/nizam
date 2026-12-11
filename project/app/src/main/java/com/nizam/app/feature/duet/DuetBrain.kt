@@ -111,15 +111,19 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             val outcome = if (chat != null) AgentLoop.Outcome(chat, emptyList()) else
                 runCatching { c.agentLoop.run(if (channelNote.isBlank()) text else "$text\n\n($channelNote)", false, false) }
                     .getOrElse { e -> AgentLoop.Outcome("I couldn't do that just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList()) }
-            val replyText = outcome.reply.trim().ifBlank { "Done." }
+            val replyText = AtlasMind.clean(outcome.reply).ifBlank { "Done." }
             val parts = if (DuetPrefs.splitBubbles(c.appContext)) bubbles(replyText) else listOf(replyText)
             parts.forEachIndexed { i, p ->
                 if (i > 0) delay(520L + minOf(900L, p.length * 6L))
                 val last = i == parts.lastIndex
                 DuetStore.post(channel, p, chips = if (last && outcome.pendingApproval.isEmpty()) chipsFor(replyText) else emptyList())
             }
-            if (outcome.steps.isNotEmpty()) DuetStore.post(channel, "", kind = "card", card = DCard(
-                "What I did", sections = outcome.steps.take(8).map { (if (it.ok) "✓ " else "✕ ") + it.summary.take(160) }))
+            if (outcome.steps.isNotEmpty()) {
+                val routes = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.distinct().take(3)
+                DuetStore.post(channel, "", kind = "card", card = DCard(
+                    "What I did", sections = outcome.steps.take(8).map { (if (it.ok) "✓ " else "✕ ") + AtlasMind.clean(it.summary).take(160) },
+                    buttons = routes.map { r -> DButton("open:$r", "Open " + AtlasMind.titleFor(r)) }))
+            }
             if (outcome.pendingApproval.isNotEmpty()) postApproval(channel, outcome.pendingApproval, null)
             if (!ChatModes.private) runCatching { c.agentMemory.addTurn(false, replyText) }
             if (!ChatModes.private) runCatching { Learner.learn(c, text, replyText) }
@@ -324,7 +328,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 notify(c.appContext, t.title, "Needs your yes before I go on.", id)
                 return
             }
-            DuetStore.editTask(id) { it.copy(steps = it.steps.mapIndexed { i, s -> if (i == idx) s.copy(status = "done", finding = out.reply.trim().take(500)) else s }) }
+            DuetStore.editTask(id) { it.copy(steps = it.steps.mapIndexed { i, s -> if (i == idx) s.copy(status = "done", finding = AtlasMind.clean(out.reply).take(500)) else s }) }
             DuetStore.note(id, "Finished: ${step.text}")
         }
         // the report: what the task was, what came of it, and what's theirs to do

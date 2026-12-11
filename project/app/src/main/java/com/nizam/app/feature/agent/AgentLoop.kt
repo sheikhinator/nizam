@@ -99,7 +99,8 @@ class AgentLoop(private val container: () -> AppContainer) {
         // so the model picks one itself instead of the user learning each server's API.
         val selectedToolBlock = selectedParts.orEmpty().firstOrNull { it.id == "connected_tools" }?.content.orEmpty()
         val extraBlock = if (contextParts == null) runCatching {
-            SkillsPro.promptBlock(c.appContext) + com.nizam.app.feature.connect.Connectors.promptBlock(c.appContext)
+            SkillsPro.promptBlock(c.appContext) + com.nizam.app.feature.connect.Connectors.promptBlock(c.appContext) +
+                runCatching { com.nizam.app.feature.duet.AtlasMind.promptBlock(runMessage) }.getOrDefault("")
         }.getOrDefault("") else selectedToolBlock
         val mcpBlock = if (contextParts == null) runCatching {
             com.nizam.app.feature.mcp.Mcp.promptBlock(c.appContext, runMessage)
@@ -268,7 +269,7 @@ class AgentLoop(private val container: () -> AppContainer) {
             if (steps.none { !it.ok }) {
                 // Discovery steps are never the answer: finding a tool or reading its schema only
                 // matters if the loop runs again to use it. Those always continue.
-                val discovery = steps.any { it.action in setOf("mcp_tools", "mcp_schema", "search_web", "read_link") ||
+                val discovery = steps.any { it.action in setOf("mcp_tools", "mcp_schema", "search_web", "read_link", "find_tool") ||
                     it.summary.contains("tool slug", true) || it.summary.contains("input schema", true) }
                 if (!discovery && !parsed.optBoolean("continue", false)) return Outcome(honest(reply, steps), steps, pending)
             }

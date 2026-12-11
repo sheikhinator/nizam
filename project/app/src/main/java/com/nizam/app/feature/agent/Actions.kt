@@ -115,7 +115,8 @@ object Actions {
         log_study          {trackId, minutes}
         add_note           {title, body}
         find_tool          {query}                      search Atlas's ~900 tools; returns ids, names and kinds
-        use_tool           {id, request}                run one tool: an AI tool answers the request; a log tool saves it as an entry
+        use_tool           {id, request, args?}         run one tool: an AI tool answers the request; a log tool saves it as an entry;
+                           a character answers as itself; a calculator works it out (args = its inputs); a screen gets an open button
         add_quote          {text, source}
         add_diary          {body, mood}
         add_identity       {text}
@@ -384,16 +385,13 @@ object Actions {
             }
 
             "find_tool" -> {
-                val q = args.optString("query").lowercase().split(Regex("\\s+")).filter { it.length > 2 }
-                val hits = com.nizam.app.feature.nx.Nx.all.map { sp -> sp to q.count { w -> (sp.id + " " + sp.title + " " + sp.blurb + " " + sp.words).lowercase().contains(w) } }
-                    .filter { it.second > 0 }.sortedByDescending { it.second }.take(8).map { it.first }
-                if (hits.isEmpty()) Result(false, "No tool matches") else Result(true, hits.joinToString("; ") { sp ->
-                    "${sp.id}: ${sp.title} (" + when (sp) { is com.nizam.app.feature.nx.AiSpec -> com.nizam.app.feature.nx.Kinds.of(sp).label; is com.nizam.app.feature.nx.LogSpec -> "log"; is com.nizam.app.feature.nx.CalcSpec -> "calculator"; is com.nizam.app.feature.nx.ChatSpec -> "chat"; else -> "screen" } + ") — ${sp.blurb}" })
+                val found = com.nizam.app.feature.duet.AtlasMind.find(args.optString("query").ifBlank { args.optString("q") })
+                Result(!found.startsWith("No tool"), found)
             }
 
             "use_tool" -> {
-                val sp = com.nizam.app.feature.nx.Nx.find(args.optString("id"))
-                val req = args.optString("request")
+                val sp = com.nizam.app.feature.nx.Nx.find(args.optString("id").ifBlank { args.optString("name") }.removePrefix("nx/"))
+                val req = args.optString("request").ifBlank { args.optString("message") }
                 when (sp) {
                     is com.nizam.app.feature.nx.AiSpec -> {
                         val kind = com.nizam.app.feature.nx.Kinds.of(sp)
@@ -410,12 +408,14 @@ object Actions {
                                 val o = JSONObject(); vals.forEach { (k, v) -> o.put(k, v) }
                                 com.nizam.app.feature.next.JsonStore(container.appContext, "nxlog_${sp.id}").add(o.put("t", System.currentTimeMillis()))
                                 com.nizam.app.ui.design.AtlasMemory.note(container.appContext, sp.title, "logged via Atlas: " + vals.values.joinToString(" · ").take(120), "nx/${sp.id}")
-                                Result(true, "Saved in ${sp.title}: " + vals.entries.joinToString(", ") { "${it.key}=${it.value}" })
+                                Result(true, "Saved in ${sp.title}: " + vals.entries.joinToString(", ") { "${it.key}=${it.value}" } + " [open:nx/${sp.id}]")
                             }
                         }
                     }
-                    null -> Result(false, "No tool with id ${args.optString("id")}")
-                    else -> Result(true, "Open it here: nx/${sp.id} (${sp.title})")
+                    is com.nizam.app.feature.nx.ChatSpec -> com.nizam.app.feature.duet.AtlasMind.talk(container, sp, req, args)
+                    is com.nizam.app.feature.nx.CalcSpec -> com.nizam.app.feature.duet.AtlasMind.calc(container, sp, req, args)
+                    null -> Result(false, "No tool with id ${args.optString("id")}. Use find_tool to look it up.")
+                    else -> Result(true, "${sp.title} is ready to open [open:nx/${sp.id}]")
                 }
             }
 

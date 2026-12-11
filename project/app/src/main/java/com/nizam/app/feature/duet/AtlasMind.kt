@@ -1,0 +1,147 @@
+package com.nizam.app.feature.duet
+
+import com.nizam.app.AppContainer
+import com.nizam.app.feature.agent.Actions
+import com.nizam.app.feature.nx.AiSpec
+import com.nizam.app.feature.nx.CalcSpec
+import com.nizam.app.feature.nx.ChatSpec
+import com.nizam.app.feature.nx.K
+import com.nizam.app.feature.nx.LogSpec
+import com.nizam.app.feature.nx.Nx
+import org.json.JSONObject
+
+/**
+ * One mind, every tool. Atlas's tools are spread over its spaces: the agent's own actions, the AI
+ * writers, the characters, the logs, the calculators and the hand-built screens. The agent loop already
+ * had find_tool and use_tool, but the model only reached for them when it guessed a tool existed. This
+ * puts the tools that fit each message straight into the prompt, searches all of them (actions included),
+ * and lets the characters and calculators run from the chat too.
+ */
+object AtlasMind {
+
+    data class Tool(val id: String, val kind: String, val title: String, val desc: String, val hay: String)
+
+    val tools: List<Tool> by lazy { build() }
+
+    val count: Int get() = tools.size
+
+    private fun build(): List<Tool> {
+        val out = LinkedHashMap<String, Tool>()
+        runCatching {
+            com.nizam.app.feature.omni.Kernel.functions.filter { it.kind == "action" }.forEach { f ->
+                if (f.name !in out) out[f.name] = Tool(f.name, "action", f.name.replace('_', ' '), f.desc,
+                    (f.name.replace('_', ' ') + " " + f.desc).lowercase())
+            }
+        }
+        runCatching {
+            Nx.all.forEach { s ->
+                if (s is LogSpec && s.sealed) return@forEach
+                val kind = when (s) {
+                    is AiSpec -> "writer"
+                    is ChatSpec -> "character"
+                    is LogSpec -> "log"
+                    is CalcSpec -> "calculator"
+                    else -> "screen"
+                }
+                if (s.id !in out) out[s.id] = Tool(s.id, kind, s.title, s.blurb,
+                    (s.id.replace('_', ' ') + " " + s.title + " " + s.blurb + " " + s.words).lowercase())
+            }
+        }
+        return out.values.toList()
+    }
+
+    private val STOP = setOf("the", "and", "for", "with", "that", "this", "you", "your", "can", "please", "what", "how",
+        "want", "need", "make", "give", "tell", "about", "from", "into", "have", "are", "was", "will", "just", "like", "some",
+        "atlas", "mujhe", "kya", "hai", "aur", "kar", "karo", "mera", "meri")
+
+    private fun words(q: String) = q.lowercase().split(Regex("[^a-z0-9]+")).filter { it.length >= 3 && it !in STOP }.distinct()
+
+    /** Best matches for what the user said, across every tool and action. */
+    fun search(query: String, limit: Int = 12, actions: Boolean = true): List<Tool> {
+        val ws = words(query)
+        if (ws.isEmpty()) return emptyList()
+        return tools.asSequence()
+            .filter { actions || it.kind != "action" }
+            .map { t ->
+                val title = t.title.lowercase()
+                var score = 0
+                ws.forEach { w ->
+                    if (title.contains(w)) score += 3
+                    if (t.hay.contains(w)) score += 1
+                    if (w.length >= 5 && t.hay.contains(w.dropLast(1))) score += 1
+                }
+                t to score
+            }
+            .filter { it.second > 1 }
+            .sortedByDescending { it.second }
+            .take(limit).map { it.first }.toList()
+    }
+
+    private fun line(t: Tool) =
+        (if (t.kind == "action") "action ${t.id}: ${t.desc}" else "${t.id} (${t.kind}) ${t.title}: ${t.desc}").take(170)
+
+    /** Goes into the agent's prompt: the tools that fit this message, and how to reach the rest. */
+    fun promptBlock(message: String): String {
+        val picked = search(message, 12, actions = false)
+        return buildString {
+            appendLine()
+            appendLine("ALL OF ATLAS: you have $count tools and actions, not just the list above. Use any tool with")
+            appendLine("use_tool {id, request} (a calculator also takes args with its inputs). Search the rest with find_tool {query}.")
+            appendLine("Prefer a matching tool over answering from scratch when it fits.")
+            if (picked.isNotEmpty()) {
+                appendLine("Tools that fit this message:")
+                picked.forEach { appendLine(line(it)) }
+            }
+        }
+    }
+
+    fun find(query: String): String {
+        val hits = search(query, 15)
+        return if (hits.isEmpty()) "No tool matched \"$query\". Try other words."
+        else "Tools for \"$query\" (use_tool {id, request}; actions are called directly):\n" + hits.joinToString("\n") { line(it) }
+    }
+
+    /** A character answers as itself. */
+    suspend fun talk(c: AppContainer, s: ChatSpec, request: String, args: JSONObject): Actions.Result {
+        val given = args.optJSONObject("args") ?: JSONObject()
+        val setup = s.setup.associate { f -> f.key to given.optString(f.key).ifBlank { f.default } }
+        if (request.isBlank()) return Actions.Result(false, "Tell ${s.title} what to say to it.")
+        val out = com.nizam.app.feature.omni.O.ai(c.appContext, request, s.persona(setup), 900, s.web)
+        return Actions.Result(out.isNotBlank(), "${s.title} says: ${out.take(1800)}")
+    }
+
+    /** A calculator works it out on the phone. Inputs come from args, or are read out of the request. */
+    suspend fun calc(c: AppContainer, s: CalcSpec, request: String, args: JSONObject): Actions.Result {
+        var given = args.optJSONObject("args") ?: JSONObject()
+        if (s.inputs.none { given.has(it.key) } && request.isNotBlank()) {
+            val ask = "Fill these calculator inputs from the user's words. Reply with JSON only, keys exactly as given, " +
+                "plain numbers (no units).\nInputs: " + s.inputs.joinToString("; ") { f ->
+                    "${f.key} = ${f.label}" + if (f.kind == K.CHOICE) " (one of ${f.options.joinToString("/")})" else ""
+                } + "\nUser: $request"
+            given = runCatching {
+                JSONObject(com.nizam.app.net.Ai.cleanJson(
+                    com.nizam.app.net.Ai.generate(c.settingsRepository, ask, maxOutputTokens = 300)))
+            }.getOrDefault(JSONObject())
+        }
+        val vars = s.inputs.associate { f ->
+            val raw = given.optString(f.key).ifBlank { f.default }
+            f.key.lowercase() to (if (f.kind == K.CHOICE) f.options.indexOfFirst { it.equals(raw, true) }.coerceAtLeast(0).toDouble()
+            else runCatching { com.nizam.app.feature.brain2.Calc.eval(raw) }.getOrDefault(0.0))
+        }
+        val used = s.inputs.joinToString(", ") { f -> "${f.label} ${given.optString(f.key).ifBlank { f.default }}" }
+        val res = s.outputs.joinToString("; ") { (label, expr) ->
+            label + " = " + runCatching { com.nizam.app.feature.brain2.Calc.fmt(com.nizam.app.feature.brain2.Calc.eval(expr, vars)) }.getOrElse { "?" }
+        }
+        return Actions.Result(true, "${s.title} with $used: $res [open:nx/${s.id}]")
+    }
+
+    private val OPEN = Regex("\\[open:([^\\]]+)]")
+
+    /** Screens a step offered to open, so the chat can show buttons for them. */
+    fun opens(text: String): List<String> = OPEN.findAll(text).map { it.groupValues[1] }.distinct().toList()
+
+    fun clean(text: String): String = text.replace(OPEN, "").trim()
+
+    fun titleFor(route: String): String =
+        tools.firstOrNull { it.id == route.removePrefix("nx/") && it.kind != "action" }?.title ?: "Open"
+}
