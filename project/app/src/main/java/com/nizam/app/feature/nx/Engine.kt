@@ -215,8 +215,10 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
     val store = remember { JsonStore(ctx, "nx_${spec.id}") }
     var history by remember { mutableStateOf(store.all().reversed()) }
     val ready = spec.fields.all { it.optional || values[it.key].orEmpty().isNotBlank() }
+    val bp = rememberBlueprint(spec, container)
     AtlasScreen(title = spec.title, subtitle = spec.blurb, hub = spec.hub) {
         item("kind") { KindBadge(spec) }
+        item("bp") { BlueprintHeader(spec, bp) { pre -> pre.forEach { (k, v) -> if (spec.fields.any { it.key == k }) values[k] = v } } }
         item("form") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 spec.fields.forEach { f -> FieldInput(f, values[f.key].orEmpty(), { values[f.key] = it }, Modifier.padding(bottom = Space.s)) }
@@ -231,7 +233,7 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
                             if (snapshot["use"] == LifeContext.YES) Roads.warm(container)
                             val ask = spec.prompt(snapshot)
                             val known = if (spec.fields.none { it.key == "use" }) EngineX.context(ctx, spec.id, ask) else ""
-                            Ai.generate(container.settingsRepository, if (known.isBlank()) ask else "$known\n\n$ask", system = spec.system + "\n\nHow to lay out your answer: " + Kinds.of(spec).format, maxOutputTokens = maxOf(spec.tokens, 900), useWeb = spec.web)
+                            Ai.generate(container.settingsRepository, if (known.isBlank()) ask else "$known\n\n$ask", system = spec.system + "\n\nHow to lay out your answer: " + (bp?.takeIf { it.has("sections") }?.let { Blueprints.format(it) } ?: Kinds.of(spec).format), maxOutputTokens = maxOf(spec.tokens, 900), useWeb = spec.web)
                         }
                             .onSuccess { r ->
                                 result = r
@@ -248,7 +250,7 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
             }
         }
         result?.let { r ->
-            item("out") { KindResult(spec, r, values.toMap(), container) }
+            item("out") { if (bp?.has("sections") == true) BlueprintResult(spec, bp, r, container) else KindResult(spec, r, values.toMap(), container) }
             item("act") { ResultActions(spec.title, r) }
             item("actonit") { ActOnIt(container, spec.title, r, Modifier.padding(horizontal = Space.page, vertical = 4.dp)) }
             val prev = history.getOrNull(1)?.optString("out")
@@ -300,6 +302,7 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
                 }
             }
             item("followup") { FollowUp(container, spec.system, r, Modifier.padding(horizontal = Space.page, vertical = Space.s)) }
+            item("bptips") { BlueprintTips(bp) }
         }
         if (history.isNotEmpty()) item("hh") { SectionHeader("Earlier") }
         history.forEach { h ->
@@ -332,6 +335,7 @@ fun ChatToolScreen(spec: ChatSpec, container: AppContainer) {
         }
     }
     var input by remember(spec.id) { mutableStateOf("") }
+    val chatBp = rememberBlueprint(spec, container)
     var busy by remember(spec.id) { mutableStateOf(false) }
     var activeStoryId by remember(spec.id) { mutableStateOf<String?>(null) }
     var deleteStoryId by remember(spec.id) { mutableStateOf<String?>(null) }
@@ -483,6 +487,7 @@ fun ChatToolScreen(spec: ChatSpec, container: AppContainer) {
                 Share.text(ctx, msgs.joinToString("\n\n") { (me, t) -> (if (me) "Me: " else "${spec.title}: ") + t }, spec.title)
             }, style = MaterialTheme.typography.labelLarge)
         }) {
+        item("bp") { BlueprintHeader(spec, chatBp) { pre -> pre.forEach { (k, v) -> if (spec.setup.any { it.key == k }) setup[k] = v }; pre["say"]?.let { input = it } } }
         if (!started) {
             item("setup") {
                 Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
@@ -588,11 +593,14 @@ fun LogToolScreen(spec: LogSpec, container: AppContainer? = null) {
     var editing by remember { mutableStateOf<String?>(null) }
     fun reset() { spec.fields.forEach { values[it.key] = it.default.ifBlank { if (it.kind == K.DATE) java.time.LocalDate.now().toString() else "" } }; editing = null }
     val summary = remember(list) { runCatching { spec.summary(list) }.getOrDefault(emptyList()) }
+    val logBp = rememberBlueprint(spec, container)
     var query by remember { mutableStateOf("") }
     val shown = remember(list, query) { if (query.isBlank()) list else list.filter { o -> spec.fields.any { f -> o.optString(f.key).contains(query.trim(), ignoreCase = true) } } }
     AtlasScreen(title = spec.title, subtitle = spec.blurb, hub = spec.hub, actions = {
         Text(if (adding) "Close" else "Add", Modifier.padding(Space.s).pressable { adding = !adding; if (!adding) reset() }, style = MaterialTheme.typography.labelLarge, color = spec.hub.tint())
     }) {
+        item("bp") { BlueprintHeader(spec, logBp) { pre -> pre.forEach { (k, v) -> if (spec.fields.any { it.key == k }) values[k] = v }; editing = null; adding = true } }
+        item("bpact") { BlueprintActions(spec, logBp, "", container) }
         if (summary.isNotEmpty()) item("sum") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 summary.forEachIndexed { i, s -> Text(s, style = if (i == 0) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
@@ -658,7 +666,9 @@ fun CalcToolScreen(spec: CalcSpec, container: AppContainer? = null) {
     val results = spec.outputs.map { (label, expr) ->
         label to runCatching { Calc.fmt(Calc.eval(expr, vars)) }.getOrElse { "—" }
     }
+    val calcBp = rememberBlueprint(spec, container)
     AtlasScreen(title = spec.title, subtitle = spec.blurb, hub = spec.hub) {
+        item("bp") { BlueprintHeader(spec, calcBp) { pre -> pre.forEach { (k, v) -> if (spec.inputs.any { it.key == k }) { values[k] = v; prefs.edit().putString(k, v).apply() } } } }
         item("in") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 spec.inputs.forEach { f -> FieldInput(f, values[f.key].orEmpty(), { values[f.key] = it; prefs.edit().putString(f.key, it).apply(); Mind.remember(ctx, f, it) }, Modifier.padding(bottom = Space.s)) }
@@ -694,6 +704,8 @@ fun CalcToolScreen(spec: CalcSpec, container: AppContainer? = null) {
                 why?.let { Group(Modifier.padding(top = Space.s)) { Md(it) } }
             }
         }
+        item("bpact") { BlueprintActions(spec, calcBp, spec.title + "\n" + results.joinToString("\n") { "${it.first}: ${it.second}" }, container) }
+        item("bptips") { BlueprintTips(calcBp) }
         if (spec.note.isNotBlank()) item("note") {
             Text(spec.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(Space.page))
         }

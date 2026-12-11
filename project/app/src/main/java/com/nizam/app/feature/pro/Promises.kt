@@ -3,6 +3,7 @@ package com.nizam.app.feature.pro
 import androidx.compose.material.icons.outlined.Mosque
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.VolunteerActivism
 import android.content.Context
 import androidx.compose.foundation.background
@@ -316,7 +317,7 @@ object Merged {
         // true duplicates: the same tool twice under two names, now one
         "labreport" to "labexplain", "hajjprep" to "hajj", "hardtalkprep2" to "hardtalk", "fastfriendly" to "fasts", "fasting" to "fasts", "fastplan" to "fasts", "hydrationheat" to "fasts", "qazaplan" to "qaza", "speakingpartner" to "englishcoach", "secondopinion" to "second", "hardtalkroleplay" to "hardtalk", "delegationladder" to "delegation", "kidshomework" to "tutor", "meetingcost" to "meetingtax", "studyplan" to "examplan", "eyebreak" to "eyebreaks", "zakatyear" to "zakat", "zakatquick" to "zakat", "meds" to "medicines", "adherence" to "medicines", "medbuddy" to "medicines", "sadaqahgiven" to "giving", "charityjournal" to "giving", "sadaqahrule" to "giving", "zakatfitr" to "giving")
     /** Rebuilt tools draw their own full screen. */
-    val own: Set<String> = setOf("promises", "wants", "debtfree", "sleep", "vitals", "cravings", "zakat", "medicines", "giving", "fasts")
+    val own: Set<String> = setOf("promises", "wants", "debtfree", "sleep", "vitals", "cravings", "zakat", "medicines", "giving", "fasts", "tooldesigner")
 }
 
 val ProSpecs: List<Spec> get() = listOf(
@@ -339,5 +340,7 @@ val ProSpecs: List<Spec> get() = listOf(
     ScreenSpec("giving", "Giving", "Sadaqah, zakat, fidya and gifts in one record, a monthly goal, and fitrana", androidx.compose.material.icons.Icons.Outlined.VolunteerActivism, Hub.Deen,
         "sadaqah charity giving donation fitrana fidya gift khairat record goal") { _, _ -> GivingScreen() },
     ScreenSpec("fasts", "Fasts", "Log fasts in one tap, qaza fasts left, the next sunnah fasts, and a sehri and iftar plan", androidx.compose.material.icons.Icons.Outlined.DarkMode, Hub.Deen,
-        "fast fasting roza ramadan sehri iftar qaza nafl monday thursday white days arafah ashura shawwal hydration") { _, _ -> FastsScreen() }
+        "fast fasting roza ramadan sehri iftar qaza nafl monday thursday white days arafah ashura shawwal hydration") { _, _ -> FastsScreen() },
+    ScreenSpec("tooldesigner", "Tool Designer", "Give every tool in Atlas its own screen: presets, sections, buttons and tips", androidx.compose.material.icons.Icons.Outlined.Build, Hub.Tools,
+        "design tools screens customise layout blueprint every tool designer") { ct, _ -> com.nizam.app.feature.nx.ToolDesignerScreen(ct) }
 )

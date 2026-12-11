@@ -346,7 +346,7 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
                 row.forEach { h -> Text(h.name, Modifier.weight(1f).padding(4.dp).clip(RoundedCornerShape(12.dp)).background(cs.primary.copy(alpha = 0.08f)).clickable { browse = false; onOpen(Routes.hub(h.name)) }.padding(vertical = 12.dp),
                     color = cs.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
-            Row(Modifier.padding(horizontal = 12.dp)) { Pill("All tools") { browse = false; onOpen(Routes.MODULES) }; Pill("Settings") { browse = false; onOpen(Routes.SETTINGS) }; Pill("Look & theme") { browse = false; onOpen("nx/themestudio") } }
+            Row(Modifier.padding(horizontal = 12.dp)) { Pill("All tools") { browse = false; onOpen(Routes.MODULES) }; Pill("Settings") { browse = false; onOpen(Routes.SETTINGS) }; Pill("Tool Designer") { browse = false; onOpen("nx/tooldesigner") }; Pill("Look & theme") { browse = false; onOpen("nx/themestudio") } }
         }
 
         // the message bar

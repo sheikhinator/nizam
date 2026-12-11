@@ -690,3 +690,75 @@ private fun GuideView(r: String): Boolean {
         } }
     return true
 }
+
+// ───────────────────────────── designed tools ─────────────────────────────
+
+/** A designed tool's answer: each section of its blueprint drawn with its own widget, then its own buttons. */
+@Composable
+fun BlueprintResult(spec: AiSpec, bp: JSONObject, r: String, container: AppContainer) {
+    val secs = bp.optJSONArray("sections") ?: return KindResult(spec, r, emptyMap(), container)
+    val parsed = remember(r) { Parse.sections(r) }
+    var matched = 0
+    for (i in 0 until secs.length()) {
+        val s = secs.optJSONObject(i) ?: continue
+        val title = s.optString("title")
+        val body = parsed.firstOrNull { it.title.equals(title, true) } ?: parsed.firstOrNull { it.title.contains(title, true) || (it.title.isNotBlank() && title.contains(it.title, true)) } ?: continue
+        matched++
+        val text = body.lines.joinToString("\n").trim()
+        if (text.isBlank()) continue
+        val drawn: Boolean = when (s.optString("widget")) {
+            "checklist" -> { val items = Parse.checks(body.lines).ifEmpty { Parse.items(body.lines) }; if (items.isEmpty()) false else { KCard(title) { Checks(spec.id + title, items, container) }; true } }
+            "steps" -> { val st = Parse.steps(body.lines).ifEmpty { Parse.items(body.lines) }; if (st.isEmpty()) false else { KCard(title) { Steps(spec, st, container) }; true } }
+            "timeline" -> TimelineView(spec, text, container)
+            "draft" -> DraftView(spec, text, container)
+            "verdict" -> VerdictView(text)
+            "numbers" -> NumbersView(text, title)
+            "money" -> MoneyView(spec, text, container)
+            "flashcards" -> StudyView(spec, text, container)
+            "routine" -> WorkoutView(text)
+            "arabic" -> DeenView(spec, "### $title\n$text", container)
+            "ideas" -> IdeasView(spec, text, container)
+            "versions" -> VersionsView(spec, text, container)
+            "code" -> CodeView(text)
+            "warning" -> { KCard(title, MaterialTheme.colorScheme.error) { Bullets(Parse.items(body.lines).ifEmpty { listOf(Parse.clean(text)) }) }; true }
+            "bullets" -> { val b = Parse.items(body.lines); if (b.isEmpty()) false else { KCard(title) { Bullets(b) }; true } }
+            else -> false
+        }
+        if (!drawn) KCard(title) { Md(text) }
+    }
+    // the answer didn't follow the design: fall back to the kind's own layout so nothing is lost
+    if (matched == 0) KindResult(spec, r, emptyMap(), container)
+    else {
+        var full by remember(r) { mutableStateOf(false) }
+        Row(Modifier.padding(horizontal = Space.page, vertical = 4.dp)) { Capsule(if (full) "Hide full answer" else "Full answer", full) { full = !full } }
+        if (full) Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) { Md(r) }
+    }
+    BlueprintActions(spec, bp, r, container)
+}
+
+/** A tool's own buttons from its blueprint ("Remind me Friday", "Log the deposit", "Send to landlord"…). */
+@Composable
+fun BlueprintActions(spec: Spec, bp: JSONObject?, text: String, container: AppContainer?) {
+    val acts = bp?.optJSONArray("actions") ?: return
+    if (acts.length() == 0 || container == null) return
+    val c = LocalContext.current
+    val scope = rememberWorkScope()
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.page, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (i in 0 until acts.length()) { val a = acts.optJSONObject(i) ?: continue
+            val what = a.optString("what").ifBlank { a.optString("label") }
+            Capsule(a.optString("label"), false) {
+                val plain = Parse.clean(text.ifBlank { what })
+                when (a.optString("do")) {
+                    "task" -> scope.launch { Do.task(container, what); Feedback.show("Added to tasks") }
+                    "reminder" -> scope.launch { Do.task(container, what, Do.millis(LocalDate.now().plusDays(1))); Feedback.show("Reminder set for tomorrow 9am") }
+                    "note" -> scope.launch { Do.note(container, spec.title, if (text.isBlank()) what else "$what\n\n$text"); Feedback.show("Saved to notes") }
+                    "expense" -> { val amt = Parse.amount(what) ?: Regex("\\d[\\d,]*").find(what)?.value?.replace(",", "")?.toDoubleOrNull()
+                        if (amt == null || amt <= 0) Feedback.show("No amount to log") else scope.launch { runCatching { container.financeRepository.add(amt, "EXPENSE", spec.title.take(30), what) }; Feedback.show("Logged ${rs(amt)}") } }
+                    "whatsapp" -> Do.whatsapp(c, plain)
+                    "copy" -> Do.copy(c, plain)
+                    else -> Share.text(c, plain, spec.title)
+                }
+            }
+        }
+    }
+}
