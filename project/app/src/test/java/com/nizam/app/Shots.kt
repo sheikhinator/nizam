@@ -39,7 +39,7 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "robots,nx/being,today")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "duet,duet/tasks,duet/memory,duet/settings,today,modules,modules-classic,atlashub,apps,toolkit,tools,powers,hq,you,me,self,profile,assistant,ask,jarvis,council,companion,bots,agent,presence,voice,search,tasks,plan,day,daily,dailypath,missions,habits2,memory,mind,brain,knowsme,insights,understand,reflect,finance,automoney,diet,gym,notes,library,diary,deen,settings,nx/reach,nx/chief")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             return routes.map { arrayOf<Any>(it, true) } + listOf("today", "modules", "rich").filter { it in routes }.map { arrayOf<Any>(it, false) }
         }
