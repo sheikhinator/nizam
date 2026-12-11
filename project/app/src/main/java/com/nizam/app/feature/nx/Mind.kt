@@ -162,7 +162,7 @@ object Mind {
 @Composable
 internal fun MindDock(spec: Spec, open: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = LocalContext.current
-    var shown by remember { mutableStateOf(false) }
+    val shown = RouteDockState.open
     val learned = remember(spec.id, shown) { if (shown) Mind.learned(c, spec) else emptyList() }
     val next = remember(spec.id, shown) { if (shown) Mind.after(c, spec.id) else emptyList() }
     val related = remember(spec.id, shown) { if (shown) Mind.related(spec) else emptyList() }
@@ -172,29 +172,25 @@ internal fun MindDock(spec: Spec, open: (String) -> Unit, modifier: Modifier = M
     if (lensOpen && power != null) com.nizam.app.feature.expertise.LensSheet(power, open) { lensOpen = false }
     Box(modifier) {
         if (!shown) {
-            Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.88f), CircleShape)
-                .clickable { shown = true }, contentAlignment = Alignment.Center) {
-                Text("✦", color = MaterialTheme.colorScheme.onPrimary)
-            }
-            if (power != null) Box(Modifier.align(Alignment.TopEnd).size(10.dp).background(MaterialTheme.colorScheme.tertiary, CircleShape))
+            // the ✦ that opens this lives in the top bar now, so nothing floats over the tool
         } else {
             Column(Modifier.fillMaxWidth(0.86f).background(MaterialTheme.colorScheme.surface, com.nizam.app.ui.design.labShape(18.dp)).padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (power != null) {
                     Text("Across your life", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                     Text(power.what, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = { shown = false; lensOpen = true }) { Text("✦ ${power.title}") }
+                    TextButton(onClick = { RouteDockState.open = false; lensOpen = true }) { Text("✦ ${power.title}") }
                 }
                 Text("What Atlas knows here", fontWeight = FontWeight.SemiBold)
                 if (learned.isEmpty() && next.isEmpty() && related.isEmpty()) Text("Still learning how you use this. Use it a few times and I will have more to say.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 learned.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 if (next.isNotEmpty()) Text("You often open next", fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
-                next.forEach { s -> TextButton(onClick = { shown = false; open("nx/${s.id}") }) { Text(s.title) } }
+                next.forEach { s -> TextButton(onClick = { RouteDockState.open = false; open("nx/${s.id}") }) { Text(s.title) } }
                 if (related.isNotEmpty()) Text("Related", fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
-                related.forEach { s -> TextButton(onClick = { shown = false; open("nx/${s.id}") }) { Text(s.title) } }
-                ScreenPowers(spec, open) { shown = false }
-                TextButton(onClick = { shown = false }) { Text("Close") }
+                related.forEach { s -> TextButton(onClick = { RouteDockState.open = false; open("nx/${s.id}") }) { Text(s.title) } }
+                ScreenPowers(spec, open) { RouteDockState.open = false }
+                TextButton(onClick = { RouteDockState.open = false }) { Text("Close") }
             }
         }
     }
@@ -283,26 +279,37 @@ object ScreenReminders {
  * The ✦ for every screen that isn't a catalogue tool: built-in modules (Money, Prayer, Tasks…), the
  * everyday packs and self-drawn tools. Same powers as everywhere else.
  */
+/** The ✦ now lives in the top bar, so it never covers a screen; it opens this panel. */
+object RouteDockState {
+    var open by mutableStateOf(false)
+    fun available(route: String?): Boolean {
+        if (route == null) return false
+        val nxId = route.removePrefix("nx/").takeIf { route.startsWith("nx/") }
+        if (nxId != null) return Nx.find(nxId) != null
+        return com.nizam.app.ui.screens.hubs.HubRegistry.byRoute(route) != null
+    }
+}
+
 @Composable
 fun RouteDock(route: String?, hidden: Boolean) {
+    androidx.compose.runtime.LaunchedEffect(route) { RouteDockState.open = false }
     if (route == null || hidden) return
     val nxId = route.removePrefix("nx/").takeIf { route.startsWith("nx/") }
-    if (nxId != null && !isSelfWrapped(nxId)) return          // catalogue tools already have their own ✦
+    if (nxId != null && !isSelfWrapped(nxId)) return          // catalogue tools draw their own panel (MindDock)
     val feature = com.nizam.app.ui.screens.hubs.HubRegistry.byRoute(route)
     val spec = nxId?.let { Nx.find(it) }
     if (feature == null && spec == null) return
     val title = spec?.title ?: feature!!.title
     val blurb = spec?.blurb ?: feature!!.blurb
     val words = spec?.words ?: feature!!.words
-    var shown by remember(route) { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().padding(end = 14.dp, bottom = 176.dp), contentAlignment = Alignment.BottomEnd) {
-        if (!shown) Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.88f), CircleShape).clickable { shown = true },
-            contentAlignment = Alignment.Center) { Text("✦", color = MaterialTheme.colorScheme.onPrimary) }
-        else Column(Modifier.fillMaxWidth(0.9f).background(MaterialTheme.colorScheme.surface, com.nizam.app.ui.design.labShape(18.dp)).padding(14.dp),
+    if (!RouteDockState.open) return
+    Box(Modifier.fillMaxSize().clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { RouteDockState.open = false }
+        .padding(start = 12.dp, end = 12.dp, top = 56.dp), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.fillMaxWidth(0.9f).background(MaterialTheme.colorScheme.surface, com.nizam.app.ui.design.labShape(18.dp)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, fontWeight = FontWeight.SemiBold)
-            ScreenPowersFor(spec?.id ?: route, route, title, blurb, words) { shown = false }
-            TextButton(onClick = { shown = false }) { Text("Close") }
+            ScreenPowersFor(spec?.id ?: route, route, title, blurb, words) { RouteDockState.open = false }
+            TextButton(onClick = { RouteDockState.open = false }) { Text("Close") }
         }
     }
 }

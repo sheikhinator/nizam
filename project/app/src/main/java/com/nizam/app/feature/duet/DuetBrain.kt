@@ -76,6 +76,24 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         DuetStore.post(channel, text, fromUser = true)
         scope.launch {
             if (!ChatModes.private) runCatching { c.agentMemory.addTurn(true, text) }
+            // the council, inside the one chat: six advisors argue it out, then a verdict
+            if (text.startsWith("/council", true)) {
+                val q = text.drop(8).trim()
+                if (q.isBlank()) { DuetStore.post(channel, "What should the council weigh? Write it after /council."); return@launch }
+                typingOn(channel)
+                val session = runCatching {
+                    com.nizam.app.feature.council.CouncilEngine { c }.convene(q, com.nizam.app.feature.council.CouncilMode.AUTO, emptyList(), emptyList())
+                }
+                typingOff(channel)
+                session.onSuccess { s ->
+                    for (turn in s.turns) {
+                        val who = if (turn.kind == "VERDICT") "Verdict" else (com.nizam.app.feature.council.Council.byId(turn.speaker)?.name ?: "Arbiter")
+                        DuetStore.post(channel, "**$who:** ${turn.text}")
+                        delay(350)
+                    }
+                }.onFailure { e -> DuetStore.post(channel, "The council couldn't meet just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}") }
+                return@launch
+            }
             if (wantsTask(text)) {
                 val req = text.removePrefix("/task").trim()
                 typingOn(channel)

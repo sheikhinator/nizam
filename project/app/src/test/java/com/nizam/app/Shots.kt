@@ -41,7 +41,9 @@ class Shots(private val route: String, private val dark: Boolean) {
         fun params(): List<Array<Any>> {
             val routes = (System.getenv("SHOT_ROUTES") ?: "duet,duet/tasks,duet/memory,duet/settings,today,modules,modules-classic,atlashub,apps,toolkit,tools,powers,hq,you,me,self,profile,assistant,ask,jarvis,council,companion,bots,agent,presence,voice,search,tasks,plan,day,daily,dailypath,missions,habits2,memory,mind,brain,knowsme,insights,understand,reflect,finance,automoney,diet,gym,notes,library,diary,deen,settings,nx/reach,nx/chief")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
-            return routes.map { arrayOf<Any>(it, true) } + listOf("today", "modules", "rich").filter { it in routes }.map { arrayOf<Any>(it, false) }
+            // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
+            val darkOnes = listOf("duet", "duet/tasks", "today", "me", "modules")
+            return routes.map { arrayOf<Any>(it, false) } + darkOnes.filter { it in routes }.map { arrayOf<Any>(it, true) }
         }
     }
 
@@ -57,6 +59,7 @@ class Shots(private val route: String, private val dark: Boolean) {
             .putString("persona", org.json.JSONObject().put("name", "Bix").put("personality", "cheeky, nosy and kind").put("interests", org.json.JSONArray(listOf("black holes", "pixel art"))).toString())
             .putString("activity", "Studying pixel art").putLong("activity_t", System.currentTimeMillis()).putBoolean("robot_body", true).putLong("seen", System.currentTimeMillis())
             .putString("mind", org.json.JSONObject().put("icon", "📚").put("line", "Studying pixel art").put("why", "I want to get better at it.").toString()).apply()
+        if (!styled) { com.nizam.app.ui.design.Style.set(app, com.nizam.app.ui.design.Minimal.STYLE); com.nizam.app.ui.design.AmbienceEngine.setOn(app, false) }
         rule.mainClock.autoAdvance = false
         rule.setContent {
             NizamTheme(darkTheme = dark) {

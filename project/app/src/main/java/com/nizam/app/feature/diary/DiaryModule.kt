@@ -183,7 +183,7 @@ fun DiaryScreen(container: AppContainer) {
                     label = { Text(value.toString()) }
                 )
             }
-            Button(onClick = { vm.addCheckIn(mood, picked.toList()) }) { Text("Check in") }
+            Button(onClick = { vm.addCheckIn(mood, picked.toList()) }) { Text("Check in", maxLines = 1, softWrap = false) }
         }
 
         Spacer(Modifier.height(8.dp))

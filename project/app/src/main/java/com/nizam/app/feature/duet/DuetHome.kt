@@ -57,6 +57,7 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -213,18 +214,14 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                 }
             }
             IconButton(onClick = { calling = true }) { Icon(Icons.Outlined.Call, "Talk to Atlas") }
-            IconButton(onClick = { open(Routes.TODAY) }) { Icon(Icons.Outlined.WbSunny, "Today") }
-            IconButton(onClick = { open("duet/tasks") }) {
-                BadgedBox(badge = { if (ready > 0) Badge { Text("$ready") } }) { Icon(Icons.Outlined.TaskAlt, "Tasks") }
-            }
+            IconButton(onClick = { open(Routes.MODULES) }) { Icon(Icons.Outlined.Apps, "All of Atlas") }
             Box {
                 IconButton(onClick = { showMenu = true }) { Icon(Icons.Outlined.MoreVert, "More") }
                 DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                    DropdownMenuItem(text = { Text("Memory") }, leadingIcon = { Icon(Icons.Outlined.Psychology, null) }, onClick = { showMenu = false; open("duet/memory") })
+                    DropdownMenuItem(text = { Text("What Atlas knows") }, leadingIcon = { Icon(Icons.Outlined.Psychology, null) }, onClick = { showMenu = false; open("duet/memory") })
                     DropdownMenuItem(text = { Text("Brief and check-ins") }, leadingIcon = { Icon(Icons.Outlined.NotificationsActive, null) }, onClick = { showMenu = false; open("duet/settings") })
                     DropdownMenuItem(text = { Text("Channels") }, leadingIcon = { Icon(Icons.Outlined.Tag, null) }, onClick = { showMenu = false; showChannels = true })
-                    DropdownMenuItem(text = { Text("All of Atlas") }, leadingIcon = { Icon(Icons.Outlined.Apps, null) }, onClick = { showMenu = false; open(Routes.MODULES) })
-                    DropdownMenuItem(text = { Text("Classic chat") }, leadingIcon = { Icon(Icons.Outlined.Forum, null) }, onClick = { showMenu = false; open(Routes.ASSISTANT) })
+                    DropdownMenuItem(text = { Text("Search") }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, onClick = { showMenu = false; open(Routes.SEARCH) })
                     DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { Icon(Icons.Outlined.Settings, null) }, onClick = { showMenu = false; open(Routes.SETTINGS) })
                 }
             }
@@ -341,6 +338,12 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                 QuickAction("Start a task", Icons.Outlined.Bolt, Modifier.weight(1f)) { draft = "/task "; showSpaces = false }
                 QuickAction("Brief me now", Icons.Outlined.WbSunny, Modifier.weight(1f)) { DuetBrain.briefNow(container); channel = DuetStore.MAIN; showSpaces = false }
                 QuickAction("Check in", Icons.Outlined.NotificationsActive, Modifier.weight(1f)) { DuetBrain.checkinNow(container); channel = DuetStore.MAIN; showSpaces = false }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                QuickAction("Ask the council", Icons.Outlined.Groups, Modifier.weight(1f)) { draft = "/council "; showSpaces = false }
+                QuickAction("New thread", Icons.Outlined.Tag, Modifier.weight(1f)) { showSpaces = false; showChannels = true }
+                QuickAction("Standing order", Icons.Outlined.Bolt, Modifier.weight(1f)) { showSpaces = false; open(Routes.JARVIS) }
             }
             Spacer(Modifier.height(16.dp))
             Text("Spaces", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

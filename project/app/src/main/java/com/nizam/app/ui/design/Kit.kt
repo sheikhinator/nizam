@@ -76,11 +76,14 @@ fun AtlasScreen(
 ) {
     val collapsed by remember { derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 120 } }
     val atlas = AtlasLook.on()
+    val embedded = com.nizam.app.core.LocalEmbedded.current
+    val minimal = com.nizam.app.ui.design.Minimal.on()
     Box(modifier.fillMaxSize().then(if (atlas) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)) {
-        if (atlas) AtlasWash(Modifier.fillMaxWidth().height(520.dp))
-        else if (hub == Hub.Deen) GeometricPattern(Modifier.fillMaxSize())
+        if (atlas && !minimal && !embedded) AtlasWash(Modifier.fillMaxWidth().height(520.dp))
+        else if (hub == Hub.Deen && !minimal) GeometricPattern(Modifier.fillMaxSize())
         LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Space.xxl)) {
-            if (atlas) item("atlas-title") {
+            if (embedded) item("atlas-title") { Spacer(Modifier.height(2.dp)) }
+            else if (atlas) item("atlas-title") {
                 Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 14.dp)) {
                     if (hub != null) Text(hub.label, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = hub.tint())
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -114,7 +117,7 @@ fun AtlasScreen(
                 else -> content()
             }
         }
-        AnimatedVisibility(collapsed, enter = fadeIn(Motion.enter()) + slideInVertically(Motion.enter()) { -it / 2 },
+        AnimatedVisibility(collapsed && !embedded, enter = fadeIn(Motion.enter()) + slideInVertically(Motion.enter()) { -it / 2 },
             exit = fadeOut(Motion.exit()) + slideOutVertically(Motion.exit()) { -it / 2 }) {
             Box(Modifier.fillMaxWidth().padding(horizontal = Space.m, vertical = Space.xs).clip(Radius.pill)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f))

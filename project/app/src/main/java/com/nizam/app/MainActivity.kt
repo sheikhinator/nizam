@@ -66,6 +66,8 @@ class MainActivity : ComponentActivity() {
                 container.settingsRepository.screenControl.first()
         }
 
+        // Atlas Cream, once: the new minimal look for everyone (other looks stay in Settings)
+        lifecycleScope.launch { runCatching { com.nizam.app.ui.design.Minimal.applyOnce(applicationContext) { container.settingsRepository.setAccent(it) } } }
         setContent {
             val mode by container.settingsRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
             val dark = when (mode) {
@@ -95,6 +97,7 @@ class MainActivity : ComponentActivity() {
             val effectivePalette = when {
                 palette.isBlank() -> ""
                 mode == ThemeMode.LIGHT && !paletteIsLight && palette != "custom" -> "paper"
+                mode == ThemeMode.DARK && palette == "cream" -> "cream_night"
                 mode == ThemeMode.DARK && paletteIsLight -> "void"
                 else -> palette
             }

@@ -34,8 +34,12 @@ import com.nizam.app.ui.theme.MonoNumber
  * One header for every screen: a glyph rail, a serif title and a quiet subtitle. Using this
  * everywhere is what makes the app feel like one thing rather than twenty screens.
  */
+/** True inside a merged page, whose own title and tabs already name the screen. */
+val LocalEmbedded = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 fun ModuleTitle(title: String, subtitle: String? = null) {
+    if (LocalEmbedded.current) return
     // Every screen's header. Emoji prefixes that screens pass in are stripped: the title stands
     // alone, with generous air above and a single quiet line beneath.
     val clean = title.trimStart().dropWhile { !it.isLetterOrDigit() && it != '"' }.trim().ifBlank { title }

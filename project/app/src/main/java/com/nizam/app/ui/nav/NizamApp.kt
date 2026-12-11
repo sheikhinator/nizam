@@ -50,6 +50,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
@@ -345,11 +347,11 @@ object KeyNav {
         val go = nav ?: return false
         val k = e.keyCode
         return when {
-            e.isCtrlPressed && (k == android.view.KeyEvent.KEYCODE_K || k == android.view.KeyEvent.KEYCODE_F) -> { go(Routes.ASK); true }
+            e.isCtrlPressed && (k == android.view.KeyEvent.KEYCODE_K || k == android.view.KeyEvent.KEYCODE_F) -> { go(Routes.SEARCH); true }
             e.isCtrlPressed && k == android.view.KeyEvent.KEYCODE_COMMA -> { go(Routes.SETTINGS); true }
-            e.isCtrlPressed && k == android.view.KeyEvent.KEYCODE_J -> { go(Routes.ASK); true }
+            e.isCtrlPressed && k == android.view.KeyEvent.KEYCODE_J -> { go(Routes.DUET); true }
             e.isAltPressed && k in android.view.KeyEvent.KEYCODE_1..android.view.KeyEvent.KEYCODE_9 ->
-                bottomItems.getOrNull(k - android.view.KeyEvent.KEYCODE_1)?.let { go(it.route); true } ?: false
+                OneAtlas.Place.entries.getOrNull(k - android.view.KeyEvent.KEYCODE_1)?.let { go(it.route); true } ?: false
             k == android.view.KeyEvent.KEYCODE_ESCAPE -> back?.invoke() ?: false
             else -> false
         }
@@ -403,7 +405,16 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
         lastGuidedRoute = currentRoute
     } }
 
-    val tabRoutes = bottomItems.map { it.route }.toSet()
+    val tabRoutes = OneAtlas.Place.entries.map { it.route }.toSet()
+    val place = OneAtlas.place(currentRoute)
+    val duetTasks by com.nizam.app.feature.duet.DuetStore.tasks.collectAsState()
+    val readyCount = duetTasks.count { it.readyForYou }
+    val goPlace: (String) -> Unit = { r -> runCatching { navController.navigate(r) { popUpTo(Routes.DUET) { saveState = true }; launchSingleTop = true; restoreState = true } } }
+    // a retired route opens the page it now lives on, and leaves nothing extra behind
+    val redirect: (String) -> Unit = { to -> val from = navController.currentBackStackEntry?.destination?.route
+        runCatching { navController.navigate(to) { if (from != null) popUpTo(from) { inclusive = true }; launchSingleTop = true } } }
+    val noChrome = currentRoute == Routes.PLAYER || currentRoute == Routes.BEDSIDE || currentRoute == Routes.IPTV_PLAYER || currentRoute == Routes.AMBIENT
+    val ownHeader = place != null || currentRoute?.startsWith("duet") == true
     // tablets, unfolded foldables and landscape: a side rail instead of the bottom bar
     val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     val onSubScreen = currentRoute != null && currentRoute !in tabRoutes
@@ -412,6 +423,15 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
     val feedbackScope = com.nizam.app.ui.design.rememberSafeScope()
     androidx.compose.runtime.LaunchedEffect(Unit) { com.nizam.app.ui.design.guard { com.nizam.app.ui.components.Feedback.attach(snackbarHost, feedbackScope) } }
     val navCtx = androidx.compose.ui.platform.LocalContext.current
+    // a screen's one tip shows as a quiet line at the bottom, once, never over the screen
+    androidx.compose.runtime.LaunchedEffect(currentRoute) { com.nizam.app.ui.design.guard {
+        val r = currentRoute ?: return@LaunchedEffect
+        val tip = com.nizam.app.ui.design.Tips.tip(navCtx, r) ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(1200)
+        val res = snackbarHost.showSnackbar(tip, actionLabel = "Got it", duration = androidx.compose.material3.SnackbarDuration.Long)
+        com.nizam.app.ui.design.Tips.done(navCtx, r)
+        if (res == androidx.compose.material3.SnackbarResult.ActionPerformed) Unit
+    } }
     androidx.compose.runtime.LaunchedEffect(Unit) { com.nizam.app.ui.design.guard {
         // reopen where you were: offered once per launch when the last screen was used in the past 12 hours
         if (startRoute != null || startOnCurator) return@LaunchedEffect
@@ -443,7 +463,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
     }
     androidx.compose.runtime.DisposableEffect(navController) {
         com.nizam.app.ui.screens.search.AtlasNav.go = { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }
-        KeyNav.nav = { r -> runCatching { navController.navigate(r) { popUpTo(Routes.TODAY) { saveState = true }; launchSingleTop = true; restoreState = true } } }
+        KeyNav.nav = { r -> runCatching { navController.navigate(r) { popUpTo(Routes.DUET) { saveState = true }; launchSingleTop = true; restoreState = true } } }
         KeyNav.back = { navController.previousBackStackEntry != null && navController.popBackStack() }
         onDispose { com.nizam.app.ui.screens.search.AtlasNav.go = null; KeyNav.nav = null; KeyNav.back = null }
     }
@@ -469,69 +489,48 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             }
         },
         topBar = {
-            if (currentRoute != Routes.PLAYER && currentRoute != Routes.BEDSIDE && currentRoute != Routes.IPTV_PLAYER && currentRoute != Routes.AMBIENT && currentRoute != Routes.TODAY && currentRoute?.startsWith(Routes.DUET) != true) {
+            // the four places and the chat draw their own headers; every other screen gets one quiet row
+            if (!noChrome && !ownHeader) {
+                var menu by remember { mutableStateOf(false) }
+                val concreteRoute = currentRoute?.let { r -> if (r.contains("{id}")) r.replace("{id}", backStackEntry?.arguments?.getString("id").orEmpty()) else r }
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(start = 4.dp, end = 12.dp, top = 2.dp),
+                        .padding(start = 4.dp, end = 4.dp, top = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (onSubScreen) {
-                        IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = "Back", modifier = Modifier.size(30.dp))
-                        }
-                    } else {
-                        Spacer(Modifier.size(30.dp))
+                    IconButton(onClick = { if (!navController.popBackStack()) goPlace(Routes.DUET) }) {
+                        Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = "Back", modifier = Modifier.size(30.dp))
                     }
                     Spacer(Modifier.weight(1f))
-                    com.nizam.app.feature.safe.RefreshButton(container, currentRoute)
-                    TextButton(onClick = {
-                        val currentIndex = bottomItems.indexOfFirst { it.route == currentRoute }
-                        guidedTabs = (1..bottomItems.size).map { offset ->
-                            val target = (currentIndex + offset + bottomItems.size) % bottomItems.size
-                            bottomItems[target].route to bottomItems[target].label
+                    if (concreteRoute != null && com.nizam.app.feature.nx.RouteDockState.available(concreteRoute)) {
+                        IconButton(onClick = { com.nizam.app.feature.nx.RouteDockState.open = !com.nizam.app.feature.nx.RouteDockState.open }) {
+                            Text("✦", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        guidedStep = 0
-                        guidedPaused = false
-                        lastGuidedRoute = currentRoute
-                        guidedVisible = true
-                    }) { Text("?", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    if (onSubScreen) {
-                        IconButton(onClick = {
-                            navController.navigate(Routes.TODAY) {
-                                popUpTo(Routes.TODAY) { inclusive = false }
-                                launchSingleTop = true
-                            }
-                        }) {
-                            Icon(Icons.Outlined.OutlinedToday, contentDescription = "Back to today",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Box {
+                        IconButton(onClick = { menu = true }) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                    } else {
-                        Spacer(Modifier.size(30.dp))
+                        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            androidx.compose.material3.DropdownMenuItem(text = { Text("Refresh this screen") }, onClick = {
+                                menu = false; com.nizam.app.feature.safe.AtlasRefresh.start(container, currentRoute) })
+                            androidx.compose.material3.DropdownMenuItem(text = { Text("Show me around") }, onClick = {
+                                menu = false
+                                guidedTabs = OneAtlas.Place.entries.map { it.route to it.label }
+                                guidedStep = 0; guidedPaused = false; lastGuidedRoute = currentRoute; guidedVisible = true })
+                            androidx.compose.material3.DropdownMenuItem(text = { Text("Chat with Atlas") }, onClick = {
+                                menu = false; goPlace(Routes.DUET) })
+                        }
                     }
                 }
             }
         },
         bottomBar = {
-            if (currentRoute != Routes.PLAYER && currentRoute != Routes.BEDSIDE && currentRoute != Routes.IPTV_PLAYER && currentRoute != Routes.AMBIENT && currentRoute != Routes.TODAY && currentRoute?.startsWith(Routes.DUET) != true) {
-                androidx.compose.foundation.layout.Column(Modifier.padding(start = if (wide) 80.dp else 0.dp)) {
-                com.nizam.app.ui.design.ContextStrip(currentRoute) { r -> navController.navigate(r) { launchSingleTop = true } }
-                // the classic tab bar is retired: the spaces and the dock are Atlas's one navigation (back returns home)
-                if (!wide && SHOW_CLASSIC_TABS) FloatingNav(
-                    items = bottomItems.map { NavTab(it.route, it.label, it.icon, it.idle) },
-                    current = currentRoute,
-                    onSelect = { route ->
-                        if (currentRoute != route) navController.navigate(route) {
-                            popUpTo(Routes.TODAY) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    // hold the centre tab to talk to Atlas straight away
-                    onHold = { route -> if (route == Routes.ASK) navController.navigate(Routes.VOICE) { launchSingleTop = true } },
-                    highlightRoute = if (guidedVisible && !guidedPaused) guidedTarget else null
-                )
-                }
+            if (!noChrome) androidx.compose.foundation.layout.Column(Modifier.padding(start = if (wide) 80.dp else 0.dp)) {
+                if (place == null) com.nizam.app.ui.design.ContextStrip(currentRoute) { r -> navController.navigate(r) { launchSingleTop = true } }
+                // one navigation: the four places, on the places themselves (a side rail on wide screens)
+                if (!wide && place != null) PlaceBar(place, readyCount) { p -> if (p != place) goPlace(p.route) }
             }
         }
     ) { innerPadding ->
@@ -550,7 +549,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
                 dark = MaterialTheme.colorScheme.background.luminance() < 0.5f)
         com.nizam.app.ui.design.CurrentAmbience.value = ambience
         val ease = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
-        fun isTab(r: String?) = r in tabRoutes
+        fun isTab(r: String?) = OneAtlas.place(r) != null
         NavHost(
             // Between tabs: a soft cross-fade. Into a screen: a short glide with a fade. Nothing bouncy.
             enterTransition = { com.nizam.app.ui.design.NavMotion.enter(isTab(initialState.destination.route) && isTab(targetState.destination.route)) },
@@ -566,20 +565,25 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
                 com.nizam.app.ui.screens.spaces.SpacesHome(container) { navController.navigate(it) }
             }
             composable(Routes.DUET) { com.nizam.app.feature.duet.DuetHome(container) { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } } }
-            composable("duet/tasks") { com.nizam.app.feature.duet.DuetTasksScreen(container, { r -> runCatching { navController.navigate(r) } }) { navController.popBackStack() } }
+            composable("duet/tasks") { OneTasks(container, 0, { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }) { navController.popBackStack() } }
+            composable("tasks/habits") { OneTasks(container, 2, { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }) { navController.popBackStack() } }
             composable("duet/task/{id}") { e -> com.nizam.app.feature.duet.DuetTaskPage(container, e.arguments?.getString("id").orEmpty(), { r -> runCatching { navController.navigate(r) } }) { navController.popBackStack() } }
-            composable("duet/memory") { com.nizam.app.feature.duet.DuetMemoryScreen(container) { navController.popBackStack() } }
+            composable("duet/memory") { OneKnows(container, 0) { navController.popBackStack() } }
             composable("duet/settings") { com.nizam.app.feature.duet.DuetSettingsScreen(container) { navController.popBackStack() } }
             composable(Routes.MODULES) {
                 com.nizam.app.ui.screens.hubs.LifeScreen(container) { navController.navigate(it) }
             }
             composable(Routes.FIREWALL) { com.nizam.app.feature.brain2.FirewallScreen() }
             composable(Routes.SKILLS) { com.nizam.app.feature.agent.SkillsProScreen(container) }
-            composable(Routes.KNOWSME) { com.nizam.app.feature.brain2.PersonalModelScreen() }
+            composable(Routes.KNOWSME) { OneKnows(container, 1) { navController.popBackStack() } }
             composable(Routes.RESEARCH) { com.nizam.app.feature.brain2.ResearchScreen(container) }
             composable(Routes.FACTCHECK) { com.nizam.app.feature.brain2.FactCheckScreen(container) }
             composable(Routes.CALC) { com.nizam.app.feature.brain2.CalcScreen(container) }
-            composable("nx/{id}") { e -> com.nizam.app.feature.nx.NxScreen(e.arguments?.getString("id").orEmpty(), container) { navController.navigate(it) } }
+            composable("nx/{id}") { e ->
+                val id = e.arguments?.getString("id").orEmpty()
+                val alias = OneAtlas.ALIAS["nx/$id"]
+                if (alias != null) Redirect(alias, redirect) else com.nizam.app.feature.nx.NxScreen(id, container) { navController.navigate(it) }
+            }
             composable(Routes.WHEREIS) { com.nizam.app.feature.brain2.PlacesScreen() }
             composable(Routes.MEMCARDS) { com.nizam.app.feature.brain2.CardsScreen(container) }
             composable(Routes.FINTWIN) { com.nizam.app.feature.brain2.TwinScreen(container) }
@@ -610,8 +614,8 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             composable(Routes.RATES) { com.nizam.app.feature.next.RatesScreen() }
             composable(Routes.ISLAMICCAL) { com.nizam.app.feature.next.IslamicCalendarScreen() }
             composable(Routes.DELIVERABLES) { com.nizam.app.feature.studio.DeliverablesScreen(container) }
-            composable(Routes.ISLAMLIB) { com.nizam.app.feature.deen.library.LibraryScreen(container, 5) }
-            composable(Routes.DAILYPATH) { com.nizam.app.feature.deen.library.LibraryScreen(container, 0) }
+            composable(Routes.ISLAMLIB) { OneLibrary(container, 1) }
+            composable(Routes.DAILYPATH) { OneLibrary(container, 1, islamTab = 0) }
             composable(Routes.MASJIDS) { com.nizam.app.feature.next.MasjidFinderScreen(container) }
             composable(Routes.WEATHER) { com.nizam.app.feature.next.WeatherScreen(container) }
             composable(Routes.QRSTUDIO) { com.nizam.app.feature.next.QrStudioScreen { navController.navigate(it) } }
@@ -620,7 +624,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             composable(Routes.INVENTORY) { com.nizam.app.feature.next.InventoryScreen() }
             composable(Routes.TRAVELPLAN) { com.nizam.app.feature.next.TravelPlannerScreen(container) }
             composable(Routes.DUAS) { com.nizam.app.feature.next.DuasScreen() }
-            composable(Routes.HABITS) { com.nizam.app.feature.next.HabitsScreen() }
+            composable(Routes.HABITS) { OneTasks(container, 3, { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }) { navController.popBackStack() } }
             composable(Routes.TIMER) { com.nizam.app.feature.next.TimerScreen() }
             composable(Routes.MAGICCAPTURE) { com.nizam.app.feature.next.MagicCaptureScreen() }
             composable(Routes.BILLSCAN) { com.nizam.app.feature.next.BillScanScreen(container) }
@@ -629,22 +633,20 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             composable(Routes.AUTOFILL) { com.nizam.app.feature.autofill.AutofillProfileScreen() }
             composable(Routes.MYWIDGET) { com.nizam.app.feature.widget.WidgetSetupScreen() }
             composable(Routes.SAFETY) { com.nizam.app.feature.next.SafetyScreen { navController.navigate(it) } }
-            composable(Routes.MODULES_CLASSIC) {
-                ModulesScreen(container = container, onOpen = { navController.navigate(it) })
-            }
+            composable(Routes.MODULES_CLASSIC) { Redirect(Routes.MODULES, redirect) }
             composable(Routes.HUB) { e ->
                 com.nizam.app.ui.screens.hubs.HubPage(e.arguments?.getString("name").orEmpty(), container) { navController.navigate(it) }
             }
-            composable(Routes.ASK) { com.nizam.app.feature.ask.AskScreen(container) { navController.navigate(it) } }
+            composable(Routes.ASK) { Redirect(Routes.DUET, redirect) }
             composable(Routes.SEARCH) { SearchScreen(container) { navController.navigate(it) } }
             composable(Routes.SETTINGS) { SettingsScreen(container) { navController.navigate(it) } }
-            composable(Routes.TASKS) { TasksScreen(container) }
+            composable(Routes.TASKS) { OneTasks(container, 1, { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }) { navController.popBackStack() } }
             composable(Routes.PRAYER) { PrayerScreen(container) }
             composable(Routes.FINANCE) { FinanceScreen(container) }
             composable(Routes.DIET) { DietScreen(container) }
             composable(Routes.GYM) { GymScreen(container) }
             composable(Routes.NOTES) { NotesScreen(container) }
-            composable(Routes.LIBRARY) { LibraryScreen(container) }
+            composable(Routes.LIBRARY) { OneLibrary(container, 0) }
             composable(Routes.DIARY) { DiaryScreen(container) }
             composable(Routes.QURAN) { QuranScreen(container) }
             composable(Routes.HADITH) { HadithScreen(container) }
@@ -652,14 +654,14 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             composable(Routes.SURVIVAL) { SurvivalScreen(container) }
             composable(Routes.QUOTES) { QuotesScreen(container) }
             composable(Routes.COURSES) { CoursesScreen(container) }
-            composable(Routes.ASSISTANT) { CuratorScreen(container) }
+            composable(Routes.ASSISTANT) { Redirect(Routes.DUET, redirect) }
             composable(Routes.BROWSER) { BrowserScreen(container) }
             composable(Routes.PHONE) { PhoneControlScreen(container) }
             composable(Routes.COUNCIL) { CouncilScreen(container) }
-            composable(Routes.PROFILE) { ProfileScreen(container) }
+            composable(Routes.PROFILE) { OneYou(container, 1, { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }) }
             composable(Routes.TOWN) { TownScreen(container) }
             composable(Routes.UNDERSTAND) { UnderstandScreen(container) }
-            composable(Routes.BRAIN) { BrainScreen(container) }
+            composable(Routes.BRAIN) { OneKnows(container, 2) { navController.popBackStack() } }
             composable(Routes.DAY) { DayScreen(container) }
             composable(Routes.SHIELD) { ShieldScreen() }
             composable(Routes.PLAN) { PlannerScreen(container) }
@@ -734,9 +736,9 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             composable(Routes.REFLECT) { ReflectScreen(container) }
             composable(Routes.PEOPLE) { PeopleScreen(container) { navController.navigate(it) } }
             composable(Routes.NIGHT) { NightCompanionScreen(container) }
-            composable(Routes.APPS) { AppsScreen { navController.navigate(it) } }
-            composable(Routes.ATLAS_HUB) { AtlasHub { navController.navigate(it) } }
-            composable(Routes.YOU) { FinaleScreen(container) }
+            composable(Routes.APPS) { Redirect(Routes.MODULES, redirect) }
+            composable(Routes.ATLAS_HUB) { Redirect(Routes.MODULES, redirect) }
+            composable(Routes.YOU) { OneYou(container, 3, { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }) }
             composable(Routes.BOTS) { BotsScreen { id -> BotNav.openId = id; navController.navigate(Routes.BOT_THREAD) } }
             composable(Routes.BOT_THREAD) { BotThreadScreen(container) { navController.popBackStack() } }
             composable(Routes.UNDERSTAND_HUB) { UnderstandHub { navController.navigate(it) } }
@@ -753,12 +755,12 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             composable(Routes.PODCAST_PLAYER) { PodcastPlayerScreen() }
             composable(Routes.IPTV) { IptvScreen { navController.navigate(Routes.IPTV_PLAYER) } }
             composable(Routes.IPTV_PLAYER) { IptvPlayerScreen() }
-            composable(Routes.ME) { MeScreen(container) { navController.navigate(it) } }
+            composable(Routes.ME) { OneYou(container, 0, { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }) }
             composable(Routes.NEWS) { NewsScreen(container) }
             composable(Routes.INSIGHTS) { InsightsScreen(container) }
-            composable(Routes.MISSIONS) { MissionsScreen(container) }
-            composable(Routes.SELF) { SelfScreen(container) }
-            composable(Routes.AGENT) { CuratorScreen(container) }
+            composable(Routes.MISSIONS) { OneTasks(container, 4, { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }) { navController.popBackStack() } }
+            composable(Routes.SELF) { OneYou(container, 2, { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }) }
+            composable(Routes.AGENT) { Redirect(Routes.DUET, redirect) }
             composable(Routes.VAULT) { VaultScreen(container) }
             composable(Routes.TOOLKIT) { ToolkitScreen(container) }
             composable(
@@ -800,22 +802,17 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             hidden = currentRoute == null || currentRoute == Routes.PLAYER || currentRoute == Routes.IPTV_PLAYER || currentRoute == Routes.BEDSIDE ||
                 currentRoute == Routes.AMBIENT || currentRoute == Routes.MAPS || com.nizam.app.feature.cinema.Pip.active)
         com.nizam.app.feature.nx.RouteDock(currentRoute?.let { r -> if (r.contains("{id}")) r.replace("{id}", backStackEntry?.arguments?.getString("id").orEmpty()) else r },
-            hidden = currentRoute == null || currentRoute in tabRoutes || currentRoute == Routes.PLAYER || currentRoute == Routes.IPTV_PLAYER || currentRoute == Routes.BEDSIDE ||
-                currentRoute == Routes.AMBIENT || currentRoute == Routes.MAPS || com.nizam.app.feature.cinema.Pip.active)
+            hidden = currentRoute == null || ownHeader || noChrome || com.nizam.app.feature.cinema.Pip.active)
         com.nizam.app.ui.design.FeelOverlay(currentRoute)
         com.nizam.app.feature.omni.BreathingOverlay()
         com.nizam.app.feature.omni.XRayOverlay(currentRoute)
-        // tips sit just above the tab bar, never over a screen's title
-        if (!com.nizam.app.feature.cinema.Pip.active) androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(bottom = 104.dp), contentAlignment = Alignment.BottomCenter) {
-            com.nizam.app.ui.design.TipCard(currentRoute)
-        }
         // Atlas keeps a small presence at the edge of the screen, and stays out of video
         com.nizam.app.feature.presence.PresenceHost(
             enabled = currentRoute != Routes.PLAYER && currentRoute != Routes.IPTV_PLAYER &&
                 currentRoute != Routes.BEDSIDE && currentRoute != Routes.AMBIENT
         )
         if (!com.nizam.app.feature.cinema.Pip.active) androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.TopCenter) {
-            com.nizam.app.ui.design.IslandPill { r -> runCatching { navController.navigate(when (r) { "prayer" -> Routes.PRAYER; "atlas" -> Routes.ATLAS_HUB; else -> r }) { launchSingleTop = true } } }
+            com.nizam.app.ui.design.IslandPill { r -> runCatching { navController.navigate(when (r) { "prayer" -> Routes.PRAYER; "atlas" -> Routes.MODULES; else -> r }) { launchSingleTop = true } } }
         }
         if (com.nizam.app.ui.nav.ReAuth.guarded(navCtx, backStackEntry?.let { e -> e.destination.route?.let { r -> if (r.contains("{id}")) r.replace("{id}", e.arguments?.getString("id").orEmpty()) else r } }))
             androidx.compose.foundation.layout.Box(Modifier.padding(innerPadding)) { ReAuthCover { navController.popBackStack() } }
@@ -828,12 +825,12 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
             ) {
                 Spacer(Modifier.height(8.dp))
-                bottomItems.forEach { item ->
-                    val sel = currentRoute == item.route
+                OneAtlas.Place.entries.forEach { item ->
+                    val sel = place == item
                     androidx.compose.material3.NavigationRailItem(
                         selected = sel,
-                        onClick = { if (!sel) navController.navigate(item.route) { popUpTo(Routes.TODAY) { saveState = true }; launchSingleTop = true; restoreState = true } },
-                        icon = { Icon(if (sel) item.icon else item.idle, contentDescription = item.label) },
+                        onClick = { if (!sel) goPlace(item.route) },
+                        icon = { Icon(if (sel) item.on else item.off, contentDescription = item.label) },
                         label = { Text(item.label) }
                     )
                 }

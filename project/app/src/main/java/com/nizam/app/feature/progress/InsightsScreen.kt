@@ -72,6 +72,10 @@ fun InsightsScreen(container: AppContainer) {
             Spacer(Modifier.height(20.dp))
         }
 
+        if (summary != null && insights.isEmpty()) Text(
+            "Nothing to show yet. Insights appear after a few days of logging prayers, money, meals or habits.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = 12.dp))
         insights.forEach { insight ->
             val tones = Tones.forKey(insight.id)
             Surface(

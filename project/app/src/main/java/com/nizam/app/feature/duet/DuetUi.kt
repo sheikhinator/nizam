@@ -136,17 +136,20 @@ fun MsgBubble(m: DMsg, tail: Boolean, onLong: () -> Unit, onLink: ((String) -> U
     val haptic = LocalHapticFeedback.current
     val shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp,
         bottomEnd = if (user && tail) 6.dp else 20.dp, bottomStart = if (!user && tail) 6.dp else 20.dp)
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = if (user) Arrangement.End else Arrangement.Start) {
-        Box(Modifier.widthIn(max = 310.dp).padding(bottom = if (m.reaction != null) 12.dp else 0.dp)) {
+    // Atlas Cream: Atlas writes straight on the page, your messages sit in soft bubbles
+    val minimal = com.nizam.app.ui.design.Minimal.on()
+    Row(Modifier.fillMaxWidth().padding(vertical = if (minimal && !user) 4.dp else 2.dp), horizontalArrangement = if (user) Arrangement.End else Arrangement.Start) {
+        Box(Modifier.widthIn(max = if (minimal && !user) 600.dp else 310.dp).padding(bottom = if (m.reaction != null) 12.dp else 0.dp)) {
             Surface(
                 shape = shape,
-                color = if (user) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = if (user) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                color = when { minimal && user -> MaterialTheme.colorScheme.surfaceVariant; minimal -> androidx.compose.ui.graphics.Color.Transparent
+                    user -> MaterialTheme.colorScheme.primary; else -> MaterialTheme.colorScheme.surfaceContainerHigh },
+                contentColor = if (user && !minimal) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.clip(shape).combinedClickable(onClick = {}, onLongClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress); onLong()
                 })
             ) {
-                Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Box(Modifier.padding(horizontal = if (minimal && !user) 2.dp else 14.dp, vertical = 10.dp)) {
                     if (user) Text(m.text, style = MaterialTheme.typography.bodyLarge)
                     else com.nizam.app.ui.components.RichText(m.text, onUrl = onLink)
                 }

@@ -112,7 +112,8 @@ private fun SpacesHomeBody(container: AppContainer, open: (String) -> Unit) {
     // a light tool (an nx/ screen) peeks open in a sheet over the home; anything else leaves the home as before
     var sheetRoute by rememberSaveable { mutableStateOf<String?>(null) }
     fun openOrPeek(r: String) { if (r.startsWith("nx/") && r != "nx/chief" && r != "nx/flows") sheetRoute = r else open(r) }
-    val spaces = remember { listOf(Space.Today) + adaptiveOrder(c).map { Space.Life(it) } + Space.You }
+    // One Atlas: Today is only Today. The hubs live in All of Atlas and You is its own place, so neither repeats here.
+    val spaces = remember { listOf<Space>(Space.Today) }
     var start by rememberSaveable { mutableStateOf(0) }
     val pager = rememberPagerState(initialPage = start, pageCount = { spaces.size })
     LaunchedEffect(pager.currentPage) { com.nizam.app.ui.design.guard { start = pager.currentPage } }
@@ -158,7 +159,7 @@ private fun SpacesHomeBody(container: AppContainer, open: (String) -> Unit) {
             StatusIsland()
             val liveNotices = remember(tick2) { runCatching { com.nizam.app.feature.nx.Noticer.scan(c) }.getOrDefault(emptyList()) }
             if (!searching) StoryRail(liveNotices, ::openOrPeek)
-            LazyRow(state = rail, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (spaces.size > 1) LazyRow(state = rail, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(spaces.size) { i ->
                     val s = spaces[i]; val on = i == pager.currentPage
                     val tint = (s as? Space.Life)?.hub?.tint() ?: MaterialTheme.colorScheme.primary
@@ -182,14 +183,15 @@ private fun SpacesHomeBody(container: AppContainer, open: (String) -> Unit) {
             } else {
                 HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = 0) { page ->
                     when (val s = spaces[page]) {
-                        Space.Today -> Box(Modifier.fillMaxSize().padding(bottom = if (uiStyle == com.nizam.app.ui.style.UiStyle.ATLAS) 0.dp else 88.dp)) { TodayScreen(container) { openOrPeek(it) } }
+                        Space.Today -> Box(Modifier.fillMaxSize()) { TodayScreen(container) { openOrPeek(it) } }
                         Space.You -> Box(Modifier.fillMaxSize().padding(bottom = 88.dp)) { MeScreen(container) { openOrPeek(it) } }
                         is Space.Life -> if (uiStyle.sci) com.nizam.app.ui.style.LabHub(s.hub, container, ::openOrPeek) else SpacePage(s.hub, ::openOrPeek)
                     }
                 }
             }
         }
-        if (!(uiStyle == com.nizam.app.ui.style.UiStyle.ATLAS && pager.currentPage == 0)) {
+        // the four places sit at the bottom now, so the old dock and capture button stay off
+        if (false) {
         Dock(Modifier.align(Alignment.BottomCenter).parallax(0.3f), accent,
             onAsk = { openOrPeek(com.nizam.app.feature.nx.Nx.route("atlastalk")) }, onTalk = { open(Routes.VOICE) }, onAll = { open(Routes.MODULES) },
             onSearch = { openOrPeek(com.nizam.app.feature.nx.Nx.route("find")) },

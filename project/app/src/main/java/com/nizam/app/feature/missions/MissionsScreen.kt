@@ -216,7 +216,7 @@ fun MissionsScreen(container: AppContainer) {
                         )
                     }
                     OutlinedButton(enabled = !checking, onClick = { vm.refreshProgress(announce = true) }) {
-                        Text(if (checking) "Checking…" else "Check progress")
+                        Text(if (checking) "Checking…" else "Progress", maxLines = 1, softWrap = false)
                     }
                 }
             }

@@ -105,7 +105,7 @@ fun NizamTheme(
     com.nizam.app.ui.design.Style.load(ctx)
     val look = com.nizam.app.ui.design.Style.s
     val palette = when {
-        paletteKey.isBlank() -> if (darkTheme) paletteFor("instruments") else paletteFor("labpaper")
+        paletteKey.isBlank() -> paletteFor("cream")
         paletteKey == "custom" -> customPaletteFrom(customPaletteJson) ?: paletteFor("void")
         else -> paletteFor(paletteKey)
     }
@@ -146,7 +146,7 @@ fun NizamTheme(
     }
     // The new Atlas: grouped surfaces like iOS (a soft grey page, white cards; deep black and graphite at night), tinted by your theme's colour,
     // and bolder titles. This reaches every screen in the app, including ones that don't use the shared screen template.
-    if (com.nizam.app.ui.style.UiStyles.now() == com.nizam.app.ui.style.UiStyle.ATLAS && !comfort.highContrast) {
+    if (com.nizam.app.ui.style.UiStyles.now() == com.nizam.app.ui.style.UiStyle.ATLAS && !comfort.highContrast && !palette.key.startsWith("cream")) {
         val dark = scheme.background.luminance() < 0.5f
         val tint = scheme.primary
         scheme = if (!dark) scheme.copy(

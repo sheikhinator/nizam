@@ -50,7 +50,7 @@ import com.nizam.app.ui.components.StreakDot
 import com.nizam.app.ui.theme.Spine
 
 @Composable
-fun TasksScreen(container: AppContainer) {
+fun TasksScreen(container: AppContainer, embedded: Boolean = false, startTab: Int = 0) {
     val vm: TasksViewModel = viewModel(
         factory = TasksViewModel.factory(container.taskRepository, container.habitRepository)
     )
@@ -72,7 +72,7 @@ fun TasksScreen(container: AppContainer) {
     }
     val completedRecently = completionActivity.sum().toInt()
 
-    var tab by remember { mutableStateOf(0) }
+    var tab by remember { mutableStateOf(startTab) }
     val tctx = androidx.compose.ui.platform.LocalContext.current
     var simple by remember { mutableStateOf(TaskAlarms.simple(tctx)) }
     var autoPost by remember { mutableStateOf(TaskAlarms.autoPostpone(tctx)) }
@@ -82,10 +82,11 @@ fun TasksScreen(container: AppContainer) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Spacer(Modifier.height(12.dp))
-        Text("Tasks", style = MaterialTheme.typography.displaySmall)
-        Spacer(Modifier.height(12.dp))
-
-        com.nizam.app.core.ChipRow(listOf("Tasks", "Habits"), if (tab == 0) "Tasks" else "Habits", { tab = if (it == "Tasks") 0 else 1 })
+        if (!embedded) {
+            Text("Tasks", style = MaterialTheme.typography.displaySmall)
+            Spacer(Modifier.height(12.dp))
+            com.nizam.app.core.ChipRow(listOf("Tasks", "Habits"), if (tab == 0) "Tasks" else "Habits", { tab = if (it == "Tasks") 0 else 1 })
+        }
 
         Spacer(Modifier.height(12.dp))
 

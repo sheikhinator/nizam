@@ -103,6 +103,7 @@ object Style {
     data class Kit(val name: String, val blurb: String, val s: S)
 
     val KITS = listOf(
+        Kit("Atlas Cream", "Warm cream and ink, flat and quiet, like a clean messenger", Minimal.STYLE),
         Kit("Atlas Glass", "Liquid glass over living colour, 3D art, expressive type", S()),
         Kit("Material Expressive", "Google's 2026 language: bold shapes, springy motion, tonal colour",
             S(kit = "Material Expressive", corners = "Round", card = "Tonal", glass = 0.3f, bg = "Gradient", cornerScale = 1.35f, nav = "Solid", glow = false)),

@@ -728,7 +728,7 @@ fun NxScreen(id: String, container: AppContainer, open: (String) -> Unit) {
     val withMind = spec != null && !isSelfWrapped(id) && !(spec is LogSpec && spec.sealed)
     Box(Modifier.fillMaxSize()) {
         NxBody(id, container, open)
-        if (withMind && spec != null) MindDock(spec, open, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 14.dp))
+        if (withMind && spec != null) MindDock(spec, open, Modifier.align(Alignment.TopCenter).padding(start = 12.dp, end = 12.dp, top = 8.dp))
     }
 }
 

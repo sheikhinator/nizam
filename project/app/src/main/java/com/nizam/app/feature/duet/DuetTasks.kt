@@ -66,12 +66,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import com.nizam.app.AppContainer
 
 @Composable
 fun DuetHeader(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+        IconButton(onClick = onBack) { Icon(Icons.Filled.KeyboardArrowLeft, "Back", Modifier.size(30.dp)) }
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         actions()
     }
@@ -85,11 +86,12 @@ private fun ago(at: Long): String {
 /** The Tasks page: every goal as a card, grouped by where it stands. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DuetTasksScreen(container: AppContainer, open: (String) -> Unit, back: () -> Unit) {
+fun DuetTasksScreen(container: AppContainer, open: (String) -> Unit, back: () -> Unit, showHeader: Boolean = true, addRequested: Boolean = false, onAddShown: () -> Unit = {}) {
     val ctx = LocalContext.current
     remember { DuetStore.load(ctx); 0 }
     val tasks by DuetStore.tasks.collectAsState()
     var showAdd by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(addRequested) { if (addRequested) { showAdd = true; onAddShown() } }
     var showResolved by rememberSaveable { mutableStateOf(false) }
     val groups = listOf(
         "Ready for you" to tasks.filter { it.readyForYou },
@@ -100,7 +102,7 @@ fun DuetTasksScreen(container: AppContainer, open: (String) -> Unit, back: () ->
     )
     val resolved = tasks.filter { it.state == "resolved" }
     Column(Modifier.fillMaxSize()) {
-        DuetHeader("Tasks", back) { IconButton(onClick = { showAdd = true }) { Icon(Icons.Outlined.Add, "New task") } }
+        if (showHeader) DuetHeader("Tasks", back) { IconButton(onClick = { showAdd = true }) { Icon(Icons.Outlined.Add, "New task") } }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (tasks.none { it.state != "resolved" }) item(key = "empty") {
                 Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {

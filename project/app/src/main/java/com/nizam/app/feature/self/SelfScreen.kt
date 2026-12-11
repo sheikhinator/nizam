@@ -134,7 +134,7 @@ private fun CharacterTab(repository: SelfRepository, sheet: CharacterSheet?) {
 
         Spacer(Modifier.height(10.dp))
         Text(
-            "Strongest: ${sheet.strongest.attribute.label} · Weakest: ${sheet.weakest.attribute.label}",
+            if (sheet.strongest.attribute == sheet.weakest.attribute) "All even so far. Log a few days and your strengths will show." else "Strongest: ${sheet.strongest.attribute.label} · Weakest: ${sheet.weakest.attribute.label}",
             style = MaterialTheme.typography.bodyMedium
         )
 

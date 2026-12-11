@@ -61,7 +61,7 @@ private fun Card(content: @Composable () -> Unit) {
 fun MemoryScreen(container: AppContainer) {
     var tab by remember { mutableStateOf("Read later") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("Memory", "What you read, learn, write to yourself, and see each day")
+        ModuleTitle("Read later", "What you read, learn, write to yourself, and see each day")
         ChipRow(listOf("Read later", "Podcast", "Learn a link", "Letters", "Weekly recap", "Photo a day"), tab, { tab = it })
         Spacer(Modifier.height(8.dp))
         when (tab) {

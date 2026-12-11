@@ -68,11 +68,11 @@ fun DailyScreen(container: AppContainer) {
     var tab by remember { mutableStateOf("Air") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         ModuleTitle("Daily life", "Air, kitchen, trips, upkeep — and help when you need it")
-        ChipRow(listOf("Air", "Pantry & meals", "Trips", "SOS"), tab, { tab = it })
+        ChipRow(listOf("Air", "Meals", "Trips", "SOS"), tab, { tab = it })
         Spacer(Modifier.height(8.dp))
         when (tab) {
             "Air" -> AirTab(container)
-            "Pantry & meals" -> PantryTab(container)
+            "Meals" -> PantryTab(container)
             "Trips" -> TripsTab(container)
             else -> SosTab(container)
         }

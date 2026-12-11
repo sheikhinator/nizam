@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 
 /** What Atlas knows about you, in plain lines you can read, fix or delete. */
 @Composable
-fun DuetMemoryScreen(container: AppContainer, back: () -> Unit) {
+fun DuetMemoryScreen(container: AppContainer, back: () -> Unit, showHeader: Boolean = true) {
     val notes by container.agentMemory.notes().collectAsState(initial = emptyList())
     val scope = com.nizam.app.ui.design.rememberSafeScope()
     var adding by remember { mutableStateOf("") }
@@ -61,7 +61,7 @@ fun DuetMemoryScreen(container: AppContainer, back: () -> Unit) {
         "What I worked out" to notes.filter { it.kind !in setOf("stated", "procedural") }
     )
     Column(Modifier.fillMaxSize()) {
-        DuetHeader("Memory", back)
+        if (showHeader) DuetHeader("What Atlas knows", back)
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item(key = "intro") {
                 Column {

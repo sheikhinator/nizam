@@ -80,7 +80,7 @@ fun LifeScreen(container: AppContainer, onOpen: (String) -> Unit) {
     val results = remember(query) { HubRegistry.search(query) }
     val cols = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.let { w -> if (w >= 840) 4 else if (w >= 600) 3 else 2 }
 
-    AtlasScreen(title = "Life", subtitle = "Everything in Atlas, sorted into hubs. Search finds any tool.",
+    AtlasScreen(title = "All of Atlas", subtitle = "Every tool in one place. Search finds any of them.",
         actions = {
             Icon(Icons.Outlined.Tune, "Arrange modules", tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clip(Radius.chip).pressable { onOpen(Routes.MODULES_CLASSIC) }.padding(Space.s))
