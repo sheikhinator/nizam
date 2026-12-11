@@ -66,6 +66,7 @@ object Meds {
         val prev = status(c, name, slot)
         if (prev != null) doses(c).remove(prev.optString("id"))
         doses(c).add(JSONObject().put("med", name).put("dose", slot).put("st", st).put("d", LocalDate.now().toString()))
+        com.nizam.app.ui.design.AtlasMemory.note(c, "Medicines", "${st.lowercase()} $name ($slot)", "nx/medicines")
         // stock counts down when a dose is taken (and back up if a "taken" is undone or changed)
         if (med.optString("stock").isNotBlank()) {
             val delta = (if (st == "Taken") -1 else 0) + (if (prev?.optString("st") == "Taken") 1 else 0)

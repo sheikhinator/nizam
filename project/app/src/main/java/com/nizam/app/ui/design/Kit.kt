@@ -75,10 +75,22 @@ fun AtlasScreen(
     content: LazyListScope.() -> Unit
 ) {
     val collapsed by remember { derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 120 } }
-    Box(modifier.fillMaxSize()) {
-        if (hub == Hub.Deen) GeometricPattern(Modifier.fillMaxSize())
+    val atlas = AtlasLook.on()
+    Box(modifier.fillMaxSize().then(if (atlas) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)) {
+        if (atlas) AtlasWash(Modifier.fillMaxWidth().height(520.dp))
+        else if (hub == Hub.Deen) GeometricPattern(Modifier.fillMaxSize())
         LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Space.xxl)) {
-            item("atlas-title") {
+            if (atlas) item("atlas-title") {
+                Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 14.dp)) {
+                    if (hub != null) Text(hub.label, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = hub.tint())
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, fontSize = 32.sp, lineHeight = 36.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, letterSpacing = (-0.6).sp,
+                            color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        actions()
+                    }
+                    if (subtitle != null) Text(subtitle, fontSize = 15.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                }
+            } else item("atlas-title") {
               Box {
                 val lab = com.nizam.app.ui.style.UiStyles.now().sci
                 if (hub != null && !lab) HubScene(hub, Modifier.matchParentSize())

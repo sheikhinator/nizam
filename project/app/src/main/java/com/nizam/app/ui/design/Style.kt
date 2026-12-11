@@ -173,6 +173,7 @@ fun Modifier.styledCard(shape: Shape): Modifier = composed {
     val st = Style.s
     val c = MaterialTheme.colorScheme
     val light = c.background.luminance() > 0.5f
+    if (com.nizam.app.ui.style.UiStyles.now() == com.nizam.app.ui.style.UiStyle.ATLAS) return@composed this.clip(shape).background(if (light) Color.White else c.surfaceVariant)
     when (st.card) {
         "Glass" -> this.frost(shape, strength = (1f - st.glass * 0.55f).coerceIn(0.35f, 0.95f))
         "Outline" -> this.clip(shape).border(BorderStroke(1.dp, c.outline.copy(alpha = if (light) 0.9f else 0.6f)), shape)

@@ -314,7 +314,7 @@ object Merged {
         "sleepdebt" to "sleep", "sleepreg" to "sleep", "sleepcausehunt" to "sleep",
         "bplog" to "vitals", "sugarlog" to "vitals", "cravinglog" to "cravings", "craving" to "cravings",
         // true duplicates: the same tool twice under two names, now one
-        "labreport" to "labexplain", "hajjprep" to "hajj", "hardtalkprep2" to "hardtalk", "fastfriendly" to "fasts", "fasting" to "fasts", "fastplan" to "fasts", "hydrationheat" to "fasts", "qazaplan" to "qaza", "eyebreak" to "eyebreaks", "zakatyear" to "zakat", "zakatquick" to "zakat", "meds" to "medicines", "adherence" to "medicines", "medbuddy" to "medicines", "sadaqahgiven" to "giving", "charityjournal" to "giving", "sadaqahrule" to "giving", "zakatfitr" to "giving")
+        "labreport" to "labexplain", "hajjprep" to "hajj", "hardtalkprep2" to "hardtalk", "fastfriendly" to "fasts", "fasting" to "fasts", "fastplan" to "fasts", "hydrationheat" to "fasts", "qazaplan" to "qaza", "speakingpartner" to "englishcoach", "secondopinion" to "second", "hardtalkroleplay" to "hardtalk", "delegationladder" to "delegation", "kidshomework" to "tutor", "meetingcost" to "meetingtax", "studyplan" to "examplan", "eyebreak" to "eyebreaks", "zakatyear" to "zakat", "zakatquick" to "zakat", "meds" to "medicines", "adherence" to "medicines", "medbuddy" to "medicines", "sadaqahgiven" to "giving", "charityjournal" to "giving", "sadaqahrule" to "giving", "zakatfitr" to "giving")
     /** Rebuilt tools draw their own full screen. */
     val own: Set<String> = setOf("promises", "wants", "debtfree", "sleep", "vitals", "cravings", "zakat", "medicines", "giving", "fasts")
 }

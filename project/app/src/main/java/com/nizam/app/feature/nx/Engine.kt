@@ -234,6 +234,7 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
                         }
                             .onSuccess { r ->
                                 result = r
+                                com.nizam.app.ui.design.AtlasMemory.note(ctx, spec.title, "asked about " + snapshot.filterKeys { it != "use" }.values.filter { it.isNotBlank() }.joinToString(", ").take(80) + ". Answer: " + r.take(160), "nx/${spec.id}")
                                 store.add(JSONObject().put("in", snapshot.values.filter { it.isNotBlank() }.joinToString(" · ").take(120)).put("out", r).put("t", System.currentTimeMillis()))
                                 store.all().let { all -> if (all.size > 25) store.save(all.takeLast(25)) }
                                 history = store.all().reversed()
@@ -621,7 +622,7 @@ fun LogToolScreen(spec: LogSpec, container: AppContainer? = null) {
                                 Feedback.show("That's ${if (now > avg) "higher" else "lower"} than your usual (about ${"%,.1f".format(avg)})")
                         }
                     }
-                    if (id != null) store.update(id) { e -> o.keys().forEach { k -> e.put(k, o.get(k)) } } else store.add(o.put("t", System.currentTimeMillis()))
+                    if (id != null) store.update(id) { e -> o.keys().forEach { k -> e.put(k, o.get(k)) } } else { store.add(o.put("t", System.currentTimeMillis())); if (!spec.sealed) com.nizam.app.ui.design.AtlasMemory.note(ctx, spec.title, "logged " + spec.line(o).let { (x, y) -> listOf(x, y).filter { it.isNotBlank() }.joinToString(" · ") }, "nx/${spec.id}") }
                     list = store.all().reversed(); reset(); adding = false
                 }, enabled = spec.fields.all { it.optional || values[it.key].orEmpty().isNotBlank() }) { Text(if (editing != null) "Save" else "Add") }
             }

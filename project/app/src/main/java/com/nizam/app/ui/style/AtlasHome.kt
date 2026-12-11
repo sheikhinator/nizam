@@ -224,6 +224,7 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
                         if (due != null || r.above) appendLine("Zakat: " + (if (r.above) "about ${money(r.due, d.currency)} due on wealth of ${money(r.net, d.currency)}" else "below nisab") +
                             (due?.let { ", zakat year ends $it" } ?: "") + ", paid this year ${money(z.paidThisYear(c), d.currency)} (tool: open nx/zakat).") }
                     runCatching { com.nizam.app.feature.brain2.PersonalModel.facts(c).take(12) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { appendLine("What you know about them: " + it.joinToString("; ")) }
+                    com.nizam.app.ui.design.AtlasMemory.recall(c, 14).takeIf { it.isNotBlank() }?.let { appendLine("\nWhat they did recently in Atlas tools (use it to recall and connect things):\n$it") }
                     val r = AtlasThread.recall(c, 12); if (r.isNotBlank()) appendLine("\nConversation so far:\n$r")
                     append("\nUser: $q")
                 }

@@ -144,6 +144,25 @@ fun NizamTheme(
         type = type.copy(labelSmall = type.labelSmall.copy(fontFamily = mono, letterSpacing = 1.sp), labelMedium = type.labelMedium.copy(fontFamily = mono, letterSpacing = 0.8.sp),
             labelLarge = type.labelLarge.copy(fontFamily = mono, letterSpacing = 0.6.sp))
     }
+    // The new Atlas: grouped surfaces like iOS (a soft grey page, white cards; deep black and graphite at night), tinted by your theme's colour,
+    // and bolder titles. This reaches every screen in the app, including ones that don't use the shared screen template.
+    if (com.nizam.app.ui.style.UiStyles.now() == com.nizam.app.ui.style.UiStyle.ATLAS && !comfort.highContrast) {
+        val dark = scheme.background.luminance() < 0.5f
+        val tint = scheme.primary
+        scheme = if (!dark) scheme.copy(
+            background = androidx.compose.ui.graphics.lerp(scheme.background, tint.copy(alpha = 0.035f).compositeOver(Color(0xFFF2F2F7)), 0.6f), surface = Color.White, surfaceBright = Color.White,
+            surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White, surfaceContainer = tint.copy(alpha = 0.02f).compositeOver(Color(0xFFF7F7FA)),
+            surfaceContainerHigh = tint.copy(alpha = 0.03f).compositeOver(Color(0xFFEFEFF4)), surfaceContainerHighest = tint.copy(alpha = 0.04f).compositeOver(Color(0xFFE9E9EF)),
+            surfaceVariant = tint.copy(alpha = 0.04f).compositeOver(Color(0xFFEDEDF2)), outlineVariant = Color(0xFFDADAE0), onBackground = Color(0xFF111114), onSurface = Color(0xFF111114))
+        else scheme.copy(
+            background = if (comfort.oled) Color.Black else androidx.compose.ui.graphics.lerp(scheme.background, Color(0xFF0B0B0D), 0.5f), surface = androidx.compose.ui.graphics.lerp(scheme.surface, Color(0xFF1C1C1E), 0.5f), surfaceBright = Color(0xFF2C2C2E),
+            surfaceContainerLowest = Color(0xFF111113), surfaceContainerLow = Color(0xFF1C1C1E), surfaceContainer = Color(0xFF1C1C1E),
+            surfaceContainerHigh = Color(0xFF242427), surfaceContainerHighest = Color(0xFF2C2C2E), surfaceVariant = tint.copy(alpha = 0.05f).compositeOver(Color(0xFF2C2C2E)), outlineVariant = Color(0xFF38383C))
+        val bold = androidx.compose.ui.text.font.FontWeight.Bold
+        type = type.copy(displaySmall = type.displaySmall.copy(fontWeight = bold, letterSpacing = (-0.6).sp), headlineLarge = type.headlineLarge.copy(fontWeight = bold, letterSpacing = (-0.5).sp),
+            headlineMedium = type.headlineMedium.copy(fontWeight = bold, letterSpacing = (-0.4).sp), headlineSmall = type.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+            titleLarge = type.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+    }
     MaterialTheme(
         colorScheme = scheme,
         typography = type,

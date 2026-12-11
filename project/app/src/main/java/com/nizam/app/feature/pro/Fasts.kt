@@ -51,6 +51,7 @@ object Fasts {
 
     fun log(c: Context, kind: String, day: LocalDate = LocalDate.now(), note: String = "") {
         store(c).add(JSONObject().put("kind", kind).put("d", day.toString()).put("note", note))
+        com.nizam.app.ui.design.AtlasMemory.note(c, "Fasts", "fasted ($kind) on $day", "nx/fasts")
         if (kind == "Qaza") { val q = qaza(c); if (q.getInt("Roza", 0) > 0) q.edit().putInt("Roza", q.getInt("Roza", 0) - 1).putInt("made", q.getInt("made", 0) + 1).apply() }
     }
     fun unlog(c: Context, o: JSONObject) {
