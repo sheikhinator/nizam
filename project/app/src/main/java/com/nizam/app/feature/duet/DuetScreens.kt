@@ -57,6 +57,7 @@ object DuetScreens {
     /** A plain name for a screen, from the tool list. */
     fun title(route: String): String {
         val r = route.substringBefore('?')
+        runCatching { ScreenMap.title(r) }.getOrNull()?.let { return it }
         runCatching { com.nizam.app.ui.screens.hubs.HubRegistry.all.firstOrNull { it.route == r }?.title }.getOrNull()?.let { return it }
         val t = runCatching { AtlasMind.titleFor(r) }.getOrDefault("Open")
         if (t != "Open") return t
@@ -67,8 +68,10 @@ object DuetScreens {
 
     /** Shows a screen as a reply in the chat. A screen that's already the newest message isn't shown twice. */
     fun show(channel: String, route: String) {
-        val r = OneAtlas.resolve(route.trim())
-        if (r.isBlank() || r == Routes.DUET || r.startsWith("duet?")) return
+        val want = OneAtlas.resolve(route.trim())
+        if (want.isBlank() || want == Routes.DUET || want.startsWith("duet?")) return
+        // only a screen Atlas really has; a made-up id becomes the screen its words mean, or nothing
+        val r = ScreenMap.fix(want) ?: return
         val last = DuetStore.inChannel(channel).lastOrNull()
         if (last != null && last.kind == "screen" && last.payload == r) return
         DuetStore.post(channel, title(r), kind = "screen", payload = r)

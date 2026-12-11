@@ -39,7 +39,7 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "duet,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "duet,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
             val darkOnes = listOf("duet", "chat:finance", "chat:nx/being")
@@ -64,7 +64,26 @@ class Shots(private val route: String, private val dark: Boolean) {
             val r = route.removePrefix("chat:")
             com.nizam.app.feature.duet.DuetStore.load(app)
             com.nizam.app.feature.duet.DuetStore.clear(com.nizam.app.feature.duet.DuetStore.MAIN)
-            if (r == "next") {
+            if (r == "map") {
+                // the screen map: what each phrase finds, written out so a wrong match is easy to see
+                val phrases = listOf("api keys", "api key", "keys", "key", "my api key", "show my money", "money", "spending", "keystone",
+                    "settings", "theme", "dark mode", "notes", "new note", "tasks", "to do list", "habits", "prayer times", "namaz",
+                    "weather", "brief", "check ins", "what do you know about me", "memory", "vault", "passwords", "today", "my day",
+                    "timer", "calculator", "qr code", "debts", "gemini key", "add a task buy milk", "why is my key failing", "open quran")
+                val sb = StringBuilder()
+                phrases.forEach { p ->
+                    val d = com.nizam.app.feature.duet.ScreenMap.direct(p)
+                    val top = com.nizam.app.feature.duet.ScreenMap.search(p, 3).joinToString(", ") { "${it.entry.route}(${it.score})" }
+                    sb.append("\"").append(p).append("\" → ").append(d?.route ?: "ask the model").append("   [").append(top).append("]\n")
+                }
+                sb.append("\nentries: ").append(com.nizam.app.feature.duet.ScreenMap.entries.size)
+                File(File(System.getProperty("user.dir"), "build/shots").apply { mkdirs() }, "map.txt").writeText(sb.toString())
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, sb.toString().lines().take(24).joinToString("\n"))
+            } else if (r == "say") {
+                // what the chat does with a short message that only names a screen
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "api keys", fromUser = true)
+                com.nizam.app.feature.duet.DuetBrain.direct(com.nizam.app.feature.duet.DuetStore.MAIN, "api keys")
+            } else if (r == "next") {
                 com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "hi", fromUser = true)
                 com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Hey! What's on your agenda for today?\n\n```next block:\n[{\"label\": \"Check today's tasks\", \"kind\": \"open\", \"detail\": \"Tasks\"}, {\"label\": \"Plan my day\", \"kind\": \"ask\", \"detail\": \"Plan my day\"}]\n```")
             } else {

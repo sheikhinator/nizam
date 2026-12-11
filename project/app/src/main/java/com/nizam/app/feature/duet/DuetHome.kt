@@ -290,7 +290,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         var q by remember { mutableStateOf("") }
         val hits = remember(q) {
             if (q.isBlank()) runCatching { com.nizam.app.ui.screens.hubs.HubRegistry.all.filter { it.top }.map { it.route to it.title to it.blurb } }.getOrDefault(emptyList()).take(14)
-            else AtlasMind.search(q, 30, actions = false).map { AtlasMind.routeOf(it) to it.title to it.desc }
+            else ScreenMap.search(q, 30, typing = true).map { it.entry.route to it.entry.title to it.entry.about }
         }.distinctBy { it.first.first }
         Column(Modifier.padding(horizontal = 16.dp)) {
             OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(24.dp),

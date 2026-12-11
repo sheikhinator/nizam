@@ -112,12 +112,9 @@ object NextSteps {
     fun screen(name: String): String? {
         val want = name.trim().removePrefix("the ").removeSuffix(" screen").removeSuffix(" tool").trim()
         if (want.length < 3) return null
-        com.nizam.app.ui.screens.search.DESTINATIONS.firstOrNull { it.name.equals(want, true) }?.let { return it.route }
-        val all = com.nizam.app.feature.nx.Nx.all
-        val tool = all.firstOrNull { it.title.equals(want, true) || it.id.equals(want, true) }
-            ?: com.nizam.app.ui.screens.search.DESTINATIONS.firstOrNull { want.length >= 4 && (it.name.contains(want, true) || want.contains(it.name, true)) }?.let { return it.route }
-            ?: all.firstOrNull { want.length >= 4 && it.title.contains(want, true) }
-        return tool?.let { com.nizam.app.feature.nx.Nx.route(it.id) }
+        // one map for every screen: whole words, so "keys" is the AI key page and never "Keystone"
+        com.nizam.app.feature.duet.ScreenMap.fix(want)?.let { return it }
+        return null
     }
 
     /** When the model listed "Next steps" as text but wrote no ```next block, those lines become buttons anyway. */

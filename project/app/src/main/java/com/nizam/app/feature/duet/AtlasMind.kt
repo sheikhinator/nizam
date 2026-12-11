@@ -25,6 +25,10 @@ object AtlasMind {
 
     val count: Int get() = tools.size
 
+    private val toks: Map<String, Pair<Set<String>, Set<String>>> by lazy {
+        tools.associate { it.id to (ScreenMap.tokens(it.title).toSet() to ScreenMap.tokens(it.hay).toSet()) }
+    }
+
     private fun build(): List<Tool> {
         val out = LinkedHashMap<String, Tool>()
         runCatching {
@@ -62,14 +66,15 @@ object AtlasMind {
 
     /** One screen: the mind can show any Atlas screen inside its reply. Tells it how, with the screens that fit. */
     fun screenNote(message: String): String {
-        val fit = search(message, 6, actions = false)
+        val fit = runCatching { ScreenMap.forPrompt(message, 6) }.getOrDefault(emptyList())
         return buildString {
             append("Atlas has one screen: this chat. Never tell the user to open a tab, page, menu or setting, because they can't; ")
             append("do it with your tools, or show the screen yourself. To show an Atlas screen live inside your reply, where they can ")
-            append("scroll, tap and type, end the reply with [open:ID]. Show one when they ask to see something, or when a screen ")
-            append("answers better than words (a chart, a list, a form, a setting). Changing a setting: show its screen.")
-            if (fit.isNotEmpty()) append("\nScreens that fit this message: " + fit.joinToString("; ") { "${routeOf(it)} (${it.title})" })
-            append("\nOthers: settings (Settings), keys (AI key), today (Today), duet/settings (brief and check-ins), duet/memory (what you know about them).")
+            append("scroll, tap and type, end the reply with [open:ID], with an ID from these lists only. Show one when they ask to see something, or when a screen ")
+            append("answers better than words (a chart, a list, a form, a setting). Changing a setting: show its screen. You can't see what a screen holds, ")
+            append("so say in a line what it is for and never describe or make up what's on it.")
+            if (fit.isNotEmpty()) append("\nScreens that fit this message: " + fit.joinToString("; ") { "${it.route} (${it.title})" })
+            append("\nOthers: settings (Settings), keys (AI key: API keys and AI providers), today (Today), duet/settings (brief and check-ins), duet/memory (what you know about them).")
         }
     }
 
@@ -81,17 +86,17 @@ object AtlasMind {
 
     /** Best matches for what the user said, across every tool and action. */
     fun search(query: String, limit: Int = 12, actions: Boolean = true): List<Tool> {
-        val ws = words(query)
+        // whole words only, with plurals folded: "keys" is "key", and never the start of "keystone"
+        val ws = words(query).map { ScreenMap.stem(it) }.distinct()
         if (ws.isEmpty()) return emptyList()
         return tools.asSequence()
             .filter { actions || it.kind != "action" }
             .map { t ->
-                val title = t.title.lowercase()
+                val (title, hay) = toks.getValue(t.id)
                 var score = 0
                 ws.forEach { w ->
-                    if (title.contains(w)) score += 3
-                    if (t.hay.contains(w)) score += 1
-                    if (w.length >= 5 && t.hay.contains(w.dropLast(1))) score += 1
+                    if (w in title) score += 3
+                    else if (w in hay) score += 1
                 }
                 t to score
             }
@@ -121,8 +126,10 @@ object AtlasMind {
 
     fun find(query: String): String {
         val hits = search(query, 15)
-        return if (hits.isEmpty()) "No tool matched \"$query\". Try other words."
-        else "Tools for \"$query\" (use_tool {id, request}; actions are called directly):\n" + hits.joinToString("\n") { line(it) }
+        val screens = runCatching { ScreenMap.search(query, 5) }.getOrDefault(emptyList())
+        val shown = if (screens.isEmpty()) "" else "\nScreens you can show with [open:ID]: " + screens.joinToString("; ") { "${it.entry.route} (${it.entry.title})" }
+        return if (hits.isEmpty() && screens.isEmpty()) "No tool matched \"$query\". Try other words."
+        else "Tools for \"$query\" (use_tool {id, request}; actions are called directly):\n" + hits.joinToString("\n") { line(it) } + shown
     }
 
     /** A character answers as itself. */

@@ -94,6 +94,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 }.onFailure { e -> DuetStore.post(channel, "The council couldn't meet just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}") }
                 return@launch
             }
+            if (direct(channel, text)) return@launch
             if (wantsTask(text)) {
                 val req = text.removePrefix("/task").trim()
                 typingOn(channel)
@@ -106,6 +107,18 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             }
             reply(c, channel, text)
         }
+    }
+
+    /**
+     * A short message that only names a screen ("api keys", "show my money") shows that screen at once.
+     * The model isn't asked, so it can't guess the wrong screen or describe one it can't see.
+     */
+    fun direct(channel: String, text: String): Boolean {
+        if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) return false
+        val e = ScreenMap.direct(text) ?: return false
+        DuetStore.post(channel, "Here it is.")
+        DuetScreens.show(channel, e.route)
+        return true
     }
 
     private suspend fun reply(c: AppContainer, channel: String, text: String) {
