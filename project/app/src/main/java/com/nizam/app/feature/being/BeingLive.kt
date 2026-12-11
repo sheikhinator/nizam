@@ -89,8 +89,20 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 internal object BP {
-    val bg = Color(0xFF0B0E1A); val panel = Color(0xFF141a2e); val line = Color(0xFF26304d); val text = Color(0xFFEDEFFA); val dim = Color(0xFF8E97B8)
-    val glow = Color(0xFF8BE9FD); val warm = Color(0xFFFFC37A); val mono = FontFamily.Monospace; val ink = Color(0xFF1A1D29)
+    /** Follows the app: light (the cream look) or dark. Set once per frame by the app shell. */
+    var light by mutableStateOf(false)
+    val bg get() = if (light) Color(0xFFFAF7F0) else Color(0xFF0B0E1A)
+    val panel get() = if (light) Color(0xFFFFFFFF) else Color(0xFF141a2e)
+    val line get() = if (light) Color(0xFFE9E4DA) else Color(0xFF26304d)
+    val text get() = if (light) Color(0xFF1C1B19) else Color(0xFFEDEFFA)
+    val dim get() = if (light) Color(0xFF75706A) else Color(0xFF8E97B8)
+    val glow get() = if (light) Color(0xFF3B6FD6) else Color(0xFF8BE9FD)
+    val warm get() = if (light) Color(0xFFB4601E) else Color(0xFFFFC37A)
+    /** Its message bubbles. */
+    val bubble get() = if (light) Color(0xFFF0ECE3) else Color(0xFF1F2742)
+    /** Text on a glow-coloured button or your own bubble. */
+    val onGlow get() = if (light) Color.White else Color(0xFF0B0E1A)
+    val mono = FontFamily.Monospace; val ink = Color(0xFF1A1D29)
 }
 
 // ─────────────────────────────── its voice ───────────────────────────────
@@ -591,15 +603,15 @@ fun BeingChat(container: AppContainer, modifier: Modifier = Modifier, maxHeight:
                     if (!me) { Box(Modifier.size(30.dp, 40.dp)) { Robot(look, Pose.IDLE, emotionMove(m.optString("emotion")).second ?: Face.NORMAL, Modifier.fillMaxSize()) }; Spacer(Modifier.width(6.dp)) }
                     Text(m.optString("text"), Modifier.widthIn(max = 270.dp)
                         .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (me) 18.dp else 4.dp, bottomEnd = if (me) 4.dp else 18.dp))
-                        .background(if (me) BP.glow else Color(0xFF1F2742)).clickable(enabled = !me) { BeingVoice.speak(c, m.optString("text"), m.optString("emotion")) }
-                        .padding(horizontal = 13.dp, vertical = 9.dp), color = if (me) BP.bg else BP.text, fontSize = 15.sp, lineHeight = 20.sp)
+                        .background(if (me) BP.glow else BP.bubble).clickable(enabled = !me) { BeingVoice.speak(c, m.optString("text"), m.optString("emotion")) }
+                        .padding(horizontal = 13.dp, vertical = 9.dp), color = if (me) BP.onGlow else BP.text, fontSize = 15.sp, lineHeight = 20.sp)
                 }
             }
             if (busy) Row(verticalAlignment = Alignment.Bottom) {
                 Box(Modifier.size(30.dp, 40.dp)) { Robot(look, Pose.THINK, Face.THINKING, Modifier.fillMaxSize()) }
                 Spacer(Modifier.width(6.dp))
                 val t = rememberClock()
-                Text("•••".mapIndexed { i, ch -> if (((t * 3).toInt() % 3) == i) '●' else '•' }.joinToString(" "), Modifier.clip(com.nizam.app.ui.design.labShape(18.dp)).background(Color(0xFF1F2742))
+                Text("•••".mapIndexed { i, ch -> if (((t * 3).toInt() % 3) == i) '●' else '•' }.joinToString(" "), Modifier.clip(com.nizam.app.ui.design.labShape(18.dp)).background(BP.bubble)
                     .padding(horizontal = 14.dp, vertical = 9.dp), color = BP.dim, fontSize = 14.sp)
             }
         }
@@ -611,7 +623,7 @@ fun BeingChat(container: AppContainer, modifier: Modifier = Modifier, maxHeight:
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = BP.text, unfocusedTextColor = BP.text, focusedBorderColor = BP.glow, unfocusedBorderColor = BP.line, cursorColor = BP.glow))
             Spacer(Modifier.width(8.dp))
             Box(Modifier.size(46.dp).clip(CircleShape).background(if (said.isNotBlank() && !busy) BP.glow else BP.line).clickable(enabled = said.isNotBlank() && !busy) { send() },
-                contentAlignment = Alignment.Center) { Text("➤", color = BP.bg, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                contentAlignment = Alignment.Center) { Text("➤", color = BP.onGlow, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -633,6 +645,8 @@ fun BeingChatSheet(container: AppContainer, onOpenHome: () -> Unit, onClose: () 
 }
 
 // ─────────────────────────────── a room scene (home and Today window) ───────────────────────────────
+internal fun roomWall(h: Int) = when (h) { in 7..16 -> listOf(Color(0xFFF1E6D3), Color(0xFFE4D4BA)); in 17..19, in 5..6 -> listOf(Color(0xFF6E5A7E), Color(0xFF4B3D5E)); else -> listOf(Color(0xFF2A2340), Color(0xFF1A1630)) }
+internal fun roomFloor(h: Int) = when (h) { in 7..16 -> listOf(Color(0xFFC9A77F), Color(0xFFB08D64)); in 17..19, in 5..6 -> listOf(Color(0xFF5A4868), Color(0xFF433453)); else -> listOf(Color(0xFF3A2E52), Color(0xFF2A2140)) }
 @Composable
 fun RoomScene(container: AppContainer?, height: Dp, botW: Dp, mode: Mode, modifier: Modifier = Modifier, showFurniture: Boolean = true) {
     val c = LocalContext.current
@@ -644,7 +658,7 @@ fun RoomScene(container: AppContainer?, height: Dp, botW: Dp, mode: Mode, modifi
     val sky = when (h) { in 5..7 -> listOf(Color(0xFFFFB37A), Color(0xFF7A9CFF)); in 8..16 -> listOf(Color(0xFF8FD3FF), Color(0xFF4A90E2)); in 17..19 -> listOf(Color(0xFFFF7A59), Color(0xFF5B3A8C)); else -> listOf(Color(0xFF0B1033), Color(0xFF1C1F4A)) }
     val small = mode == Mode.WINDOW
     BoxWithConstraints(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(if (small) 18.dp else 22.dp))
-        .background(Brush.verticalGradient(listOf(Color(0xFF2A2340), Color(0xFF1A1630))))) {
+        .background(Brush.verticalGradient(roomWall(h)))) {
         val w = maxWidth
         val floorH = if (small) 22.dp else 52.dp
         // window to the real sky
@@ -663,7 +677,7 @@ fun RoomScene(container: AppContainer?, height: Dp, botW: Dp, mode: Mode, modifi
             if (hasPc) Text("🖥", Modifier.offset(x = 14.dp, y = height - floorH - 30.dp), fontSize = 26.sp)
         }
         // floor
-        Box(Modifier.offset(y = height - floorH).fillMaxWidth().height(floorH).background(Brush.verticalGradient(listOf(Color(0xFF3A2E52), Color(0xFF2A2140)))))
+        Box(Modifier.offset(y = height - floorH).fillMaxWidth().height(floorH).background(Brush.verticalGradient(roomFloor(h))))
         if (showFurniture) Row(Modifier.offset(x = 54.dp, y = height - floorH + 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items.drop(7).take(7).forEach { Text(it.optString("emoji"), fontSize = 20.sp) }
         }

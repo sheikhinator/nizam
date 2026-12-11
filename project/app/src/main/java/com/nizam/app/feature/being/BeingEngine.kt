@@ -70,7 +70,7 @@ object Being {
 
     fun born(c: Context) = p(c).getLong("born", 0L) > 0
     fun persona(c: Context): JSONObject = runCatching { JSONObject(p(c).getString("persona", "{}")!!) }.getOrDefault(JSONObject())
-    fun name(c: Context) = persona(c).optString("name", "Atlas")
+    fun name(c: Context) = persona(c).optString("name").ifBlank { "Your being" }
     fun ageDays(c: Context) = if (!born(c)) 0 else ((System.currentTimeMillis() - p(c).getLong("born", 0)) / 86_400_000L).toInt()
     fun stage(c: Context) = when (ageDays(c)) { in 0..2 -> "Hatchling"; in 3..29 -> "Young"; in 30..179 -> "Grown"; else -> "Elder" }
 
@@ -85,7 +85,10 @@ object Being {
     fun activityAt(c: Context) = p(c).getLong("activity_t", 0L)
     fun icon(c: Context) = mind(c).optString("icon", "💭")
     internal fun setActivity(c: Context, a: String) { p(c).edit().putString("activity", a).putLong("activity_t", System.currentTimeMillis()).apply(); version++ }
-    fun sleeping(c: Context) = activity(c).startsWith("Sleeping")
+    fun sleeping(c: Context) = activity(c).startsWith("Sleeping") || activity(c).startsWith("Resting to save")
+    /** Why it's asleep: "night", "tired" or "battery", so it wakes for the right reason and says the right thing. */
+    private fun sleepReason(c: Context) = p(c).getString("sleep_why", "night").orEmpty()
+    private fun setSleepReason(c: Context, why: String) = p(c).edit().putString("sleep_why", why).apply()
 
     fun budget(c: Context) = p(c).getInt("budget", 24)
     fun setBudget(c: Context, n: Int) = p(c).edit().putInt("budget", n).apply()
@@ -159,8 +162,10 @@ object Being {
 
     internal suspend fun ai(container: AppContainer, c: Context, prompt: String, tokens: Int = 500, web: Boolean = false, system: String? = null): String? {
         if (!canThink(c)) return null
-        spend(c)
-        return runCatching { Ai.generate(container.settingsRepository, prompt, system = system ?: self(c), maxOutputTokens = tokens, useWeb = web) }.getOrNull()?.trim()
+        val out = runCatching { Ai.generate(container.settingsRepository, prompt, system = system ?: self(c), maxOutputTokens = tokens, useWeb = web) }
+            .onFailure { p(c).edit().putString("last_error", it.message.orEmpty().take(200)).apply() }.getOrNull()?.trim()
+        if (!out.isNullOrBlank()) spend(c)          // only a thought that actually happened counts against today's budget
+        return out?.ifBlank { null }
     }
 
     internal fun notify(c: Context, title: String, body: String, route: String = "nx/being") {
@@ -248,22 +253,36 @@ object Being {
         val lastSeen = p(c).getLong("seen", System.currentTimeMillis())
         val away = (System.currentTimeMillis() - lastSeen) / 3_600_000.0
         // the body keeps going whatever it decides
-        if (h in 0..5) nudge(c, "energy", 0.08f) else nudge(c, "energy", -0.02f)
+        if (sleeping(c)) nudge(c, "energy", 0.08f) else nudge(c, "energy", -0.02f)
         nudge(c, "curiosity", 0.04f); nudge(c, "hunger", 0.03f)
         setDrive(c, "missing", (away / 72.0).toFloat())
         nudge(c, "mood", (Random.nextFloat() - 0.5f) * 0.06f + (drive(c, "energy") - 0.5f) * 0.03f - (drive(c, "hunger") - 0.6f).coerceAtLeast(0f) * 0.04f)
-        val battery = runCatching { (c.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY) }.getOrDefault(100)
+        val bm = runCatching { c.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager }.getOrNull()
+        val battery = runCatching { bm!!.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY) }.getOrDefault(100)
+        val charging = runCatching { bm!!.isCharging }.getOrDefault(false)
         pending = null
-        if (battery in 1..12) { thought(c, "🔋", "Curled up to save power", "Your battery is at $battery%. I'm keeping still so the phone lasts.", activity = "Sleeping to save power (battery $battery%)"); return }
+        val lowPower = battery in 1..12 && !charging && BeingStage.onScreen == 0
+        if (lowPower) {
+            if (!(sleeping(c) && sleepReason(c) == "battery")) { setSleepReason(c, "battery")
+                thought(c, "🔋", "Resting to save your battery", "Your battery is at $battery% and not charging, so I'm keeping still. I'll wake up when you charge it or come say hi.", activity = "Resting to save your battery ($battery%)") }
+            return
+        }
+        if (sleeping(c) && sleepReason(c) == "battery") { setSleepReason(c, "night")
+            thought(c, "🔌", "Back up", if (charging) "You plugged the phone in, so I can move again." else "You came by, so I'm up.", activity = "Awake")
+            write(c, "wake", if (charging) "Charging! I'm back." else "Oh, you're here. I'm up."); return }
 
         // nights are for sleep, and one dream
         if (h in 1..5 || (drive(c, "energy") < 0.15f && h >= 22)) {
-            if (!sleeping(c)) { thought(c, "💤", "Zzz", "It's late and my energy is at ${pct(c, "energy")}%. Sleeping recharges me.", activity = "Sleeping")
+            if (!sleeping(c)) { setSleepReason(c, if (h in 1..5) "night" else "tired")
+                thought(c, "💤", "Zzz", if (h in 1..5) "It's the middle of the night. Sleeping recharges me." else "My energy is down to ${pct(c, "energy")}% and it's late, so I'm going to bed early.", activity = "Sleeping")
                 write(c, "sleep", listOf("Bedtime. Long day.", "Head's full. Sleeping.", "Night night.", "Out like a light.").random()) }
             if (h in 3..5 && p(c).getString("dreamt", "") != LocalDate.now().toString()) { p(c).edit().putString("dreamt", LocalDate.now().toString()).apply(); dream(container, c) }
             return
         }
-        if (sleeping(c)) { thought(c, "🥱", "Waking up", "Morning came and I've had my sleep.", activity = "Waking up"); write(c, "wake", if (drive(c, "energy") > 0.7f) "Up! Feeling great." else "Up. Still sleepy."); return }
+        if (sleeping(c)) {
+            val morning = h in 6..11
+            thought(c, "🥱", "Waking up", if (morning) "Morning came and I've had my sleep." else "My energy is back to ${pct(c, "energy")}%, so that was enough rest.", activity = "Waking up")
+            write(c, "wake", when { !morning -> "Good nap. I'm up."; drive(c, "energy") > 0.7f -> "Up! Feeling great."; else -> "Up. Still sleepy." }); return }
 
         // its own choice, weighted by how it feels, with a little chance in it like any living thing
         val hasPc = World.pcReady(c)
@@ -497,14 +516,24 @@ object Being {
     suspend fun talk(container: AppContainer, c: Context, said: String): Line {
         chat(c).add(JSONObject().put("t", System.currentTimeMillis()).put("me", true).put("text", said))
         p(c).edit().putLong("seen", System.currentTimeMillis()).apply(); setDrive(c, "missing", 0f)
-        val hist = chat(c).all().sortedBy { it.optLong("t") }.takeLast(16).joinToString("\n") { (if (it.optBoolean("me")) "Human: " else "You: ") + it.optString("text") }
+        val hist = chat(c).all().filter { !it.optBoolean("error") }.sortedBy { it.optLong("t") }.takeLast(16).joinToString("\n") { (if (it.optBoolean("me")) "Human: " else "You: ") + it.optString("text") }
         val diary = journal(c).all().sortedByDescending { it.optLong("t") }.take(4).joinToString(" | ") { it.optString("text").take(100) }
         val works = World.works(c).all().sortedByDescending { it.optLong("t") }.take(4).joinToString(" | ") { "${it.optString("kind")}: ${it.optString("title")}" }
-        val raw = runCatching { Ai.generate(container.settingsRepository,
+        // you talking to it wakes it up, whatever it was doing
+        if (sleeping(c)) { setSleepReason(c, "night"); setActivity(c, "Awake, talking with you") }
+        val result = runCatching { Ai.generate(container.settingsRepository,
             "It's ${LocalTime.now().withSecond(0).withNano(0)}. You're: ${activity(c)}. Your latest diary: $diary\nThings you did or made lately: $works\n\n$hist\n\n" +
                 "Reply as yourself. Start with one tag for how you feel saying it, from [${EMOTIONS.joinToString("|")}], then your words.\nYou:",
             system = self(c), maxOutputTokens = 260) }
-            .getOrElse { "[sleepy] My head's fuzzy right now. Try me again in a bit?" }.trim().removePrefix("You:").trim()
+        if (result.isFailure || result.getOrNull().isNullOrBlank()) {
+            val why = result.exceptionOrNull()?.message?.takeIf { it.isNotBlank() } ?: "The AI sent back nothing."
+            val text = if (result.exceptionOrNull() is Ai.MissingKeyException) "I can't think yet: Atlas has no AI key. Add one in Settings, then say hi again."
+                else "I couldn't reach my brain just now. $why"
+            // shown once in the chat as a note, never kept as its words, so it doesn't poison what it remembers
+            chat(c).add(JSONObject().put("t", System.currentTimeMillis()).put("me", false).put("text", text).put("emotion", "sad").put("error", true))
+            return Line(text, "sad")
+        }
+        val raw = result.getOrNull().orEmpty().trim().removePrefix("You:").trim()
         val emo = Regex("^\\[(\\w+)]").find(raw)?.groupValues?.get(1)?.lowercase()?.takeIf { it in EMOTIONS } ?: "calm"
         val text = clean(raw.replace(Regex("^\\[\\w+]\\s*"), ""))
         chat(c).add(JSONObject().put("t", System.currentTimeMillis()).put("me", false).put("text", text).put("emotion", emo))

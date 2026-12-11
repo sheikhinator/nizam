@@ -36,11 +36,15 @@ object World {
             works(c).all().let { all -> if (all.size > 300) works(c).save(all.sortedBy { it.optLong("t") }.takeLast(300)) }
         }
 
+    /** Places it may go: never a private area (Joytime, sealed logs) and never its own pages. */
+    private fun open(s: com.nizam.app.feature.nx.Spec) = !s.id.startsWith("joy") && !s.id.startsWith("being") &&
+        !(s is com.nizam.app.feature.nx.LogSpec && s.sealed)
+
     private fun json(s: String?) = s?.let { com.nizam.app.feature.nx.EngineX.json(it) }
 
     // ── using Atlas's tools for itself ──
     suspend fun useTool(container: AppContainer, c: Context) {
-        val tools = com.nizam.app.feature.nx.Nx.all.filterIsInstance<com.nizam.app.feature.nx.AiSpec>().filter { it.fields.size in 1..6 }
+        val tools = com.nizam.app.feature.nx.Nx.all.filterIsInstance<com.nizam.app.feature.nx.AiSpec>().filter { it.fields.size in 1..6 && open(it) }
         val spec = tools.randomOrNull() ?: return
         Being.thought(c, "🛠", "Trying ${spec.title}", Being.because(c, "I wanted to see what ${spec.title} does, for my own stuff."),
             listOf("Open ${spec.title}", "Fill it in for something I care about", "Keep what it makes"), activity = "Using ${spec.title}")
@@ -192,7 +196,7 @@ object World {
 
     // ── walking around Atlas, leaving notes ──
     suspend fun visit(container: AppContainer, c: Context) {
-        val spec = com.nizam.app.feature.nx.Nx.all.randomOrNull() ?: return
+        val spec = com.nizam.app.feature.nx.Nx.all.filter { open(it) }.randomOrNull() ?: return
         Being.thought(c, "🚶", "Visiting ${spec.title}", "I like walking around Atlas. Never been to ${spec.title} properly.", listOf("Walk over there", "Look around", "Leave a note"), activity = "Wandering over to ${spec.title}")
         val t = Being.ai(container, c, "You're wandering around the Atlas app and stopped at the '${spec.title}' screen (${spec.blurb}). Leave your human a short sticky note there: " +
             "a thought, joke or tip about this tool itself (you can't see any of their data). One or two casual sentences.", 120)

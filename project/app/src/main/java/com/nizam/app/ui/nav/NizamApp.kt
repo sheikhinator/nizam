@@ -467,6 +467,9 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
         KeyNav.back = { navController.previousBackStackEntry != null && navController.popBackStack() }
         onDispose { com.nizam.app.ui.screens.search.AtlasNav.go = null; KeyNav.nav = null; KeyNav.back = null }
     }
+    // the being's own palette follows the app's look (cream by day, dark at night)
+    val lightLook = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    androidx.compose.runtime.SideEffect { if (com.nizam.app.feature.being.BP.light != lightLook) com.nizam.app.feature.being.BP.light = lightLook }
     val backdrop = com.nizam.app.ui.design.rememberBackdrop()
     androidx.compose.runtime.CompositionLocalProvider(com.nizam.app.ui.design.LocalBackdrop provides backdrop) {
     Scaffold(
