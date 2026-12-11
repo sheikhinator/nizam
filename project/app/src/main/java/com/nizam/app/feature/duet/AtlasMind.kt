@@ -47,7 +47,30 @@ object AtlasMind {
                     (s.id.replace('_', ' ') + " " + s.title + " " + s.blurb + " " + s.words).lowercase())
             }
         }
+        // every page in Atlas, so the mind can show any of them inside a reply
+        runCatching {
+            com.nizam.app.ui.screens.hubs.HubRegistry.all.forEach { f ->
+                if (f.route !in out && !f.route.startsWith("nx/")) out[f.route] = Tool(f.route, "screen", f.title, f.blurb,
+                    (f.route.replace('/', ' ').replace('_', ' ') + " " + f.title + " " + f.blurb + " " + f.words).lowercase())
+            }
+        }
         return out.values.toList()
+    }
+
+    /** The id to draw a tool's screen with: a hand-built page is its own route, every other tool lives under nx/. */
+    fun routeOf(t: Tool) = if (com.nizam.app.feature.nx.Nx.find(t.id) != null) "nx/${t.id}" else t.id
+
+    /** One screen: the mind can show any Atlas screen inside its reply. Tells it how, with the screens that fit. */
+    fun screenNote(message: String): String {
+        val fit = search(message, 6, actions = false)
+        return buildString {
+            append("Atlas has one screen: this chat. Never tell the user to open a tab, page, menu or setting, because they can't; ")
+            append("do it with your tools, or show the screen yourself. To show an Atlas screen live inside your reply, where they can ")
+            append("scroll, tap and type, end the reply with [open:ID]. Show one when they ask to see something, or when a screen ")
+            append("answers better than words (a chart, a list, a form, a setting). Changing a setting: show its screen.")
+            if (fit.isNotEmpty()) append("\nScreens that fit this message: " + fit.joinToString("; ") { "${routeOf(it)} (${it.title})" })
+            append("\nOthers: settings (Settings), keys (AI key), today (Today), duet/settings (brief and check-ins), duet/memory (what you know about them).")
+        }
     }
 
     private val STOP = setOf("the", "and", "for", "with", "that", "this", "you", "your", "can", "please", "what", "how",
@@ -88,6 +111,7 @@ object AtlasMind {
             appendLine("ALL OF ATLAS: you have $count tools and actions, not just the list above. Use any tool with")
             appendLine("use_tool {id, request} (a calculator also takes args with its inputs). Search the rest with find_tool {query}.")
             appendLine("Prefer a matching tool over answering from scratch when it fits.")
+            if (com.nizam.app.ui.nav.OneAtlas.SINGLE) appendLine(screenNote(message).lines().take(1).joinToString())
             if (picked.isNotEmpty()) {
                 appendLine("Tools that fit this message:")
                 picked.forEach { appendLine(line(it)) }
@@ -143,5 +167,5 @@ object AtlasMind {
     fun clean(text: String): String = text.replace(OPEN, "").trim()
 
     fun titleFor(route: String): String =
-        tools.firstOrNull { it.id == route.removePrefix("nx/") && it.kind != "action" }?.title ?: "Open"
+        (tools.firstOrNull { it.id == route.removePrefix("nx/") && it.kind != "action" } ?: tools.firstOrNull { it.id == route && it.kind == "screen" })?.title ?: "Open"
 }

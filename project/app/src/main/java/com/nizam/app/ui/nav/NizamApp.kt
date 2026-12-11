@@ -413,10 +413,16 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
     // a retired route opens the page it now lives on, and leaves nothing extra behind
     val redirect: (String) -> Unit = { to -> val from = navController.currentBackStackEntry?.destination?.route
         runCatching { navController.navigate(to) { if (from != null) popUpTo(from) { inclusive = true }; launchSingleTop = true } } }
+    // one screen: a page that opens anyway (a notification, a widget, an old link) folds back into the chat
+    androidx.compose.runtime.LaunchedEffect(currentRoute) { com.nizam.app.ui.design.guard {
+        val r = currentRoute ?: return@LaunchedEffect
+        if (OneAtlas.SINGLE && r != Routes.DUET && r !in OneAtlas.SHOWN)
+            runCatching { navController.navigate(Routes.DUET) { popUpTo(Routes.DUET) { inclusive = true }; launchSingleTop = true } }
+    } }
     val noChrome = currentRoute == Routes.PLAYER || currentRoute == Routes.BEDSIDE || currentRoute == Routes.IPTV_PLAYER || currentRoute == Routes.AMBIENT
     val ownHeader = place != null || currentRoute?.startsWith("duet") == true
     // tablets, unfolded foldables and landscape: a side rail instead of the bottom bar
-    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+    val wide = !OneAtlas.SINGLE && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     val onSubScreen = currentRoute != null && currentRoute !in tabRoutes
 
     val snackbarHost = remember { androidx.compose.material3.SnackbarHostState() }
@@ -425,6 +431,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
     val navCtx = androidx.compose.ui.platform.LocalContext.current
     // a screen's one tip shows as a quiet line at the bottom, once, never over the screen
     androidx.compose.runtime.LaunchedEffect(currentRoute) { com.nizam.app.ui.design.guard {
+        if (OneAtlas.SINGLE) return@LaunchedEffect
         val r = currentRoute ?: return@LaunchedEffect
         val tip = com.nizam.app.ui.design.Tips.tip(navCtx, r) ?: return@LaunchedEffect
         kotlinx.coroutines.delay(1200)
@@ -434,7 +441,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
     } }
     androidx.compose.runtime.LaunchedEffect(Unit) { com.nizam.app.ui.design.guard {
         // reopen where you were: offered once per launch when the last screen was used in the past 12 hours
-        if (startRoute != null || startOnCurator) return@LaunchedEffect
+        if (OneAtlas.SINGLE || startRoute != null || startOnCurator) return@LaunchedEffect
         val rp = navCtx.getSharedPreferences("resume", 0)
         val last = rp.getString("route", null) ?: return@LaunchedEffect
         if (System.currentTimeMillis() - rp.getLong("at", 0L) > 12 * 3_600_000L) return@LaunchedEffect
@@ -506,12 +513,12 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
                         Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = "Back", modifier = Modifier.size(30.dp))
                     }
                     Spacer(Modifier.weight(1f))
-                    if (concreteRoute != null && com.nizam.app.feature.nx.RouteDockState.available(concreteRoute)) {
+                    if (!OneAtlas.SINGLE && concreteRoute != null && com.nizam.app.feature.nx.RouteDockState.available(concreteRoute)) {
                         IconButton(onClick = { com.nizam.app.feature.nx.RouteDockState.open = !com.nizam.app.feature.nx.RouteDockState.open }) {
                             Text("✦", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    Box {
+                    if (!OneAtlas.SINGLE) Box {
                         IconButton(onClick = { menu = true }) {
                             Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -530,7 +537,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             }
         },
         bottomBar = {
-            if (!noChrome) androidx.compose.foundation.layout.Column(Modifier.padding(start = if (wide) 80.dp else 0.dp)) {
+            if (!noChrome && !OneAtlas.SINGLE) androidx.compose.foundation.layout.Column(Modifier.padding(start = if (wide) 80.dp else 0.dp)) {
                 if (place == null) com.nizam.app.ui.design.ContextStrip(currentRoute) { r -> navController.navigate(r) { launchSingleTop = true } }
                 // one navigation: the four places, on the places themselves (a side rail on wide screens)
                 if (!wide && place != null) PlaceBar(place, readyCount) { p -> if (p != place) goPlace(p.route) }
@@ -553,17 +560,9 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
         com.nizam.app.ui.design.CurrentAmbience.value = ambience
         val ease = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
         fun isTab(r: String?) = OneAtlas.place(r) != null
-        NavHost(
-            // Between tabs: a soft cross-fade. Into a screen: a short glide with a fade. Nothing bouncy.
-            enterTransition = { com.nizam.app.ui.design.NavMotion.enter(isTab(initialState.destination.route) && isTab(targetState.destination.route)) },
-            exitTransition = { com.nizam.app.ui.design.NavMotion.exit(isTab(initialState.destination.route) && isTab(targetState.destination.route)) },
-            popEnterTransition = { com.nizam.app.ui.design.NavMotion.popEnter() },
-            popExitTransition = { com.nizam.app.ui.design.NavMotion.popExit() },
-            navController = navController,
-            // Duet: the conversation is home; Today stays one tap away
-            startDestination = startRoute ?: if (startOnCurator) Routes.ASSISTANT else Routes.DUET,
-            modifier = Modifier.padding(innerPadding).padding(start = if (wide && currentRoute != Routes.PLAYER && currentRoute != Routes.IPTV_PLAYER && currentRoute != Routes.BEDSIDE && currentRoute != Routes.AMBIENT) 80.dp else 0.dp)
-        ) {
+        // every screen in Atlas, as one graph: the app draws it, and so can any reply in the chat
+        @Suppress("NAME_SHADOWING")
+        val graph: androidx.navigation.NavGraphBuilder.(androidx.navigation.NavHostController) -> Unit = { navController ->
             composable(Routes.TODAY) {
                 com.nizam.app.ui.screens.spaces.SpacesHome(container) { navController.navigate(it) }
             }
@@ -795,6 +794,18 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
                 )
             }
         }
+        OneAtlas.graph = graph
+        NavHost(
+            // Between tabs: a soft cross-fade. Into a screen: a short glide with a fade. Nothing bouncy.
+            enterTransition = { com.nizam.app.ui.design.NavMotion.enter(isTab(initialState.destination.route) && isTab(targetState.destination.route)) },
+            exitTransition = { com.nizam.app.ui.design.NavMotion.exit(isTab(initialState.destination.route) && isTab(targetState.destination.route)) },
+            popEnterTransition = { com.nizam.app.ui.design.NavMotion.popEnter() },
+            popExitTransition = { com.nizam.app.ui.design.NavMotion.popExit() },
+            navController = navController,
+            // Duet: the conversation is home; Today stays one tap away
+            startDestination = if (OneAtlas.SINGLE) Routes.DUET else startRoute ?: if (startOnCurator) Routes.ASSISTANT else Routes.DUET,
+            modifier = Modifier.padding(innerPadding).padding(start = if (wide && currentRoute != Routes.PLAYER && currentRoute != Routes.IPTV_PLAYER && currentRoute != Routes.BEDSIDE && currentRoute != Routes.AMBIENT) 80.dp else 0.dp)
+        ) { graph(navController) }
         // app-wide moments drawn over everything: milestone confetti and the "done" edge glow
         com.nizam.app.ui.design.CelebrationOverlay()
         com.nizam.app.ui.design.EdgeGlowOverlay()
@@ -802,19 +813,19 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
         com.nizam.app.feature.wild.FocusLensOverlay()
         com.nizam.app.ui.design.DropZone()
         com.nizam.app.feature.being.BeingRoamer(currentRoute?.let { r -> if (r.contains("{id}")) r.replace("{id}", backStackEntry?.arguments?.getString("id").orEmpty()) else r },
-            hidden = currentRoute == null || currentRoute == Routes.PLAYER || currentRoute == Routes.IPTV_PLAYER || currentRoute == Routes.BEDSIDE ||
+            hidden = OneAtlas.SINGLE || currentRoute == null || currentRoute == Routes.PLAYER || currentRoute == Routes.IPTV_PLAYER || currentRoute == Routes.BEDSIDE ||
                 currentRoute == Routes.AMBIENT || currentRoute == Routes.MAPS || com.nizam.app.feature.cinema.Pip.active)
         com.nizam.app.feature.nx.RouteDock(currentRoute?.let { r -> if (r.contains("{id}")) r.replace("{id}", backStackEntry?.arguments?.getString("id").orEmpty()) else r },
-            hidden = currentRoute == null || ownHeader || noChrome || com.nizam.app.feature.cinema.Pip.active)
+            hidden = OneAtlas.SINGLE || currentRoute == null || ownHeader || noChrome || com.nizam.app.feature.cinema.Pip.active)
         com.nizam.app.ui.design.FeelOverlay(currentRoute)
         com.nizam.app.feature.omni.BreathingOverlay()
         com.nizam.app.feature.omni.XRayOverlay(currentRoute)
         // Atlas keeps a small presence at the edge of the screen, and stays out of video
         com.nizam.app.feature.presence.PresenceHost(
-            enabled = currentRoute != Routes.PLAYER && currentRoute != Routes.IPTV_PLAYER &&
+            enabled = !OneAtlas.SINGLE && currentRoute != Routes.PLAYER && currentRoute != Routes.IPTV_PLAYER &&
                 currentRoute != Routes.BEDSIDE && currentRoute != Routes.AMBIENT
         )
-        if (!com.nizam.app.feature.cinema.Pip.active) androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.TopCenter) {
+        if (!OneAtlas.SINGLE && !com.nizam.app.feature.cinema.Pip.active) androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.TopCenter) {
             com.nizam.app.ui.design.IslandPill { r -> runCatching { navController.navigate(when (r) { "prayer" -> Routes.PRAYER; "atlas" -> Routes.MODULES; else -> r }) { launchSingleTop = true } } }
         }
         if (com.nizam.app.ui.nav.ReAuth.guarded(navCtx, backStackEntry?.let { e -> e.destination.route?.let { r -> if (r.contains("{id}")) r.replace("{id}", e.arguments?.getString("id").orEmpty()) else r } }))

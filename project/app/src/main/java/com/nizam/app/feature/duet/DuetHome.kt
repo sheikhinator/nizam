@@ -143,7 +143,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     val typing by DuetBrain.typing.collectAsState()
     val streaming by DuetBrain.streaming.collectAsState()
     var channel by rememberSaveable { mutableStateOf(DuetStore.MAIN) }
-    if (channels.none { it.id == channel }) channel = DuetStore.MAIN
+    if (channels.none { it.id == channel } || com.nizam.app.ui.nav.OneAtlas.SINGLE) channel = DuetStore.MAIN
     val msgs = remember(all, channel) { all.filter { it.channel == channel } }
     // what's already on screen when a channel opens doesn't animate in; new messages do
     remember(channel) { DuetUi.seen.addAll(msgs.map { "m${it.id}" }); 0 }
@@ -158,6 +158,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             }
         }
     }
+    val woken = remember { androidx.compose.runtime.mutableStateListOf<Long>() }
+    val liveScreens = remember(msgs, woken.size) { (msgs.filter { it.kind == "screen" }.takeLast(3).map { it.id } + woken).toSet() }
     var draft by rememberSaveable { mutableStateOf("") }
     var menuFor by remember { mutableStateOf<DMsg?>(null) }
     var showChannels by remember { mutableStateOf(false) }
@@ -197,13 +199,15 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     Column(Modifier.fillMaxSize().imePadding()) {
         // ── header: the Atlas mark, the channel, and Today / Tasks one tap away ──
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            com.nizam.app.ui.style.AtlasLogo(if (isTyping || working > 0) com.nizam.app.ui.design.PulseState.THINKING else com.nizam.app.ui.design.PulseState.IDLE,
-                diameter = 34.dp)
+            Box(Modifier.clip(CircleShape).clickable(enabled = com.nizam.app.ui.nav.OneAtlas.SINGLE) { calling = true }) {
+                com.nizam.app.ui.style.AtlasLogo(if (isTyping || working > 0) com.nizam.app.ui.design.PulseState.THINKING else com.nizam.app.ui.design.PulseState.IDLE,
+                    diameter = 34.dp)
+            }
             Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { showChannels = true }.padding(horizontal = 4.dp, vertical = 2.dp)) {
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(enabled = !com.nizam.app.ui.nav.OneAtlas.SINGLE, role = Role.Button) { showChannels = true }.padding(horizontal = 4.dp, vertical = 2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (ch.id == DuetStore.MAIN) ch.name else "${ch.emoji} ${ch.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Icon(Icons.Outlined.ExpandMore, "Channels", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) Icon(Icons.Outlined.ExpandMore, "Channels", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 val hctx = androidx.compose.ui.platform.LocalContext.current
                 val offline = remember(isTyping, working) { !com.nizam.app.net.Router.online(hctx) }
@@ -213,9 +217,9 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     Text(s, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            IconButton(onClick = { calling = true }) { Icon(Icons.Outlined.Call, "Talk to Atlas") }
-            IconButton(onClick = { open(Routes.MODULES) }) { Icon(Icons.Outlined.Apps, "All of Atlas") }
-            Box {
+            if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) IconButton(onClick = { calling = true }) { Icon(Icons.Outlined.Call, "Talk to Atlas") }
+            if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) IconButton(onClick = { open(Routes.MODULES) }) { Icon(Icons.Outlined.Apps, "All of Atlas") }
+            if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) Box {
                 IconButton(onClick = { showMenu = true }) { Icon(Icons.Outlined.MoreVert, "More") }
                 DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                     DropdownMenuItem(text = { Text("What Atlas knows") }, leadingIcon = { Icon(Icons.Outlined.Psychology, null) }, onClick = { showMenu = false; open("duet/memory") })
@@ -236,8 +240,10 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                         is HomeRow.M -> Appear(row.key) {
                             MessageRow(row.m, row.tail, tasks, onLong = { menuFor = row.m }, open = open,
                                 onButton = { b ->
-                                    if (b.id.startsWith("open:")) open(b.id.removePrefix("open:")) else DuetBrain.press(container, row.m.id, b)
-                                })
+                                    if (b.id.startsWith("open:")) {
+                                        if (com.nizam.app.ui.nav.OneAtlas.SINGLE) DuetScreens.show(channel, b.id.removePrefix("open:")) else open(b.id.removePrefix("open:"))
+                                    } else DuetBrain.press(container, row.m.id, b)
+                                }, live = row.m.id in liveScreens, onWake = { woken.add(row.m.id) })
                         }
                     }
                 }
@@ -258,7 +264,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         }
 
         DuetComposer(draft, { draft = it }, if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
-            onSend = { send(draft) }, onMic = { listen() }, onPlus = { showSpaces = true })
+            onSend = { send(draft) }, onMic = { listen() }, onPlus = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) null else { { showSpaces = true } })
     }
 
     // ── long-press: tapbacks and actions ──
@@ -386,14 +392,20 @@ private fun QuickAction(label: String, icon: ImageVector, modifier: Modifier, on
 
 /** One message in the chat, drawn by its kind: a text, a card, a task's report, the brief or a check-in. */
 @Composable
-fun MessageRow(m: DMsg, tail: Boolean, tasks: List<DTask>, onLong: () -> Unit, open: (String) -> Unit, onButton: (DButton) -> Unit) {
+fun MessageRow(m: DMsg, tail: Boolean, tasks: List<DTask>, onLong: () -> Unit, open: (String) -> Unit, onButton: (DButton) -> Unit,
+               live: Boolean = true, onWake: () -> Unit = {}) {
+    if (m.kind == "screen") { DuetScreens.Card(m.payload, live, onWake); return }
     val task = m.taskId?.let { id -> tasks.firstOrNull { it.id == id } }
+    var taskOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(bottom = if (tail) 6.dp else 0.dp)) {
         when (m.kind) {
             "brief", "checkin" -> Text((if (m.kind == "brief") "Morning brief" else "Check-in") + " · " + timeLabel(m.at),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp, top = 4.dp))
         }
-        if (task != null && !m.fromUser) Box(Modifier.padding(bottom = 4.dp, top = 2.dp)) { TaskRef(task) { open("duet/task/${task.id}") } }
+        if (task != null && !m.fromUser) Box(Modifier.padding(bottom = 4.dp, top = 2.dp)) {
+            TaskRef(task) { if (com.nizam.app.ui.nav.OneAtlas.SINGLE) taskOpen = !taskOpen else open("duet/task/${task.id}") }
+        }
+        if (task != null && taskOpen) DuetScreens.Card("duet/task/${task.id}", true) {}
         val card = m.card
         if (m.kind == "card" && card != null) {
             CardView(card, Modifier.padding(vertical = 4.dp), onButton)

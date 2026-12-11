@@ -117,18 +117,22 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         }
         val waiting = DuetStore.tasks.value.filter { it.readyForYou }.take(5)
         val taskNote = if (waiting.isEmpty()) "" else "Tasks waiting on the user: " + waiting.joinToString("; ") { "${it.title} (${label(it.state)})" }
+        val screenNote = if ($S) AtlasMind.screenNote(text) else ""
         try {
             val servers = runCatching { com.nizam.app.feature.mcp.Mcp.servers(c.appContext).filter { it.enabled }.map { it.name } }.getOrDefault(emptyList())
             val lane = Router.classify(text, false, false, servers)
             val chat: String? = if (lane != Router.Lane.CHAT) null else runCatching {
-                Converse.chat(c, text, extraContext = listOf(STYLE, channelNote, taskNote).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
+                Converse.chat(c, text, extraContext = listOf(STYLE, channelNote, taskNote, screenNote).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
                     _streaming.value = _streaming.value + (channel to ((_streaming.value[channel] ?: "") + d))
                 }
             }.getOrNull()
             _streaming.value = _streaming.value - channel
             val outcome = if (chat != null) AgentLoop.Outcome(chat, emptyList()) else
                 runCatching { c.agentLoop.run(if (channelNote.isBlank()) text else "$text\n\n($channelNote)", false, false) }
-                    .getOrElse { e -> AgentLoop.Outcome("I couldn't do that just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList()) }
+                    .getOrElse { e ->
+                        if (e is com.nizam.app.net.Ai.MissingKeyException) AgentLoop.Outcome("I need an AI key before I can think. Add one here and send your message again. [open:${com.nizam.app.ui.nav.Routes.KEYS}]", emptyList())
+                        else AgentLoop.Outcome("I couldn't do that just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList())
+                    }
             val replyText = AtlasMind.clean(outcome.reply).ifBlank { "Done." }
             val parts = if (DuetPrefs.splitBubbles(c.appContext)) bubbles(replyText) else listOf(replyText)
             parts.forEachIndexed { i, p ->
@@ -140,7 +144,13 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 val routes = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.distinct().take(3)
                 DuetStore.post(channel, "", kind = "card", card = DCard(
                     "What I did", sections = outcome.steps.take(8).map { (if (it.ok) "✓ " else "✕ ") + AtlasMind.clean(it.summary).take(160) },
-                    buttons = routes.map { r -> DButton("open:$r", "Open " + AtlasMind.titleFor(r)) }))
+                    buttons = if ($S) emptyList() else routes.map { r -> DButton("open:$r", "Open " + AtlasMind.titleFor(r)) }))
+            }
+            if ($S) {
+                // one screen: what the reply shows, it shows live in the chat. A screen a step only mentions shows when they asked to see it
+                val said = AtlasMind.opens(outcome.reply)
+                val stepped = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.filter { DuetScreens.asked(text) || it == com.nizam.app.ui.nav.Routes.KEYS }
+                (said + stepped).distinct().take(2).forEach { DuetScreens.show(channel, it) }
             }
             if (outcome.pendingApproval.isNotEmpty()) postApproval(channel, outcome.pendingApproval, null)
             if (!ChatModes.private) runCatching { c.agentMemory.addTurn(false, replyText) }

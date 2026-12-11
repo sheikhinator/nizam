@@ -414,8 +414,13 @@ object Actions {
                     }
                     is com.nizam.app.feature.nx.ChatSpec -> com.nizam.app.feature.duet.AtlasMind.talk(container, sp, req, args)
                     is com.nizam.app.feature.nx.CalcSpec -> com.nizam.app.feature.duet.AtlasMind.calc(container, sp, req, args)
-                    null -> Result(false, "No tool with id ${args.optString("id")}. Use find_tool to look it up.")
-                    else -> Result(true, "${sp.title} is ready to open [open:nx/${sp.id}]")
+                    null -> {
+                        val id = args.optString("id").ifBlank { args.optString("name") }
+                        val page = runCatching { com.nizam.app.ui.screens.hubs.HubRegistry.all.firstOrNull { it.route == id } }.getOrNull()
+                        if (page != null) Result(true, "${page.title} is shown in the chat [open:${page.route}]")
+                        else Result(false, "No tool with id $id. Use find_tool to look it up.")
+                    }
+                    else -> Result(true, "${sp.title} is shown in the chat [open:nx/${sp.id}]")
                 }
             }
 

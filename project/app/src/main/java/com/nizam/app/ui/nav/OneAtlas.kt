@@ -52,6 +52,16 @@ import com.nizam.app.AppContainer
  * Every old route still works, so no feature, link or notification loses its way in.
  */
 object OneAtlas {
+    /**
+     * One screen. Atlas is the chat and nothing else is shown: no tabs, menus, tool pages or settings.
+     * Every tool and screen is still in the app, kept as Atlas's own inner library that it uses for you.
+     * The only page it ever shows is the AI key entry, and only when it has no key to think with.
+     */
+    const val SINGLE = true
+    /** Screens Atlas may still show in one-screen mode, because it can't do them for you. */
+    val SHOWN = setOf(Routes.KEYS)
+    /** Every screen in Atlas as one graph, so a reply in the chat can draw any of them live. Set by the app. */
+    var graph: (androidx.navigation.NavGraphBuilder.(androidx.navigation.NavHostController) -> Unit)? = null
     enum class Place(val label: String, val route: String, val on: ImageVector, val off: ImageVector) {
         CHAT("Chat", Routes.DUET, Icons.Filled.ChatBubble, Icons.Outlined.ChatBubbleOutline),
         TODAY("Today", Routes.TODAY, Icons.Filled.WbSunny, Icons.Outlined.WbSunny),

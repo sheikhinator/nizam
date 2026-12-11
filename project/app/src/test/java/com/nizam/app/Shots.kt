@@ -39,10 +39,10 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "duet,duet/tasks,duet/memory,duet/settings,today,modules,modules-classic,atlashub,apps,toolkit,tools,powers,hq,you,me,self,profile,assistant,ask,jarvis,council,companion,bots,agent,presence,voice,search,tasks,plan,day,daily,dailypath,missions,habits2,memory,mind,brain,knowsme,insights,understand,reflect,finance,automoney,diet,gym,notes,library,diary,deen,settings,nx/reach,nx/chief,nx/being")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "duet,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
-            val darkOnes = listOf("duet", "duet/tasks", "today", "me", "modules", "nx/being")
+            val darkOnes = listOf("duet", "chat:finance", "chat:nx/being")
             return routes.map { arrayOf<Any>(it, false) } + darkOnes.filter { it in routes }.map { arrayOf<Any>(it, true) }
         }
     }
@@ -59,6 +59,14 @@ class Shots(private val route: String, private val dark: Boolean) {
             .putString("persona", org.json.JSONObject().put("name", "Bix").put("personality", "cheeky, nosy and kind").put("interests", org.json.JSONArray(listOf("black holes", "pixel art"))).toString())
             .putString("activity", "Studying pixel art").putLong("activity_t", System.currentTimeMillis()).putBoolean("robot_body", true).putLong("seen", System.currentTimeMillis())
             .putString("mind", org.json.JSONObject().put("icon", "📚").put("line", "Studying pixel art").put("why", "I want to get better at it.").toString()).apply()
+        // one screen: "chat:finance" is the chat with Atlas showing that screen live in its reply
+        if (route.startsWith("chat:")) {
+            val r = route.removePrefix("chat:")
+            com.nizam.app.feature.duet.DuetStore.load(app)
+            com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Show me " + com.nizam.app.feature.duet.DuetScreens.title(r).lowercase(), fromUser = true)
+            com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Here it is. You can use it right here.")
+            com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, r)
+        }
         if (!styled) { com.nizam.app.ui.design.Style.set(app, com.nizam.app.ui.design.Minimal.STYLE); com.nizam.app.ui.design.AmbienceEngine.setOn(app, false) }
         rule.mainClock.autoAdvance = false
         rule.setContent {
