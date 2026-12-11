@@ -67,8 +67,8 @@ object DuetScreens {
 
     /** Shows a screen as a reply in the chat. A screen that's already the newest message isn't shown twice. */
     fun show(channel: String, route: String) {
-        val r = route.trim()
-        if (r.isBlank() || r == Routes.DUET) return
+        val r = OneAtlas.resolve(route.trim())
+        if (r.isBlank() || r == Routes.DUET || r.startsWith("duet?")) return
         val last = DuetStore.inChannel(channel).lastOrNull()
         if (last != null && last.kind == "screen" && last.payload == r) return
         DuetStore.post(channel, title(r), kind = "screen", payload = r)
@@ -92,6 +92,7 @@ object DuetScreens {
         }
         val entry by nav.currentBackStackEntryAsState()
         LaunchedEffect(entry) { onBackGone(nav.previousBackStackEntry != null) }
+        androidx.compose.runtime.CompositionLocalProvider(OneAtlas.LocalInline provides true) {
         NavHost(nav, startDestination = START, modifier = modifier,
             enterTransition = { fadeIn() }, exitTransition = { fadeOut() }, popEnterTransition = { fadeIn() }, popExitTransition = { fadeOut() }) {
             composable(START) {
@@ -100,6 +101,7 @@ object DuetScreens {
                 }
             }
             graph(nav)
+        }
         }
     }
 

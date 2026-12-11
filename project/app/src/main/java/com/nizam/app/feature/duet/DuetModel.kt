@@ -117,6 +117,8 @@ object DuetStore {
 
     fun update(id: Long, f: (DMsg) -> DMsg) { _msgs.value = _msgs.value.map { if (it.id == id) f(it) else it }; save() }
     fun remove(id: Long) { _msgs.value = _msgs.value.filterNot { it.id == id }; save() }
+    /** Clears one chat. Tasks, memory and everything Atlas knows stay. */
+    fun clear(channel: String) { _msgs.value = _msgs.value.filterNot { it.channel == channel }; save() }
     fun msg(id: Long) = _msgs.value.firstOrNull { it.id == id }
     fun clearChips(channel: String) {
         if (_msgs.value.none { it.channel == channel && it.chips.isNotEmpty() }) return

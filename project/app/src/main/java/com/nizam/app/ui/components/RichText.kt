@@ -73,7 +73,7 @@ object RichFormat {
         NextSteps.GUIDE
 
     /** The answer without its ```next block (for copying, sharing and reading aloud). */
-    fun plain(text: String): String = text.replace(Regex("```(next|actions|steps|nextsteps)\\s*\\n[\\s\\S]*?(```|$)", RegexOption.IGNORE_CASE), "").trimEnd()
+    fun plain(text: String): String = text.replace(Regex("```[ \\t]*(next|actions|steps|nextsteps)\\b[^\\n]*\\n[\\s\\S]*?(```|$)", RegexOption.IGNORE_CASE), "").trimEnd()
 }
 
 /** Buttons for an answer: the ```next block if the model wrote one, otherwise its "Next steps" list. */

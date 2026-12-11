@@ -166,6 +166,9 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     var calling by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var showSpaces by remember { mutableStateOf(false) }
+    var atlasMenu by remember { mutableStateOf(false) }
+    var finding by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val uiScope = com.nizam.app.ui.design.rememberSafeScope()
     val clipboard = LocalClipboardManager.current
@@ -204,7 +207,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     diameter = 34.dp)
             }
             Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(enabled = !com.nizam.app.ui.nav.OneAtlas.SINGLE, role = Role.Button) { showChannels = true }.padding(horizontal = 4.dp, vertical = 2.dp)) {
+            Box(Modifier.weight(1f)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { if (com.nizam.app.ui.nav.OneAtlas.SINGLE) atlasMenu = true else showChannels = true }.padding(horizontal = 4.dp, vertical = 2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (ch.id == DuetStore.MAIN) ch.name else "${ch.emoji} ${ch.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) Icon(Icons.Outlined.ExpandMore, "Channels", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -215,6 +219,14 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                 Crossfade(targetState = when { isTyping -> "Typing…"; working > 0 -> "Working on $working task${if (working == 1) "" else "s"}"; ready > 0 -> "$ready ready for you"
                     onPhone -> "Offline, answering on this phone"; offline -> "Offline"; else -> "Here for you" }, label = "status") { s ->
                     Text(s, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            }
+            if (com.nizam.app.ui.nav.OneAtlas.SINGLE) IconButton(onClick = { finding = true }) { Icon(Icons.Outlined.Search, "Find a tool") }
+            if (com.nizam.app.ui.nav.OneAtlas.SINGLE) Box {
+                IconButton(onClick = { atlasMenu = true }) { Icon(Icons.Outlined.MoreVert, "More") }
+                DropdownMenu(expanded = atlasMenu, onDismissRequest = { atlasMenu = false }) {
+                DropdownMenuItem(text = { Text("Clear chat") }, leadingIcon = { Icon(Icons.Outlined.Delete, null) }, onClick = { atlasMenu = false; confirmClear = true })
                 }
             }
             if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) IconButton(onClick = { calling = true }) { Icon(Icons.Outlined.Call, "Talk to Atlas") }
@@ -265,6 +277,40 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
 
         DuetComposer(draft, { draft = it }, if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
             onSend = { send(draft) }, onMic = { listen() }, onPlus = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) null else { { showSpaces = true } })
+    }
+
+    if (confirmClear) androidx.compose.material3.AlertDialog(onDismissRequest = { confirmClear = false },
+        title = { Text("Clear this chat?") },
+        text = { Text("The messages go. Your tasks and what Atlas knows about you stay.") },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { DuetStore.clear(channel); DuetUi.seen.clear(); confirmClear = false }) { Text("Clear") } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
+
+    // ── find any tool: it shows in the chat ──
+    if (finding) ModalBottomSheet(onDismissRequest = { finding = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        var q by remember { mutableStateOf("") }
+        val hits = remember(q) {
+            if (q.isBlank()) runCatching { com.nizam.app.ui.screens.hubs.HubRegistry.all.filter { it.top }.map { it.route to it.title to it.blurb } }.getOrDefault(emptyList()).take(14)
+            else AtlasMind.search(q, 30, actions = false).map { AtlasMind.routeOf(it) to it.title to it.desc }
+        }.distinctBy { it.first.first }
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(24.dp),
+                placeholder = { Text("Find any tool in Atlas") }, leadingIcon = { Icon(Icons.Outlined.Search, null) })
+            Spacer(Modifier.height(6.dp))
+            if (q.isNotBlank() && hits.isEmpty()) Text("Nothing by that name. Try other words, or just ask Atlas.", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp))
+            LazyColumn(Modifier.fillMaxWidth().height(440.dp)) {
+                items(hits, key = { it.first.first }) { (rt, blurb) ->
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
+                        finding = false; DuetScreens.show(channel, rt.first)
+                    }.padding(horizontal = 8.dp, vertical = 10.dp)) {
+                        Text(rt.second, style = MaterialTheme.typography.bodyLarge)
+                        if (blurb.isNotBlank()) Text(blurb, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            Spacer(Modifier.navigationBarsPadding().height(12.dp))
+        }
     }
 
     // ── long-press: tapbacks and actions ──

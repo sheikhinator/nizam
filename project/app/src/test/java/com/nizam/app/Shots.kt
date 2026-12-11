@@ -39,7 +39,7 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "duet,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "duet,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
             val darkOnes = listOf("duet", "chat:finance", "chat:nx/being")
@@ -63,9 +63,15 @@ class Shots(private val route: String, private val dark: Boolean) {
         if (route.startsWith("chat:")) {
             val r = route.removePrefix("chat:")
             com.nizam.app.feature.duet.DuetStore.load(app)
-            com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Show me " + com.nizam.app.feature.duet.DuetScreens.title(r).lowercase(), fromUser = true)
-            com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Here it is. You can use it right here.")
-            com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, r)
+            com.nizam.app.feature.duet.DuetStore.clear(com.nizam.app.feature.duet.DuetStore.MAIN)
+            if (r == "next") {
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "hi", fromUser = true)
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Hey! What's on your agenda for today?\n\n```next block:\n[{\"label\": \"Check today's tasks\", \"kind\": \"open\", \"detail\": \"Tasks\"}, {\"label\": \"Plan my day\", \"kind\": \"ask\", \"detail\": \"Plan my day\"}]\n```")
+            } else {
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Show me " + com.nizam.app.feature.duet.DuetScreens.title(r).lowercase(), fromUser = true)
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Here it is. You can use it right here.")
+                com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, r)
+            }
         }
         if (!styled) { com.nizam.app.ui.design.Style.set(app, com.nizam.app.ui.design.Minimal.STYLE); com.nizam.app.ui.design.AmbienceEngine.setOn(app, false) }
         rule.mainClock.autoAdvance = false

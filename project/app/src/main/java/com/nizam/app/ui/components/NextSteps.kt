@@ -54,7 +54,7 @@ object NextSteps {
     data class Step(val label: String, val kind: Kind, val detail: String)
 
     /** Added to every chat's instructions (inside [RichFormat.GUIDE]). */
-    const val GUIDE = " When your answer leads to things the user could do next, end it with a ```next block: a JSON array with exactly the steps this particular answer calls for (one for a single obvious action, more for a plan with several actions, none when nothing follows) " +
+    const val GUIDE = " When your answer leads to things the user could do next, end it with a fenced code block whose language is just the word next (three backticks, next, a new line, the JSON array, a new line, three backticks) holding exactly the steps this particular answer calls for (one for a single obvious action, more for a plan with several actions, none when nothing follows) " +
         "[{\"label\":\"Save the budget\",\"kind\":\"do\",\"detail\":\"Create a budget 'Gold launch' of PKR 340,000 for November\"}]. " +
         "label: a short button text (2–6 words, starts with a verb). kind: \"do\" = Atlas performs it with its tools (add a task, reminder, event or alarm; " +
         "log an expense, income, meal, water, workout or prayer; set a budget or goal; save a note; start a timer; create a tracker) and detail must hold every " +
@@ -64,7 +64,11 @@ object NextSteps {
         "and never anything about the vault. Do not also list the same steps as plain text buttons."
 
     private val LANGS = setOf("next", "actions", "steps", "nextsteps")
-    fun isNextFence(lang: String) = lang.lowercase() in LANGS
+    /** "next", "next block:", "Next-steps", "json next"…: models spell the fence many ways, and none should show as code. */
+    fun isNextFence(lang: String): Boolean {
+        val words = lang.lowercase().split(Regex("[^a-z]+")).filter { it.isNotBlank() }
+        return words.joinToString("") in LANGS || words.any { it in LANGS }
+    }
 
     /** The steps a model wrote in a ```next block (null when it isn't valid). */
     fun fromFence(body: String): List<Step>? = runCatching {

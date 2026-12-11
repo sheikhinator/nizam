@@ -62,6 +62,14 @@ object OneAtlas {
     val SHOWN = setOf(Routes.KEYS)
     /** Every screen in Atlas as one graph, so a reply in the chat can draw any of them live. Set by the app. */
     var graph: (androidx.navigation.NavGraphBuilder.(androidx.navigation.NavHostController) -> Unit)? = null
+    /** True inside a screen drawn in the chat. */
+    val LocalInline = androidx.compose.runtime.staticCompositionLocalOf { false }
+    /** Where a route really lives: retired routes point at the page that replaced them. */
+    fun resolve(route: String): String = ALIAS[route] ?: when (route) {
+        Routes.ASK, Routes.ASSISTANT, Routes.AGENT -> Routes.DUET
+        Routes.MODULES_CLASSIC, Routes.APPS, Routes.ATLAS_HUB -> Routes.MODULES
+        else -> route
+    }
     enum class Place(val label: String, val route: String, val on: ImageVector, val off: ImageVector) {
         CHAT("Chat", Routes.DUET, Icons.Filled.ChatBubble, Icons.Outlined.ChatBubbleOutline),
         TODAY("Today", Routes.TODAY, Icons.Filled.WbSunny, Icons.Outlined.WbSunny),
@@ -103,6 +111,7 @@ object OneAtlas {
 /** Opens the page a retired route now lives on, and leaves nothing extra on the back stack. */
 @Composable
 fun Redirect(to: String, go: (String) -> Unit) {
+    if (OneAtlas.LocalInline.current) return
     LaunchedEffect(to) { go(to) }
 }
 

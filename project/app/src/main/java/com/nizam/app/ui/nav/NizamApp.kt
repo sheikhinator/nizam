@@ -416,8 +416,13 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
     // one screen: a page that opens anyway (a notification, a widget, an old link) folds back into the chat
     androidx.compose.runtime.LaunchedEffect(currentRoute) { com.nizam.app.ui.design.guard {
         val r = currentRoute ?: return@LaunchedEffect
-        if (OneAtlas.SINGLE && r != Routes.DUET && r !in OneAtlas.SHOWN)
+        if (OneAtlas.SINGLE && r != Routes.DUET) {
+            // the page shows in the chat, live, and the app stays on the chat
+            val args = backStackEntry?.arguments
+            val concrete = Regex("\\{([a-zA-Z_]+)\\}").replace(r) { m -> args?.get(m.groupValues[1])?.toString().orEmpty() }
+            com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, concrete)
             runCatching { navController.navigate(Routes.DUET) { popUpTo(Routes.DUET) { inclusive = true }; launchSingleTop = true } }
+        }
     } }
     val noChrome = currentRoute == Routes.PLAYER || currentRoute == Routes.BEDSIDE || currentRoute == Routes.IPTV_PLAYER || currentRoute == Routes.AMBIENT
     val ownHeader = place != null || currentRoute?.startsWith("duet") == true
@@ -469,7 +474,8 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
         onDispose { navController.removeOnDestinationChangedListener(l) }
     }
     androidx.compose.runtime.DisposableEffect(navController) {
-        com.nizam.app.ui.screens.search.AtlasNav.go = { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }
+        com.nizam.app.ui.screens.search.AtlasNav.go = { r -> if (OneAtlas.SINGLE) com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, r)
+            else runCatching { navController.navigate(r) { launchSingleTop = true } } }
         KeyNav.nav = { r -> runCatching { navController.navigate(r) { popUpTo(Routes.DUET) { saveState = true }; launchSingleTop = true; restoreState = true } } }
         KeyNav.back = { navController.previousBackStackEntry != null && navController.popBackStack() }
         onDispose { com.nizam.app.ui.screens.search.AtlasNav.go = null; KeyNav.nav = null; KeyNav.back = null }
