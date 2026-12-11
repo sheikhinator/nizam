@@ -105,7 +105,7 @@ fun NizamTheme(
     com.nizam.app.ui.design.Style.load(ctx)
     val look = com.nizam.app.ui.design.Style.s
     val palette = when {
-        paletteKey.isBlank() -> paletteFor("cream")
+        paletteKey.isBlank() || (paletteKey == "cream" && darkTheme) -> paletteFor(if (darkTheme) "cream_night" else "cream")
         paletteKey == "custom" -> customPaletteFrom(customPaletteJson) ?: paletteFor("void")
         else -> paletteFor(paletteKey)
     }

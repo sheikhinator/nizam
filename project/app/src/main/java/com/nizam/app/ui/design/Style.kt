@@ -503,8 +503,8 @@ fun PeekOverlay() {
 object Tips {
     private val TIPS = mapOf(
         "today" to "Tap Edit on “Your day” to rearrange tiles. Swipe the smart stack for what matters now.",
-        "modules" to "Hold any feature to peek at it without opening. Hubs now have 3D icons.",
-        "atlashub" to "Hold the centre tab anywhere to talk to Atlas.",
+        "modules" to "Hold any tool to peek at it without opening it.",
+        "duet" to "Tap + for the council, a new thread or a standing order.",
         "appearance" to "Open Theme studio for design kits, 30+ palettes and your own theme.",
         "weather" to "Add any city at the bottom. Tilt your phone — the 3D sky moves with you.",
     )
