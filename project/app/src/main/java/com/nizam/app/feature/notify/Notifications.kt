@@ -182,6 +182,11 @@ class AtlasWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         // unfinished Chief work (a build being watched, an interrupted job) keeps moving even when the app is closed
         runCatching { com.nizam.app.feature.chief.ChiefRunner.tick(applicationContext) }
         runCatching { com.nizam.app.feature.flows.FlowEngine.tick(applicationContext) }
+        // Atlas Reach: the Telegram line stays open, skills get curated, the soul reflects, loose ends are chased
+        runCatching { com.nizam.app.feature.reach.Line.tick(applicationContext) }
+        runCatching { com.nizam.app.feature.reach.SkillCurator.tick(applicationContext, container) }
+        runCatching { com.nizam.app.feature.reach.SoulPlus.tick(applicationContext, container) }
+        runCatching { com.nizam.app.feature.reach.LooseEnds.tickWaits(applicationContext, container) }
         if (!settings.notificationsOn.first()) return Result.success()
 
         val now = LocalTime.now().let { it.hour + it.minute / 60.0 }

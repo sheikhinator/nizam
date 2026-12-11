@@ -75,16 +75,30 @@ fun AtlasScreen(
     content: LazyListScope.() -> Unit
 ) {
     val collapsed by remember { derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 120 } }
-    Box(modifier.fillMaxSize()) {
-        if (hub == Hub.Deen) GeometricPattern(Modifier.fillMaxSize())
+    val atlas = AtlasLook.on()
+    Box(modifier.fillMaxSize().then(if (atlas) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)) {
+        if (atlas) AtlasWash(Modifier.fillMaxWidth().height(520.dp))
+        else if (hub == Hub.Deen) GeometricPattern(Modifier.fillMaxSize())
         LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Space.xxl)) {
-            item("atlas-title") {
-              Box {
-                if (hub != null) HubScene(hub, Modifier.matchParentSize())
-                Column(Modifier.fillMaxWidth().padding(start = Space.page, end = Space.page, top = Space.s, bottom = Space.l)) {
-                    if (hub != null) HubMark(hub)
+            if (atlas) item("atlas-title") {
+                Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 14.dp)) {
+                    if (hub != null) Text(hub.label, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = hub.tint())
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(title, style = if (Style.s.expressive) MaterialTheme.typography.displaySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black, letterSpacing = (-0.5).sp)
+                        Text(title, fontSize = 32.sp, lineHeight = 36.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, letterSpacing = (-0.6).sp,
+                            color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        actions()
+                    }
+                    if (subtitle != null) Text(subtitle, fontSize = 15.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                }
+            } else item("atlas-title") {
+              Box {
+                val lab = com.nizam.app.ui.style.UiStyles.now().sci
+                if (hub != null && !lab) HubScene(hub, Modifier.matchParentSize())
+                Column(Modifier.fillMaxWidth().padding(start = Space.page, end = Space.page, top = Space.s, bottom = Space.l)) {
+                    if (lab) Text((hub?.name ?: "atlas").uppercase(), fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 9.sp, letterSpacing = 1.4.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else if (hub != null) HubMark(hub)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, style = if (lab) MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) else if (Style.s.expressive) MaterialTheme.typography.displaySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black, letterSpacing = (-0.5).sp)
                             else MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f),
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
                         actions()

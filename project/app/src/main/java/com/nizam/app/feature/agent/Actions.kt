@@ -114,6 +114,8 @@ object Actions {
                                               status: ON_TIME|LATE|JAMAAH|QADA|NOT_PRAYED
         log_study          {trackId, minutes}
         add_note           {title, body}
+        find_tool          {query}                      search Atlas's ~900 tools; returns ids, names and kinds
+        use_tool           {id, request}                run one tool: an AI tool answers the request; a log tool saves it as an entry
         add_quote          {text, source}
         add_diary          {body, mood}
         add_identity       {text}
@@ -171,6 +173,9 @@ object Actions {
         call               {who}         a contact name or number
         send_sms           {who, body}   opens the message ready to send; the user sends it
         whatsapp           {who, body}   opens WhatsApp with the message ready; the user sends it
+        call_for_me        {who, message, question}   Atlas phones them (Twilio), says the message, asks the question, records and reports the answer
+        operate_app        {goal}        Atlas operates the phone's other apps to do it (taps and types; asks before paying or sending)
+        loose_ends         {}            who owes the user a reply, and their subscriptions with cost and last use
         email              {to, subject, body}
         open_app           {name}        list_apps {}
         navigate           {destination, mode}   mode: driving | walking | transit
@@ -376,6 +381,42 @@ object Actions {
                     ?: return Result(false, "No learning track to log against")
                 container.learningRepository.logSession(trackId, args.optInt("minutes", 30))
                 Result(true, "${args.optInt("minutes", 30)} minutes logged")
+            }
+
+            "find_tool" -> {
+                val q = args.optString("query").lowercase().split(Regex("\\s+")).filter { it.length > 2 }
+                val hits = com.nizam.app.feature.nx.Nx.all.map { sp -> sp to q.count { w -> (sp.id + " " + sp.title + " " + sp.blurb + " " + sp.words).lowercase().contains(w) } }
+                    .filter { it.second > 0 }.sortedByDescending { it.second }.take(8).map { it.first }
+                if (hits.isEmpty()) Result(false, "No tool matches") else Result(true, hits.joinToString("; ") { sp ->
+                    "${sp.id}: ${sp.title} (" + when (sp) { is com.nizam.app.feature.nx.AiSpec -> com.nizam.app.feature.nx.Kinds.of(sp).label; is com.nizam.app.feature.nx.LogSpec -> "log"; is com.nizam.app.feature.nx.CalcSpec -> "calculator"; is com.nizam.app.feature.nx.ChatSpec -> "chat"; else -> "screen" } + ") — ${sp.blurb}" })
+            }
+
+            "use_tool" -> {
+                val sp = com.nizam.app.feature.nx.Nx.find(args.optString("id"))
+                val req = args.optString("request")
+                when (sp) {
+                    is com.nizam.app.feature.nx.AiSpec -> {
+                        val kind = com.nizam.app.feature.nx.Kinds.of(sp)
+                        val out = com.nizam.app.net.Ai.generate(container.settingsRepository, "The user wants help from the tool '${sp.title}' (${sp.blurb}).\n\nTheir request: $req",
+                            system = sp.system + "\n\nHow to lay out your answer: " + kind.format, maxOutputTokens = maxOf(sp.tokens, 900), useWeb = sp.web)
+                        runCatching { com.nizam.app.feature.next.JsonStore(container.appContext, "nx_${sp.id}").add(JSONObject().put("in", req.take(120)).put("out", out).put("t", System.currentTimeMillis())) }
+                        com.nizam.app.ui.design.AtlasMemory.note(container.appContext, sp.title, "asked via Atlas: ${req.take(80)}. Answer: ${out.take(160)}", "nx/${sp.id}")
+                        Result(true, "${sp.title}:\n" + out.take(1800))
+                    }
+                    is com.nizam.app.feature.nx.LogSpec -> {
+                        if (sp.sealed) Result(false, "That log is private; open it yourself") else {
+                            val vals = com.nizam.app.feature.nx.LogX.fill(container, sp, req)
+                            if (vals.isEmpty()) Result(false, "Couldn't fill ${sp.title} from that") else {
+                                val o = JSONObject(); vals.forEach { (k, v) -> o.put(k, v) }
+                                com.nizam.app.feature.next.JsonStore(container.appContext, "nxlog_${sp.id}").add(o.put("t", System.currentTimeMillis()))
+                                com.nizam.app.ui.design.AtlasMemory.note(container.appContext, sp.title, "logged via Atlas: " + vals.values.joinToString(" · ").take(120), "nx/${sp.id}")
+                                Result(true, "Saved in ${sp.title}: " + vals.entries.joinToString(", ") { "${it.key}=${it.value}" })
+                            }
+                        }
+                    }
+                    null -> Result(false, "No tool with id ${args.optString("id")}")
+                    else -> Result(true, "Open it here: nx/${sp.id} (${sp.title})")
+                }
             }
 
             "add_note" -> {
@@ -724,6 +765,10 @@ object Actions {
                 PhoneActions.sms(ctx, args.optString("who"), args.optString("body"), args.optBoolean("send", false))
             }
             "whatsapp" -> phone { PhoneActions.whatsapp(ctx, args.optString("who"), args.optString("body")) }
+            "call_for_me" -> com.nizam.app.feature.reach.Calls.place(ctx, args.optString("who"), args.optString("message"), args.optString("question"))
+                .let { Result(!it.startsWith("Add ") && !it.startsWith("I couldn't") && !it.startsWith("Tell me"), it) }
+            "operate_app" -> { com.nizam.app.feature.future.AppAgent.start(ctx, container, args.optString("goal")); Result(true, "Working on it in your apps now: ${args.optString("goal")}") }
+            "loose_ends" -> Result(true, com.nizam.app.feature.reach.LooseEnds.summary(ctx))
             "open_app" -> phone { PhoneActions.openApp(ctx, args.optString("name")) }
             "list_apps" -> phone { PhoneActions.listApps(ctx) }
             "navigate" -> phone { PhoneActions.navigate(ctx, args.optString("destination"), args.optString("mode")) }

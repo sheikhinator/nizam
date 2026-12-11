@@ -215,7 +215,10 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
     val store = remember { JsonStore(ctx, "nx_${spec.id}") }
     var history by remember { mutableStateOf(store.all().reversed()) }
     val ready = spec.fields.all { it.optional || values[it.key].orEmpty().isNotBlank() }
+    val bp = rememberBlueprint(spec, container)
     AtlasScreen(title = spec.title, subtitle = spec.blurb, hub = spec.hub) {
+        item("kind") { KindBadge(spec) }
+        item("bp") { BlueprintHeader(spec, bp) { pre -> pre.forEach { (k, v) -> if (spec.fields.any { it.key == k }) values[k] = v } } }
         item("form") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 spec.fields.forEach { f -> FieldInput(f, values[f.key].orEmpty(), { values[f.key] = it }, Modifier.padding(bottom = Space.s)) }
@@ -230,10 +233,11 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
                             if (snapshot["use"] == LifeContext.YES) Roads.warm(container)
                             val ask = spec.prompt(snapshot)
                             val known = if (spec.fields.none { it.key == "use" }) EngineX.context(ctx, spec.id, ask) else ""
-                            Ai.generate(container.settingsRepository, if (known.isBlank()) ask else "$known\n\n$ask", system = spec.system, maxOutputTokens = spec.tokens, useWeb = spec.web)
+                            Ai.generate(container.settingsRepository, if (known.isBlank()) ask else "$known\n\n$ask", system = spec.system + "\n\nHow to lay out your answer: " + (bp?.takeIf { it.has("sections") }?.let { Blueprints.format(it) } ?: Kinds.of(spec).format), maxOutputTokens = maxOf(spec.tokens, 900), useWeb = spec.web)
                         }
                             .onSuccess { r ->
                                 result = r
+                                com.nizam.app.ui.design.AtlasMemory.note(ctx, spec.title, "asked about " + snapshot.filterKeys { it != "use" }.values.filter { it.isNotBlank() }.joinToString(", ").take(80) + ". Answer: " + r.take(160), "nx/${spec.id}")
                                 store.add(JSONObject().put("in", snapshot.values.filter { it.isNotBlank() }.joinToString(" · ").take(120)).put("out", r).put("t", System.currentTimeMillis()))
                                 store.all().let { all -> if (all.size > 25) store.save(all.takeLast(25)) }
                                 history = store.all().reversed()
@@ -246,7 +250,7 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
             }
         }
         result?.let { r ->
-            item("out") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) { Md(r) } }
+            item("out") { if (bp?.has("sections") == true) BlueprintResult(spec, bp, r, container) else KindResult(spec, r, values.toMap(), container) }
             item("act") { ResultActions(spec.title, r) }
             item("actonit") { ActOnIt(container, spec.title, r, Modifier.padding(horizontal = Space.page, vertical = 4.dp)) }
             val prev = history.getOrNull(1)?.optString("out")
@@ -298,6 +302,7 @@ fun AiToolScreen(spec: AiSpec, container: AppContainer) {
                 }
             }
             item("followup") { FollowUp(container, spec.system, r, Modifier.padding(horizontal = Space.page, vertical = Space.s)) }
+            item("bptips") { BlueprintTips(bp) }
         }
         if (history.isNotEmpty()) item("hh") { SectionHeader("Earlier") }
         history.forEach { h ->
@@ -330,6 +335,7 @@ fun ChatToolScreen(spec: ChatSpec, container: AppContainer) {
         }
     }
     var input by remember(spec.id) { mutableStateOf("") }
+    val chatBp = rememberBlueprint(spec, container)
     var busy by remember(spec.id) { mutableStateOf(false) }
     var activeStoryId by remember(spec.id) { mutableStateOf<String?>(null) }
     var deleteStoryId by remember(spec.id) { mutableStateOf<String?>(null) }
@@ -433,6 +439,7 @@ fun ChatToolScreen(spec: ChatSpec, container: AppContainer) {
                     msgs += false to it.trim().removePrefix("You:").trim()
                     // kept in the chat history drawer (stories keep their own shelf)
                     if (!spec.persistent) runCatching { com.nizam.app.feature.chats.ChatHistory.syncTool(ctx, spec.id, spec.title, historySession, msgs.toList()) }
+                    if (!spec.persistent && msgs.count { m -> m.first } == 1) com.nizam.app.ui.design.AtlasMemory.note(ctx, spec.title, "talked about: " + text.take(140), "nx/${spec.id}")
                     if (spec.persistent && persistStory()) {
                         while (msgs.size > MAX_STORY_MESSAGES) msgs.removeAt(0)
                     }
@@ -480,6 +487,7 @@ fun ChatToolScreen(spec: ChatSpec, container: AppContainer) {
                 Share.text(ctx, msgs.joinToString("\n\n") { (me, t) -> (if (me) "Me: " else "${spec.title}: ") + t }, spec.title)
             }, style = MaterialTheme.typography.labelLarge)
         }) {
+        item("bp") { BlueprintHeader(spec, chatBp) { pre -> pre.forEach { (k, v) -> if (spec.setup.any { it.key == k }) setup[k] = v }; pre["say"]?.let { input = it } } }
         if (!started) {
             item("setup") {
                 Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
@@ -527,7 +535,7 @@ fun ChatToolScreen(spec: ChatSpec, container: AppContainer) {
                 item("m$i") {
                     Box(Modifier.fillMaxWidth().padding(horizontal = Space.page, vertical = 4.dp), contentAlignment = if (me) Alignment.CenterEnd else Alignment.CenterStart) {
                         // your words in a bubble; Atlas's answer full width, so tables, charts and diagrams have room
-                        if (me) Box(Modifier.widthIn(max = 320.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(18.dp))
+                        if (me) Box(Modifier.widthIn(max = 320.dp).background(MaterialTheme.colorScheme.primaryContainer, com.nizam.app.ui.design.labShape(18.dp))
                             .padding(horizontal = 14.dp, vertical = 10.dp)) { Text(t, style = MaterialTheme.typography.bodyMedium) }
                         else Box(Modifier.fillMaxWidth().padding(vertical = 4.dp)) { Md(t) }
                     }
@@ -585,11 +593,14 @@ fun LogToolScreen(spec: LogSpec, container: AppContainer? = null) {
     var editing by remember { mutableStateOf<String?>(null) }
     fun reset() { spec.fields.forEach { values[it.key] = it.default.ifBlank { if (it.kind == K.DATE) java.time.LocalDate.now().toString() else "" } }; editing = null }
     val summary = remember(list) { runCatching { spec.summary(list) }.getOrDefault(emptyList()) }
+    val logBp = rememberBlueprint(spec, container)
     var query by remember { mutableStateOf("") }
     val shown = remember(list, query) { if (query.isBlank()) list else list.filter { o -> spec.fields.any { f -> o.optString(f.key).contains(query.trim(), ignoreCase = true) } } }
     AtlasScreen(title = spec.title, subtitle = spec.blurb, hub = spec.hub, actions = {
         Text(if (adding) "Close" else "Add", Modifier.padding(Space.s).pressable { adding = !adding; if (!adding) reset() }, style = MaterialTheme.typography.labelLarge, color = spec.hub.tint())
     }) {
+        item("bp") { BlueprintHeader(spec, logBp) { pre -> pre.forEach { (k, v) -> if (spec.fields.any { it.key == k }) values[k] = v }; editing = null; adding = true } }
+        item("bpact") { BlueprintActions(spec, logBp, "", container) }
         if (summary.isNotEmpty()) item("sum") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 summary.forEachIndexed { i, s -> Text(s, style = if (i == 0) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
@@ -597,6 +608,7 @@ fun LogToolScreen(spec: LogSpec, container: AppContainer? = null) {
             }
         }
         if (list.size >= 2) item("stats") { LogStatsCard(spec, list, Modifier.padding(horizontal = Space.page, vertical = Space.s)) }
+        if (list.isNotEmpty() && !spec.sealed) item("kindcards") { LogKindCards(spec, list, Modifier.padding(horizontal = Space.page, vertical = Space.s)) }
         item("logtools") {
             LogTools(spec, list, container, { m -> spec.fields.forEach { f -> m[f.key]?.let { values[f.key] = it } }; editing = null; adding = true },
                 Modifier.padding(horizontal = Space.page, vertical = 4.dp))
@@ -621,7 +633,7 @@ fun LogToolScreen(spec: LogSpec, container: AppContainer? = null) {
                                 Feedback.show("That's ${if (now > avg) "higher" else "lower"} than your usual (about ${"%,.1f".format(avg)})")
                         }
                     }
-                    if (id != null) store.update(id) { e -> o.keys().forEach { k -> e.put(k, o.get(k)) } } else store.add(o.put("t", System.currentTimeMillis()))
+                    if (id != null) store.update(id) { e -> o.keys().forEach { k -> e.put(k, o.get(k)) } } else { store.add(o.put("t", System.currentTimeMillis())); if (!spec.sealed) com.nizam.app.ui.design.AtlasMemory.note(ctx, spec.title, "logged " + spec.line(o).let { (x, y) -> listOf(x, y).filter { it.isNotBlank() }.joinToString(" · ") }, "nx/${spec.id}") }
                     list = store.all().reversed(); reset(); adding = false
                 }, enabled = spec.fields.all { it.optional || values[it.key].orEmpty().isNotBlank() }) { Text(if (editing != null) "Save" else "Add") }
             }
@@ -654,7 +666,9 @@ fun CalcToolScreen(spec: CalcSpec, container: AppContainer? = null) {
     val results = spec.outputs.map { (label, expr) ->
         label to runCatching { Calc.fmt(Calc.eval(expr, vars)) }.getOrElse { "—" }
     }
+    val calcBp = rememberBlueprint(spec, container)
     AtlasScreen(title = spec.title, subtitle = spec.blurb, hub = spec.hub) {
+        item("bp") { BlueprintHeader(spec, calcBp) { pre -> pre.forEach { (k, v) -> if (spec.inputs.any { it.key == k }) { values[k] = v; prefs.edit().putString(k, v).apply() } } } }
         item("in") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 spec.inputs.forEach { f -> FieldInput(f, values[f.key].orEmpty(), { values[f.key] = it; prefs.edit().putString(f.key, it).apply(); Mind.remember(ctx, f, it) }, Modifier.padding(bottom = Space.s)) }
@@ -671,6 +685,7 @@ fun CalcToolScreen(spec: CalcSpec, container: AppContainer? = null) {
                 }
             }
         }
+        item("calcbars") { CalcBars(spec, results, Modifier.padding(horizontal = Space.page, vertical = Space.s)) }
         item("calcx") { CalcPowers(spec, values, results, Modifier.padding(horizontal = Space.page, vertical = Space.s)) }
         item("share") { Row(Modifier.padding(horizontal = Space.page)) { Capsule("Share result", false) {
             Share.text(ctx, spec.title + "\n" + spec.inputs.joinToString("\n") { "${it.label}: ${values[it.key]}" } + "\n\n" + results.joinToString("\n") { "${it.first}: ${it.second}" })
@@ -689,6 +704,8 @@ fun CalcToolScreen(spec: CalcSpec, container: AppContainer? = null) {
                 why?.let { Group(Modifier.padding(top = Space.s)) { Md(it) } }
             }
         }
+        item("bpact") { BlueprintActions(spec, calcBp, spec.title + "\n" + results.joinToString("\n") { "${it.first}: ${it.second}" }, container) }
+        item("bptips") { BlueprintTips(calcBp) }
         if (spec.note.isNotBlank()) item("note") {
             Text(spec.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(Space.page))
         }
@@ -708,7 +725,7 @@ fun NxScreen(id: String, container: AppContainer, open: (String) -> Unit) {
     val spec = Nx.find(id)
     val ctx = LocalContext.current
     androidx.compose.runtime.LaunchedEffect(id) { com.nizam.app.ui.design.guard { Mind.opened(ctx, id) } }
-    val withMind = spec != null && id !in SELF_WRAPPED && !(spec is LogSpec && spec.sealed)
+    val withMind = spec != null && !isSelfWrapped(id) && !(spec is LogSpec && spec.sealed)
     Box(Modifier.fillMaxSize()) {
         NxBody(id, container, open)
         if (withMind && spec != null) MindDock(spec, open, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 14.dp))
@@ -723,7 +740,7 @@ private fun NxBody(id: String, container: AppContainer, open: (String) -> Unit) 
         is LogSpec -> LogToolScreen(s, container)
         is CalcSpec -> CalcToolScreen(s, container)
         is LinkSpec -> LinkToolScreen(s)
-        is ScreenSpec -> if (s.id in SELF_WRAPPED) s.content(container, open)
+        is ScreenSpec -> if (isSelfWrapped(s.id)) s.content(container, open)
             else AtlasScreen(title = s.title, subtitle = s.blurb, hub = s.hub) {
                 item("screen-${s.id}") { Box(Modifier.fillMaxWidth().padding(horizontal = Space.page, vertical = Space.s)) { s.content(container, open) } }
                 item("screen-end") { androidx.compose.foundation.layout.Spacer(Modifier.height(Space.xxxl)) }

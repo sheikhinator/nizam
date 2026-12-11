@@ -170,6 +170,21 @@ fun QazaScreen() {
                 }
             }
         }
+        item("plan") {
+            var per by remember { mutableStateOf(p.getString("perday", "2").orEmpty()) }
+            val left = counts.filterKeys { it != "Roza" }.values.sum()
+            Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
+                Text("Your plan", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(per, { per = it; p.edit().putString("perday", it).apply() }, Modifier.fillMaxWidth(), label = { Text("Qaza prayers you'll add each day") }, singleLine = true)
+                val n = num(per)
+                if (left > 0 && n > 0) {
+                    val days = kotlin.math.ceil(left / n).toLong()
+                    Text("At ${n.toInt()} a day you'll finish in about ${if (days > 60) "${days / 30} months" else "$days days"}, around ${java.time.LocalDate.now().plusDays(days)}.", style = MaterialTheme.typography.bodyMedium)
+                    Text("A common way: pray one qaza with each daily prayer (5 a day), oldest first, Fajr with Fajr and so on. Qaza can be prayed at any time except sunrise, zawal and sunset. Confirm details with a scholar you trust.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else if (left == 0) Text("Nothing left to make up. Alhamdulillah.", style = MaterialTheme.typography.bodyMedium, color = Hub.Deen.tint())
+            }
+        }
     }
 }
 

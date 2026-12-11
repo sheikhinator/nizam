@@ -18,6 +18,8 @@ import android.widget.TextView
 import com.nizam.app.AppContainer
 import com.nizam.app.feature.phone.AtlasAccessibilityService
 import com.nizam.app.net.Ai
+import com.nizam.app.feature.reach.Keyring
+import com.nizam.app.feature.reach.Mandates
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -230,11 +232,30 @@ Never type passwords, PINs, OTP codes or card numbers. Prefer the most direct pa
             note("Saved steps didn't fit the screen — thinking it through")
         }
         val steps = mutableListOf<String>(); val recorded = mutableListOf<Step>()
+        var signedIn = false
         var lastScreen = ""; var same = 0
         for (i in 1..30) {
             val app = currentApp()
             if (FORBIDDEN.any { app.lowercase().contains(it) }) return "I stopped at ${app} — banking, payment and password apps are yours to operate. Everything up to here is ready."
             val els = elements()
+            // a login screen for an app you saved in the keyring: offer to sign in (the AI never sees the password)
+            val loginLabel = if (!signedIn && els.any { it.kind == "password" })
+                runCatching { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(app, 0)).toString() }.getOrDefault(app) else ""
+            val k = if (loginLabel.isNotBlank()) Keyring.forApp(c, app, loginLabel) else null
+            if (k != null) {
+                val label = loginLabel
+                    signedIn = true
+                    if (confirm("Sign in to $label as ${k.optString("user")} with your saved login")) {
+                        val pi = els.indexOfFirst { it.kind == "password" }
+                        val userField = els.take(pi).lastOrNull { it.kind == "input" }
+                        userField?.let { type(it, k.optString("user")) }
+                        els[pi].node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+                        els[pi].node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+                            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, k.optString("pass")) })
+                        steps += "$i. filled the saved login for $label (username and password are in) — now press the sign-in button"
+                        delay(700); continue
+                    }
+            }
             val screen = describe(els)
             same = if (screen == lastScreen) same + 1 else 0; lastScreen = screen
             if (same >= 3) return "The screen stopped changing — I couldn't finish “$goal”."
@@ -250,8 +271,16 @@ Never type passwords, PINs, OTP codes or card numbers. Prefer the most direct pa
             val ok: Boolean = when (action) {
                 "open_app" -> openApp(c, o.optString("app")).also { if (it) recorded += Step("open_app", o.optString("app"), "", "") }
                 "tap" -> el?.let { e ->
-                    // a tap that would send, pay or order needs your yes, even if the AI didn't ask
-                    if (RISKY.containsMatchIn(e.label) && steps.none { it.contains("approved") } && !confirm("Tap “${e.label}”")) return "Cancelled — nothing was sent or paid."
+                    // a tap that would send, pay or order needs your yes, even if the AI didn't ask — and your spending limits apply
+                    if (RISKY.containsMatchIn(e.label)) {
+                        val approvedAlready = steps.any { it.contains("approved") }
+                        when (val g = Mandates.gate(c, app, els.map { it.label })) {
+                            is Mandates.Gate.Stop -> return "Stopped — ${g.why}. Nothing was paid."
+                            is Mandates.Gate.Go -> { note("Limit check: ${g.note}"); spent(c, app, els, goal) }
+                            is Mandates.Gate.Ask -> { if (!approvedAlready && !confirm("Tap “${e.label}” · ${g.note}")) return "Cancelled — nothing was sent or paid."; spent(c, app, els, goal) }
+                            Mandates.Gate.None -> if (!approvedAlready && !confirm("Tap “${e.label}”")) return "Cancelled — nothing was sent or paid."
+                        }
+                    }
                     tap(e).also { if (it) recorded += Step("tap", e.label, "", app) } } ?: false
                 "type" -> el?.let { e -> type(e, text).also { if (it) recorded += Step("type", e.label, text, app) } } ?: false
                 "enter" -> enter().also { if (it) recorded += Step("enter", "", "", app) }
@@ -260,7 +289,12 @@ Never type passwords, PINs, OTP codes or card numbers. Prefer the most direct pa
                 "back" -> (svc()?.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK) == true).also { recorded += Step("back", "", "", app) }
                 "home" -> svc()?.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME) == true
                 "wait" -> { delay(1500); true }
-                "confirm" -> if (confirm(msg.ifBlank { "Continue" })) { steps += "$i. user approved: $msg"; true } else return "Cancelled — nothing was sent or paid."
+                "confirm" -> when (val g = Mandates.gate(c, app, els.map { it.label })) {
+                    is Mandates.Gate.Stop -> return "Stopped — ${g.why}. Nothing was paid."
+                    is Mandates.Gate.Go -> { steps += "$i. approved within the user's spending limit: $msg"; note("Limit check: ${g.note}"); true }
+                    is Mandates.Gate.Ask -> if (confirm(msg.ifBlank { "Continue" } + " · " + g.note)) { steps += "$i. user approved: $msg"; true } else return "Cancelled — nothing was sent or paid."
+                    Mandates.Gate.None -> if (confirm(msg.ifBlank { "Continue" })) { steps += "$i. user approved: $msg"; true } else return "Cancelled — nothing was sent or paid."
+                }
                 "done" -> {
                     if (recorded.size >= 2) saveRecipes(c, recipes(c).filter { key(it.name) != key(goal) } + Recipe(goal, recorded, 1, ""))
                     return msg.ifBlank { "Done." }
@@ -275,6 +309,11 @@ Never type passwords, PINs, OTP codes or card numbers. Prefer the most direct pa
         return "That took too many steps — I stopped. Try a more specific instruction."
     }
 
+    private fun spent(c: Context, app: String, els: List<El>, goal: String) {
+        val m = Mandates.forApp(c, app) ?: return
+        Mandates.amountOnScreen(els.map { it.label })?.let { Mandates.record(c, m.optString("app"), it, goal) }
+    }
+
     /** Replays saved steps by what the buttons say, not where they were — so it survives small layout changes. */
     private suspend fun replay(c: Context, r: Recipe): Boolean {
         for ((i, s) in r.steps.withIndex()) {
@@ -285,7 +324,15 @@ Never type passwords, PINs, OTP codes or card numbers. Prefer the most direct pa
                     var el: El? = null
                     repeat(4) { if (el == null) { el = elements().firstOrNull { it.label.equals(s.label, true) } ?: elements().firstOrNull { it.label.contains(s.label, true) }; if (el == null) delay(700) } }
                     val e = el ?: return false
-                    if (s.action == "tap" && RISKY.containsMatchIn(e.label) && !confirm("Tap “${e.label}”")) return false
+                    if (s.action == "tap" && RISKY.containsMatchIn(e.label)) {
+                        val all = elements()
+                        when (val g = Mandates.gate(c, currentApp(), all.map { it.label })) {
+                            is Mandates.Gate.Stop -> { note("Stopped — ${g.why}"); return false }
+                            is Mandates.Gate.Go -> spent(c, currentApp(), all, r.name)
+                            is Mandates.Gate.Ask -> { if (!confirm("Tap “${e.label}” · ${g.note}")) return false; spent(c, currentApp(), all, r.name) }
+                            Mandates.Gate.None -> if (!confirm("Tap “${e.label}”")) return false
+                        }
+                    }
                     if (s.action == "tap") tap(e) else type(e, s.text)
                 }
                 "enter" -> enter()

@@ -87,6 +87,7 @@ object ApprovalInbox {
             com.nizam.app.feature.notify.Notifications.post(c, com.nizam.app.feature.notify.Notifications.CHANNEL_NUDGE, 4400 + (pending(c).size % 50),
                 "Approve: ${action.replace('_', ' ')}", "$source · ${verdict.risk} risk · ${verdict.why}")
         }
+        runCatching { com.nizam.app.feature.reach.Judgment.maybeDecide(c, o, verdict) }
         return o
     }
 
@@ -97,6 +98,7 @@ object ApprovalInbox {
         val o = try {
             val pending = inbox.all().firstOrNull { it.optString("id") == id }
                 ?.takeIf { it.optString("state") == "waiting" } ?: return "Already handled"
+            if (pending.optString("decidedBy").isBlank()) runCatching { com.nizam.app.feature.reach.Judgment.record(c, pending, approve) }
             if (!approve) {
                 inbox.update(id) {
                     if (it.optString("state") == "waiting") it.put("state", "declined")

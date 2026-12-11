@@ -18,3 +18,14 @@ The app has a screen called Chief. The owner talks to Claude there (using their 
 - Shared data layer: `Roads.kt`; learning: `Mind.kt`; hints: `Noticer.kt`; in-app engineer: `feature/chief/`.
 - Never commit API keys. Joytime's age filter (`JoySafety` in `feature/joytime/JoyNet.kt`) must stay.
 - Owner preferences: plain language, no auto-SMS, location only with consent, ask before big changes.
+
+## Atlas Reach (`feature/reach/`)
+Atlas acting outside its own screens. Hub screen `nx/reach`.
+- `Line.kt` — Telegram line: the owner's own bot (key slot `telegram`, secret `ATLAS_KEY_TELEGRAM`), paired with a one-time code; messages run through `AgentLoop`; approvals come back as inline buttons. `LineService` keeps the long-poll open; `AtlasWorker` re-opens it.
+- `GroupAtlas.kt` — "Atlas, …" in chosen group chats (walled off: `[[group]]` makes `Ai.generate` lean) and in the owner's own chats (full agent). Hooked from `AtlasNotificationListener`.
+- `Calls.kt` — outbound calls through the owner's Twilio (`twilio` = SID:TOKEN, `twilio_from`), one recorded answer, transcribed by Gemini. Agent action `call_for_me`.
+- `Keyring.kt` — sealed logins the app agent can fill (asks first), and `Mandates` spending limits checked by `AppAgent` before pay/order taps.
+- `SkillCurator.kt` — weekly: rewrite failing skills, merge duplicates, archive stale ones (never delete; pinned skills untouched).
+- `SoulPlus.kt` — five-part soul composed into the existing `soul` text; versions; weekly self-proposals the owner accepts.
+- `LooseEnds.kt` — unanswered questions in chats (follow-up drafts) and subscriptions from bank SMS + app usage. Agent action `loose_ends`.
+- `Judgment.kt` — learns approve/decline patterns from `ApprovalInbox`; may auto-approve a rule only when the owner switches it on (never high risk).

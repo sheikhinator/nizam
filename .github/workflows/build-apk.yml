@@ -140,6 +140,9 @@ jobs:
           ATLAS_KEY_JAMENDO: ${{ secrets.ATLAS_KEY_JAMENDO }}
           ATLAS_KEY_HF: ${{ secrets.ATLAS_KEY_HF }}
           ATLAS_KEY_TOMTOM: ${{ secrets.ATLAS_KEY_TOMTOM }}
+          ATLAS_KEY_TELEGRAM: ${{ secrets.ATLAS_KEY_TELEGRAM }}
+          ATLAS_KEY_TWILIO: ${{ secrets.ATLAS_KEY_TWILIO }}
+          ATLAS_KEY_TWILIO_FROM: ${{ secrets.ATLAS_KEY_TWILIO_FROM }}
         run: |
           set -o pipefail
           gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/build.log

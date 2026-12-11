@@ -142,6 +142,12 @@ object Style {
             o.optDouble("cornerScale", d.cornerScale.toDouble()).toFloat(), o.optDouble("blur", d.blur.toDouble()).toFloat())
         applyMotion()
     }
+    private var beforeLab: S? = null
+    /** Atlas Lab flattens the surface language (no glass, no art, square corners) and gives it back when you leave. */
+    fun applyLab(on: Boolean) {
+        if (on && beforeLab == null) { beforeLab = s; s = s.copy(card = "Outline", glass = 0f, bg = "Plain", cornerScale = 0.12f, nav = "Solid", glow = false, tilt = false, art = false, expressive = false, hubIcons = "Flat") }
+        else if (!on && beforeLab != null) { s = beforeLab!!; beforeLab = null }
+    }
     fun set(c: Context, n: S) {
         s = n; applyMotion()
         p(c).edit().putString("s", org.json.JSONObject().put("kit", n.kit).put("corners", n.corners).put("card", n.card).put("glass", n.glass.toDouble())
@@ -167,6 +173,7 @@ fun Modifier.styledCard(shape: Shape): Modifier = composed {
     val st = Style.s
     val c = MaterialTheme.colorScheme
     val light = c.background.luminance() > 0.5f
+    if (com.nizam.app.ui.style.UiStyles.now() == com.nizam.app.ui.style.UiStyle.ATLAS) return@composed this.clip(shape).background(if (light) Color.White else c.surfaceVariant)
     when (st.card) {
         "Glass" -> this.frost(shape, strength = (1f - st.glass * 0.55f).coerceIn(0.35f, 0.95f))
         "Outline" -> this.clip(shape).border(BorderStroke(1.dp, c.outline.copy(alpha = if (light) 0.9f else 0.6f)), shape)

@@ -45,7 +45,7 @@ object Ai {
         val bg = Engine.isBackground()
         // the being lives apart: none of the user's memory, data or profile reaches its thoughts
         val beingMind = system?.contains("[[being]]") == true
-        val lean = bg || codeAgent || beingMind
+        val lean = bg || codeAgent || beingMind || system?.contains("[[group]]") == true
         val prompt = if (codeAgent) prompt else com.nizam.app.feature.agentic.Compact.prompt(Router.appContext, prompt)
         // the chosen language (Urdu, Roman Urdu) and the privacy shield apply to every request
         // what Atlas knows about you (and has learned), for things you asked for directly
