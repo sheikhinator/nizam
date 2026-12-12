@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import com.nizam.app.feature.duet.DuetScreens
@@ -254,8 +255,11 @@ class TapAudit(private val route: String) {
             val nodes = runCatching { rule.onAllNodes(pressable).fetchSemanticsNodes() }.getOrDefault(emptyList())
             if (i >= nodes.size) break
             val name = label(nodes[i])
+            // bring it on screen first, the way a person scrolls to it, so the picture shows what the press changes
+            runCatching { rule.onAllNodes(pressable)[i].performScrollTo(); settle(2) }
             val before = signature()
             val look = pixels()
+            val asked = runCatching { Shadows.shadowOf(rule.activity).lastRequestedPermission }.getOrNull()
             val toasts = ShadowToast.shownToastCount()
             runCatching { Shadows.shadowOf(app).clearNextStartedActivities() }
             runCatching { Shadows.shadowOf(rule.activity).clearNextStartedActivities() }
@@ -268,7 +272,7 @@ class TapAudit(private val route: String) {
             if (!crashed) {
                 val intent = runCatching { Shadows.shadowOf(app).nextStartedActivity ?: Shadows.shadowOf(rule.activity).nextStartedActivity }.getOrNull()
                 val after = signature()
-                if (after == before && ShadowToast.shownToastCount() == toasts && intent == null && pixels() == look) log("dead", "\"$name\" changed nothing on screen")
+                if (after == before && ShadowToast.shownToastCount() == toasts && intent == null && pixels() == look && runCatching { Shadows.shadowOf(rule.activity).lastRequestedPermission }.getOrNull() === asked) log("dead", "\"$name\" changed nothing on screen")
                 else layoutChecks("after \"$name\"")
             } else broken++
             if (broken >= 4) { log("note", "stopped after 4 crashes"); break }

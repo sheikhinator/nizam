@@ -236,9 +236,9 @@ private fun TileGrid(tiles: List<Tile>) {
         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             row.forEach { t ->
                 Column(Modifier.weight(1f).heightIn(min = 132.dp).clip(com.nizam.app.ui.design.labShape(20.dp)).background(Cmd.card)
-                    .border(1.dp, Cmd.line, com.nizam.app.ui.design.labShape(20.dp)).pressable(onClick = t.onClick).padding(18.dp)) {
+                    .border(1.dp, Cmd.line, com.nizam.app.ui.design.labShape(20.dp)).pressable(onClick = t.onClick).padding(16.dp)) {
                     Icon(t.icon, null, tint = Cmd.gold, modifier = Modifier.size(28.dp))
-                    Text(t.title, color = Cmd.ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp))
+                    Text(t.title, color = Cmd.ink, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp))
                     Text(t.blurb, color = Cmd.muted, fontSize = 14.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
                 }
             }

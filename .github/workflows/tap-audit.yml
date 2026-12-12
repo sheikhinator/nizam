@@ -49,6 +49,24 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
+      - name: Keep Robolectric's Android jar between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-v1
+
+      - name: Fetch Robolectric's Android jar (retries when Maven says slow down)
+        run: |
+          V=14-robolectric-10818077-i7
+          D=~/.m2/repository/org/robolectric/android-all-instrumented/$V
+          mkdir -p $D
+          for i in 1 2 3 4 5 6; do
+            [ -s $D/android-all-instrumented-$V.jar ] && break
+            curl -fsSL -o $D/android-all-instrumented-$V.jar https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.jar && break
+            rm -f $D/android-all-instrumented-$V.jar; sleep $((i * 20))
+          done
+          ls -la $D
+
       - name: Press every button
         working-directory: project
         env:
@@ -59,7 +77,7 @@ jobs:
           for i in 1 2 3; do
             timeout 25m gradle testDebugUnitTest --tests 'com.nizam.app.TapAudit' --no-daemon --continue > tap.log 2>&1 && break
             [ $? -eq 124 ] && { echo "stopped after 25 minutes"; break; }
-            grep -q '429\|Could not GET\|Could not download' tap.log || break
+            grep -q '429\|Could not GET\|Could not download\|Failed to fetch maven artifact' tap.log || break
             echo "download refused, trying again"; sleep 60
           done
           tail -n 30 tap.log

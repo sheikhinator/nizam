@@ -597,7 +597,7 @@ fun LogToolScreen(spec: LogSpec, container: AppContainer? = null) {
     var query by remember { mutableStateOf("") }
     val shown = remember(list, query) { if (query.isBlank()) list else list.filter { o -> spec.fields.any { f -> o.optString(f.key).contains(query.trim(), ignoreCase = true) } } }
     AtlasScreen(title = spec.title, subtitle = spec.blurb, hub = spec.hub, actions = {
-        Text(if (adding) "Close" else "Add", Modifier.padding(Space.s).pressable { adding = !adding; if (!adding) reset() }, style = MaterialTheme.typography.labelLarge, color = spec.hub.tint())
+        Text(if (adding) "Close" else "Add", Modifier.pressable { adding = !adding; if (!adding) reset() }.padding(horizontal = 12.dp, vertical = 10.dp), style = MaterialTheme.typography.labelLarge, color = spec.hub.tint())
     }) {
         item("bp") { BlueprintHeader(spec, logBp) { pre -> pre.forEach { (k, v) -> if (spec.fields.any { it.key == k }) values[k] = v }; editing = null; adding = true } }
         item("bpact") { BlueprintActions(spec, logBp, "", container) }
