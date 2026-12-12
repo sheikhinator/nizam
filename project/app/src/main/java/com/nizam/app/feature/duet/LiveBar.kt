@@ -114,6 +114,16 @@ object LiveBar {
             val step = first.steps.firstOrNull { it.status == "doing" }?.text ?: "Working on it"
             out += Item("tasks", "✦", if (working.size == 1) first.title.take(34) else "${working.size} tasks running", step.take(80), "duet/tasks", busy = true)
         }
+        runCatching {
+            com.nizam.app.feature.living.Gecko.live.value?.let { l ->
+                out += Item("browser", "◎", "Atlas is browsing", l.step.ifBlank { l.url.substringAfter("://").substringBefore('/') }.take(80), "living/browser?tab=${l.tab}", busy = true)
+            }
+            val dl = com.nizam.app.feature.living.Downloads.jobs.value.filter { it.state == "running" }
+            if (dl.isNotEmpty()) {
+                val f = dl.first()
+                out += Item("downloads", "↓", if (dl.size == 1) f.name.take(34) else "${dl.size} downloads", if (f.pct >= 0) "${f.pct}%" else "Downloading", "living/downloads", busy = true)
+            }
+        }
         val ready = tasks.filter { it.readyForYou }
         if (ready.isNotEmpty()) out += Item("ready", "✋", "${ready.size} ready for you", ready.take(3).joinToString(" · ") { it.title.take(30) }, "duet/tasks")
         runCatching { com.nizam.app.ui.design.Island.agentBusy }.getOrNull()?.let { out += Item("agent", "✦", it.take(34), "Atlas is working", Routes.DUET, busy = true) }

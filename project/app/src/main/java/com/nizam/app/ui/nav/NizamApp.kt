@@ -598,6 +598,15 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
                 com.nizam.app.feature.repos.ChangeScreen(container, e.arguments?.getString("id").orEmpty(), e.arguments?.getString("ask").orEmpty(), goRepo) { navController.popBackStack() }
             }
             composable("atlas/hands") { com.nizam.app.feature.lens.HandsScreen() }
+            // Atlas's own powers, shown only inside its replies
+            composable("living/browser?tab={tab}", arguments = listOf(androidx.navigation.navArgument("tab") { defaultValue = "atlas" })) { e ->
+                com.nizam.app.feature.living.LiveBrowserScreen(e.arguments?.getString("tab").orEmpty().ifBlank { "atlas" })
+            }
+            composable("living/downloads") { com.nizam.app.feature.living.DownloadsScreen() }
+            composable("living/library") { com.nizam.app.feature.living.AppLibraryScreen(container, goRepo) }
+            composable("living/addon?url={url}", arguments = listOf(androidx.navigation.navArgument("url") { defaultValue = "" })) { e ->
+                com.nizam.app.feature.living.AddonScreen(e.arguments?.getString("url").orEmpty()) { navController.popBackStack() }
+            }
             composable("atlas/moments") { com.nizam.app.feature.next12.MomentsScreen(container) }
             composable("atlas/quiet") { com.nizam.app.feature.next12.QuietScreen() }
             composable("atlas/values") { com.nizam.app.feature.next12.ValuesScreen(container) }

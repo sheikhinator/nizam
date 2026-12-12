@@ -264,6 +264,8 @@ object Actions {
                 Result(true, "Your agent team is on it (thread $id). Open Agent teams to watch or steer.")
             } else if (action == "api_call" || action == "list_connectors" || action == "open_in_app" || action == "connector_help" || action == "ask_hermes") {
                 com.nizam.app.feature.connect.Connectors.act(container, action, args).let { Result(it.first, it.second) }
+            } else if (com.nizam.app.feature.living.LivingActions.handles(action)) {
+                com.nizam.app.feature.living.LivingActions.run(container, action, args).let { Result(it.first, it.second) }
             } else if (com.nizam.app.feature.repos.RepoActions.handles(action)) {
                 com.nizam.app.feature.repos.RepoActions.run(container, action, args).let { Result(it.first, it.second) }
             } else if (com.nizam.app.feature.next12.FeatureActions.handles(action)) {
@@ -271,6 +273,10 @@ object Actions {
             } else runAction(container, action, args)
         } catch (e: Exception) {
             Result(false, "$action failed: ${com.nizam.app.ui.components.Feedback.friendly(e)}")
+        }
+        if (!r.ok && !com.nizam.app.feature.living.LivingActions.handles(action)) runCatching {
+            com.nizam.app.feature.living.Growth.gap(container.appContext, action.replace('_', ' ') + ": " + args.toString().take(100), r.summary.take(120))
+            com.nizam.app.feature.living.Vault.of(container.appContext).log("fail", action + ": " + r.summary.take(160))
         }
         if (!r.ok) runCatching { com.nizam.app.feature.next12.Lessons.fromFailure(container.appContext, action, args.toString().take(200), r.summary) }
         if (action !in setOf("search_web", "web_results", "read_link")) runCatching { com.nizam.app.feature.lens.Hands.add("Atlas", if (r.ok) "did" else "refused", action.replace('_', ' ') + ": " + r.summary.take(120)) }

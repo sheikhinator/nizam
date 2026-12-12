@@ -6,4 +6,6 @@
     <files-path name="mcp" path="mcp/" />
     <files-path name="deliverables" path="deliverables/" />
     <files-path name="omni" path="omni/" />
+    <files-path name="living" path="living/" />
+    <files-path name="workspace" path="workspace/" />
 </paths>

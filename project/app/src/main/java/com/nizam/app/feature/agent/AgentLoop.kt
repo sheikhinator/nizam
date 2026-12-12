@@ -103,6 +103,8 @@ class AgentLoop(private val container: () -> AppContainer) {
                 runCatching { com.nizam.app.feature.duet.AtlasMind.promptBlock(runMessage) }.getOrDefault("") +
                 runCatching { com.nizam.app.feature.repos.RepoActions.promptBlock(c.appContext) }.getOrDefault("") +
                 runCatching { com.nizam.app.feature.next12.Lessons.promptBlock(c.appContext, runMessage) }.getOrDefault("") +
+                runCatching { "\n\n" + com.nizam.app.feature.living.Living.promptBlock(c.appContext, runMessage) }.getOrDefault("") +
+                runCatching { com.nizam.app.feature.living.Connector.promptBlock(c.appContext) }.getOrDefault("") +
                 "\n\nScreens made for the user (inside your final reply text):\n" + com.nizam.app.feature.genui.GenUi.PROMPT +
                 "\nWhen an action's result has [n] marks, keep them after the facts they support."
         }.getOrDefault("") else selectedToolBlock

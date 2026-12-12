@@ -87,6 +87,8 @@ class NizamApplication : Application() {
         }
         container = AppContainer(this, startupSettings)
         runCatching { AtlasCore.initialize(this) }
+        // the living brain: dreaming, learning time, the shield and the watchers run on their own
+        runCatching { com.nizam.app.feature.living.LivingLife.start(this) }
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             runCatching { com.nizam.app.feature.mind.MindBridge.sync(this@NizamApplication) }
         }

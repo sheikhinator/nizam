@@ -67,6 +67,12 @@ object DuetScreens {
         if (r == Routes.KEYS) return "AI key"
         if (r.startsWith("duet/task/")) return "Task"
         if (r == "atlas/forget") return "Forget"
+        when (r) {
+            "living/browser" -> return "Atlas's browser"
+            "living/downloads" -> return "Downloads"
+            "living/library" -> return "App library"
+            "living/addon" -> return "Browser add-on"
+        }
         if (r.startsWith("repos/")) {
             val ctx = com.nizam.app.feature.duet.DuetStore.ctx
             val id = r.substringAfter("repos/").substringAfter('/')

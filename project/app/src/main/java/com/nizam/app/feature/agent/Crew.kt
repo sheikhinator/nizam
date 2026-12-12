@@ -1,6 +1,7 @@
 package com.nizam.app.feature.agent
 
 import android.content.Context
+import kotlinx.coroutines.asContextElement
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -242,7 +243,7 @@ object Crew {
             post(c, tid, "system", "", "${a.name} has used today's budget. Raise it in Agent budget, or say continue tomorrow.", "system"); return
         }
         val raw = runCatching {
-            kotlinx.coroutines.withContext(com.nizam.app.feature.wild.AgentMeter.Tag(a.name)) {
+            kotlinx.coroutines.withContext(com.nizam.app.feature.wild.AgentMeter.Tag(a.name) + com.nizam.app.net.Router.prefer.asContextElement(com.nizam.app.feature.living.Team.mindFor(c, a.id))) {
                 Ai.generate(container.settingsRepository, "Goal: ${t.optString("goal")}\n\nThread so far:\n${transcript(t, team)}\n\nYour task now:\n$task",
                     system, 1800, useWeb = "web" in a.tools)
             }
@@ -275,7 +276,7 @@ object Crew {
         // use Atlas's tools
         val use = o.optString("use_atlas")
         if (use.isNotBlank() && a.tools.any { it in setOf("actions", "apps", "connectors", "skills") }) {
-            val out = runCatching { kotlinx.coroutines.withContext(com.nizam.app.feature.wild.AgentMeter.Tag(a.name)) { container.agentLoop.run(use, useWeb = "web" in a.tools, autoApprove = false) } }
+            val out = runCatching { kotlinx.coroutines.withContext(com.nizam.app.feature.wild.AgentMeter.Tag(a.name) + com.nizam.app.net.Router.prefer.asContextElement(com.nizam.app.feature.living.Team.mindFor(c, a.id))) { container.agentLoop.run(use, useWeb = "web" in a.tools, autoApprove = false) } }
                 .getOrElse { AgentLoop.Outcome("Tools failed: ${com.nizam.app.ui.components.Feedback.friendly(it)}", emptyList()) }
             post(c, tid, a.id, "", out.reply, "tool", JSONObject().put("instruction", use)
                 .put("steps", JSONArray(out.steps.map { (if (it.ok) "✓ " else "✕ ") + it.summary }))

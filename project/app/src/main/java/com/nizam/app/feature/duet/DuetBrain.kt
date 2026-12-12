@@ -84,16 +84,19 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         DuetStore.load(c.appContext)
         DuetStore.clearChips(channel)
         // an API key pasted into the chat is added, and never kept in the chat or in memory
-        val keyed = Welcome.hasKey(text)
+        val livingKey = com.nizam.app.feature.living.LivingHooks.isApiKey(text)
+        val keyed = livingKey || Welcome.hasKey(text)
         val shown = if (keyed) "🔑 An API key (kept out of the chat)" else text
         val before = DuetStore.inChannel(channel)
         val prevUser = before.lastOrNull { it.fromUser }?.text.orEmpty()
         val prevReply = before.lastOrNull { !it.fromUser && it.kind == "text" && it.text.isNotBlank() }?.text.orEmpty()
         DuetStore.post(channel, if (files.isEmpty()) shown else com.nizam.app.feature.attach.Attachments.label(files) + "\n" + shown, fromUser = true)
         scope.launch {
+            if (livingKey) { DuetStore.post(channel, com.nizam.app.feature.living.LivingHooks.saveKey(c.appContext, text)); return@launch }
             if (keyed) { Welcome.addKey(c, channel, text); return@launch }
             if (files.isNotEmpty()) {
                 // files go to whatever answers: read once (pictures and PDFs by a model that can see), then the notes ride along
+                if (runCatching { com.nizam.app.feature.living.LivingHooks.onFiles(c, channel, files) }.getOrDefault(false)) return@launch
                 typingOn(channel); setDoing(channel, "Reading ${if (files.size == 1) files[0].name else "${files.size} files"}")
                 val notes = runCatching { com.nizam.app.feature.attach.Attachments.digest(c.settingsRepository, files, text) }.getOrDefault("")
                 typingOff(channel)
@@ -104,6 +107,9 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             runCatching { com.nizam.app.feature.next12.Moments.onSaid(c.appContext, text) }
             if (!ChatModes.private && prevReply.isNotBlank() && com.nizam.app.feature.next12.Lessons.isCorrection(text))
                 runCatching { com.nizam.app.feature.next12.Lessons.fromCorrection(c, prevUser, prevReply, text) }
+            if (!ChatModes.private) runCatching { com.nizam.app.feature.living.Living.ingest(c.appContext, "user", text) }
+            runCatching { com.nizam.app.feature.living.Growth.feedback(c.appContext, text) }
+            if (runCatching { com.nizam.app.feature.living.LivingHooks.onUser(c, channel, text) }.getOrDefault(false)) return@launch
             if (Welcome.handle(c, channel, text)) return@launch
             // the council, inside the one chat: six advisors argue it out, then a verdict
             if (text.startsWith("/council", true)) {
@@ -213,7 +219,9 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             val lane = Router.classify(text, false, fileNotes.isNotBlank(), servers)
             setDoing(channel, laneWords(lane.name))
             val chat: String? = if (lane != Router.Lane.CHAT) null else runCatching {
-                Converse.chat(c, text, extraContext = listOf(STYLE, com.nizam.app.feature.genui.GenUi.PROMPT, channelNote, taskNote, screenNote, fileNotes).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
+                Converse.chat(c, text, extraContext = listOf(STYLE, com.nizam.app.feature.genui.GenUi.PROMPT, channelNote, taskNote, screenNote, fileNotes,
+                    if (ChatModes.private) "" else runCatching { com.nizam.app.feature.living.Living.recall(c.appContext, text) }.getOrDefault(""),
+                    runCatching { com.nizam.app.feature.living.Growth.pick(c.appContext, text) }.getOrDefault("")).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
                     if (_doing.value[channel] != "Writing") setDoing(channel, "Writing")
                     _streaming.value = _streaming.value + (channel to ((_streaming.value[channel] ?: "") + d))
                 }
@@ -252,6 +260,11 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             if (outcome.pendingApproval.isNotEmpty()) postApproval(channel, outcome.pendingApproval, null)
             if (!ChatModes.private) runCatching { c.agentMemory.addTurn(false, replyText) }
             if (!ChatModes.private) runCatching { Learner.learn(c, text, replyText) }
+            if (!ChatModes.private) runCatching {
+                com.nizam.app.feature.living.Living.ingest(c.appContext, "atlas", replyText)
+                com.nizam.app.feature.living.Growth.noteAdvice(c.appContext, replyText)
+                com.nizam.app.feature.living.Growth.distil(c.appContext, text, replyText)
+            }
         } finally { typingOff(channel) }
     }
 

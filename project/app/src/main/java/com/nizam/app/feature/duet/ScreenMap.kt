@@ -253,6 +253,7 @@ object ScreenMap {
         if (r in byRoute) return true
         if (r.startsWith("duet/task/") || r == "tasks/habits") return true
         if (r.startsWith("repos/page/") || r.startsWith("repos/open/") || r.startsWith("repos/change/") || r == "repos/takein" || r == "atlas/forget") return true
+        if (r == "living/browser" || r == "living/downloads" || r == "living/library" || r == "living/addon") return true
         if (r.startsWith("nx/")) return com.nizam.app.feature.nx.Nx.find(r.removePrefix("nx/")) != null
         if (r.startsWith("power/")) return runCatching { com.nizam.app.feature.future.Powers.ALL.any { it.id == r.removePrefix("power/") } }.getOrDefault(false)
         if (r.startsWith("module/") || r.startsWith("module-settings/") || r.startsWith("hub/")) return r.substringAfter('/').isNotBlank()

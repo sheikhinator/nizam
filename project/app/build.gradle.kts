@@ -132,6 +132,8 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.5")
 
     implementation("net.zetetic:sqlcipher-android:4.19.1@aar")
+    // Atlas's own hidden browser: the Firefox engine, with add-ons. Kotlin is left to the app's own version.
+    implementation("org.mozilla.geckoview:geckoview:[140.0,146.0)") { exclude(group = "org.jetbrains.kotlin") }
     implementation("androidx.sqlite:sqlite:2.7.0")
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")

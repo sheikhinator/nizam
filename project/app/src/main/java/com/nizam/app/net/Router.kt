@@ -146,8 +146,14 @@ object Router {
             // last resort, when nothing else answers: Folax, the assistant built into Infinix/Tecno/itel phones
             ctx?.takeIf { quiet.get() != true && folaxBackup(it) && com.nizam.app.feature.jarvis.Folax.available(it) }?.let { add(Endpoint("Folax", "FOLAX", "", "", "folax")) }
         }
-        return ordered.toList()
+        // a teammate in a mixed team asks for its own mind first (Gemini, Groq, Astra, the phone's own model…)
+        val pref = prefer.get()
+        if (pref.isNullOrBlank()) return ordered.toList()
+        return ordered.toList().sortedBy { e -> if (e.name.contains(pref, true) || e.model.contains(pref, true) || e.url.contains(pref, true) || (pref == "local" && e.kind == "LOCAL")) 0 else 1 }
     }
+
+    /** Set (via prefer.asContextElement("gemini")) to put one provider first for this piece of work only. */
+    val prefer = ThreadLocal<String?>()
 
     /** Set (via quiet.asContextElement(true)) for background thinking, which must never take over the screen with Folax. */
     val quiet = ThreadLocal<Boolean>()
