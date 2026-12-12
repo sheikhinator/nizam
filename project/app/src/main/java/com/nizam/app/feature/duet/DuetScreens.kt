@@ -28,6 +28,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -123,6 +126,11 @@ object DuetScreens {
                     else Spacer(Modifier.width(12.dp))
                     Text(title(route), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f))
+                    val pctx = androidx.compose.ui.platform.LocalContext.current
+                    val pinned by Pins.route.collectAsState()
+                    IconButton(onClick = { if (pinned == route) Pins.unpin(pctx) else Pins.pin(pctx, route) }) {
+                        Icon(if (pinned == route) Icons.Filled.PushPin else Icons.Outlined.PushPin, if (pinned == route) "Unpin" else "Pin to the top", Modifier.size(18.dp))
+                    }
                     IconButton(onClick = { if (!live) onWake(); full = true }) { Icon(Icons.Outlined.OpenInFull, "Open full height", Modifier.size(18.dp)) }
                 }
                 if (live && !full) Box(Modifier.fillMaxWidth().height(460.dp).clip(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp))) {

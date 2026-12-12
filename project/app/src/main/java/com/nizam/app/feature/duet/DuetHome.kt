@@ -180,6 +180,34 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
 
     fun send(t: String) { if (t.isNotBlank()) { DuetBrain.send(container, channel, t); draft = "" } }
 
+    // the live bar: one loop for the app's life; the status-bar copy shows only while Atlas is in the background
+    var floatAsk by remember { mutableStateOf(false) }
+    var floating by remember { mutableStateOf(DuetPrefs.floating(ctx)) }
+    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        LiveBar.start(container)
+        if (DuetPrefs.floating(ctx) && LivePillService.canShow(ctx)) LivePillService.start(ctx)
+        val watch = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            when (e) {
+                androidx.lifecycle.Lifecycle.Event.ON_START -> {
+                    LiveBar.foreground = true
+                    floating = DuetPrefs.floating(ctx)
+                    if (floatAsk && LivePillService.canShow(ctx)) { DuetPrefs.setFloating(ctx, true); floating = true; LivePillService.start(ctx); floatAsk = false }
+                }
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> LiveBar.foreground = false
+                else -> {}
+            }
+        }
+        owner.lifecycle.addObserver(watch)
+        onDispose { owner.lifecycle.removeObserver(watch) }
+    }
+    var explainFloat by remember { mutableStateOf(false) }
+    fun toggleFloating() {
+        if (floating) { DuetPrefs.setFloating(ctx, false); floating = false; LivePillService.stop(ctx) }
+        else if (LivePillService.canShow(ctx)) { DuetPrefs.setFloating(ctx, true); floating = true; LivePillService.start(ctx) }
+        else explainFloat = true
+    }
+
     val listener = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == Activity.RESULT_OK) {
             val spoken = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
@@ -226,6 +254,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             if (com.nizam.app.ui.nav.OneAtlas.SINGLE) Box {
                 IconButton(onClick = { atlasMenu = true }) { Icon(Icons.Outlined.MoreVert, "More") }
                 DropdownMenu(expanded = atlasMenu, onDismissRequest = { atlasMenu = false }) {
+                DropdownMenuItem(text = { Text(if (floating) "Turn off the live pill over other apps" else "Live pill over other apps") },
+                    leadingIcon = { Icon(Icons.Outlined.NotificationsActive, null) }, onClick = { atlasMenu = false; toggleFloating() })
                 DropdownMenuItem(text = { Text("Clear chat") }, leadingIcon = { Icon(Icons.Outlined.Delete, null) }, onClick = { atlasMenu = false; confirmClear = true })
                 }
             }
@@ -241,6 +271,12 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     DropdownMenuItem(text = { Text("Settings") }, leadingIcon = { Icon(Icons.Outlined.Settings, null) }, onClick = { showMenu = false; open(Routes.SETTINGS) })
                 }
             }
+        }
+
+        // ── what's live, and a screen kept pinned above the chat ──
+        if (com.nizam.app.ui.nav.OneAtlas.SINGLE) {
+            LivePill(channel)
+            PinnedBar(ctx)
         }
 
         // ── the conversation ──
@@ -279,6 +315,12 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             onSend = { send(draft) }, onMic = { listen() }, onPlus = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) null else { { showSpaces = true } })
     }
 
+    if (explainFloat) androidx.compose.material3.AlertDialog(onDismissRequest = { explainFloat = false },
+        title = { Text("Show the live pill over other apps?") },
+        text = { Text("Android asks you to allow Atlas to \"display over other apps\" first. Turn it on for Atlas on the next screen, then come back.") },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { explainFloat = false; floatAsk = true
+            runCatching { ctx.startActivity(LivePillService.permissionIntent(ctx)) } }) { Text("Open the setting") } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { explainFloat = false }) { Text("Not now") } })
     if (confirmClear) androidx.compose.material3.AlertDialog(onDismissRequest = { confirmClear = false },
         title = { Text("Clear this chat?") },
         text = { Text("The messages go. Your tasks and what Atlas knows about you stay.") },

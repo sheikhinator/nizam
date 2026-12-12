@@ -48,15 +48,17 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
 
     // ─────────────────────────────── the chat ───────────────────────────────
 
-    /** Welcome once, so the home never opens empty. */
+    /** Welcome once, so the home never opens empty. Someone new is asked their name and set up with a key, in the chat. */
     fun welcome(c: Context) {
         DuetStore.load(c)
-        if (DuetPrefs.tipsShown(c) || DuetStore.inChannel(DuetStore.MAIN).isNotEmpty()) return
+        if (DuetStore.inChannel(DuetStore.MAIN).isNotEmpty()) return
+        if (DuetPrefs.tipsShown(c) && Welcome.stage(c) == "done") return
         DuetPrefs.markTips(c)
+        val container = runCatching { com.nizam.app.feature.omni.O.container(c) }.getOrNull()
+        if (container != null) { scope.launch { runCatching { Welcome.start(container) } }; return }
         val name = runCatching { com.nizam.app.feature.presence.Presence.atlasName(c) }.getOrDefault("Atlas")
-        DuetStore.post(DuetStore.MAIN, "Hi, I'm $name. Text me anything you'd hand to a chief of staff.")
-        DuetStore.post(DuetStore.MAIN, "Quick questions get a quick answer here. Bigger jobs become tasks that I work on in the background, and I'll report back in this chat.\n\nEvery morning you'll get a brief, and I'll check in through the day when something needs you.",
-            chips = listOf("What's on my plate today?", "Plan my week", "What can you do?"))
+        DuetStore.post(DuetStore.MAIN, "Hi, I'm $name. I keep your day in one chat: your tasks, money, prayers, notes and plans, and I can show any of them right here.",
+            chips = listOf("What's on my plate today?", "Prayer times", "Show my money", "What can you do?"))
     }
 
     private val TASK_VERB = Regex("^(/task\\b|research|plan|find me|find out|look into|compare|write me|draft|build|prepare|organi[sz]e|make me a|create a plan|work out|figure out|put together|shortlist|investigate|track down|sort out|go through)")
@@ -73,9 +75,13 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         if (text.isEmpty()) return
         DuetStore.load(c.appContext)
         DuetStore.clearChips(channel)
-        DuetStore.post(channel, text, fromUser = true)
+        // an API key pasted into the chat is added, and never kept in the chat or in memory
+        val keyed = Welcome.hasKey(text)
+        DuetStore.post(channel, if (keyed) "🔑 An API key (kept out of the chat)" else text, fromUser = true)
         scope.launch {
+            if (keyed) { Welcome.addKey(c, channel, text); return@launch }
             if (!ChatModes.private) runCatching { c.agentMemory.addTurn(true, text) }
+            if (Welcome.handle(c, channel, text)) return@launch
             // the council, inside the one chat: six advisors argue it out, then a verdict
             if (text.startsWith("/council", true)) {
                 val q = text.drop(8).trim()
@@ -94,6 +100,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 }.onFailure { e -> DuetStore.post(channel, "The council couldn't meet just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}") }
                 return@launch
             }
+            if (pinWords(c.appContext, channel, text)) return@launch
             if (direct(channel, text)) return@launch
             if (wantsTask(text)) {
                 val req = text.removePrefix("/task").trim()
@@ -113,6 +120,31 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
      * A short message that only names a screen ("api keys", "show my money") shows that screen at once.
      * The model isn't asked, so it can't guess the wrong screen or describe one it can't see.
      */
+    /** "pin my money", "unpin": keeps a screen live at the top of the chat, or takes it away. */
+    fun pinWords(ctx: android.content.Context, channel: String, text: String): Boolean {
+        if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) return false
+        val t = text.trim().trimEnd('.', '!').lowercase()
+        if (t == "unpin" || t == "unpin it" || t == "unpin that" || t.startsWith("unpin ")) {
+            Pins.load(ctx)
+            val was = Pins.route.value
+            if (was == null) DuetStore.post(channel, "Nothing is pinned right now.")
+            else { Pins.unpin(ctx); DuetStore.post(channel, "Unpinned ${DuetScreens.title(was)}.") }
+            return true
+        }
+        val m = Regex("^pin (?:the |my )?(.+?)(?: (?:to|at) the top)?$").find(t) ?: return false
+        val what = m.groupValues[1].trim()
+        if (what == "it" || what == "that" || what == "this") {
+            val last = DuetStore.inChannel(channel).lastOrNull { it.kind == "screen" }?.payload
+            if (last.isNullOrBlank()) { DuetStore.post(channel, "Which screen should I pin? Say something like \"pin prayer times\"."); return true }
+            Pins.pin(ctx, last); DuetStore.post(channel, "Pinned ${DuetScreens.title(last)} to the top. Say \"unpin\" to take it away."); return true
+        }
+        val e = ScreenMap.best(what) ?: return false
+        val r = ScreenMap.fix(e.route) ?: return false
+        Pins.pin(ctx, r)
+        DuetStore.post(channel, "Pinned ${DuetScreens.title(r)} to the top. It stays live while we talk. Say \"unpin\" to take it away.")
+        return true
+    }
+
     fun direct(channel: String, text: String): Boolean {
         if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) return false
         val e = ScreenMap.direct(text) ?: return false

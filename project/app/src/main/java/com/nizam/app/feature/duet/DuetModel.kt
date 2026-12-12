@@ -232,6 +232,16 @@ object DuetPrefs {
     fun markCheckin(c: Context) = p(c).edit().putLong("last_checkin", System.currentTimeMillis()).apply()
     fun tipsShown(c: Context) = p(c).getBoolean("tips_shown", false)
     fun markTips(c: Context) = p(c).edit().putBoolean("tips_shown", true).apply()
+    /** The live notification in the status bar when Atlas is in the background. */
+    fun liveBar(c: Context) = p(c).getBoolean("live_bar", true)
+    /** The live pill floating over other apps: off until they turn it on. */
+    fun floating(c: Context) = p(c).getBoolean("floating_pill", false)
+    fun setFloating(c: Context, on: Boolean) = p(c).edit().putBoolean("floating_pill", on).apply()
+    /** A screen pinned to the top of the chat, kept live. */
+    fun pinned(c: Context): String? = p(c).getString("pinned", null)?.ifBlank { null }
+    fun setPinned(c: Context, route: String?) = p(c).edit().putString("pinned", route ?: "").apply()
+    fun pinOpen(c: Context) = p(c).getBoolean("pin_open", true)
+    fun setPinOpen(c: Context, on: Boolean) = p(c).edit().putBoolean("pin_open", on).apply()
 
     fun quiet(c: Context, hour: Int = java.time.LocalTime.now().hour): Boolean {
         val s = quietStart(c); val e = quietEnd(c)

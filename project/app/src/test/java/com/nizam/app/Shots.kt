@@ -39,7 +39,7 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "duet,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
             val darkOnes = listOf("duet", "chat:finance", "chat:nx/being")
@@ -64,7 +64,27 @@ class Shots(private val route: String, private val dark: Boolean) {
             val r = route.removePrefix("chat:")
             com.nizam.app.feature.duet.DuetStore.load(app)
             com.nizam.app.feature.duet.DuetStore.clear(com.nizam.app.feature.duet.DuetStore.MAIN)
-            if (r == "map") {
+            // the live bar and pins are app-wide, so each shot starts from a clean slate
+            if (r != "pin") com.nizam.app.feature.duet.Pins.unpin(app)
+            com.nizam.app.ui.design.Island.agentBusy = if (r == "live") "Planning your week" else null
+            if (r == "live") com.nizam.app.ui.design.FocusTimer.start(25) else com.nizam.app.ui.design.FocusTimer.stop()
+            if (r == "welcome" || r == "welcome2") {
+                // the first run: Atlas introduces itself in the chat, asks a name, then asks for a key
+                app.getSharedPreferences("duet", 0).edit().putString("setup_stage", "").apply()
+                kotlinx.coroutines.runBlocking {
+                    com.nizam.app.feature.duet.Welcome.start(container)
+                    if (r == "welcome2") {
+                        com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Sam", fromUser = true)
+                        com.nizam.app.feature.duet.Welcome.handle(container, com.nizam.app.feature.duet.DuetStore.MAIN, "Sam")
+                    }
+                }
+            } else if (r == "pin") {
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "pin prayer times", fromUser = true)
+                com.nizam.app.feature.duet.DuetBrain.pinWords(app, com.nizam.app.feature.duet.DuetStore.MAIN, "pin prayer times")
+            } else if (r == "live") {
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "start a 25 minute timer", fromUser = true)
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Started. It's in the pill at the top.")
+            } else if (r == "map") {
                 // the screen map: what each phrase finds, written out so a wrong match is easy to see
                 val phrases = listOf("api keys", "api key", "keys", "key", "my api key", "show my money", "money", "spending", "keystone",
                     "settings", "theme", "dark mode", "notes", "new note", "tasks", "to do list", "habits", "prayer times", "namaz",
