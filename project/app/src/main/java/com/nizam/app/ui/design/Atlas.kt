@@ -1,6 +1,6 @@
 package com.nizam.app.ui.design
 
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.selected as picked
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -296,7 +296,7 @@ fun Segmented(options: List<String>, selected: String?, onSelect: (String) -> Un
             options.forEach { o ->
                 val on = o == selected
                 val tint by animateColorAsState(if (on) c.onSurface else c.onSurfaceVariant, label = "seg")
-                Box(Modifier.weight(1f).fillMaxHeight().pressable(haptic = true, role = Role.Tab) { onSelect(o) }.semantics { selected = on },
+                Box(Modifier.weight(1f).fillMaxHeight().pressable(haptic = true, role = Role.Tab) { onSelect(o) }.semantics { picked = on },
                     contentAlignment = Alignment.Center) {
                     Text(labels(o), style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold
                         else androidx.compose.ui.text.font.FontWeight.Medium), color = tint, maxLines = 1)
@@ -313,7 +313,7 @@ fun Capsule(text: String, on: Boolean, onClick: () -> Unit) {
     val bg by animateColorAsState(if (on) c.onSurface else c.surfaceVariant, label = "cap")
     val fg by animateColorAsState(if (on) c.background else c.onSurface, label = "capText")
     Box(Modifier.clip(RoundedCornerShape(50)).background(bg).pressable(role = Role.Tab, onClick = onClick)
-        .semantics { selected = on }.padding(horizontal = 14.dp, vertical = 8.dp)) {
+        .semantics { picked = on }.padding(horizontal = 14.dp, vertical = 8.dp)) {
         Text(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = fg, maxLines = 1)
     }
 }
