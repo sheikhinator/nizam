@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import com.nizam.app.feature.duet.DuetScreens
@@ -255,8 +254,6 @@ class TapAudit(private val route: String) {
             val nodes = runCatching { rule.onAllNodes(pressable).fetchSemanticsNodes() }.getOrDefault(emptyList())
             if (i >= nodes.size) break
             val name = label(nodes[i])
-            // bring it on screen first, the way a person scrolls to it, so the picture shows what the press changes
-            runCatching { rule.onAllNodes(pressable)[i].performScrollTo(); settle(2) }
             val before = signature()
             val look = pixels()
             val asked = runCatching { Shadows.shadowOf(rule.activity).lastRequestedPermission }.getOrNull()
