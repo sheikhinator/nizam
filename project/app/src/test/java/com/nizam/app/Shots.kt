@@ -39,7 +39,7 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "chat:appearance,chat:nx/moneydesk,chat:nx/command,marks,task,tasksheet,chat:duet/plugins,chat:duet/make,chat:duet/computers,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "chat:genui,chat:repos,chat:atlas/moments,chat:atlas/hands,chat:atlas/twins,chat:atlas/values,chat:appearance,chat:nx/moneydesk,chat:nx/command,marks,task,tasksheet,chat:duet/plugins,chat:duet/make,chat:duet/computers,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
             val darkOnes = listOf("marks", "task", "tasksheet", "chat:duet/plugins", "chat:mockup", "chat:icons", "duet", "chat:finance", "chat:nx/being")
@@ -118,7 +118,40 @@ class Shots(private val route: String, private val dark: Boolean) {
             } else if (r == "next") {
                 com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "hi", fromUser = true)
                 com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Hey! What's on your agenda for today?\n\n```next block:\n[{\"label\": \"Check today's tasks\", \"kind\": \"open\", \"detail\": \"Tasks\"}, {\"label\": \"Plan my day\", \"kind\": \"ask\", \"detail\": \"Plan my day\"}]\n```")
+            } else if (r == "genui") {
+                // a reply with sources it cited and a screen made for that answer
+                val D = com.nizam.app.feature.duet.DuetStore
+                D.post(D.MAIN, "How did my spending go this week against my budget?", fromUser = true)
+                D.post(D.MAIN, "You spent Rs 18,400, which is 74% of your weekly budget [1]. Food took the most, mostly two dinners out [2].",
+                    payload = org.json.JSONObject().put("sources", org.json.JSONArray()
+                        .put(org.json.JSONObject().put("n", 1).put("title", "Money: this week").put("text", "18,400 spent of a 25,000 weekly budget").put("url", "").put("kind", "Money"))
+                        .put(org.json.JSONObject().put("n", 2).put("title", "Diary, Thursday").put("text", "Dinner at Monal with Ali, then Bundu Khan on Saturday").put("url", "").put("kind", "Diary"))).toString())
+                D.post(D.MAIN, "This week's money", kind = "genui", payload = """{"title":"This week's money","blocks":[
+                    {"t":"stats","items":[{"label":"Spent","value":"Rs 18,400","note":"of 25,000"},{"label":"Left","value":"Rs 6,600","note":"3 days to go"}]},
+                    {"t":"progress","label":"Budget used","value":0.74},
+                    {"t":"bars","items":[{"label":"Food","value":7800},{"label":"Fuel","value":5200},{"label":"Bills","value":3100},{"label":"Other","value":2300}]},
+                    {"t":"checklist","items":[{"text":"Cook at home Friday","done":true},{"text":"Skip the Sunday takeaway","done":false}]},
+                    {"t":"buttons","items":[{"label":"Set a food limit","say":"set a weekly food limit of 6000"},{"label":"Show last week","say":"compare with last week"}]}]}""")
             } else {
+                when (r) {
+                    "repos" -> com.nizam.app.feature.repos.RepoStore.put(app, com.nizam.app.feature.repos.RepoModule("excalidraw", "excalidraw/excalidraw", "Excalidraw",
+                        "Sketch diagrams that look hand drawn", "web", "a1b2c3d", color = "#6965DB",
+                        tools = listOf(com.nizam.app.feature.repos.ModTool("new_drawing", "Start a new drawing"), com.nizam.app.feature.repos.ModTool("export_png", "Save the drawing as a picture"))))
+                    "atlas/moments" -> {
+                        com.nizam.app.feature.next12.Moments.add(app, "Text Ali about Friday's match", "app", "WhatsApp")
+                        com.nizam.app.feature.next12.Moments.add(app, "Ask Sara for the book back", "person", "Sara")
+                        com.nizam.app.feature.next12.Moments.add(app, "The car service is due", "words", "car")
+                    }
+                    "atlas/hands" -> {
+                        com.nizam.app.feature.lens.Hands.init(app)
+                        com.nizam.app.feature.lens.Hands.add("Your request", "sent", "Sent 1,240 characters to Groq (llama-3.3-70b)", "To answer: plan my week")
+                        com.nizam.app.feature.lens.Hands.add("Excalidraw", "blocked", "Tried to reach fonts.example.com. Not allowed, so it didn't.")
+                        com.nizam.app.feature.lens.Hands.add("Silent judge", "quiet", "Kept quiet: Weekly summary is ready")
+                        com.nizam.app.feature.lens.Hands.add("Gemini", "sent", "Asked to remember something at a moment")
+                    }
+                    "atlas/twins" -> com.nizam.app.feature.next12.Twins.make(app, "My Civic", "car", "2019 Honda Civic\nLast oil change at 41,200 km in October")
+                    "atlas/values" -> com.nizam.app.feature.next12.Values.set(app, listOf("Family", "Health", "Deen", "Building Atlas"))
+                }
                 com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Show me " + com.nizam.app.feature.duet.DuetScreens.title(r).lowercase(), fromUser = true)
                 com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Here it is. You can use it right here.")
                 com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, r)
