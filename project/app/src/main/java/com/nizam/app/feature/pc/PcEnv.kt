@@ -172,7 +172,7 @@ object PcEnv {
           sed -i 's/^#\(.*community\)/\1/' /etc/apk/repositories || true
           apk update
           case "$desktop" in xfce) P="xfce4 xfce4-terminal" ;; lxqt) P="lxqt-desktop openbox" ;; mate) P="mate-desktop-environment" ;; kde) P="plasma-desktop konsole" ;; esac
-          apk add ${'$'}P tigervnc dbus dbus-x11 xdotool firefox font-dejavu git python3 nano curl bash
+          apk add ${'$'}P tigervnc xkbcomp xkeyboard-config font-misc-misc font-cursor-misc dbus dbus-x11 xdotool firefox font-dejavu git python3 nano curl bash
         else
           echo "Unknown package manager"; exit 1
         fi
@@ -224,8 +224,13 @@ object PcEnv {
         val script = """
             mkdir -p /tmp/.X11-unix /tmp/runtime-root; chmod 1777 /tmp/.X11-unix; chmod 700 /tmp/runtime-root
             rm -f /tmp/.X1-lock /tmp/.X11-unix/X1
+            # Alpine's screen server needs a keyboard map and its base fonts, which older Atlas setups left out
+            if command -v apk >/dev/null && { ! command -v xkbcomp >/dev/null || [ ! -d /usr/share/fonts/misc ]; }; then
+              apk add --no-cache xkbcomp xkeyboard-config font-misc-misc font-cursor-misc >/tmp/xvnc-fix.log 2>&1 || true
+            fi
+            command -v dbus-uuidgen >/dev/null && dbus-uuidgen --ensure 2>/dev/null || true
             Xvnc :1 -geometry ${w}x$h -depth 24 -SecurityTypes None -localhost -rfbport $PORT -AlwaysShared -AcceptSetDesktopSize >/tmp/xvnc.log 2>&1 &
-            for i in 1 2 3 4 5 6 7 8 9 10; do [ -e /tmp/.X11-unix/X1 ] && break; sleep 0.5; done
+            i=0; while [ ${'$'}i -lt 60 ] && [ ! -e /tmp/.X11-unix/X1 ]; do sleep 0.5; i=${'$'}((i+1)); done
             exec dbus-launch --exit-with-session ${session(i.optString("desktop"))} >/tmp/desktop.log 2>&1
         """.trimIndent()
         desktopProc = process(c, id, script).start().also { p -> Thread { runCatching { p.inputStream.bufferedReader().forEachLine { } } }.start() }
@@ -242,6 +247,20 @@ object PcEnv {
     }
 
     fun alive() = desktopProc?.isAlive == true
+
+    /** Why the desktop's screen isn't up, in plain words, from the screen server's own log. Empty while it's still starting. */
+    fun trouble(c: Context): String {
+        val id = running ?: return ""
+        val log = runCatching { File(root(c, id), "tmp/xvnc.log").readText() }.getOrDefault("")
+        val bad = log.lines().lastOrNull { Regex("(?i)fatal|error|cannot|could not|failed").containsMatchIn(it) }?.trim().orEmpty()
+        return when {
+            log.contains("xkbcomp", true) || log.contains("keymap", true) -> "The screen server is missing its keyboard map. Close the PC and open it again: Atlas adds it on the next start."
+            log.contains("font", true) && bad.isNotBlank() -> "The screen server is missing its fonts. Close the PC and open it again: Atlas adds them on the next start."
+            !alive() && bad.isNotBlank() -> "The desktop stopped: ${bad.take(120)}"
+            !alive() -> "The desktop stopped before its screen came up. Close the PC and open it again."
+            else -> ""
+        }
+    }
 }
 
 /** Keeps Atlas's PC running while you switch apps. */

@@ -149,7 +149,7 @@ fun DuetTaskPage(container: AppContainer, id: String, open: (String) -> Unit, ba
                     }
                 }
                 items(thread, key = { "m${it.id}" }) { m ->
-                    Box(Modifier.animateItem()) {
+                    Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
                         Appear("m${m.id}") {
                             MessageRow(m, true, tasks, onLong = { DuetBrain.react(m.id, "👍") }, open = open,
                                 onButton = { b -> if (b.id.startsWith("open:")) open(b.id.removePrefix("open:")) else DuetBrain.press(container, m.id, b) })
@@ -301,7 +301,7 @@ fun TaskDetails(t: DTask, onRefresh: () -> Unit, onClose: () -> Unit, menu: @Com
         }
         Column(Modifier.padding(end = 12.dp)) {
             val summary = t.summary.ifBlank { t.outcome.ifBlank { t.request.take(280) } }
-            if (summary.isNotBlank()) Text(summary, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp))
+            if (summary.isNotBlank()) Text(AtlasMind.stepLine(summary, 600), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp))
             Text("Last updated " + lastUpdated(t.updatedAt), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
 

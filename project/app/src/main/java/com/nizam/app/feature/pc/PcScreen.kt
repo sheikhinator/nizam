@@ -351,7 +351,8 @@ private fun Desktop(container: AppContainer, id: String, changed: () -> Unit) {
                     modifier = Modifier.align(Alignment.TopCenter).padding(6.dp).clip(CircleShape).background(TEAL).padding(horizontal = 10.dp, vertical = 4.dp))
             } else Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 CircularProgressIndicator(color = TEAL)
-                Text("Starting the desktop… " + Vnc.error.takeIf { it.isNotBlank() }.orEmpty().take(80), color = DIM, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 10.dp))
+                val trouble = if (Vnc.error.isNotBlank()) PcEnv.trouble(androidx.compose.ui.platform.LocalContext.current) else ""
+                Text(trouble.ifBlank { "Starting the desktop… this can take a minute the first time." }, color = DIM, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 10.dp))
             }
             // hidden field: the phone keyboard types into the PC
             BasicTextField(typing, { v ->

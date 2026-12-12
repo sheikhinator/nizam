@@ -120,7 +120,7 @@ fun DuetTasksScreen(container: AppContainer, open: (String) -> Unit, back: () ->
                 if (list.isNotEmpty()) {
                     item(key = "h-$label") { SectionLabel(label, list.size) }
                     items(list, key = { it.id }) { t ->
-                        Box(Modifier.animateItem()) {
+                        Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
                             Appear("task-${t.id}") {
                                 TaskRow(t, onOpen = { open("duet/task/${t.id}") },
                                     onStart = if (t.state in setOf("upnext", "stopped", "suggested")) ({
@@ -141,7 +141,7 @@ fun DuetTasksScreen(container: AppContainer, open: (String) -> Unit, back: () ->
                         Text(if (showResolved) "Hide" else "Show", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
                 }
-                if (showResolved) items(resolved, key = { it.id }) { t -> Box(Modifier.animateItem()) { TaskRow(t, onOpen = { open("duet/task/${t.id}") }) } }
+                if (showResolved) items(resolved, key = { it.id }) { t -> Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) { TaskRow(t, onOpen = { open("duet/task/${t.id}") }) } }
             }
             item(key = "end") { Spacer(Modifier.navigationBarsPadding().height(16.dp)) }
         }

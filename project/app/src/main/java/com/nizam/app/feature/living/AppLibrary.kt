@@ -75,8 +75,8 @@ object AppLibrary {
         val perms = info.requestedPermissions.orEmpty().map { it.substringAfterLast('.') }.take(60)
         var inside = ""
         if (deep) {
-            val e = Engines.find("jadx")!!
-            if (Engines.ensure(c, e) == null) {
+            val e = Engines.find("jadx")
+            if (e != null && Engines.ensure(c, e) == null) {
                 val lp = Engines.bring(c, keep)
                 val out = "/root/projects/apk/${info.packageName}"
                 val r = Engines.shell(c, "rm -rf $out && /opt/jadx/bin/jadx -q -d $out --no-debug-info '$lp' >/dev/null 2>&1; " +
@@ -151,7 +151,7 @@ Reply with two fenced blocks: ```html with the page, then ```json with {"name":"
         val c = container.appContext
         val m = RepoStore.get(c, moduleId) ?: return "I can't find that app in Atlas."
         val page = File(RepoStore.site(c, m.id), m.entry).takeIf { it.exists() } ?: return "${m.name} has no page to package."
-        val kit = Engines.find("android")!!
+        val kit = Engines.find("android") ?: return "Atlas's app-making kit isn't available."
         Engines.ensure(c, kit)?.let { return it }
         val name = appName.ifBlank { m.name }
         val pkg = "com.atlas.made." + m.id.replace(Regex("[^a-z0-9]"), "").take(30).ifBlank { "app" }

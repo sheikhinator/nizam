@@ -173,6 +173,27 @@ object AtlasMind {
 
     fun clean(text: String): String = text.replace(OPEN, "").trim()
 
+    /**
+     * One plain line for a "What I did" card: no markdown marks, tables read as "Version: Firefox 162.0",
+     * and a long report cut at a word with "…" instead of in the middle of a date.
+     */
+    fun stepLine(text: String, max: Int = 150): String {
+        val lines = clean(text).lines().map { it.trim() }.filter { it.isNotEmpty() }
+            .filterNot { Regex("^\\|?\\s*:?-{2,}").containsMatchIn(it) }          // table rule rows
+            .mapNotNull { l ->
+                if (l.startsWith("|")) {
+                    val cells = l.trim('|').split('|').map { it.trim() }.filter { it.isNotEmpty() }
+                    if (cells.size >= 2 && !cells[0].equals("item", true)) cells[0] + ": " + cells.drop(1).joinToString(", ") else null
+                } else l
+            }
+            .map { it.replace(Regex("^#{1,6}\\s*"), "").replace(Regex("^[-*•]\\s+"), "").replace(Regex("\\*\\*|__|`"), "").replace(Regex("\\[(\\d+)]"), "").trim() }
+            .filter { it.isNotEmpty() }
+        val joined = lines.joinToString(". ") { it.trimEnd('.', ':') }.replace(Regex("\\s+"), " ")
+        if (joined.length <= max) return joined
+        val cut = joined.take(max).substringBeforeLast(' ').trimEnd(',', ';', ':', '.', '(')
+        return "$cut…"
+    }
+
     fun titleFor(route: String): String =
         (tools.firstOrNull { it.id == route.removePrefix("nx/") && it.kind != "action" } ?: tools.firstOrNull { it.id == route && it.kind == "screen" })?.title ?: "Open"
 }

@@ -34,7 +34,7 @@ object NetRoute {
     /** Turns Tor on. Returns a plain line on how it went. */
     suspend fun on(c: Context, bridges: Boolean = false): String = withContext(Dispatchers.IO) {
         if (torOn && listening()) return@withContext "Private route is already on."
-        val e = Engines.find("tor")!!
+        val e = Engines.find("tor") ?: return@withContext "Tor isn't available in Atlas yet."
         Engines.ensure(c, e)?.let { return@withContext it }
         val d = Engines.linux(c) ?: return@withContext "Atlas's Linux computer isn't available on this phone."
         val conf = buildString {

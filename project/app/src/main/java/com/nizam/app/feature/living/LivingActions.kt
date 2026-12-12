@@ -11,7 +11,7 @@ object LivingActions {
     private val NAMES = setOf("web_agent", "web_swarm", "browser_open", "browser_addon", "download", "downloads_list", "file_to_phone", "scan_file",
         "watch", "unwatch", "watches", "research_deep", "team", "minds_round", "connect_mcp", "connect_api", "api_op", "engine", "linux",
         "private_route", "apk_digest", "app_library", "app_install", "app_open", "app_inspired", "export_apk", "studio_make", "studio_run",
-        "studio_fix", "studio_undo", "studio_list", "brain_recall", "learning_report", "site_skills", "advice_score", "set_goal")
+        "studio_fix", "studio_undo", "studio_list", "browser_version", "app_update", "brain_recall", "learning_report", "site_skills", "advice_score", "set_goal")
     fun handles(a: String) = a in NAMES
 
     val CATALOGUE = """Atlas's own powers (hidden; use them yourself whenever they help):
@@ -36,12 +36,38 @@ object LivingActions {
         app_library {}  ·  app_install {app} (asks first)  ·  app_open {app}  ·  app_inspired {of, wishes?} Atlas's OWN app inspired by one (never copies)
         export_apk     {module, name?} package an app Atlas made as a signed APK
         studio_make {idea, kind? (web|android|script|bot|native|windows)}  ·  studio_run {name, args?}  ·  studio_fix {name, problem}  ·  studio_undo {name}  ·  studio_list {}
+        browser_version {}            which Firefox engine Atlas's own browser runs. It updates only when Atlas itself updates
+        app_update     {app}          an app on the user's PHONE (Firefox, WhatsApp…): says the installed version and opens its Play Store page for the user to tap Update.
+                       Atlas can't update phone apps itself. NEVER use linux or package managers for phone apps, and don't suggest switching browsers unasked
         brain_recall {question}  ·  learning_report {}  ·  site_skills {}  ·  advice_score {}  ·  set_goal {goal}"""
 
     private fun file(c: Context, s: String): File? {
         if (s.isBlank()) return null
         File(s).takeIf { it.isAbsolute && it.exists() }?.let { return it }
         return Downloads.dir(c).listFiles().orEmpty().firstOrNull { it.name.equals(s, true) } ?: Downloads.dir(c).listFiles().orEmpty().firstOrNull { it.name.contains(s, true) }
+    }
+
+    fun browserVersion(): String = runCatching {
+        "Atlas's own browser runs the Firefox engine ${org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION}. It updates when Atlas gets a new build, so there's nothing to install separately."
+    }.getOrDefault("Atlas's browser engine isn't on this build.")
+
+    /** A phone app's installed version, and its Play Store page opened so the user can tap Update. */
+    fun appUpdate(c: Context, name: String): Pair<Boolean, String> {
+        val pm = c.packageManager
+        val want = name.trim().lowercase()
+        val known = mapOf("firefox" to "org.mozilla.firefox", "chrome" to "com.android.chrome", "whatsapp" to "com.whatsapp", "edge" to "com.microsoft.emmx")
+        val pkg = known[want] ?: runCatching {
+            pm.getInstalledApplications(0).firstOrNull { pm.getApplicationLabel(it).toString().lowercase() == want }?.packageName
+        }.getOrNull() ?: want.takeIf { it.contains('.') }
+            ?: return false to "I couldn't find an app called $name on this phone."
+        val version = runCatching { pm.getPackageInfo(pkg, 0).versionName }.getOrNull()
+        val opened = runCatching {
+            c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$pkg")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); true
+        }.getOrElse {
+            runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=$pkg")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); true }.getOrDefault(false)
+        }
+        val have = if (version != null) "You have version $version installed." else "It isn't installed on this phone."
+        return true to (have + if (opened) " I opened its Play Store page: tap Update there if it shows one. Android only lets you install app updates yourself." else " The Play Store didn't open.")
     }
 
     suspend fun run(container: AppContainer, action: String, args: JSONObject): Pair<Boolean, String> {
@@ -118,6 +144,8 @@ object LivingActions {
             "studio_fix" -> true to Studio.fix(container, args.optString("name"), args.optString("problem"))
             "studio_undo" -> true to Studio.undo(c, args.optString("name"))
             "studio_list" -> true to Studio.list(c)
+            "browser_version" -> true to browserVersion()
+            "app_update" -> appUpdate(c, args.optString("app"))
             "brain_recall" -> true to Living.recall(c, args.optString("question"), 3000).ifBlank { "Nothing linked to that yet." }
             "learning_report" -> true to Study.report(c)
             "site_skills" -> true to SiteSkills.list(c)

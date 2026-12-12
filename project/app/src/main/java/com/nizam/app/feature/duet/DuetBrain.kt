@@ -108,7 +108,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             if (!ChatModes.private && prevReply.isNotBlank() && com.nizam.app.feature.next12.Lessons.isCorrection(text))
                 runCatching { com.nizam.app.feature.next12.Lessons.fromCorrection(c, prevUser, prevReply, text) }
             if (!ChatModes.private) runCatching { com.nizam.app.feature.living.Living.ingest(c.appContext, "user", text) }
-            runCatching { com.nizam.app.feature.living.Growth.feedback(c.appContext, text) }
+            if (!ChatModes.private) runCatching { com.nizam.app.feature.living.Growth.feedback(c.appContext, text) }
             if (runCatching { com.nizam.app.feature.living.LivingHooks.onUser(c, channel, text) }.getOrDefault(false)) return@launch
             if (Welcome.handle(c, channel, text)) return@launch
             // the council, inside the one chat: six advisors argue it out, then a verdict
@@ -248,7 +248,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             if (outcome.steps.isNotEmpty()) {
                 val routes = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.distinct().take(3)
                 DuetStore.post(channel, "", kind = "card", card = DCard(
-                    "What I did", sections = outcome.steps.take(8).map { (if (it.ok) "✓ " else "✕ ") + AtlasMind.clean(it.summary).take(160) },
+                    "What I did", sections = outcome.steps.take(8).map { (if (it.ok) "✓ " else "✕ ") + AtlasMind.stepLine(it.summary) },
                     buttons = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) emptyList() else routes.map { r -> DButton("open:$r", "Open " + AtlasMind.titleFor(r)) }))
             }
             if (com.nizam.app.ui.nav.OneAtlas.SINGLE) {

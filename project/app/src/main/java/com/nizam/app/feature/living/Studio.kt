@@ -68,8 +68,9 @@ object Studio {
         history(c, d, "First version: ${idea.take(60)}")
         val lp = "/root/projects/studio/$name"
         val check = when (kind) {
-            "script", "bot" -> { Engines.ensure(c, Engines.find("python")!!); Engines.shell(c, "cd $lp && python3 -m py_compile \$(ls *.py | head -20) && echo compiled", 120) }
-            "native" -> { Engines.ensure(c, Engines.find("native")!!)?.let { return "Made the files, but $it" }
+            "script", "bot" -> { Engines.find("python")?.let { e -> Engines.ensure(c, e)?.let { return "Made the files, but $it" } }
+                Engines.shell(c, "cd $lp && if ls *.py >/dev/null 2>&1; then python3 -m py_compile \$(ls *.py | head -20) && echo compiled; else echo 'no Python files to check'; fi", 120) }
+            "native" -> { Engines.find("native")?.let { e -> Engines.ensure(c, e) }?.let { return "Made the files, but $it" }
                 Engines.shell(c, "cd $lp && " + when (lang) { "rust" -> "cargo build -q 2>&1 || rustc -O \$(ls *.rs | head -1) 2>&1"; "go" -> "go build ./... 2>&1"; else -> "gcc -O2 -o app *.c 2>&1" }, 900) }
             else -> null
         }

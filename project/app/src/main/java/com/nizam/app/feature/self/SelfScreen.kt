@@ -162,7 +162,7 @@ private fun CharacterTab(repository: SelfRepository, sheet: CharacterSheet?) {
         }
         if (reading.isNotBlank()) {
             Spacer(Modifier.height(14.dp))
-            Text(reading, style = MaterialTheme.typography.bodyLarge)
+            com.nizam.app.ui.components.RichText(reading)
         }
         Spacer(Modifier.height(48.dp))
     }

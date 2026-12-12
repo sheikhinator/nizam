@@ -86,7 +86,7 @@ fun DuetMemoryScreen(container: AppContainer, back: () -> Unit, showHeader: Bool
                 if (list.isNotEmpty()) {
                     item(key = "h-$label") { Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp)) }
                     items(list, key = { it.id }) { n ->
-                        Box(Modifier.animateItem()) {
+                        Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
                             Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { editing = n }) {
                                 Row(Modifier.padding(start = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {

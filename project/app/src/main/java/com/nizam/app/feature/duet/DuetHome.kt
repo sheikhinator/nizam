@@ -331,7 +331,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         // ── the conversation ──
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp + with(density) { headerH.toDp() }, bottom = 8.dp)) {
             items(rows, key = { it.key }) { row ->
-                Box(Modifier.animateItem()) {
+                Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
                     when (row) {
                         is HomeRow.Day -> DaySeparator(row.label)
                         is HomeRow.M -> Appear(row.key) {
@@ -352,7 +352,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                         Box(Modifier.padding(horizontal = 18.dp, vertical = 11.dp)) { com.nizam.app.ui.components.RichText(partial) }
                     }
                 }
-            } else if (isTyping) item(key = "typing") { Box(Modifier.animateItem()) { Appear("typing-${rows.size}") { TypingBubble() } } }
+            } else if (isTyping) item(key = "typing") { Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) { Appear("typing-${rows.size}") { TypingBubble() } } }
             // the chips of Atlas's newest answer, even when a screen card it showed came after the words
             val last = msgs.takeLastWhile { !it.fromUser }.lastOrNull { it.chips.isNotEmpty() }
             if (last != null && !isTyping && partial.isBlank()) item(key = "chips-${last.id}") {
@@ -376,7 +376,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
 
         // ── the floating header: round buttons over the chat, the mark in the middle with its status pill ──
         if (com.nizam.app.ui.nav.OneAtlas.SINGLE) Column(Modifier.fillMaxWidth().onSizeChanged { headerH = it.height }
-            .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to MaterialTheme.colorScheme.background, 0.7f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f), 1f to MaterialTheme.colorScheme.background.copy(alpha = 0f)))) {
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to MaterialTheme.colorScheme.background, 0.86f to MaterialTheme.colorScheme.background, 1f to MaterialTheme.colorScheme.background.copy(alpha = 0f)))) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
                 FloatButton(Icons.Outlined.Menu, "Menu", Modifier.align(Alignment.TopStart).padding(top = 4.dp)) { drawer = true }
                 com.nizam.app.ui.style.AtlasBubbleWithStatus(markState, status, 56.dp, onClick = { calling = true }, modifier = Modifier.align(Alignment.TopCenter))
@@ -395,6 +395,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             }
             if (status == null) Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.Center) { LivePill(channel) }
             PinnedBar(ctx)
+            // a short fade under the pill, so messages slide under a solid header instead of showing through it
+            Spacer(Modifier.height(12.dp))
         }
         }
 
