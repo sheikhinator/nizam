@@ -167,14 +167,16 @@ object ModuleWeb {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
+    @Suppress("DEPRECATION")
+    private fun noFileUrlAccess(s: android.webkit.WebSettings) { s.allowFileAccessFromFileURLs = false; s.allowUniversalAccessFromFileURLs = false }
+
     fun make(c: Context, m: RepoModule, bridge: Bridge, shownAs: RepoModule? = null, onBlockedNav: (String) -> Unit = {}): WebView {
         val w = WebView(c)
         bridge.web = w
         w.settings.apply {
             javaScriptEnabled = true; domStorageEnabled = true; databaseEnabled = true
             allowFileAccess = false; allowContentAccess = false
-            @Suppress("DEPRECATION") allowFileAccessFromFileURLs = false
-            @Suppress("DEPRECATION") allowUniversalAccessFromFileURLs = false
+            noFileUrlAccess(this)
             setGeolocationEnabled(false); setSupportMultipleWindows(false); javaScriptCanOpenWindowsAutomatically = false
             mediaPlaybackRequiresUserGesture = true
             mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
