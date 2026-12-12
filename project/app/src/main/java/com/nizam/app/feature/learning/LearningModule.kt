@@ -1,6 +1,8 @@
 package com.nizam.app.feature.learning
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -234,7 +236,7 @@ fun LearningScreen(container: AppContainer) {
                         Text(card.back, style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(0 to "Again", 3 to "Hard", 4 to "Good", 5 to "Easy").forEach { (g, label) ->
                                 Button(onClick = { vm.review(card, g); revealed = false }) { Text(label) }
                             }
@@ -261,12 +263,12 @@ fun LearningScreen(container: AppContainer) {
             Spacer(Modifier.height(8.dp))
             Text("Starter ideas", style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 STARTER_TRACKS.take(3).forEach { s ->
                     FilterChip(selected = false, onClick = { vm.addTrack(s) }, label = { Text(s) })
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 STARTER_TRACKS.drop(3).take(3).forEach { s ->
                     FilterChip(selected = false, onClick = { vm.addTrack(s) }, label = { Text(s) })
                 }
@@ -275,7 +277,7 @@ fun LearningScreen(container: AppContainer) {
 
         if (activeTrack != null) {
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 tracks.take(4).forEach { t ->
                     FilterChip(
                         selected = activeTrack.id == t.id,

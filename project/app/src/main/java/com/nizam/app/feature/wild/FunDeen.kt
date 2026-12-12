@@ -419,7 +419,7 @@ fun TajweedScreen() {
                 Button(onClick = { scope.launch { ayah = runCatching { JSONObject(Http.getJson("https://api.alquran.cloud/v1/ayah/${ref.trim()}/quran-simple-clean")).getJSONObject("data").optString("text") }
                     .getOrElse { "Couldn't load that ayah" }; heard = "" } }, modifier = Modifier.padding(start = 8.dp)) { Text("Load") }
             }
-            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("1:1" to "Fatiha 1", "112:1" to "Ikhlas", "2:255" to "Ayat al-Kursi", "113:1" to "Falaq").forEach { (k, l) -> Capsule(l, ref == k) { ref = k } } }
+            Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("1:1" to "Fatiha 1", "112:1" to "Ikhlas", "2:255" to "Ayat al-Kursi", "113:1" to "Falaq").forEach { (k, l) -> Capsule(l, ref == k) { ref = k } } }
         } }
         if (ayah.isNotBlank()) item("a") { Group(Modifier.padding(Space.page)) {
             Text(ayah, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())

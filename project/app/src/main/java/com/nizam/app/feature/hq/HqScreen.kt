@@ -724,7 +724,7 @@ private fun InboxSheet(container: AppContainer) {
         item {
             Text("Task queue · ${queue.size}", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
             Text("Drop tasks here and walk away. A team picks the next one up whenever fewer than $limit are running.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState())) {
                 listOf(0 to "Paused", 1 to "1 at once", 2 to "2", 3 to "3", 4 to "4").forEach { (n, l) -> Capsule(l, limit == n) { limit = n; Hq.setLimit(c, n); Hq.pump(container); tick++ } }
             }
             OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(top = 8.dp), placeholder = { Text("A task for the team…") }, maxLines = 3)

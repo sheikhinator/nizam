@@ -1,6 +1,8 @@
 package com.nizam.app.feature.brain2
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -189,7 +191,7 @@ fun CalcScreen(container: AppContainer) {
             }
         }
         item("fx") {
-            Row(Modifier.padding(horizontal = Space.page, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            Row(Modifier.padding(horizontal = Space.page, vertical = Space.s).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 listOf("sqrt(", "emi(", "grow(", "round(", "%", "^").forEach { t -> Capsule(t, false) { sheet += t } }
             }
         }

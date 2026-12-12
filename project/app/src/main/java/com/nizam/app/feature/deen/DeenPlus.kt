@@ -1,6 +1,8 @@
 package com.nizam.app.feature.deen
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -136,7 +138,7 @@ fun MyDuasTab() {
     Button(onClick = {
         commit((items + JSONObject().put("t", text.trim()).put("at", System.currentTimeMillis()).put("ans", 0L)).toMutableList()); text = ""
     }, enabled = text.isNotBlank(), modifier = Modifier.padding(top = 6.dp)) { Text("Add to my duas") }
-    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("Waiting", "Answered", "All").forEach { f -> FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(f) }) }
     }
     val answered = items.count { it.optLong("ans") > 0 }
@@ -173,7 +175,7 @@ fun DeedsTab() {
     val kinds = listOf("Sadaqah", "Kindness", "Helped someone", "Sadaqah jariyah")
 
     Text("Private: only you see this. A reminder to keep going, not to show.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         kinds.forEachIndexed { i, k -> FilterChip(selected = kind == i, onClick = { kind = i }, label = { Text(k) }) }
     }
     OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(top = 6.dp),

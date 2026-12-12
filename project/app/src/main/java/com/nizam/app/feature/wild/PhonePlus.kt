@@ -218,7 +218,7 @@ fun TriggersScreen(container: AppContainer) {
         onDispose { if (act != null) runCatching { nfc?.disableReaderMode(act) } }
     }
     AtlasScreen(title = "Triggers", subtitle = "Things in the real world that make Atlas act", hub = Hub.Tools) {
-        item("k") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        item("k") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("nfc" to "📇 NFC tag", "bt" to "🔵 Bluetooth", "wifi" to "📶 Wi-Fi").forEach { (k, l) -> Capsule(l, kind == k) {
                 kind = k; match = ""; if (k != "nfc") actionMode = "command"
             } } } }
@@ -280,8 +280,8 @@ fun TriggersScreen(container: AppContainer) {
                     Text(if (kind == "nfc") "Save & write tag" else "Save") }
             }
             if (writing != null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Text("  Hold a blank NFC sticker to the back of the phone…")
-                Text("  Cancel", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp).clickable { writing = null }, style = MaterialTheme.typography.labelLarge) }
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Text("  Hold a blank NFC sticker to the back of the phone…", Modifier.weight(1f))
+                Text("Cancel", maxLines = 1, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp).clickable { writing = null }, style = MaterialTheme.typography.labelLarge) }
         } }
         list.forEach { t -> item(t.optString("id")) { ListRow("${when (t.optString("kind")) { "nfc" -> "📇"; "bt" -> "🔵"; else -> "📶" }} ${t.optString("match")}" +
             if (t.optString("kind") != "nfc") " · ${t.optString("event")}" else "",

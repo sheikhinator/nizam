@@ -1,6 +1,8 @@
 package com.nizam.app.feature.diet
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -304,7 +306,7 @@ fun DietScreen(container: AppContainer) {
         }
 
         Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             SLOTS.forEach { s ->
                 FilterChip(selected = slot == s, onClick = { slot = s; mealError = null }, label = { Text(s) })
             }

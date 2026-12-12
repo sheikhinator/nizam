@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.app.usage.UsageStatsManager
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -273,7 +275,7 @@ private fun DayLineScreen() {
     var h by remember { mutableStateOf(LocalDay.endHour(c)) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Entries you make after midnight but before this hour count toward the previous day — so a 1 am expense or journal belongs to the evening you were living.", style = MaterialTheme.typography.bodyMedium)
-        Row { (0..6).forEach { v -> TextButton(onClick = { h = v; LocalDay.setEndHour(c, v) }) { Text(if (v == 0) "Midnight" else "${v}am", fontWeight = if (v == h) FontWeight.Bold else FontWeight.Normal) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { (0..6).forEach { v -> TextButton(onClick = { h = v; LocalDay.setEndHour(c, v) }) { Text(if (v == 0) "Midnight" else "${v}am", fontWeight = if (v == h) FontWeight.Bold else FontWeight.Normal) } } }
         Text("Right now it's ${LocalDay.today(c)} for Atlas.", style = MaterialTheme.typography.bodySmall)
     }
 }

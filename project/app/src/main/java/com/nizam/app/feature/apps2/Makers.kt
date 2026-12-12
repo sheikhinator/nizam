@@ -314,8 +314,8 @@ fun VideoEditorScreen() {
             item("opts") { Column(Modifier.padding(horizontal = Space.page)) {
                 Row(verticalAlignment = Alignment.CenterVertically) { Text("Remove sound", Modifier.weight(1f)); Switch(mute, { mute = it }) }
                 Row(verticalAlignment = Alignment.CenterVertically) { Text("Shrink to 720p (for WhatsApp)", Modifier.weight(1f)); Switch(shrink, { shrink = it }) }
-                Row(Modifier.padding(vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) { listOf(0, 90, 180, 270).forEach { r -> Capsule("$r°", rotate == r) { rotate = r } } }
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) { listOf(0.5f, 1f, 1.5f, 2f).forEach { s -> Capsule("${s}×", speed == s) { speed = s } } }
+                Row(Modifier.padding(vertical = Space.s).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) { listOf(0, 90, 180, 270).forEach { r -> Capsule("$r°", rotate == r) { rotate = r } } }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) { listOf(0.5f, 1f, 1.5f, 2f).forEach { s -> Capsule("${s}×", speed == s) { speed = s } } }
             } }
             item("go") { Button(onClick = {
                 busy = true
@@ -353,7 +353,7 @@ fun AudioStudioScreen(container: AppContainer) {
                     setAudioEncodingBitRate(128000); setAudioSamplingRate(44100); setOutputFile(f.absolutePath); prepare(); start() } }.getOrNull()
             } else { runCatching { r.stop() }; r.release(); rec = null; files = dir.listFiles().orEmpty().sortedByDescending { it.lastModified() } }
         }, modifier = Modifier.fillMaxWidth().padding(Space.page).height(64.dp)) { Text(if (rec == null) "● Record" else "■ Stop  ${secs / 60}:${"%02d".format(secs % 60)}") } }
-        item("sp") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("sp") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             Text("Play speed", Modifier.align(Alignment.CenterVertically)); listOf(0.75f, 1f, 1.25f, 1.5f, 2f).forEach { s -> Capsule("${s}×", speed == s) { speed = s; player.setPlaybackSpeed(s) } } } }
         text?.let { (n, t) -> item("t") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) { Text(n, style = MaterialTheme.typography.labelLarge); Md(t) } } }
         if (files.isEmpty()) item("e") { EmptyState(EmptySpec(Icons.Outlined.Mic, "No recordings", "Lectures, meetings, ideas, voice notes.")) }
@@ -404,7 +404,7 @@ fun FilesScreen() {
     fun mb(b: Long) = if (b > 1e9) "%.1f GB".format(b / 1e9) else if (b > 1e6) "%.1f MB".format(b / 1e6) else "${b / 1024} KB"
     AtlasScreen(title = stack.lastOrNull()?.second ?: "Files", subtitle = if (t == null) "Choose a folder to browse" else "${items.size} items", hub = Hub.Tools, actions = {
         if (stack.isNotEmpty()) Text("Up", Modifier.padding(Space.s).pressable { stack = stack.dropLast(1) }, style = MaterialTheme.typography.labelLarge) }) {
-        item("pick") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("pick") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             Button(onClick = { pick.launch(null) }) { Text(if (t == null) "Choose folder" else "Another folder") }
             listOf("Name", "Size", "Newest").forEach { s -> Capsule(s, sort == s) { sort = s } }
         } }

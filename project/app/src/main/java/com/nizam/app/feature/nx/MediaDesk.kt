@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -114,7 +116,7 @@ object MediaDeskSpecs {
 private fun MediaDeskScreen(container: AppContainer) {
     var tab by remember { mutableStateOf("TV") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("TV", "Podcasts", "Shelves", "History").forEach { t -> FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(t) }) }
         }
         when (tab) {
@@ -138,7 +140,7 @@ private fun TvPane() {
     var diff by remember { mutableStateOf<MediaDesk.Diff?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     if (lists.isEmpty()) { Text("Add an IPTV playlist in the TV app first."); return }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { lists.take(4).forEach { l -> FilterChip(selected = pick == l, onClick = { pick = l; result = null; diff = null }, label = { Text(l.name.take(18)) }) } }
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { lists.take(4).forEach { l -> FilterChip(selected = pick == l, onClick = { pick = l; result = null; diff = null }, label = { Text(l.name.take(18)) }) } }
     val pl = pick ?: return
     Text("${pl.name}: ${pl.channels} channels", style = MaterialTheme.typography.titleSmall)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

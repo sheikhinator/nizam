@@ -696,7 +696,7 @@ private fun DiscoverTab(changed: () -> Unit) {
             if (fs == null) Thinking(label = "Opening ${item.title}")
             else {
                 if (fs.isEmpty()) Text("No MP3 files in this item.", style = MaterialTheme.typography.bodyMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (fs.isNotEmpty()) Button(onClick = { MusicPlayback.play(c, fs) }) { Text("Play all") }
                     if (fs.isNotEmpty()) OutlinedButton(onClick = { fs.forEach { MusicSources.download(c, it) }; Feedback.show("Downloading ${fs.size} songs") }) { Text("Download all") }
                 }

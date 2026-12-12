@@ -259,7 +259,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
 
 
         SectionHeader("APPEARANCE")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ThemeMode.entries.forEach { mode ->
                 FilterChip(
                     selected = theme == mode,
@@ -292,7 +292,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
                 color = MaterialTheme.colorScheme.error
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 "GEMINI" to "Gemini",
                 "OPENROUTER" to "OpenRouter",
@@ -607,7 +607,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
         Spacer(Modifier.height(28.dp))
 
         SectionHeader("CURRENCY")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("PKR", "USD", "AED", "SAR").forEach { code ->
                 FilterChip(
                     selected = currency == code,

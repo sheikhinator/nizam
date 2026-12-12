@@ -1,6 +1,7 @@
 package com.nizam.app.feature.news
 
 import android.content.Intent
+import androidx.compose.foundation.horizontalScroll
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -278,7 +279,7 @@ fun NewsScreen(container: AppContainer) {
             Column(Modifier.fillMaxWidth()) {
         ModuleTitle("News", "Dawn — Pakistan's English daily")
 
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DAWN_SECTIONS.take(4).forEach { s ->
                 FilterChip(
                     selected = section.slug == s.slug,
@@ -287,7 +288,7 @@ fun NewsScreen(container: AppContainer) {
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DAWN_SECTIONS.drop(4).forEach { s ->
                 FilterChip(
                     selected = section.slug == s.slug,

@@ -135,7 +135,7 @@ fun ConnectorsScreen(container: AppContainer) {
                 Text("⚡ One link, thousands of apps", style = MaterialTheme.typography.titleMedium)
                 Text("Gmail, Google Sheets, Outlook, Instagram, LinkedIn and other sign-in-only apps connect through an automation hub. Connect Zapier, Composio or Pipedream once and every app you add there becomes a tool for Atlas.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("zapier", "composio", "pipedream").mapNotNull { id -> all.firstOrNull { it.id == id } }.forEach { s -> Capsule((if (status[s.id] == true) "✓ " else "") + s.name.substringBefore(" —"), status[s.id] == true) { open = s } }
                 }
             }
@@ -191,7 +191,7 @@ internal fun Detail(container: AppContainer, s: Service, back: () -> Unit) {
             "hub" -> {
                 item { Text("${s.name} only lets approved sign-in apps in, so Atlas reaches it through an automation hub. Connect one hub once, then add ${s.name} inside it — its actions (read, send, create…) appear as Atlas tools.",
                     style = MaterialTheme.typography.bodyMedium) }
-                item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Zapier" to "https://mcp.zapier.com", "Composio" to "https://mcp.composio.dev", "Pipedream" to "https://mcp.pipedream.com").forEach { (n, u) ->
                         OutlinedButton(onClick = { Share.open(c, u) }) { Text(n) } }
                 } }
@@ -251,7 +251,7 @@ private fun CustomApi(back: () -> Unit) {
         item { Text("Anything with a key or token works — your school portal, a company tool, your own server.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         item { OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true) }
         item { OutlinedTextField(base, { base = it }, Modifier.fillMaxWidth(), label = { Text("Base URL") }, singleLine = true) }
-        item { Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Bearer", "Header", "Query", "None").forEach { k -> Capsule(k, style == k) { style = k } } } }
+        item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Bearer", "Header", "Query", "None").forEach { k -> Capsule(k, style == k) { style = k } } } }
         if (style == "Header" || style == "Query") item { OutlinedTextField(header, { header = it }, Modifier.fillMaxWidth(), label = { Text(if (style == "Header") "Header name" else "Query parameter") }, singleLine = true) }
         if (style != "None") item { OutlinedTextField(token, { token = it }, Modifier.fillMaxWidth(), label = { Text("Key / token") }, singleLine = true, visualTransformation = PasswordVisualTransformation()) }
         item { OutlinedTextField(test, { test = it }, Modifier.fillMaxWidth(), label = { Text("Test path (optional), e.g. /me") }, singleLine = true) }

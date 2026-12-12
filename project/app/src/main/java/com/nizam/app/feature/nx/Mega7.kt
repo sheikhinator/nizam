@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -101,7 +103,7 @@ private fun CapsuleScreen() {
         Text("Everything is encrypted with this phone's secure key. Atlas won't open a capsule before its day — not even for you.", style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(text, { text = it }, label = { Text("Your letter") }, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
             Text("Open in")
             listOf("1" to "1 month", "6" to "6 months", "12" to "1 year", "60" to "5 years").forEach { (m, l) ->
                 TextButton(onClick = { years = m }) { Text(l, fontWeight = if (years == m) FontWeight.Bold else FontWeight.Normal) } }

@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Intent
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -153,7 +155,7 @@ private fun PantrySync(container: AppContainer, open: (String) -> Unit) {
                 Text("✓ $n${if (p.optString("qty").isNotBlank()) " · ${p.optString("qty")}" else ""}${if (exp.isNotBlank()) " · expires $exp" else ""}") }
             Text("To buy (${buy.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             buy.forEach { Text("☐ $it") }
-            Row {
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
                 if (buy.isNotEmpty()) TextButton(onClick = { Share.text(c, "Shopping list\n" + buy.joinToString("\n") { "☐ $it" }, "Shopping list") }) { Text("Share shopping list") }
                 if (have.isNotEmpty()) TextButton(onClick = {
                     // after cooking: used-up items leave the pantry (undo by re-adding from the pantry log)

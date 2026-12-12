@@ -200,7 +200,7 @@ private fun Checks(key: String, items: List<String>, container: AppContainer, ta
                 style = if (on) MaterialTheme.typography.bodyMedium.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough) else MaterialTheme.typography.bodyMedium)
         } }
     val left = items - done.toSet()
-    if (left.isNotEmpty()) Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (left.isNotEmpty()) Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Capsule("Add ${left.size} to tasks", false) { scope.launch { left.forEach { Do.task(container, taskPrefix + it) }; Feedback.show("${left.size} tasks added") } }
         Capsule("Tick all", false) { items.forEach { p.edit().putBoolean(it.hashCode().toString(), true).apply() }; tick++ }
     } else if (items.isNotEmpty()) Capsule("Untick all", false) { items.forEach { p.edit().putBoolean(it.hashCode().toString(), false).apply() }; tick++ }
@@ -218,7 +218,7 @@ private fun Steps(spec: Spec, steps: List<String>, container: AppContainer) {
             Text("＋", Modifier.clip(CircleShape).clickable { scope.launch { val off = Parse.dayOffset(s); Do.task(container, s.replace(Regex("^(day|week)\\s*\\d+\\s*[:—–-]\\s*", RegexOption.IGNORE_CASE), ""), off?.let { Do.millis(LocalDate.now().plusDays(it)) }); Feedback.show("Added to tasks") } }.padding(6.dp), color = m.primary)
         }
     }
-    if (steps.size > 1) Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (steps.size > 1) Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Capsule("Add all ${steps.size} as tasks", false) { scope.launch {
             steps.forEachIndexed { i, s -> val off = Parse.dayOffset(s) ?: i.toLong(); Do.task(container, s.replace(Regex("^(day|week)\\s*\\d+\\s*[:—–-]\\s*", RegexOption.IGNORE_CASE), ""), Do.millis(LocalDate.now().plusDays(off))) }
             Feedback.show("${steps.size} tasks added, one a day from today") } }
@@ -272,7 +272,7 @@ private fun TimelineView(spec: Spec, r: String, ct: AppContainer): Boolean {
                 Text(b.what, Modifier.weight(1f), fontSize = 15.sp, fontWeight = if (live) FontWeight.SemiBold else FontWeight.Normal)
                 if (live) Text("now", color = m.primary, fontSize = 12.sp)
             } }
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Capsule("Add to today as tasks", false) { scope.launch { val d = LocalDate.now(); blocks.filter { !it.from.isBefore(now) || blocks.size < 3 }.forEach { Do.task(ct, "${it.from} ${it.what}", Do.millis(d, it.from)) }; Feedback.show("Added to today") } }
             Capsule("Tomorrow", false) { scope.launch { val d = LocalDate.now().plusDays(1); blocks.forEach { Do.task(ct, "${it.from} ${it.what}", Do.millis(d, it.from)) }; Feedback.show("Added for tomorrow") } }
         }
@@ -421,7 +421,7 @@ private fun ReflectView(spec: Spec, r: String, ct: AppContainer): Boolean {
     if (!q.isNullOrBlank()) KCard("A question for you", m.primary) {
         Text(q, fontSize = 17.sp, fontWeight = FontWeight.Medium)
         OutlinedTextField(answer, { answer = it }, Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 90.dp), placeholder = { Text("Write freely. Only you see this.") })
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("😔", "😐", "🙂", "😊").forEach { e -> Capsule(e, mood == e) { mood = e } } }
+        Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("😔", "😐", "🙂", "😊").forEach { e -> Capsule(e, mood == e) { mood = e } } }
     }
     if (!step.isNullOrBlank()) KCard("One small step") { Text(step, fontSize = 15.sp)
         Row(Modifier.padding(top = 6.dp)) { Capsule("Add as task for today", false) { scope.launch { Do.task(ct, step, Do.millis(LocalDate.now(), LocalTime.of(20, 0))); Feedback.show("Added") } } } }
@@ -577,7 +577,7 @@ private fun TripView(spec: Spec, r: String, ct: AppContainer): Boolean {
             days.forEach { d -> Column(Modifier.width(260.dp).clip(RoundedCornerShape(18.dp)).background(com.nizam.app.ui.design.AtlasLook.card()).padding(14.dp)) {
                 Text(d.title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = spec.hub.tint()); Spacer(Modifier.height(6.dp)); Bullets(Parse.items(d.lines).ifEmpty { d.lines.filter { it.isNotBlank() }.map(Parse::clean) }) } }
         }
-        Row(Modifier.padding(horizontal = Space.page)) { Capsule("Add days to tasks", false) { scope.launch {
+        Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState())) { Capsule("Add days to tasks", false) { scope.launch {
             days.forEachIndexed { i, d -> Do.task(ct, d.title, Do.millis(LocalDate.now().plusDays(i.toLong()))) }; Feedback.show("${days.size} days added") } } }
     }
     if (pack.isNotEmpty()) KCard("Pack") { Checks(spec.id + "pack", pack, ct, "Pack: ") }
@@ -593,7 +593,7 @@ private fun VersionsView(spec: Spec, r: String, ct: AppContainer): Boolean {
     if (vs.size < 2) return DraftView(spec, r, ct)
     var i by remember(r) { mutableIntStateOf(0) }
     KCard("Version ${i + 1} of ${vs.size}") {
-        Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { vs.indices.forEach { j -> Capsule("${j + 1}", j == i) { i = j } } }
+        Row(Modifier.padding(bottom = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { vs.indices.forEach { j -> Capsule("${j + 1}", j == i) { i = j } } }
         Md(vs[i])
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Capsule("Keep this one", false) { scope.launch { Do.note(ct, spec.title, vs[i]); com.nizam.app.ui.design.AtlasMemory.note(c, spec.title, "kept: " + vs[i].take(120), "nx/${spec.id}"); Feedback.show("Saved to notes") } }

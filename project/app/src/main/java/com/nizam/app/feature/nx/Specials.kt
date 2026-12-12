@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -214,7 +216,7 @@ fun CricketScreen() {
                             Button(onClick = {
                                 balls = if (b == "Undo") balls.dropLast(1) else balls + (if (b.startsWith("Nb") && b.length > 2) "Nb" + b.drop(2) else b)
                                 save()
-                            }, modifier = Modifier.weight(1f).height(56.dp)) { Text(b, fontSize = 18.sp) }
+                            }, modifier = Modifier.weight(1f).height(56.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) { Text(b, fontSize = 18.sp, maxLines = 1, softWrap = false) }
                         }
                     }
                 }
@@ -254,7 +256,7 @@ fun PartyScreen() {
     fun next() { card = when (mode) { "Charades" -> CHARADES.random(); "Would you rather" -> RATHER.random(); else -> LIKELY.random() }; if (mode == "Charades") secs = 60 }
     AtlasScreen(title = "Party games", subtitle = "Pass the phone around", hub = Hub.Social) {
         item("mode") {
-            Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 listOf("Charades", "Would you rather", "Most likely").forEach { m -> Capsule(m, mode == m) { mode = m; card = "Tap Next"; secs = 0 } }
             }
         }
@@ -438,7 +440,7 @@ fun FutureLettersScreen() {
         item("w") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 140.dp), placeholder = { Text("Dear future me…") })
-                Row(Modifier.padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                Row(Modifier.padding(top = Space.s).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     listOf("6 months" to 6L, "1 year" to 12L, "5 years" to 60L).forEach { (l, m) -> Capsule(l, open == today.plusMonths(m).toString()) { open = today.plusMonths(m).toString() } }
                 }
                 OutlinedTextField(open, { open = it }, Modifier.fillMaxWidth().padding(top = Space.s), label = { Text("Open on (yyyy-mm-dd)") }, singleLine = true)
@@ -808,7 +810,7 @@ fun InvoiceScreen() {
     AtlasScreen(title = "Invoice maker", subtitle = "$kind #$no · ${rs(total)}", hub = Hub.Work) {
         item("f") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) { listOf("Invoice", "Quotation", "Receipt").forEach { k -> Capsule(k, kind == k) { kind = k } } }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) { listOf("Invoice", "Quotation", "Receipt").forEach { k -> Capsule(k, kind == k) { kind = k } } }
                 OutlinedTextField(biz, { biz = it; p.edit().putString("biz", it).apply() }, Modifier.fillMaxWidth().padding(top = Space.s), label = { Text("Your business (name, phone, address)") }, minLines = 2)
                 OutlinedTextField(client, { client = it }, Modifier.fillMaxWidth().padding(top = Space.s), label = { Text("Bill to") })
                 OutlinedTextField(items, { items = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp).padding(top = Space.s), label = { Text("Items: name, qty, price — one per line") },
@@ -853,7 +855,7 @@ fun QaidaScreen() {
     var picked by remember { mutableStateOf<Pair<String, String>?>(null) }
     var haraka by remember { mutableStateOf("") }
     AtlasScreen(title = "Qaida", subtitle = "Tap a letter to hear it. Add zabar, zer or pesh.", hub = Hub.Deen) {
-        item("h") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("h") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             listOf("" to "Letter", "َ" to "Zabar", "ِ" to "Zer", "ُ" to "Pesh", "ً" to "Do zabar").forEach { (h, l) -> Capsule(l, haraka == h) { haraka = h } } } }
         picked?.let { (l, n) -> item("big") {
             Column(Modifier.fillMaxWidth().padding(Space.page), horizontalAlignment = Alignment.CenterHorizontally) {

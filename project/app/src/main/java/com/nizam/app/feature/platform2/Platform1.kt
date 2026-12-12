@@ -1,6 +1,8 @@
 package com.nizam.app.feature.platform2
 
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 
 import androidx.compose.foundation.lazy.items
 
@@ -185,7 +187,7 @@ private fun ProfilesScreen() {
             if (active != pr.id) TextButton(onClick = { Profiles.setActive(c, pr.id); active = pr.id }) { Text("Use") }
             TextButton(onClick = { Profiles.remove(c, pr.id); list = Profiles.all(c); active = Profiles.activeId(c) }) { Text("✕") } } }
         Text("New profile", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Row { listOf("🧒" to "Child", "🧓" to "Elder", "👤" to "Guest").forEach { (e, l) -> TextButton(onClick = { emoji = e; name = l
+        Row(Modifier.horizontalScroll(rememberScrollState())) { listOf("🧒" to "Child", "🧓" to "Elder", "👤" to "Guest").forEach { (e, l) -> TextButton(onClick = { emoji = e; name = l
             picked = when (l) { "Child" -> setOf(Hub.Learn, Hub.Deen, Hub.Create); "Elder" -> setOf(Hub.Deen, Hub.Health, Hub.Home); else -> setOf(Hub.Media, Hub.Travel) } }) { Text("$e $l") } } }
         OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { items(Hub.entries.toList()) { h ->

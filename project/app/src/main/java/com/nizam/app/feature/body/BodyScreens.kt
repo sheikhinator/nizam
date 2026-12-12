@@ -1,6 +1,7 @@
 package com.nizam.app.feature.body
 
 import android.content.Context
+import androidx.compose.foundation.horizontalScroll
 import android.graphics.BitmapFactory
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -349,7 +350,7 @@ fun EnergyCheck() {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Text("How's your energy this morning?", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Full", "Half", "Low").forEach { v ->
                 com.nizam.app.ui.design.Capsule(v, false) { Energy.set(c, if (v == "Low") "Empty" else v); e = v }
             }

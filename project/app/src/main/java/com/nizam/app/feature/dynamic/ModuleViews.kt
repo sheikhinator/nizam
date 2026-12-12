@@ -102,13 +102,13 @@ fun ModuleViewsScreen(container: AppContainer) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             specs.forEach { s -> FilterChip(selected = s.key == spec.key, onClick = { key = s.key }, label = { Text("${s.emoji} ${s.name}") }) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Board", "Calendar", "Gallery", "Links", "Rules").forEach { v -> FilterChip(selected = view == v, onClick = { view = v }, label = { Text(v) }) }
         }
         when (view) {
             "Board" -> {
                 if (choices.isEmpty()) { Text("Add a choice field (like Status) to this module to see it as a board."); return@Column }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { choices.forEach { f -> FilterChip(selected = groupBy == f.key, onClick = { groupBy = f.key }, label = { Text(f.label) }) } }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { choices.forEach { f -> FilterChip(selected = groupBy == f.key, onClick = { groupBy = f.key }, label = { Text(f.label) }) } }
                 val field = choices.first { it.key == groupBy }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     (field.options + "").forEach { stage ->

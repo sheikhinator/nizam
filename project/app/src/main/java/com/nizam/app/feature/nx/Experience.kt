@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -283,7 +285,7 @@ fun WisdomScreen(container: AppContainer) {
         item("ih") { SectionHeader("Today's intention (niyyah)") }
         item("i") { Column(Modifier.padding(horizontal = Space.page)) {
             OutlinedTextField(intent, { intent = it; p.edit().putString("intent_$today", it).apply() }, Modifier.fillMaxWidth(), placeholder = { Text("Today I intend to…") }, minLines = 2)
-            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("be patient", "pray on time", "call my parents", "help someone", "finish what I start").forEach { s -> Capsule(s, false) { intent = "Today I intend to $s."; p.edit().putString("intent_$today", intent).apply() } }
             }
         } }

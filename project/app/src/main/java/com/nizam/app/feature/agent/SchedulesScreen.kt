@@ -177,7 +177,7 @@ private fun RoutineEditor(j0: AgentJob, onSave: (AgentJob) -> Unit, onCancel: ()
         item { Text("When", style = MaterialTheme.typography.titleSmall) }
         item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Schedules.CADENCES.forEach { (k, l) -> Capsule(l, j.cadence == k) { j = j.copy(cadence = k) } } } }
-        if (j.cadence == "weekly") item { Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (j.cadence == "weekly") item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             (1..7).forEach { d -> Capsule(DAYS[d - 1], d in j.days) { j = j.copy(days = if (d in j.days) j.days - d else j.days + d) } } } }
         if (j.cadence == "every_n") item { Column { Text("Every ${j.everyHours} hours"); Slider(j.everyHours.toFloat(), { j = j.copy(everyHours = it.toInt()) }, valueRange = 1f..12f, steps = 10) } }
         if (j.cadence == "monthly") item { Column { Text("On day ${j.dayOfMonth}"); Slider(j.dayOfMonth.toFloat(), { j = j.copy(dayOfMonth = it.toInt()) }, valueRange = 1f..28f, steps = 26) } }

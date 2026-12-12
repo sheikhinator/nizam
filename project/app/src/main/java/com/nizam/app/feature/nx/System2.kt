@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.app.Activity
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -314,7 +316,7 @@ fun WalkieScreen() {
     } }
     val live = System.currentTimeMillis() - heard < 600
     AtlasScreen(title = "Walkie-talkie", subtitle = "Channel $channel · everyone on the same Wi-Fi or hotspot with Atlas open hears you", hub = Hub.Social) {
-        item("ch") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("ch") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             (1..6).forEach { c -> Capsule("$c", channel == c) { channel = c } } } }
         item("btn") { Box(Modifier.fillMaxWidth().padding(Space.xl), contentAlignment = Alignment.Center) {
             Box(Modifier.size(200.dp).background(if (talking) MaterialTheme.colorScheme.error else Hub.Social.tint(), CircleShape)
@@ -374,7 +376,7 @@ fun IntruderScreen() {
                     .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Lets Atlas notice wrong unlock attempts and alert your emergency contacts.")) }, modifier = Modifier.padding(top = Space.s)) { Text("Turn on") }
             } else {
                 Text("After $limit wrong attempts in a row, your emergency contacts get an SMS with the phone's last location.", style = MaterialTheme.typography.bodyMedium)
-                Row(Modifier.padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                Row(Modifier.padding(top = Space.s).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     listOf(2, 3, 5).forEach { n -> Capsule("$n tries", limit == n) { limit = n; p.edit().putInt("limit", n).apply() } }
                 }
                 Text(if (contacts.isEmpty()) "⚠ No emergency contacts yet — add them in Daily › SOS." else "Will text: ${contacts.joinToString()}",

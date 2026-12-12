@@ -1,6 +1,8 @@
 package com.nizam.app.feature.apps2
 
 import android.Manifest
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -342,7 +344,7 @@ fun SportsScreen(container: AppContainer) {
         }
     } }
     AtlasScreen(title = "Sports centre", subtitle = if (tab == "Football") league else "Cricket", hub = Hub.Media) {
-        item("t") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("t") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             listOf("Cricket", "Football").forEach { t -> Capsule(t, tab == t) { tab = t } } } }
         if (tab == "Cricket") {
             item("c") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) { Md(cricket ?: "Checking…") } }

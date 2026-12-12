@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -429,7 +431,7 @@ fun IrScreen() {
         }.onFailure { Feedback.show("Couldn't send: ${it.message}") }
     }
     AtlasScreen(title = "TV remote", subtitle = if (has) "Point the top of the phone at the TV" else "This phone has no IR blaster", hub = Hub.Home) {
-        item("b") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("b") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             Ir.brands.keys.forEach { b -> Capsule(b, brand == b) { brand = b; p.edit().putString("brand", b).apply() } } } }
         if (!has) { item("e") { EmptyState(EmptySpec(Icons.Outlined.SettingsRemote, "No IR blaster", "Many Infinix, Xiaomi and Tecno phones have one; this one doesn't report it.")) }; return@AtlasScreen }
         item("pad") { Column(Modifier.padding(Space.page), verticalArrangement = Arrangement.spacedBy(Space.s)) {

@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.Manifest
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
@@ -246,8 +248,8 @@ private fun NoSpendScreen(container: AppContainer) {
     fun matches(t: Txn) = t.kind == "EXPENSE" && (cat == "All" || t.category.equals(cat, true))
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Category", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Row(Modifier.padding(vertical = 2.dp)) { cats.take(4).forEach { k -> TextButton(onClick = { cat = k; p.edit().putString("cat", k).apply() }) { Text(k, fontWeight = if (cat == k) FontWeight.Bold else FontWeight.Normal) } } }
-        Row { cats.drop(4).forEach { k -> TextButton(onClick = { cat = k; p.edit().putString("cat", k).apply() }) { Text(k, fontWeight = if (cat == k) FontWeight.Bold else FontWeight.Normal) } } }
+        Row(Modifier.padding(vertical = 2.dp).horizontalScroll(rememberScrollState())) { cats.take(4).forEach { k -> TextButton(onClick = { cat = k; p.edit().putString("cat", k).apply() }) { Text(k, fontWeight = if (cat == k) FontWeight.Bold else FontWeight.Normal) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { cats.drop(4).forEach { k -> TextButton(onClick = { cat = k; p.edit().putString("cat", k).apply() }) { Text(k, fontWeight = if (cat == k) FontWeight.Bold else FontWeight.Normal) } } }
         Row(verticalAlignment = Alignment.CenterVertically) { Text("Goal: $goal days", Modifier.weight(1f))
             TextButton(onClick = { goal = (goal - 1).coerceAtLeast(1); p.edit().putInt("goal", goal).apply() }) { Text("−") }
             TextButton(onClick = { goal += 1; p.edit().putInt("goal", goal).apply() }) { Text("+") } }
@@ -319,7 +321,7 @@ private fun RoundUpScreen(container: AppContainer) {
     val pot = ex.sumOf { val r = it.amount % step; if (r == 0.0) 0.0 else step - r }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Atlas pretends each expense was rounded up to the next Rs $step. When you decide to move that amount into savings, tap the button and the pot resets.", style = MaterialTheme.typography.bodyMedium)
-        Row { listOf(10, 50, 100).forEach { s -> TextButton(onClick = { step = s; p.edit().putInt("step", s).apply() }) { Text("Rs $s", fontWeight = if (step == s) FontWeight.Bold else FontWeight.Normal) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { listOf(10, 50, 100).forEach { s -> TextButton(onClick = { step = s; p.edit().putInt("step", s).apply() }) { Text("Rs $s", fontWeight = if (step == s) FontWeight.Bold else FontWeight.Normal) } } }
         com.nizam.app.ui.design.CountUp(pot, prefix = "Rs ", style = MaterialTheme.typography.displaySmall)
         Text("from ${ex.size} expenses since $since", style = MaterialTheme.typography.bodySmall)
         TextButton(enabled = pot > 0, onClick = { p.edit().putString("since", LocalDate.now().plusDays(0).toString()).apply(); since = LocalDate.now().toString(); tick++; SoundFx.done(c) }) { Text("I've moved this to savings") }
@@ -373,7 +375,7 @@ private fun TypingPractice() {
     var startAt by remember { mutableStateOf(0L) }
     var result by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row { listOf("English", "Roman Urdu").forEach { l -> TextButton(onClick = { lang = l; target = (if (l == "English") EN else RU).random(); typed = ""; result = "" }) { Text(l, fontWeight = if (lang == l) FontWeight.Bold else FontWeight.Normal) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { listOf("English", "Roman Urdu").forEach { l -> TextButton(onClick = { lang = l; target = (if (l == "English") EN else RU).random(); typed = ""; result = "" }) { Text(l, fontWeight = if (lang == l) FontWeight.Bold else FontWeight.Normal) } } }
         Text("Best: ${p.getInt("best$lang", 0)} WPM", style = MaterialTheme.typography.bodySmall)
         Text(buildString { append(target) }, style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(typed, { v -> if (typed.isEmpty() && v.isNotEmpty()) startAt = System.currentTimeMillis(); typed = v

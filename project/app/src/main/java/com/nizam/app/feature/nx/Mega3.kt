@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -94,7 +96,7 @@ private fun JumuahScreen(open: (String) -> Unit) {
             }
         }
         Text("Surah al-Kahf: $kahf of 110 ayahs", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
-        Row {
+        Row(Modifier.horizontalScroll(rememberScrollState())) {
             listOf(10, 25, 55, 110).forEach { n -> TextButton(onClick = { kahf = n; jp(c).edit().putInt("kahf_$key", n).apply() }) { Text("$n") } }
         }
         TextButton(onClick = { open(com.nizam.app.ui.nav.Routes.QURAN) }) { Text("Open the Quran at al-Kahf →") }

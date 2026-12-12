@@ -72,15 +72,15 @@ private fun InstrumentSettings(container: AppContainer) {
         }
         Text("Spacing", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         var dens by remember { mutableStateOf(com.nizam.app.ui.design.Density.level(c)) }
-        Row { listOf("Compact", "Comfortable", "Large").forEach { d -> TextButton(onClick = { dens = d; com.nizam.app.ui.design.Density.set(c, d) }) { Text(d, fontWeight = if (dens == d) FontWeight.Bold else FontWeight.Normal) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { listOf("Compact", "Comfortable", "Large").forEach { d -> TextButton(onClick = { dens = d; com.nizam.app.ui.design.Density.set(c, d) }) { Text(d, fontWeight = if (dens == d) FontWeight.Bold else FontWeight.Normal) } } }
         Text("Applies to screens you open next.", style = MaterialTheme.typography.bodySmall)
         Text("Chart style", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Row { Instruments.StyleLevel.entries.forEach { s -> TextButton(onClick = { style = s; Instruments.set(c, style = s) }) { Text(s.label, fontWeight = if (style == s) FontWeight.Bold else FontWeight.Normal) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { Instruments.StyleLevel.entries.forEach { s -> TextButton(onClick = { style = s; Instruments.set(c, style = s) }) { Text(s.label, fontWeight = if (style == s) FontWeight.Bold else FontWeight.Normal) } } }
         Text("Sound", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Row { Instruments.SoundLevel.entries.forEach { s -> TextButton(onClick = { sound = s; Instruments.set(c, sound = s); SoundFx.chime(c) }) { Text(s.label, fontWeight = if (sound == s) FontWeight.Bold else FontWeight.Normal) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { Instruments.SoundLevel.entries.forEach { s -> TextButton(onClick = { sound = s; Instruments.set(c, sound = s); SoundFx.chime(c) }) { Text(s.label, fontWeight = if (sound == s) FontWeight.Bold else FontWeight.Normal) } } }
         Text("Silent mode and Worship mode always mute sound.", style = MaterialTheme.typography.bodySmall)
         Text("Motion", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Row { Instruments.MotionLevel.entries.forEach { m -> TextButton(onClick = { motion = m; Instruments.set(c, motion = m) }) { Text(m.label, fontWeight = if (motion == m) FontWeight.Bold else FontWeight.Normal) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState())) { Instruments.MotionLevel.entries.forEach { m -> TextButton(onClick = { motion = m; Instruments.set(c, motion = m) }) { Text(m.label, fontWeight = if (motion == m) FontWeight.Bold else FontWeight.Normal) } } }
         Text("Calm keeps colour and layout but stops charts and numbers from animating.", style = MaterialTheme.typography.bodySmall)
     }
 }

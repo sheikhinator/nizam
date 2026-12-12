@@ -1,6 +1,8 @@
 package com.nizam.app.feature.chief
 
 import android.app.Activity
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -440,12 +442,12 @@ fun ChiefScreen(container: AppContainer, open: (String) -> Unit = {}) {
         }
 
         // ---- composer ----
-        if (input.startsWith("/")) Row(Modifier.fillMaxWidth()) {
+        if (input.startsWith("/")) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
             listOf("/new", "/history", "/cost", "/model", "/undo", "/status", "/help").filter { it.startsWith(input.trim().lowercase()) }.take(4).forEach { cmd ->
                 TextButton(onClick = { command(cmd) }) { Text(cmd, fontFamily = FontFamily.Monospace) }
             }
         }
-        if (attachText.isNotEmpty() || attachImages.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (attachText.isNotEmpty() || attachImages.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             attachText.toList().forEach { (label, _) -> TextButton(onClick = { attachText.removeAll { it.first == label } }) { Text("📎 $label ✕", fontSize = 12.sp) } }
             if (attachImages.isNotEmpty()) TextButton(onClick = { attachImages.clear() }) { Text("🖼 ${attachImages.size} image${if (attachImages.size == 1) "" else "s"} ✕", fontSize = 12.sp) }
         }

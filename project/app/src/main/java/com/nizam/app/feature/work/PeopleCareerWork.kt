@@ -1,6 +1,7 @@
 package com.nizam.app.feature.work
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -680,7 +681,7 @@ internal fun ClaimsPage(
         val requestedTotal = validRows.sumOf { claimAmounts[it.id]?.toDoubleOrNull() ?: 0.0 }
         Text("Requested total: ${money(requestedTotal)}", Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.titleSmall)
         formError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 enabled = validPacket && !records.loading,
                 onClick = {

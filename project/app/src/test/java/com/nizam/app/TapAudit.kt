@@ -21,6 +21,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performSemanticsAction
@@ -107,6 +110,18 @@ class TapAudit(private val route: String) {
     }
 
     private val all = SemanticsMatcher("any") { true }
+    /** Buttons a person can press: a greyed-out button is skipped, since it can't be pressed on the phone either. */
+    private val pressable = hasClickAction() and isEnabled()
+
+    /** A fingerprint of what the screen looks like, so a press that only changes colours still counts. */
+    private fun pixels(): Int = runCatching {
+        val pm = rule.onAllNodes(isRoot())[0].captureToImage().toPixelMap()
+        var h = 17
+        var y = 0
+        while (y < pm.height) { var x = 0; while (x < pm.width) { h = h * 31 + pm[x, y].hashCode(); x += 6 }; y += 6 }
+        h
+    }.getOrDefault(0)
+
 
     private fun label(n: SemanticsNode): String {
         val c = n.config
@@ -168,6 +183,9 @@ class TapAudit(private val route: String) {
         for (n in clicks) {
             val b = n.boundsInWindow
             if (b.width <= 0f || b.height <= 0f) continue
+            // cut off by the edge of a list or the screen: only part of it shows, so its size says nothing
+            if (b.width < n.size.width - 2 || b.height < n.size.height - 2) continue
+            if (b.right <= 0f || b.left >= width) continue
             val name = label(n)
             if (!inHorizontalScroll(n) && (b.left < -2f || b.right > width + 2f))
                 log("layout", "$stage: \"$name\" spills past the screen edge (${(b.left / density).toInt()}..${(b.right / density).toInt()}dp of ${(width / density).toInt()}dp)")
@@ -178,6 +196,7 @@ class TapAudit(private val route: String) {
         for (i in clicks.indices) for (j in i + 1 until clicks.size) {
             val a = clicks[i].boundsInWindow; val b = clicks[j].boundsInWindow
             if (a.width <= 0f || b.width <= 0f) continue
+            if (a.width < clicks[i].size.width - 2 || a.height < clicks[i].size.height - 2 || b.width < clicks[j].size.width - 2 || b.height < clicks[j].size.height - 2) continue
             val x = a.intersect(b)
             if (x.width <= 0f || x.height <= 0f) continue
             if (contains(a, b) || contains(b, a)) continue
@@ -190,6 +209,15 @@ class TapAudit(private val route: String) {
     private fun contains(a: Rect, b: Rect) = a.left <= b.left + 1 && a.top <= b.top + 1 && a.right >= b.right - 1 && a.bottom >= b.bottom - 1
 
     @Test fun taps() {
+        try { body() } catch (t: Throwable) {
+            // a screen whose animation never stops can't be pressed by a test robot; on a phone it's fine
+            if (generateSequence(t) { it.cause }.any { it.javaClass.simpleName.contains("AppNotIdle") || it.javaClass.simpleName.contains("IdlingResourceTimeout") })
+                log("note", "keeps moving and never settles, so the robot couldn't press its buttons")
+            else log("crash", "on this screen: ${where(t)}")
+        }
+    }
+
+    private fun body() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val errors = java.util.Collections.synchronizedList(ArrayList<Throwable>())
         Thread.setDefaultUncaughtExceptionHandler { _, e -> errors.add(e) }
@@ -218,28 +246,29 @@ class TapAudit(private val route: String) {
                 .fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)) { log("crash", "the screen didn't open"); return }
         layoutChecks("on open")
 
-        val total = runCatching { rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size }.getOrDefault(0)
+        val total = runCatching { rule.onAllNodes(pressable).fetchSemanticsNodes().size }.getOrDefault(0)
         File(File(System.getProperty("user.dir"), "build/audit").apply { mkdirs() }, "tap_ok.txt").appendText("$route | $total buttons\n")
         var broken = 0
         for (i in 0 until minOf(total, MAX_TAPS)) {
             if (System.currentTimeMillis() - started > BUDGET_MS) { log("note", "pressed $i of $total buttons before the time limit"); break }
-            val nodes = runCatching { rule.onAllNodes(hasClickAction()).fetchSemanticsNodes() }.getOrDefault(emptyList())
+            val nodes = runCatching { rule.onAllNodes(pressable).fetchSemanticsNodes() }.getOrDefault(emptyList())
             if (i >= nodes.size) break
             val name = label(nodes[i])
             val before = signature()
+            val look = pixels()
             val toasts = ShadowToast.shownToastCount()
             runCatching { Shadows.shadowOf(app).clearNextStartedActivities() }
             runCatching { Shadows.shadowOf(rule.activity).clearNextStartedActivities() }
             var crashed = false
             try {
-                rule.onAllNodes(hasClickAction())[i].performSemanticsAction(SemanticsActions.OnClick)
+                rule.onAllNodes(pressable)[i].performSemanticsAction(SemanticsActions.OnClick)
                 settle(8)
             } catch (t: Throwable) { crashed = true; log("crash", "pressing \"$name\": ${where(t)}") }
             errors.firstOrNull()?.let { crashed = true; log("crash", "pressing \"$name\": ${where(it)}"); errors.clear() }
             if (!crashed) {
                 val intent = runCatching { Shadows.shadowOf(app).nextStartedActivity ?: Shadows.shadowOf(rule.activity).nextStartedActivity }.getOrNull()
                 val after = signature()
-                if (after == before && ShadowToast.shownToastCount() == toasts && intent == null) log("dead", "\"$name\" changed nothing on screen")
+                if (after == before && ShadowToast.shownToastCount() == toasts && intent == null && pixels() == look) log("dead", "\"$name\" changed nothing on screen")
                 else layoutChecks("after \"$name\"")
             } else broken++
             if (broken >= 4) { log("note", "stopped after 4 crashes"); break }

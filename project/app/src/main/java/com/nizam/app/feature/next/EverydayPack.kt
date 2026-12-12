@@ -1,6 +1,8 @@
 package com.nizam.app.feature.next
 
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 
 import kotlinx.coroutines.launch
 
@@ -220,7 +222,7 @@ fun DocExpiryScreen() {
                 var busy by remember { mutableStateOf(false) }
                 val scope = com.nizam.app.ui.design.rememberSafeScope()
                 androidx.compose.foundation.layout.Column(Modifier.padding(start = Space.page + 40.dp, end = Space.page)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(1, 5, 10).forEach { y -> com.nizam.app.ui.design.Capsule("Renewed +${y}y", false) {
                             val base = runCatching { LocalDate.parse(o.optString("date")) }.getOrDefault(LocalDate.now()).let { if (it.isBefore(LocalDate.now())) LocalDate.now() else it }
                             DocExpiry.store(ctx).update(o.optString("id")) { it.put("date", base.plusYears(y.toLong()).toString()) }; reload()
@@ -242,7 +244,7 @@ fun DocExpiryScreen() {
         }
         item("add") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.l)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                     listOf("CNIC", "Passport", "Driving licence", "Token tax", "Car insurance").forEach { s ->
                         Text(s, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, modifier = Modifier.pressable { name = s }.padding(Space.xs))
                     }
@@ -336,7 +338,7 @@ fun SplitsScreen() {
             its.forEachIndexed { i, it -> item("it$i") { ListRow("${it.optString("what").ifBlank { "Something" }} · ${rs(it.optDouble("amt"))}", supporting = "Paid by ${it.optString("who")}") } }
             item("add") {
                 Group(Modifier.padding(horizontal = Space.page, vertical = Space.l)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                         ps.forEach { p -> com.nizam.app.ui.design.Capsule(p, who == p) { who = p } }
                     }
                     OutlinedTextField(what, { what = it }, Modifier.fillMaxWidth(), label = { Text("For") }, singleLine = true)

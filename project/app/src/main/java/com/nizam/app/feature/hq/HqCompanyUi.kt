@@ -188,7 +188,7 @@ private fun Overview(container: AppContainer, openAgent: (String) -> Unit, openH
         }
         Spacer(Modifier.height(14.dp))
         Text("Get everyone together", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState())) {
             OutlinedButton(onClick = { work.launch(Dispatchers.IO) { Hq.runStandup(c) }; Feedback.show("Stand-up called ☕") }) { Text("☕ Stand-up") }
             OutlinedButton(onClick = { work.launch(Dispatchers.IO) { Hq.runAllHands(c) }; Feedback.show("All-hands called 🎉") }) { Text("🎉 All-hands") }
             OutlinedButton(onClick = { goTab("board") }) { Text("📋 Board") }

@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -165,7 +167,7 @@ fun SelfRepairScreen(container: AppContainer) {
                 }
             }
             if (running) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 10.dp))
-            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.padding(top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { checks.filter { it.ok == false }.forEach { it.fix?.invoke() } }, enabled = bad > 0) { Text("Fix everything") }
                 OutlinedButton(onClick = { round++ }) { Text("Check again") }
             }
@@ -392,7 +394,7 @@ fun GenScreen(container: AppContainer) {
         item("in") { Column(Modifier.padding(horizontal = Space.page)) {
             OutlinedTextField(ask, { ask = it }, Modifier.fillMaxWidth(), minLines = 2,
                 placeholder = { Text("A Ramadan tracker: fasts, taraweeh, Quran pages, and a checklist for Eid shopping") })
-            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("Gym log with sets", "Baby feeding tracker", "Wedding to-do", "Car service record").forEach { s -> Capsule(s, false) { ask = s } }
             }
             Button(onClick = { busy = true; scope.launch {
@@ -479,7 +481,7 @@ fun AtlasCardScreen(container: AppContainer) {
     AtlasScreen(title = "Atlas-to-Atlas", subtitle = "Cards another Atlas understands", hub = Hub.Social) {
         item("s") { SectionHeader("Send") }
         item("f") { Column(Modifier.padding(horizontal = Space.page)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Task", "Plan", "List", "Note", "Contact").forEach { k -> Capsule(k, k == kind) { kind = k } } }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Task", "Plan", "List", "Note", "Contact").forEach { k -> Capsule(k, k == kind) { kind = k } } }
             OutlinedTextField(from, { from = it; c.getSharedPreferences("atlascard", 0).edit().putString("from", it).apply() }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Your name") }, singleLine = true)
             OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text(when (kind) { "Plan" -> "What and when"; "List" -> "List name"; "Contact" -> "Name"; else -> "Title" }) }, singleLine = true)
             OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), label = { Text(when (kind) { "List" -> "One item per line"; "Contact" -> "Number, notes"; else -> "Details" }) }, minLines = 3)

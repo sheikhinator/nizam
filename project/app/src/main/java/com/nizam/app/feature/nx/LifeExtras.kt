@@ -486,7 +486,7 @@ fun DubScreen(container: AppContainer) {
                 OutlinedButton(onClick = { pickV.launch("video/*") }) { Text(if (video == null) "1 · Pick video" else "✓ Video") }
                 OutlinedButton(onClick = { pickS.launch("*/*") }) { Text(if (cues.isEmpty()) "2 · Pick .srt" else "✓ ${cues.size} lines") }
             }
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Urdu", "English", "Arabic", "Punjabi", "Hindi").forEach { l -> Capsule(l, l == lang) { lang = l; ready = false } } }
+            Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Urdu", "English", "Arabic", "Punjabi", "Hindi").forEach { l -> Capsule(l, l == lang) { lang = l; ready = false } } }
             Button(onClick = { scope.launch {
                 busy = "Translating…"
                 runCatching {

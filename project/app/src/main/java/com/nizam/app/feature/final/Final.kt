@@ -1,6 +1,7 @@
 package com.nizam.app.feature.final
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -123,7 +124,7 @@ fun StudioScreen(container: AppContainer) {
                 Text("Draft from a gist", style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(input, { input = it }, label = { Text("Say roughly what you mean") },
                     modifier = Modifier.fillMaxWidth().height(120.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Email", "WhatsApp", "Formal letter").forEach { kind ->
                         OutlinedButton(enabled = input.isNotBlank() && !busy, onClick = {
                             run("Draft", tokens = 800) { "Write this as a $kind in the user's own voice — direct, warm, no padding, no " +

@@ -247,17 +247,17 @@ fun SurvivalScreen(container: AppContainer) {
 
         Spacer(Modifier.height(12.dp))
         Text("Emergency numbers", style = MaterialTheme.typography.titleMedium)
-        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
             EMERGENCY_NUMBERS.forEach { (label, number) ->
                 Text(
-                    "$label $number   ",
+                    "$label  ·  $number",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable(role = Role.Button) {
+                    modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) {
                         runCatching {
                             context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
                         }
-                    }
+                    }.padding(vertical = 8.dp)
                 )
             }
         }

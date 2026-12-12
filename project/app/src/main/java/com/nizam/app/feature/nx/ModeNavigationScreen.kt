@@ -1,6 +1,7 @@
 package com.nizam.app.feature.nx
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -198,7 +199,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
                 }
             }
             Text("Mission intensity", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("GENTLE", "NORMAL", "FOCUSED").forEach { intensity ->
                     FilterChip(
                         selected = activeMode.missionIntensity == intensity,
@@ -208,7 +209,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
                 }
             }
             Text("Notification behavior", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("Follow Atlas", "Quiet", "Allow").forEachIndexed { index, label ->
                     val value = when (index) { 0 -> null; 1 -> false; else -> true }
                     FilterChip(
@@ -291,7 +292,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
             specs.forEach { spec ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     Text("${spec.emoji} ${spec.name}", style = MaterialTheme.typography.titleSmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         groups.forEach { group ->
                             FilterChip(
                                 selected = state.moduleGroups[spec.key] == group ||
@@ -339,7 +340,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
             }
 
             SectionTitle("Language and comfort", "Urdu is right-to-left; Roman Urdu stays left-to-right")
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ModeNavigationStore.LANGUAGES.forEach { language ->
                     FilterChip(
                         selected = state.language == language,

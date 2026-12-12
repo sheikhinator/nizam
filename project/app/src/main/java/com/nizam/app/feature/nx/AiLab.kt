@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -163,7 +165,7 @@ object AiLabSpecs {
 private fun AiLabScreen(container: AppContainer) {
     var tab by remember { mutableStateOf("Bots") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             listOf("Bots", "Compare", "Pipelines", "Tests", "Ops", "Memory").forEach { t -> FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(t) }) }
         }
         when (tab) {
@@ -183,7 +185,7 @@ private fun BotsPane() {
     var bots by remember { mutableStateOf(Bots.all(c)) }
     var sel by remember { mutableStateOf(bots.firstOrNull()) }
     if (bots.isEmpty()) { Text("Create a bot in Atlas → Bots first."); return }
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { bots.take(5).forEach { b -> FilterChip(selected = sel?.id == b.id, onClick = { sel = b }, label = { Text("${b.emoji} ${b.name}".take(16)) }) } }
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) { bots.take(5).forEach { b -> FilterChip(selected = sel?.id == b.id, onClick = { sel = b }, label = { Text("${b.emoji} ${b.name}".take(16)) }) } }
     val b = sel ?: return
     var pack by remember(b.id) { mutableStateOf(AiLab.pack(c, b.id)) }
     var tools by remember(b.id) { mutableStateOf(AiLab.tools(c, b.id)) }
@@ -191,7 +193,7 @@ private fun BotsPane() {
     Text("Facts, rules and documents this bot always has in mind.", style = MaterialTheme.typography.bodySmall)
     OutlinedTextField(pack, { pack = it }, Modifier.fillMaxWidth(), minLines = 4, maxLines = 10)
     Text("What it may do", style = MaterialTheme.typography.titleSmall)
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("all" to "Use tools", "read" to "Ask before changes", "none" to "Talk only").forEach { (k, l) -> FilterChip(selected = tools == k, onClick = { tools = k }, label = { Text(l) }) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -211,8 +213,8 @@ private fun ComparePane(container: AppContainer) {
     var answers by remember { mutableStateOf<Pair<String, String>?>(null) }
     var busy by remember { mutableStateOf(false) }
     if (bots.size < 2) { Text("You need two bots (fork one in the Bots tab)."); return }
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { Text("A:"); bots.take(4).forEach { x -> FilterChip(selected = a?.id == x.id, onClick = { a = x }, label = { Text(x.name.take(12)) }) } }
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { Text("B:"); bots.take(4).forEach { x -> FilterChip(selected = b?.id == x.id, onClick = { b = x }, label = { Text(x.name.take(12)) }) } }
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) { Text("A:"); bots.take(4).forEach { x -> FilterChip(selected = a?.id == x.id, onClick = { a = x }, label = { Text(x.name.take(12)) }) } }
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) { Text("B:"); bots.take(4).forEach { x -> FilterChip(selected = b?.id == x.id, onClick = { b = x }, label = { Text(x.name.take(12)) }) } }
     OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), placeholder = { Text("Ask both the same thing") })
     Button(onClick = {
         val x = a ?: return@Button; val y = b ?: return@Button; busy = true
@@ -338,7 +340,7 @@ private fun MemoryPane(container: AppContainer) {
         val r = AiLab.reviewOn(c, n.id)
         Column(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
             Text("[${n.kind}] ${n.text.take(140)}", style = MaterialTheme.typography.bodySmall)
-            Row {
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
                 listOf(1L to "1 mo", 3L to "3 mo", 12L to "1 yr").forEach { (m, l) -> TextButton(onClick = { AiLab.setReview(c, n.id, LocalDate.now().plusMonths(m).toString()); tick++ }) { Text(l) } }
                 if (r.isNotBlank()) Text("check on $r", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 14.dp))
                 TextButton(onClick = { work.launch { container.agentMemory.forget(n) } }) { Text("Forget") }

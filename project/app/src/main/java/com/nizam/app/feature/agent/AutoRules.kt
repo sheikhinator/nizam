@@ -1,6 +1,8 @@
 package com.nizam.app.feature.agent
 
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 
 import android.content.Context
 import androidx.compose.foundation.background
@@ -195,7 +197,7 @@ fun AutoRulesScreen(container: AppContainer) {
     var rules by remember { mutableStateOf(AutoRules.all(c)) }
     var tick by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Rules", "New", "Recovery", "Map", "Run form").forEach { t -> FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(t) }) }
         }
         when (tab) {
@@ -276,13 +278,13 @@ private fun NewRule(container: AppContainer, done: () -> Unit) {
     var thenAp by remember { mutableStateOf("ask") }; var elseAp by remember { mutableStateOf("ask") }
     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
     Text("Trigger", style = MaterialTheme.typography.labelLarge)
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("prayer" to "Prayer time", "every" to "Every N hours", "record" to "New record").forEach { (k, l) -> FilterChip(selected = trigger == k, onClick = { trigger = k
             arg = when (k) { "prayer" -> "Maghrib-30"; "every" -> "3"; else -> "" } }, label = { Text(l) }) }
     }
     OutlinedTextField(arg, { arg = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(when (trigger) { "prayer" -> "e.g. Maghrib-30, Fajr+10"; "every" -> "Hours"; else -> "Module key (see Module views)" }) })
     Text("Conditions (one per line): dow:5 · hours:9-17 · weekend · friday · contains:urgent · field:amount>5000", style = MaterialTheme.typography.bodySmall)
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("ALL", "ANY").forEach { m -> FilterChip(selected = match == m, onClick = { match = m }, label = { Text("Match $m") }) } }
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("ALL", "ANY").forEach { m -> FilterChip(selected = match == m, onClick = { match = m }, label = { Text("Match $m") }) } }
     OutlinedTextField(conds, { conds = it }, Modifier.fillMaxWidth(), minLines = 2)
     OutlinedTextField(quiet, { quiet = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Quiet window, e.g. 23-7 (optional)") })
     OutlinedTextField(thenP, { thenP = it }, Modifier.fillMaxWidth(), label = { Text("Then do (a request to Atlas; {field} uses the record)") }, minLines = 2)
@@ -300,7 +302,7 @@ private fun NewRule(container: AppContainer, done: () -> Unit) {
 
 @Composable
 private fun ApprovalRow(v: String, set: (String) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("ask" to "Ask me", "auto_low" to "Low-risk alone", "auto_all" to "Reviewer-approved").forEach { (k, l) -> FilterChip(selected = v == k, onClick = { set(k) }, label = { Text(l, style = MaterialTheme.typography.labelSmall) }) }
     }
 }

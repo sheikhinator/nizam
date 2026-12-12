@@ -1,6 +1,8 @@
 package com.nizam.app.feature.wild
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -323,7 +325,7 @@ fun TimeMachineScreen(container: AppContainer) {
                 Slider((365 - back).toFloat(), { back = 365 - it.toInt() }, valueRange = 0f..364f, modifier = Modifier.weight(1f))
                 Text("›", fontSize = 32.sp, modifier = Modifier.clickable { back = (back - 1).coerceAtLeast(0) }.padding(8.dp))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(1 to "Yesterday", 7 to "A week ago", 30 to "A month ago", 365 to "A year ago").forEach { (d, l) -> Capsule(l, back == d) { back = d } }
             }
         } }

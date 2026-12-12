@@ -286,7 +286,7 @@ fun NegotiatorScreen(container: AppContainer) {
             OutlinedTextField(goal, { goal = it }, Modifier.fillMaxWidth(), label = { Text("Your target") }, singleLine = true, placeholder = { Text("28 lakh") })
             OutlinedTextField(walk, { walk = it }, Modifier.fillMaxWidth(), label = { Text("Walk-away point (kept private)") }, singleLine = true, placeholder = { Text("30 lakh") })
             OutlinedTextField(who, { who = it }, Modifier.fillMaxWidth(), label = { Text("Their WhatsApp number (optional)") }, singleLine = true)
-            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Friendly but firm", "Very polite", "Tough", "Urdu").forEach { s -> Capsule(s, style == s) { style = s } } }
+            Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Friendly but firm", "Very polite", "Tough", "Urdu").forEach { s -> Capsule(s, style == s) { style = s } } }
             Button(onClick = { val o = store.add(JSONObject().put("what", what).put("goal", goal).put("walk", walk).put("who", who).put("style", style).put("msgs", JSONArray()))
                 list = store.all(); openId = o.optString("id"); what = ""; goal = ""; walk = "" }, enabled = what.isNotBlank() && goal.isNotBlank(), modifier = Modifier.padding(top = 8.dp)) { Text("Start") }
         } }

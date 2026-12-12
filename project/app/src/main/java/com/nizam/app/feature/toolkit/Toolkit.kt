@@ -1,6 +1,7 @@
 package com.nizam.app.feature.toolkit
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -154,7 +155,7 @@ private fun Units() {
     var value by remember { mutableStateOf("") }
     var kind by remember { mutableStateOf("Length") }
     val v = value.toDoubleOrNull()
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("Length", "Weight", "Temp").forEach {
             FilterChip(selected = kind == it, onClick = { kind = it }, label = { Text(it) })
         }

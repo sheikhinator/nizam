@@ -1,6 +1,8 @@
 package com.nizam.app.ui.screens.hubs
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -263,7 +265,7 @@ fun HubPage(hubName: String, container: AppContainer, onOpen: (String) -> Unit) 
     AtlasScreen(title = hub.label, hub = hub, subtitle = "${HubRegistry.of(hub).size} tools · overview, then every tool") {
         item("q") { SearchPill(q, { q = it }, Modifier.padding(horizontal = Space.page), hint = "Search ${hub.label}") }
         if (q.isBlank()) item("tabs") {
-            Row(Modifier.padding(horizontal = Space.page, vertical = Space.xs), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            Row(Modifier.padding(horizontal = Space.page, vertical = Space.xs).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 listOf("Overview", "All tools").forEach { t ->
                     androidx.compose.material3.FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(t) })
                 }

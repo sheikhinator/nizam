@@ -1,6 +1,8 @@
 package com.nizam.app.feature.agentic
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -251,7 +253,7 @@ private fun PacksScreen(open: (String) -> Unit) {
                 Text(p.name, style = MaterialTheme.typography.titleSmall)
                 Text(p.blurb, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(routes.joinToString(" · ") { r -> Nx.find(r.removePrefix("nx/"))?.title ?: r }, style = MaterialTheme.typography.labelSmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (installed) TextButton(onClick = { routes.forEach { if (Pins.isPinned(c, it)) Pins.togglePin(c, it) }; tick++ }) { Text("Remove pins") }
                     else Button(onClick = { routes.forEach { if (!Pins.isPinned(c, it)) Pins.togglePin(c, it) }; tick++ }) { Text("Install") }
                     routes.firstOrNull()?.let { r -> TextButton(onClick = { open(r) }) { Text("Try first tool") } }

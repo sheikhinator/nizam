@@ -1,6 +1,8 @@
 package com.nizam.app.ui.design
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -143,7 +145,7 @@ fun TodayBento(d: BentoData, onOpen: (String) -> Unit) {
                 Text("  Rearrange by time of day", style = MaterialTheme.typography.bodyMedium)
             }
             val hidden = Bento.ALL.filter { id -> tiles.none { it.id == id } }
-            if (hidden.isNotEmpty()) Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (hidden.isNotEmpty()) Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 hidden.forEach { id -> Capsule("+ ${Bento.label(id)}", false) { save(tiles + Bento.Tile(id, false)) } }
             }
         }

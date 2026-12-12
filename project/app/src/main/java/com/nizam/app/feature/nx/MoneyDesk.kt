@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -98,7 +100,7 @@ private fun MoneyDeskScreen(container: AppContainer) {
     val txns by repo.since(LocalDate.now().minusYears(2).toString()).collectAsState(initial = emptyList())
     var tab by remember { mutableStateOf("Accounts") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Accounts", "Fix", "Flight plan").forEach { t -> FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(t) }) }
         }
         when (tab) {
@@ -152,10 +154,10 @@ private fun AccountsPane(c: Context, txns: List<Txn>, repo: com.nizam.app.featur
     }
 
     Text("Move money", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { Text("From", Modifier.width(44.dp)); accounts.take(6).forEach { a -> FilterChip(selected = from == a, onClick = { from = a }, label = { Text(a) }) } }
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { Text("To", Modifier.width(44.dp)); accounts.take(6).forEach { a -> FilterChip(selected = to == a, onClick = { to = a }, label = { Text(a) }) } }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(amt, { amt = it }, Modifier.weight(1f), placeholder = { Text("Amount") }, singleLine = true)
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) { Text("From", Modifier.width(44.dp)); accounts.take(6).forEach { a -> FilterChip(selected = from == a, onClick = { from = a }, label = { Text(a) }) } }
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) { Text("To", Modifier.width(44.dp)); accounts.take(6).forEach { a -> FilterChip(selected = to == a, onClick = { to = a }, label = { Text(a) }) } }
+    OutlinedTextField(amt, { amt = it }, Modifier.fillMaxWidth(), placeholder = { Text("Amount") }, singleLine = true)
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         listOf("PKR", "USD", "AED", "SAR", "GBP").forEach { x -> FilterChip(selected = cur == x, onClick = { cur = x }, label = { Text(x) }) }
     }
     if (cur != "PKR") OutlinedTextField(rate, { rate = it }, Modifier.fillMaxWidth(), placeholder = { Text("Rate: 1 $cur = ? PKR") }, singleLine = true)

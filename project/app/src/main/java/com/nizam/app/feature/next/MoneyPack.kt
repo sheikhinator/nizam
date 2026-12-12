@@ -1,6 +1,8 @@
 package com.nizam.app.feature.next
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -128,7 +130,7 @@ fun CommitteesScreen() {
                     Text("Collected on day ${o.optInt("day", 1)} of each month · ${paid.size}/${members.size} paid" +
                         (if (myTurn >= 0) " · " + when { myTurn == r -> "your turn this month!"; myTurn > r -> "your turn in ${myTurn - r} month${if (myTurn - r > 1) "s" else ""} (${Committees.start(o).plusMonths(myTurn.toLong()).month.name.lowercase().replaceFirstChar { it.uppercase() }})"; else -> "you've received yours" } else ""),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                         androidx.compose.material3.TextButton(onClick = { members.forEach { Committees.setPaid(ctx, id, it, true) }; reload(); com.nizam.app.ui.design.Celebrate.now() }) { Text("Mark all paid") }
                         androidx.compose.material3.TextButton(onClick = {
                             val d = (o.optInt("day", 1) % 28) + 1

@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.Intent
 import android.provider.AlarmClock
 import androidx.compose.foundation.layout.Arrangement
@@ -102,7 +104,7 @@ private fun UnlockIntent(open: (String) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("One tap, no judgement. At night Atlas puts what you meant beside what you did.", style = MaterialTheme.typography.bodyMedium)
         listOf("Reply to someone", "Check the time", "Look something up", "Pay / money", "Work", "Bored", "Habit, no reason").chunked(3).forEach { row ->
-            Row { row.forEach { w -> TextButton(onClick = { add(w) }) { Text(w) } } } }
+            Row(Modifier.horizontalScroll(rememberScrollState())) { row.forEach { w -> TextButton(onClick = { add(w) }) { Text(w) } } } }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(custom, { custom = it }, label = { Text("Something else") }, singleLine = true, modifier = Modifier.weight(1f))
             TextButton(onClick = { if (custom.isNotBlank()) { add(custom.trim()); custom = "" } }) { Text("Save") }
@@ -139,14 +141,14 @@ private fun HabitGenome() {
         Text("Pick the log that measures a good day (mood, energy, readiness…) and the number in it. Atlas checks which other logs tend to appear the day before or on your best days.", style = MaterialTheme.typography.bodyMedium)
         if (logs.size < 2) { Text("Keep at least two logs for a couple of weeks first (for example Mood and Sleep).", style = MaterialTheme.typography.bodySmall); return@Column }
         Sub("Good-day log")
-        logs.chunked(3).forEach { r -> Row { r.forEach { id -> TextButton(onClick = { outcome = id; field = null; result = emptyList() }) {
+        logs.chunked(3).forEach { r -> Row(Modifier.horizontalScroll(rememberScrollState())) { r.forEach { id -> TextButton(onClick = { outcome = id; field = null; result = emptyList() }) {
             Text(titles[id] ?: id, fontWeight = if (outcome == id) FontWeight.Bold else FontWeight.Normal) } } } }
         val sample = remember(outcome) { outcome?.let { JsonStore(c, "nxlog_$it", sealed = false).all() }.orEmpty() }
         val numeric = remember(sample) { sample.flatMap { o -> o.keys().asSequence().filter { k -> k != "id" && o.optString(k).toDoubleOrNull() != null }.toList() }.distinct() }
         if (outcome != null) {
             Sub("Number that means \"good\"")
             if (numeric.isEmpty()) Text("This log has no numbers (or is sealed). Pick another.", style = MaterialTheme.typography.bodySmall)
-            Row { numeric.take(6).forEach { k -> TextButton(onClick = { field = k }) { Text(k, fontWeight = if (field == k) FontWeight.Bold else FontWeight.Normal) } } }
+            Row(Modifier.horizontalScroll(rememberScrollState())) { numeric.take(6).forEach { k -> TextButton(onClick = { field = k }) { Text(k, fontWeight = if (field == k) FontWeight.Bold else FontWeight.Normal) } } }
         }
         if (outcome != null && field != null) TextButton(onClick = { scope.launch { result = withContext(Dispatchers.IO) {
             val score = sample.mapNotNull { o -> dateOf(o)?.let { d -> d to (o.optString(field!!).toDoubleOrNull() ?: return@mapNotNull null) } }

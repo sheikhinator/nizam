@@ -1,6 +1,8 @@
 package com.nizam.app.feature.wild
 
 import android.accessibilityservice.AccessibilityService
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -296,7 +298,7 @@ fun DrawCommandScreen(container: AppContainer) {
         item("f") { Column(Modifier.padding(Space.page)) {
             OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name (e.g. A for Ammi)") }, singleLine = true)
             OutlinedTextField(cmd, { cmd = it }, Modifier.fillMaxWidth(), label = { Text("What it does — a skill name or any command") }, placeholder = { Text("message Ammi on WhatsApp: on my way") })
-            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("start a 25 minute focus", "log a glass of water", "what's my next prayer", "turn on do not disturb").forEach { s -> Capsule(s, false) { cmd = s } }
             }
             Button(onClick = { DrawCommand.add(c, name.trim(), last!!, cmd.trim()); name = ""; cmd = ""; last = null; tick++; Feedback.show("Shape saved — draw it twice more for accuracy") },

@@ -1,6 +1,8 @@
 package com.nizam.app.feature.apps2
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -276,7 +278,7 @@ fun AnimeScreen() {
         AtlasScreen(title = o.optString("title_english").ifBlank { o.optString("title") }, subtitle = "${o.optString("type")} · ${o.optInt("episodes")} eps · ★ ${o.optDouble("score", 0.0)}", hub = Hub.Media, actions = {
             Text("Back", Modifier.padding(Space.s).pressable { open = null }, style = MaterialTheme.typography.labelLarge) }) {
             item("i") { AsyncImage(img(o), null, Modifier.fillMaxWidth().padding(Space.page).aspectRatio(0.7f).clip(com.nizam.app.ui.design.labShape(16.dp)), contentScale = ContentScale.Crop) }
-            item("s") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            item("s") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 listOf("Plan", "Watching", "Done").forEach { st ->
                     val cur = mine.firstOrNull { it.optInt("mal") == o.optInt("mal_id") }
                     Capsule(st, cur?.optString("status") == st) {
@@ -291,7 +293,7 @@ fun AnimeScreen() {
         return
     }
     AtlasScreen(title = "Anime", subtitle = "Data from MyAnimeList (via Jikan)", hub = Hub.Media) {
-        item("t") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("t") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             listOf("Airing", "Top", "My list").forEach { t -> Capsule(t, tab == t) { tab = t } } } }
         item("q") { Row(Modifier.padding(horizontal = Space.page, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(q, { q = it }, Modifier.weight(1f), placeholder = { Text("Search anime") }, singleLine = true)

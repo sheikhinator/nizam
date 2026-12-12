@@ -1,6 +1,7 @@
 package com.nizam.app.feature.brain
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.horizontalScroll
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -298,7 +299,7 @@ private fun DecisionsTab() {
                     Text("Time to review — how did it turn out?", color = MaterialTheme.colorScheme.primary)
                     OutlinedTextField(outcome, { outcome = it }, label = { Text("What actually happened") },
                         modifier = Modifier.fillMaxWidth())
-                    Row {
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
                         listOf("RIGHT", "PARTLY", "WRONG").forEach { s ->
                             TextButton(onClick = {
                                 list = list.map { if (it.id == d.id) it.copy(outcome = outcome, score = s) else it }

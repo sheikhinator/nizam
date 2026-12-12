@@ -104,7 +104,7 @@ fun CrewScreen(container: AppContainer) {
             Art3D("robot", 64.dp)
         }
         val waiting = remember(v, tab) { ApprovalInbox.pending(c).size }
-        Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(horizontal = 18.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Threads", "Team", "Approvals" + if (waiting > 0) " · $waiting" else "").forEach { t -> Capsule(t, tab == t.substringBefore(" ·")) { tab = t.substringBefore(" ·") } }
         }
         when (tab) {
@@ -306,7 +306,7 @@ private fun ApprovalsTab(container: AppContainer) {
                 Text("Auto-review", style = MaterialTheme.typography.titleSmall)
                 Text("A reviewer model checks every action that changes something outside Atlas. Choose what may run without asking:",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("ask" to "Always ask", "auto_low" to "Low-risk alone", "auto_all" to "Reviewer-approved low/medium").forEach { (k, l) ->
                         Capsule(l, policy == k) { policy = k; Reviewer.setPolicy(c, k) } }
                 }

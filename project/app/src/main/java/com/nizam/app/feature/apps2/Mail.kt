@@ -1,6 +1,8 @@
 package com.nizam.app.feature.apps2
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -126,7 +128,7 @@ fun MailScreen(container: AppContainer) {
         var email by remember { mutableStateOf("") }; var pass by remember { mutableStateOf("") }; var preset by remember { mutableStateOf("Gmail") }
         AtlasScreen(title = "Mail", subtitle = "Sign in with an app password", hub = Hub.Work) {
             item("f") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) { MailApp.PRESETS.keys.forEach { k -> Capsule(k, preset == k) { preset = k } } }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) { MailApp.PRESETS.keys.forEach { k -> Capsule(k, preset == k) { preset = k } } }
                 OutlinedTextField(email, { email = it.trim() }, Modifier.fillMaxWidth().padding(top = Space.s), label = { Text("Email") }, singleLine = true)
                 OutlinedTextField(pass, { pass = it.trim() }, Modifier.fillMaxWidth().padding(top = Space.s), label = { Text("App password") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
                 Text("Gmail: Google Account › Security › 2-Step Verification › App passwords. Your normal password won't work. Stored encrypted on this phone only.",

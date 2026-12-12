@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.graphics.Bitmap
 import android.hardware.Sensor
 import android.net.Uri
@@ -202,7 +204,7 @@ fun VideoStudioScreen(container: AppContainer) {
     AtlasScreen(title = "Video studio", subtitle = if (uri == null) "Pick a video from your phone" else "$name · ${durMs / 60000}:${"%02d".format(durMs / 1000 % 60)}", hub = Hub.Create) {
         item("pick") { Button(onClick = { pick.launch(arrayOf("video/*", "audio/*")) }, modifier = Modifier.padding(horizontal = Space.page)) { Text(if (uri == null) "Choose video or audio" else "Another file") } }
         if (uri != null) {
-            item("lang") { Row(Modifier.padding(horizontal = Space.page, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            item("lang") { Row(Modifier.padding(horizontal = Space.page, vertical = Space.s).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 listOf("Original", "English", "Urdu", "Roman Urdu").forEach { l -> Capsule(l, lang == l) { lang = l } } } }
             item("acts") { Column(Modifier.padding(horizontal = Space.page), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 val tr = if (lang == "Original") "in the spoken language" else "translated into $lang"
@@ -419,7 +421,7 @@ fun MyVoiceScreen(container: AppContainer) {
         } }
         if (voice.isNotBlank()) item("t") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
             Text("3 · Type what you want said", style = MaterialTheme.typography.titleSmall)
-            Row(Modifier.padding(vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            Row(Modifier.padding(vertical = Space.s).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 listOf("As written", "English", "Urdu", "Arabic", "Chinese").forEach { l -> Capsule(l, lang == l) { lang = l } } }
             OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 100.dp))
             Button(onClick = {
@@ -452,7 +454,7 @@ fun PictureItScreen(container: AppContainer) {
     val style = listOf("Comic book", "Anime", "Watercolour", "Pixel", "Islamic art")
     var st by remember { mutableStateOf("Comic book") }
     AtlasScreen(title = "Comic & dream pictures", subtitle = "Words in, pictures out", hub = Hub.Create) {
-        item("m") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("m") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             listOf("Comic", "Dream").forEach { m -> Capsule(if (m == "Comic") "Comic of my week" else "Dream to image", mode == m) { mode = m; panels = emptyList() } } } }
         item("s") { LazyRow(Modifier.padding(horizontal = Space.page, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             items(style.size) { i -> Capsule(style[i], st == style[i]) { st = style[i] } } } }

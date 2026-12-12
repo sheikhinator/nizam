@@ -737,7 +737,7 @@ private fun VaultSettings(s: Hv.Session, onClose: () -> Unit, onWiped: () -> Uni
         Field(code, "Secret code to type in Atlas search") { code = it }
         GradButton("Save code") { if (code.trim().length >= 4) { Hv.setCode(c, code); Feedback.show("Type ${code.trim()} in search to open") } }
         Text("Wipe after wrong PINs", color = DIM, modifier = Modifier.padding(top = 14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp).horizontalScroll(rememberScrollState())) {
             listOf(0 to "Never", 10 to "10 tries", 20 to "20 tries").forEach { (n, l) -> Pill(l, wipe == n) { wipe = n; Hv.setWipeAfter(c, n) } }
         }
         Text("Locks the moment you leave Atlas or turn the phone face-down. Screenshots and recording are blocked. Nothing here is ever sent anywhere, " +

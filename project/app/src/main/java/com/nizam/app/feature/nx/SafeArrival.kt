@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.app.PendingIntent
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -136,7 +138,7 @@ private fun SafeArrivalScreen() {
             }
         } else {
             Text("How long is the journey?", style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(15, 30, 45, 60, 120).forEach { m -> FilterChip(selected = mins == m, onClick = { mins = m }, label = { Text(if (m < 60) "$m min" else "${m / 60} h") }) }
             }
             OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Trusted contact (optional)") }, singleLine = true)

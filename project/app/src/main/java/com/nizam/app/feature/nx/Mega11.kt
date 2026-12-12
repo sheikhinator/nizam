@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.graphics.Bitmap
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
@@ -257,7 +259,7 @@ private fun HouseholdScreen() {
         OutlinedTextField(me, { me = it; Household.setMe(c, it) }, label = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         TextButton(enabled = !live && phrase.length >= 6, onClick = { session.start(); live = true }) { Text(if (live) "Syncing on this Wi-Fi" else "Start syncing") }
         log.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
             listOf("Grocery", "Chore").forEach { k -> TextButton(onClick = { kind = k }) { Text(k, fontWeight = if (kind == k) FontWeight.Bold else FontWeight.Normal) } }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -228,7 +228,7 @@ fun ActionTile(icon: ImageVector, label: String, modifier: Modifier = Modifier, 
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, caption: String? = null, tint: Color = MaterialTheme.colorScheme.onSurface) {
     val c = MaterialTheme.colorScheme
     Column(modifier.clip(Radius.card).background(c.surface).padding(Space.l)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(Space.xs))
         RollingText(value, MaterialTheme.typography.headlineMedium.merge(MonoNumber.copy(fontSize = MaterialTheme.typography.headlineMedium.fontSize)), tint)
         if (caption != null) Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)

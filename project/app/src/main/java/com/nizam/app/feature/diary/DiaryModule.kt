@@ -1,6 +1,8 @@
 package com.nizam.app.feature.diary
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -175,7 +177,7 @@ fun DiaryScreen(container: AppContainer) {
             Column(Modifier.fillMaxWidth()) {
         ModuleTitle("Diary", if (avg > 0) "Recent mood average ${"%.1f".format(avg)}" else "Write it down")
 
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             (1..5).forEach { value ->
                 FilterChip(
                     selected = mood == value,

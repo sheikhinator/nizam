@@ -620,7 +620,7 @@ private fun GrowTab(tick: Int, refresh: () -> Unit) {
         Label("Your money, earning too")
         Text("Put a share of what you earn into a savings or Shariah-compliant money market fund so it earns while you sleep. Atlas tracks it; it never moves money.",
             color = T.dim, fontSize = 12.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(10, 20, 30, 50).forEach { pct -> Pill("$pct%", sweep == pct) { Earn.p(c).edit().putInt("sweep", pct).apply(); refresh() } }
         }
         Text("Sweep this month: ${Earn.fmt(s.month * sweep / 100)} of ${Earn.fmt(s.month)} earned", color = T.gold, fontFamily = T.mono, fontSize = 14.sp)

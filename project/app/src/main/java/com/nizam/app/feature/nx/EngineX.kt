@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -208,7 +210,7 @@ fun ActOnIt(container: AppContainer, source: String, text: String, modifier: Mod
                     }
                 }
                 val n = picked.count { it }
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     Button(onClick = {
                         busy = true
                         val chosen = acts.filterIndexed { i, _ -> picked.getOrElse(i) { false } }
@@ -511,13 +513,15 @@ fun CalcPowers(spec: CalcSpec, values: MutableMap<String, String>, results: List
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                     val ins = o.optJSONObject("in") ?: JSONObject()
                     Column(Modifier.weight(1f)) {
-                        Text(o.optString("name"), style = MaterialTheme.typography.bodyMedium)
+                        Text(o.optString("name") + (last?.let { o.optJSONObject("out")?.optString(it) }?.takeIf { it.isNotBlank() }?.let { "  ·  $it" } ?: ""),
+                            style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text(spec.inputs.take(3).joinToString(" · ") { "${it.label}: ${ins.optString(it.key)}" }, style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
-                    Text(last?.let { o.optJSONObject("out")?.optString(it) }.orEmpty(), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-                    TextButton(onClick = { spec.inputs.forEach { f -> values[f.key] = ins.optString(f.key, values[f.key].orEmpty()) } }) { Text("Load") }
-                    TextButton(onClick = { CalcX.remove(c, spec.id, o.optString("id")); scen = CalcX.scenarios(c, spec.id) }) { Text("Remove") }
+                    Column(horizontalAlignment = Alignment.End) {
+                        TextButton(onClick = { spec.inputs.forEach { f -> values[f.key] = ins.optString(f.key, values[f.key].orEmpty()) } }) { Text("Load", maxLines = 1) }
+                        TextButton(onClick = { CalcX.remove(c, spec.id, o.optString("id")); scen = CalcX.scenarios(c, spec.id) }) { Text("Remove", maxLines = 1) }
+                    }
                 }
             }
         }

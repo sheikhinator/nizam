@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -178,7 +180,7 @@ fun DocChatScreen(container: AppContainer) {
             if (text.isNotBlank()) OutlinedButton(onClick = { Share.text(ctx, text, name ?: "Text") }) { Text("Copy text out") }
         } }
         if (text.isNotBlank()) {
-            if (msgs.isEmpty()) item("quick") { Row(Modifier.padding(horizontal = Space.page, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            if (msgs.isEmpty()) item("quick") { Row(Modifier.padding(horizontal = Space.page, vertical = Space.s).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 listOf("Summarise it", "Key dates and amounts", "Tables as CSV", "What should I do?").forEach { q -> Capsule(q, false) { ask(q) } }
             } }
             msgs.forEachIndexed { i, (me, t) -> item("m$i") {
@@ -327,7 +329,7 @@ fun WhiteboardScreen() {
     var canvasSize by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
     val colors = listOf(Color.Black, Color(0xFF1E5BD8), Color(0xFFD9342B), Color(0xFF2E9E5B))
     AtlasScreen(title = "Whiteboard", subtitle = if (signature) "Sign inside the box — saves with a clear background" else "Draw with your finger", hub = Hub.Create) {
-        item("tools") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
+        item("tools") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
             Capsule("Board", !signature) { signature = false }; Capsule("Signature", signature) { signature = true; color = Color(0xFF1E3A8A) }
             colors.forEach { c -> Box(Modifier.size(28.dp).background(c, androidx.compose.foundation.shape.CircleShape).pressable { color = c }) }
         } }
@@ -346,7 +348,7 @@ fun WhiteboardScreen() {
                 draw(current, color)
             }
         }
-        item("act") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("act") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             OutlinedButton(onClick = { if (strokes.isNotEmpty()) strokes.removeAt(strokes.lastIndex) }) { Text("Undo") }
             OutlinedButton(onClick = { strokes.clear() }) { Text("Clear") }
             Button(onClick = {
@@ -499,7 +501,7 @@ fun LiveSubsScreen(container: AppContainer) {
         item("f") { androidx.compose.foundation.lazy.LazyRow(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             items(langs.size) { i -> val (code, n) = langs[i]; Capsule(n, from == code) { from = code; p.edit().putString("from", code).apply() } } } }
         item("th") { SectionHeader("Show me") }
-        item("t") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("t") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             listOf("English", "Urdu", "Roman Urdu").forEach { l -> Capsule(l, to == l) { to = l; p.edit().putString("to", l).apply() } } } }
         item("off") { Row(Modifier.fillMaxWidth().padding(horizontal = Space.page, vertical = Space.s), verticalAlignment = Alignment.CenterVertically) {
             Text("Work offline (downloads the languages once; Roman Urdu still uses AI)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

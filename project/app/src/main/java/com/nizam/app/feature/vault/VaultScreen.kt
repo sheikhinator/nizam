@@ -1,6 +1,7 @@
 package com.nizam.app.feature.vault
 
 import android.content.Intent
+import androidx.compose.foundation.horizontalScroll
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -155,7 +156,7 @@ fun VaultScreen(container: AppContainer) {
             return@Column
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 enabled = !busy,
                 onClick = { picker.launch(arrayOf("image/*", "video/*", "application/pdf", "*/*")) }

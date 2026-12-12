@@ -220,7 +220,7 @@ fun CardView(card: DCard, modifier: Modifier = Modifier, onButton: (DButton) -> 
             }
             if (card.buttons.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     card.buttons.forEach { b ->
                         when (b.style) {
                             "primary" -> Button(onClick = { onButton(b) }) { Text(b.label) }

@@ -1,6 +1,8 @@
 package com.nizam.app.feature.companion
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -287,7 +289,7 @@ fun PetGamesScreen() {
     val ctx = LocalContext.current
     var game by remember { mutableStateOf("Catch") }
     AtlasScreen(title = "Pet games", subtitle = "Every win feeds your pet and gives XP", hub = Hub.Social) {
-        item("g") { Row(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        item("g") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             listOf("Catch", "Memory", "Rock paper scissors").forEach { g -> Capsule(g, game == g) { game = g } } } }
         item("body") { Box(Modifier.padding(Space.page)) {
             when (game) { "Catch" -> CatchGame { s -> PetWorld.reward(ctx, s / 5); PetWorld.set(ctx, PetWorld.needs(ctx).let { it.copy(fun_ = it.fun_ + 20, food = it.food + s / 4) }) }

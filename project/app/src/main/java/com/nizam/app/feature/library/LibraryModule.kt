@@ -318,12 +318,12 @@ private fun BookEditor(
         Spacer(Modifier.height(10.dp))
         Text("Status", style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             STATUSES.take(2).forEach { (value, label) ->
                 FilterChip(selected = status == value, onClick = { status = value }, label = { Text(label) })
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             STATUSES.drop(2).forEach { (value, label) ->
                 FilterChip(selected = status == value, onClick = { status = value }, label = { Text(label) })
             }

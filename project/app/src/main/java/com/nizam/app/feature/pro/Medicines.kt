@@ -1,6 +1,8 @@
 package com.nizam.app.feature.pro
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -194,7 +196,7 @@ private fun MedForm(old: JSONObject?, done: () -> Unit) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) { Meds.WHEN.take(4).forEach { RuneChip(it, whenS == it) { whenS = it } } }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) { Meds.WHEN.drop(4).forEach { RuneChip(it, whenS == it) { whenS = it } } }
         OutlinedTextField(forWho, { forWho = it }, Modifier.fillMaxWidth(), label = { Text("For whom (optional)") }, singleLine = true)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button({
                 val o = JSONObject().put("name", name.trim()).put("dose", dose.trim()).put("when", whenS).put("stock", stock.trim()).put("perday", Meds.slots(whenS).size.coerceAtLeast(1).toString()).put("for", forWho.trim())
                 if (old == null) Meds.list(c).add(o) else Meds.list(c).update(old.optString("id")) { j -> o.keys().forEach { k -> j.put(k, o.get(k)) } }

@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -123,7 +125,7 @@ private fun McpMapScreen(container: AppContainer, open: (String) -> Unit) {
             TextButton(onClick = { open("playground") }) { Text("Connect a server") } }
         else {
             Text("1 · Tool", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            tools.take(24).chunked(2).forEach { r -> Row { r.forEach { t -> TextButton(onClick = { tool = t }) {
+            tools.take(24).chunked(2).forEach { r -> Row(Modifier.horizontalScroll(rememberScrollState())) { r.forEach { t -> TextButton(onClick = { tool = t }) {
                 Text(t, fontWeight = if (t == tool) FontWeight.Bold else FontWeight.Normal, maxLines = 1) } } } }
             OutlinedTextField(args, { args = it }, label = { Text("Arguments (JSON)") }, modifier = Modifier.fillMaxWidth())
             TextButton(enabled = tool.isNotBlank(), onClick = { scope.launch {
@@ -137,7 +139,7 @@ private fun McpMapScreen(container: AppContainer, open: (String) -> Unit) {
         if (rows.isNotEmpty()) {
             val keys = McpMapper.flatKeys(rows)
             Text("2 · Into module", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            specs.chunked(3).forEach { r -> Row { r.forEach { s -> TextButton(onClick = { module = s; map = McpMapper.guess(s, keys); titleKey = keys.firstOrNull { k -> k.lowercase() in setOf("title", "name", "subject", "summary") } ?: keys.first() }) {
+            specs.chunked(3).forEach { r -> Row(Modifier.horizontalScroll(rememberScrollState())) { r.forEach { s -> TextButton(onClick = { module = s; map = McpMapper.guess(s, keys); titleKey = keys.firstOrNull { k -> k.lowercase() in setOf("title", "name", "subject", "summary") } ?: keys.first() }) {
                 Text("${s.emoji} ${s.name}", fontWeight = if (module?.key == s.key) FontWeight.Bold else FontWeight.Normal, maxLines = 1) } } } }
             module?.let { s ->
                 Text("3 · Match fields (tap to cycle)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)

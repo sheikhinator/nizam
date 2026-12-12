@@ -278,7 +278,7 @@ private fun StoryScreen(c: Context, url: String, title: String, cat: String, onB
                         Button(onClick = { onRead(if (pct in 1..99) lastCh.coerceIn(0, chapters.size - 1) else 0) }) { Text(if (pct in 1..99) "Continue" else "Start reading") }
                         TextButton(onClick = { JoyStore.setFav(c, url, !(entry?.optBoolean("fav") ?: false)); tick++ }) { Text(if (entry?.optBoolean("fav") == true) "★ Saved" else "☆ Save") }
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = {
                             scope.launch {
                                 chapters.forEachIndexed { i, ch -> dl = "Downloading ${i + 1} of ${chapters.size}…"; JoyNet.fetch(c, ch.url, Long.MAX_VALUE / 4) }

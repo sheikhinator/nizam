@@ -1,6 +1,8 @@
 package com.nizam.app.feature.quran
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import androidx.compose.foundation.background
@@ -110,7 +112,7 @@ fun QuranHome(open: (Int) -> Unit) {
         Text("Khatm", fontWeight = FontWeight.SemiBold)
         if (days == 0) {
             Text("Set a plan and Atlas tells you how much to read each day.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(30, 60, 90, 180, 365).forEach { d -> TextButton(onClick = { QuranPlus.setKhatm(c, d); tick++ }) { Text("$d days") } }
             }
         } else {

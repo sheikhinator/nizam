@@ -368,7 +368,7 @@ private fun Store(changed: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         Text("Games made by independent creators and shared for free through Homebrew Hub.", Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(horizontal = 16.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("GB" to "Game Boy", "GBC" to "Game Boy Color", "GBA" to "GBA", "NES" to "NES").forEach { (id, label) -> FilterChip(platform == id, { platform = id }, label = { Text(label) }) }
         }
         OutlinedTextField(q, { q = it }, placeholder = { Text("Search these games") }, leadingIcon = { Icon(Icons.Filled.Search, null) }, singleLine = true, shape = com.nizam.app.ui.design.labShape(28.dp), modifier = Modifier.fillMaxWidth().padding(16.dp, 8.dp))

@@ -262,7 +262,7 @@ internal fun ForecastScreen(container: AppContainer) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Series.values().forEach { s -> FilterChip(selected = series == s, onClick = { series = s }, label = { Text(s.label) }) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(7, 14, 30, 60).forEach { d -> FilterChip(selected = horizon == d, onClick = { horizon = d }, label = { Text("$d days") }) }
         }
         val p = pred

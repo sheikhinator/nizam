@@ -1,6 +1,7 @@
 package com.nizam.app.feature.atlaschat
 
 import android.content.Context
+import androidx.compose.foundation.horizontalScroll
 import android.graphics.Bitmap
 import android.graphics.Color as AColor
 import android.os.Build
@@ -524,7 +525,7 @@ private fun ContactInfo(engine: ChatEngine, pub: String, rev: Int, back: () -> U
         Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.Timer, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(10.dp)); Text("Disappearing messages", fontWeight = FontWeight.SemiBold) }
-                Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.padding(top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TIMERS.forEach { (label, sec) -> FilterChip(c.disappear == sec, { engine.setDisappear(pub, sec) }, label = { Text(label) }) }
                 }
             }

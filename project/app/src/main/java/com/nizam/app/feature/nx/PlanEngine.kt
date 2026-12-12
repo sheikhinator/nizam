@@ -1,6 +1,8 @@
 package com.nizam.app.feature.nx
 
 import android.Manifest
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
@@ -205,14 +207,14 @@ private fun PlanEngineScreen(container: AppContainer) {
     val hasCal = ContextCompat.checkSelfPermission(c, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Today", "Reflow", "Blockers", "Risk").forEach { t -> FilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(t) }) }
         }
         when (tab) {
             "Today" -> {
                 if (!hasCal) OutlinedButton(onClick = { calPerm.launch(Manifest.permission.READ_CALENDAR) }) { Text("Let me see your calendar (optional)") }
                 Text("Focus capacity: ${cap / 60}h ${cap % 60}m", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(120, 240, 300, 420).forEach { m -> FilterChip(selected = cap == m, onClick = { cap = m; PlanEngine.setCapacity(c, m) }, label = { Text("${m / 60}h") }) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

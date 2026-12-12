@@ -1,6 +1,7 @@
 package com.nizam.app.feature.learning
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -469,7 +470,7 @@ fun CoursesScreen(container: AppContainer) {
             label = { Text("Your goal (optional)") }, modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Beginner", "Intermediate", "Advanced").forEach {
                 FilterChip(selected = level == it, onClick = { level = it }, label = { Text(it) })
             }

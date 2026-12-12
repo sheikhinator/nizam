@@ -133,7 +133,7 @@ fun GymCoach(sets: List<WorkoutSet>, exercise: String, weight: String, reps: Str
                 style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         }
         RestTimer()
-        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(top = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             var rest by remember { mutableStateOf(GymPlus.restSecs(c)) }
             Text("Rest", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
             listOf(60, 90, 120, 180).forEach { s -> Pill(if (s < 120) "${s}s" else "${s / 60}m", rest == s) { rest = s; GymPlus.setRest(c, s) } }

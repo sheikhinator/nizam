@@ -1,6 +1,7 @@
 package com.nizam.app.feature.arcade
 
 import android.app.Activity
+import androidx.compose.foundation.horizontalScroll
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
@@ -281,13 +282,13 @@ fun ArcadePlayer(game: ArcadeGame, backTick: Int, onExit: () -> Unit) {
                 }
             }
             Text("Speed", fontSize = 13.sp, color = Color.White.copy(alpha = 0.6f))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(1, 2, 3, 4).forEach { s -> FilterChip(speed == s, { speed = s; view.frameSpeed = s }, label = { Text("${s}x") }) } }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(1, 2, 3, 4).forEach { s -> FilterChip(speed == s, { speed = s; view.frameSpeed = s }, label = { Text("${s}x") }) } }
             Text("Screen look", fontSize = 13.sp, color = Color.White.copy(alpha = 0.6f))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Default", "Sharp", "CRT", "LCD").forEach { s -> FilterChip(shader == s, { shader = s; view.shader = shaderFor(s); prefs.edit().putString("shader", s).apply() }, label = { Text(s) }) } }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Default", "Sharp", "CRT", "LCD").forEach { s -> FilterChip(shader == s, { shader = s; view.shader = shaderFor(s); prefs.edit().putString("shader", s).apply() }, label = { Text(s) }) } }
             Row(verticalAlignment = Alignment.CenterVertically) { Text("Sound", Modifier.weight(1f)); Switch(sound, { sound = it; view.audioEnabled = it }) }
             Row(verticalAlignment = Alignment.CenterVertically) { Text("On-screen controls", Modifier.weight(1f)); Switch(pad, { pad = it; prefs.edit().putBoolean("pad", it).apply() }) }
             Text("Screen turning", fontSize = 13.sp, color = Color.White.copy(alpha = 0.6f))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("land" to "Sideways", "port" to "Upright", "auto" to "Free").forEach { (k, label) -> FilterChip(rotation == k, { rotation = k; prefs.edit().putString("rot_" + system.id, k).apply() }, label = { Text(label) }) } }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("land" to "Sideways", "port" to "Upright", "auto" to "Free").forEach { (k, label) -> FilterChip(rotation == k, { rotation = k; prefs.edit().putString("rot_" + system.id, k).apply() }, label = { Text(label) }) } }
             OutlinedButton(onClick = { runCatching { view.reset(false) }; menu = false }, Modifier.fillMaxWidth()) { Text("Restart game") }
             Button(onClick = { saveProgress(); onExit() }, Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB3261E))) { Text("Save and exit") }
         }

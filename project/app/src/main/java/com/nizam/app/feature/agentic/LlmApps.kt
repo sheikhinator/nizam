@@ -1,6 +1,8 @@
 package com.nizam.app.feature.agentic
 
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -270,7 +272,7 @@ private fun PapersScreen(container: AppContainer) {
         Text("Search the newest research papers on any topic, then have Atlas explain one in plain words. Your recent topics are remembered.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(q, { q = it }, label = { Text("Topic, e.g. small language models") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Button(enabled = q.isNotBlank() && !busy, onClick = { search(q) }) { Text(if (busy) "Searching…" else "Search") }
-        if (interests.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { interests.take(3).forEach { i -> FilterChip(selected = false, onClick = { q = i; search(i) }, label = { Text(i.take(24)) }) } }
+        if (interests.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { interests.take(3).forEach { i -> FilterChip(selected = false, onClick = { q = i; search(i) }, label = { Text(i.take(24)) }) } }
         if (msg.isNotBlank()) Text(msg, style = MaterialTheme.typography.bodySmall)
         papers.forEach { p ->
             Card {
