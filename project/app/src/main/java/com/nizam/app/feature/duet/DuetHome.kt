@@ -334,8 +334,9 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     }
                 }
             } else if (isTyping) item(key = "typing") { Box(Modifier.animateItem()) { Appear("typing-${rows.size}") { TypingBubble() } } }
-            val last = msgs.lastOrNull()
-            if (last != null && !last.fromUser && last.chips.isNotEmpty() && !isTyping) item(key = "chips-${last.id}") {
+            // the chips of Atlas's newest answer, even when a screen card it showed came after the words
+            val last = msgs.takeLastWhile { !it.fromUser }.lastOrNull { it.chips.isNotEmpty() }
+            if (last != null && !isTyping && partial.isBlank()) item(key = "chips-${last.id}") {
                 ChipsRow("m${last.id}", last.chips) { send(it) }
             }
             // Clear chat lives in the chat itself, under the newest message

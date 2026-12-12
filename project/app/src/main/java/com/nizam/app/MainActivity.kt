@@ -157,6 +157,26 @@ class MainActivity : ComponentActivity() {
         if (u.scheme == "atlas" && u.host == "tag") u.lastPathSegment?.let { com.nizam.app.feature.wild.Triggers.fire(this, "nfc", it, "connect") }
     }
 
+    /**
+     * Every button that opens another app (a browser, the dialer, a settings page) goes through here. On a phone
+     * with no app for it, or a settings page the maker left out, Android throws and Atlas used to crash: now it
+     * says so instead.
+     */
+    override fun startActivity(intent: android.content.Intent, options: android.os.Bundle?) {
+        try { super.startActivity(intent, options) }
+        catch (e: android.content.ActivityNotFoundException) {
+            // a settings page this phone doesn't have: fall back to Atlas's own page in Android settings
+            val settings = intent.action?.startsWith("android.settings.") == true && intent.action != android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            val fallback = if (settings) runCatching {
+                super.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:$packageName")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK), null)
+            }.isSuccess else false
+            if (!fallback) android.widget.Toast.makeText(this, "No app on this phone can open that.", android.widget.Toast.LENGTH_SHORT).show()
+        } catch (e: SecurityException) {
+            android.widget.Toast.makeText(this, "Android didn't allow Atlas to open that.", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     // a widget card or notification tapped while Atlas is already open goes straight to its screen
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)

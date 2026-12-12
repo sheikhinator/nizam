@@ -214,7 +214,8 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             parts.forEachIndexed { i, p ->
                 if (i > 0) delay(520L + minOf(900L, p.length * 6L))
                 val last = i == parts.lastIndex
-                DuetStore.post(channel, p, chips = if (last && outcome.pendingApproval.isEmpty()) chipsFor(replyText) else emptyList())
+                val posted = DuetStore.post(channel, p, chips = if (last && outcome.pendingApproval.isEmpty()) chipsFor(replyText) else emptyList())
+                if (last && outcome.pendingApproval.isEmpty()) smartChips(c, posted.id, text, replyText)
             }
             if (outcome.steps.isNotEmpty()) {
                 val routes = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.distinct().take(3)
@@ -258,15 +259,82 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         return merged.take(2) + merged.drop(2).joinToString("\n\n")
     }
 
-    /** One-tap replies: Yes / Not yet under a "Should I" question, or the names of numbered options. */
+    /**
+     * One-tap replies that answer what Atlas just said. This quick guess shows at once; [smartChips] then asks the
+     * AI and swaps in better ones. A choice gets the option names, a real yes-or-no question gets yes and no,
+     * an open question ("which one?", "what time?") gets nothing from the guess and leaves it to the AI.
+     */
     fun chipsFor(reply: String): List<String> {
-        val tail = reply.trim().split(Regex("\\n\\s*\\n")).last()
-        if (Regex("\\bshould i\\b[^?]*\\?", RegexOption.IGNORE_CASE).containsMatchIn(tail)) return listOf("Yes", "Not yet")
-        val opts = Regex("^\\s*\\d+[.)]\\s+\\*\\*([^*]{2,40}?):?\\*\\*", RegexOption.MULTILINE).findAll(reply).map { it.groupValues[1].trim().trimEnd(':') }.toList()
-        if (opts.size in 2..4) return opts
-        if (tail.trim().endsWith("?") && Regex("^(do|did|is|are|can|could|would|will|shall|want)\\b", RegexOption.IGNORE_CASE).containsMatchIn(tail.substringAfterLast(". ").trim()))
+        val text = reply.trim()
+        val question = lastQuestion(text)
+        val opts = options(text)
+        val choosing = question != null || Regex("\\b(pick|choose|which one|one of these|options?)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text.takeLast(300))
+        if (opts.size in 2..6 && choosing) return opts.take(4)
+        if (question == null) return emptyList()
+        val q = question.trim()
+        if (Regex("^(which|what|where|when|who|whom|whose|how|why)\\b", RegexOption.IGNORE_CASE).containsMatchIn(q) ||
+            Regex("\\b(which|what time|what day|how much|how many|or)\\b", RegexOption.IGNORE_CASE).containsMatchIn(q)) return emptyList()
+        if (Regex("\\b(should i|shall i|want me to|would you like me to|do you want me to|can i go ahead|ok to|okay to)\\b", RegexOption.IGNORE_CASE).containsMatchIn(q))
+            return listOf("Yes", "Not yet")
+        if (Regex("^(do|does|did|is|are|am|can|could|would|will|shall|should|have|has|had|was|were|want|ready)\\b", RegexOption.IGNORE_CASE).containsMatchIn(q))
             return listOf("Yes", "No")
         return emptyList()
+    }
+
+    /** The last sentence that asks something, if the message ends on a question. */
+    private fun lastQuestion(text: String): String? {
+        val tail = text.lines().map { it.trim() }.lastOrNull { it.isNotBlank() } ?: return null
+        if (!tail.trimEnd('*', ' ', ')').endsWith("?")) return null
+        val clean = tail.replace("**", "").trim()
+        return Regex("[^.!?]*\\?\\s*$").find(clean)?.value?.trim()?.ifBlank { null } ?: clean
+    }
+
+    /** The names of the options in a list: "1. Log a prayer", "**Option 2: Log a workout** – ...", "- **Study**: ...". */
+    fun options(text: String): List<String> {
+        val numbered = Regex("^\\s*(?:[-•*]\\s+)?(?:\\*\\*)?\\s*(?:option\\s*)?(?:\\d{1,2}|[a-dA-D])\\s*[.):]\\s+(.+)$", RegexOption.IGNORE_CASE)
+        val boldBullet = Regex("^\\s*[-•*]\\s+\\*\\*([^*]{2,40})\\*\\*")
+        fun name(raw: String): String? {
+            var t = raw.replace("**", "").replace("__", "").trim()
+            t = t.replace(Regex("^option\\s*\\d+\\s*[:.)-]\\s*", RegexOption.IGNORE_CASE), "")
+            t = t.split(" – ", " — ", " - ", ": ", " (", "—").first().trim().trimEnd('.', ':', ',', ';', '!')
+            val words = t.split(Regex("\\s+")).size
+            return t.takeIf { it.length in 2..32 && words <= 5 && !it.endsWith("?") }
+        }
+        val a = text.lines().mapNotNull { l -> numbered.find(l)?.groupValues?.get(1)?.let(::name) }
+        if (a.size >= 2) return a.distinct()
+        return text.lines().mapNotNull { l -> boldBullet.find(l)?.groupValues?.get(1)?.let(::name) }.distinct()
+    }
+
+    /**
+     * Asks the AI which taps fit what Atlas just said, and puts them under that message. Keeps the quick guess
+     * if the AI can't answer. A tap sends its words as the user's message, so Atlas then does that thing.
+     */
+    fun smartChips(c: AppContainer, msgId: Long, said: String, reply: String) {
+        if (reply.isBlank()) return
+        scope.launch {
+            val raw = runCatching {
+                Ai.generate(c.settingsRepository,
+                    "Atlas, a personal assistant app, just sent the user this message:\n\"\"\"\n${reply.take(1800)}\n\"\"\"\n" +
+                    (if (said.isNotBlank()) "The user had written: \"${said.take(300)}\"\n" else "") +
+                    "Write the replies the user is most likely to tap next, as a JSON array of 0 to 4 strings, each 1 to 5 words, " +
+                    "in the user's own voice and language.\n" +
+                    "Rules:\n" +
+                    "- If the message lists options or asks which one, give the option names, as the user would pick them (for example \"Log a prayer\").\n" +
+                    "- Give Yes and No (or \"Yes\" and \"Not yet\") only when it asks a real yes-or-no question.\n" +
+                    "- If it asks for something only the user can type, like a name, an amount, a date or a time, give [] unless a few common answers fit.\n" +
+                    "- If it states a result or finishes a job, give one to three useful next steps the user might want, or [] if none.\n" +
+                    "- Every reply must make sense as an answer to the message. Never repeat the message. No emoji.\n" +
+                    "Return only the JSON array.",
+                    system = "[[group]] You choose quick-reply buttons for a chat app. Answer with a JSON array only.", maxOutputTokens = 120)
+            }.getOrNull() ?: return@launch
+            val arr = Regex("\\[[\\s\\S]*?]").find(raw)?.value ?: return@launch
+            val chips = runCatching { org.json.JSONArray(arr) }.getOrNull()?.let { j -> (0 until j.length()).map { j.optString(it).trim().trim('"') } }
+                ?.filter { it.isNotBlank() && it.length <= 40 }?.distinct()?.take(4) ?: return@launch
+            // only if nothing newer was said meanwhile
+            val m = DuetStore.msgs.value.firstOrNull { it.id == msgId } ?: return@launch
+            val newer = DuetStore.inChannel(m.channel).lastOrNull { it.fromUser }?.let { it.at > m.at } ?: false
+            if (!newer) DuetStore.update(msgId) { it.copy(chips = chips) }
+        }
     }
 
     private fun readable(name: String, args: JSONObject): String {
@@ -458,7 +526,8 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         DuetStore.editTask(id) { it.copy(state = "review", outcome = report.lines().first().take(200), question = "", options = emptyList()) }
         DuetStore.note(id, "Report ready")
         DuetStore.post("task:$id", report)
-        DuetStore.post(t.channel, report, kind = "report", taskId = id, chips = chipsFor(report))
+        val rep = DuetStore.post(t.channel, report, kind = "report", taskId = id, chips = chipsFor(report))
+        smartChips(c, rep.id, t.request.ifBlank { t.title }, report)
         notify(c.appContext, t.title, report.lines().first().take(160), id)
     }
 
@@ -487,7 +556,8 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                     appendLine(); append("They now say: $text")
                 }
                 val out = runCatching { c.agentLoop.run(prompt, false, false) }.getOrElse { e -> AgentLoop.Outcome("I couldn't do that just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList()) }
-                DuetStore.post(ch, out.reply.trim().ifBlank { "Done." }, chips = chipsFor(out.reply))
+                val said = DuetStore.post(ch, out.reply.trim().ifBlank { "Done." }, chips = if (out.pendingApproval.isEmpty()) chipsFor(out.reply) else emptyList())
+                if (out.pendingApproval.isEmpty()) smartChips(c, said.id, text, out.reply)
                 if (out.pendingApproval.isNotEmpty()) postApproval(ch, out.pendingApproval, id)
                 if (t.state == "review" || t.state == "resolved") DuetStore.editTask(id) { it.copy(state = "review") }
             } finally { typingOff(ch) }
@@ -585,7 +655,8 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 if (force) DuetStore.post(DuetStore.MAIN, "Nothing needs you right now.", kind = "checkin")
                 return false
             }
-            DuetStore.post(DuetStore.MAIN, raw, kind = "checkin", chips = chipsFor(raw))
+            val ci = DuetStore.post(DuetStore.MAIN, raw, kind = "checkin", chips = chipsFor(raw))
+            smartChips(c, ci.id, "", raw)
             notify(ctx, "Check-in", raw.lines().first().take(160), null)
             return true
         } finally { if (force) typingOff(DuetStore.MAIN) }
