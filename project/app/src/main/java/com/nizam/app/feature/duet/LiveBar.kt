@@ -59,6 +59,8 @@ object LiveBar {
 
     /** Starts the one loop that keeps the list fresh, once for the app's life. */
     fun start(c: AppContainer) {
+        // opening the chat shows what's live at once, not a second later
+        runCatching { _items.value = build(c.appContext, System.currentTimeMillis()) }
         if (job?.isActive == true) return
         job = scope.launch {
             var last = ""
@@ -122,7 +124,7 @@ object LiveBar {
         }
         prayer?.let { (name, at) ->
             val mins = ((at - now) / 60000).toInt()
-            if (at > now) out += Item("prayer", "🕌", if (mins < 60) "$name in $mins min" else "$name at ${timeOf(at)}",
+            if (at > now) out += Item("prayer", "🕌", if (mins < 60) name else "$name at ${timeOf(at)}",
                 "$name at ${timeOf(at)}", Routes.PRAYER, at = at, loud = mins <= 30)
         }
         runCatching {
