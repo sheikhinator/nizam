@@ -271,6 +271,8 @@ private fun RepairPanel() {
                     }) { Text("Copy address") }
                     TextButton(onClick = { Repair.stop(c) }) { Text("Turn off") }
                 }
+                if (Repair.check.isNotBlank()) Text(Repair.check, style = MaterialTheme.typography.bodySmall,
+                    color = if (Repair.check.startsWith("Tunnel works")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
                 Text(if (Repair.last.isBlank()) "Nothing has reached Atlas yet." else "Last request: " + Repair.last,
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

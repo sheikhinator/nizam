@@ -29,6 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
@@ -63,6 +64,29 @@ object Repair {
     /** The last request that reached Atlas and how it was answered, shown in the panel to see what Claude tried. */
     var last by mutableStateOf("")
         private set
+    /** Whether a request sent to the public address comes back through the tunnel. */
+    var check by mutableStateOf("")
+        private set
+    private val tunnelLog = ArrayDeque<String>()
+    fun tunnelLogText() = synchronized(tunnelLog) { tunnelLog.joinToString("\n") }
+
+    private fun selfCheck(p: Process) {
+        check = "Checking the tunnel…"
+        val client = okhttp3.OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build()
+        val body = okhttp3.RequestBody.create("application/json".toMediaTypeOrNull(), "{\"jsonrpc\":\"2.0\",\"id\":\"self\",\"method\":\"ping\"}")
+        var why = ""
+        repeat(15) {
+            if (state != "on") return
+            if (!p.isAlive) { check = "The tunnel closed. Turn Repair mode off and on again."; return }
+            val r = runCatching { client.newCall(okhttp3.Request.Builder().url(address).header("X-Atlas-Self", "1").post(body).build()).execute().use { it.code } }
+            if (r.getOrNull() == 200) { check = "Tunnel works: Claude can reach Atlas at this address."; last = ""; Reports.crumb("repair tunnel check ok"); return }
+            why = r.exceptionOrNull()?.message ?: "answer ${r.getOrNull()}"
+            Thread.sleep(3000)
+        }
+        val err = tunnelLogText().lines().lastOrNull { it.contains("ERR") || it.contains("error", true) }?.substringAfter("ERR")?.trim()?.take(140).orEmpty()
+        check = "The tunnel isn't passing requests to Atlas ($why)." + (if (err.isNotBlank()) " Tunnel says: $err" else "") + " Try switching between Wi-Fi and mobile data, then turn Repair mode off and on."
+        Reports.crumb("repair tunnel check failed: $why")
+    }
 
     private var key = ""
     private var server: ServerSocket? = null
@@ -91,7 +115,7 @@ object Repair {
     fun start(c: Context) {
         if (state == "starting" || state == "on") return
         app = c.applicationContext
-        state = "starting"; detail = "Starting the repair server…"; address = ""
+        state = "starting"; detail = "Starting the repair server…"; address = ""; check = ""; last = ""
         scope.launch {
             runCatching {
                 key = ByteArray(24).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
@@ -107,13 +131,14 @@ object Repair {
 
                 detail = "Opening the tunnel…"
                 val pb = ProcessBuilder(LinuxEnv.command(c, d, listOf(d.shell, "-lc",
-                    "exec cloudflared tunnel --no-autoupdate --url http://127.0.0.1:${s.localPort}"), "/root")).redirectErrorStream(true)
+                    "exec cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:${s.localPort}"), "/root")).redirectErrorStream(true)
                 pb.environment().clear(); pb.environment().putAll(LinuxEnv.env(c))
                 val p = pb.start(); tunnel = p
                 val found = CountDownLatch(1); var url = ""
                 Thread {
                     runCatching {
                         p.inputStream.bufferedReader().forEachLine { line ->
+                            synchronized(tunnelLog) { tunnelLog.addLast(line.take(200)); while (tunnelLog.size > 40) tunnelLog.removeFirst() }
                             if (url.isBlank()) Regex("https://[a-z0-9-]+\\.trycloudflare\\.com").find(line)?.let { url = it.value; found.countDown() }
                         }
                     }
@@ -124,6 +149,7 @@ object Repair {
                 endsAt = System.currentTimeMillis() + MINUTES * 60_000L
                 main.removeCallbacks(offTimer); main.postDelayed(offTimer, MINUTES * 60_000L)
                 state = "on"; detail = ""
+                selfCheck(p)
                 Reports.crumb("Repair mode on")
                 runCatching { androidx.core.content.ContextCompat.startForegroundService(c, Intent(c, RepairService::class.java)) }
             }.onFailure {
@@ -136,7 +162,7 @@ object Repair {
 
     fun stop(c: Context) {
         shutdown()
-        state = "off"; detail = ""; address = ""; endsAt = 0L
+        state = "off"; detail = ""; address = ""; endsAt = 0L; check = ""
         Reports.crumb("Repair mode off")
         runCatching { c.stopService(Intent(c, RepairService::class.java)) }
     }
@@ -293,6 +319,7 @@ object Repair {
             "read_logs" -> text(buildString {
                 append("Build ").append(com.nizam.app.BuildConfig.VERSION_NAME).append(", screen ").append(Reports.route ?: "unknown").append("\n\nSteps:\n").append(Reports.crumbsText())
                 append("\n\nCrash log:\n").append(app?.let { CrashGuard.report(it).take(8000) } ?: "")
+                append("\n\nTunnel:\n").append(tunnelLogText())
                 append("\n\nLogs:\n").append(Reports.logs())
             })
             else -> text("Unknown tool $name", true)
