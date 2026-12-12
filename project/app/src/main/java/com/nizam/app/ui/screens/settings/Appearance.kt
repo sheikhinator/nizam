@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,12 +38,14 @@ fun AppearanceScreen(onOpen: (String) -> Unit = {}) {
     val sizes = listOf("0.9", "1.0", "1.15", "1.3")
     AtlasScreen(title = "Look & comfort", subtitle = "Applies everywhere, straight away") {
         item("presets") {
+            // one row that scrolls sideways, with the page's own margins: names stay whole, nothing spills past the card
             androidx.compose.foundation.layout.Row(
-                modifier = androidx.compose.ui.Modifier.Companion.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(horizontal = Space.page),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                 Comfort.Preset.values().forEach { preset ->
                     androidx.compose.material3.AssistChip(onClick = { Comfort.applyPreset(ctx, preset) },
-                        label = { Text(preset.label) }, modifier = androidx.compose.ui.Modifier.weight(1f))
+                        label = { Text(preset.label, maxLines = 1, softWrap = false) })
                 }
             }
         }

@@ -80,6 +80,9 @@ android {
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.maxHeapSize = "3g"
                 it.ignoreFailures = true
+                // the tap audit opens hundreds of screens: a fresh test process every 15 keeps memory in check
+                if (System.getenv("AUDIT_SHARD") != null) { it.setForkEvery(15L); it.maxHeapSize = "4g" }
+                listOf("AUDIT_SHARD", "AUDIT_SHARDS", "AUDIT_ROUTES").forEach { k -> System.getenv(k)?.let { v -> it.environment(k, v) } }
             }
         }
     }

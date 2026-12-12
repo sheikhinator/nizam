@@ -1,0 +1,97 @@
+name: Tap audit
+
+# Opens every Atlas screen on a simulated phone and presses every button on it, in 16 parallel parts.
+# Runs when a commit message has [tap], or from Actions › Tap audit › Run workflow.
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      routes:
+        description: "Only these screens (comma separated), or empty for all"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  shard:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tap]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK" >> $GITHUB_ENV
+          SDKMANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            for P in 34 35 36; do [ -d "$SDK/platforms/android-$P" ] || "$SDKMANAGER" "platforms;android-$P" || true; done
+            [ -d "$SDK/build-tools/35.0.0" ] || "$SDKMANAGER" "build-tools;35.0.0" || true
+          fi
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Press every button
+        working-directory: project
+        env:
+          AUDIT_SHARD: ${{ matrix.shard }}
+          AUDIT_SHARDS: '16'
+          AUDIT_ROUTES: ${{ github.event.inputs.routes }}
+        run: |
+          for i in 1 2 3; do
+            gradle testDebugUnitTest --tests 'com.nizam.app.TapAudit' --no-daemon --continue > tap.log 2>&1 && break
+            grep -q '429\|Could not GET\|Could not download' tap.log || break
+            echo "download refused, trying again"; sleep 60
+          done
+          tail -n 30 tap.log
+          ls app/build/audit || true
+          for f in app/build/audit/tap_*.txt; do echo "== $f: $(wc -l < "$f")"; done 2>/dev/null || true
+          grep -h -B2 -A8 "<failure\|<error" app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -n 60 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tap-${{ matrix.shard }}
+          path: project/app/build/audit/
+          if-no-files-found: ignore
+
+  report:
+    needs: shard
+    if: always() && needs.shard.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Put the report together
+        run: |
+          mkdir -p out
+          for k in ok crash dead layout note; do cat parts/*/tap_$k.txt 2>/dev/null | sort -u > out/tap_$k.txt || true; done
+          {
+            echo "Screens opened: $(wc -l < out/tap_ok.txt)"
+            echo "Crashes: $(wc -l < out/tap_crash.txt)"
+            echo "Buttons that changed nothing: $(wc -l < out/tap_dead.txt)"
+            echo "Layout problems: $(wc -l < out/tap_layout.txt)"
+          } | tee out/summary.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tap-report
+          path: out/
