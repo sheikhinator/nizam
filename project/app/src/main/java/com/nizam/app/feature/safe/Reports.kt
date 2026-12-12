@@ -260,7 +260,7 @@ private fun RepairPanel() {
         when (Repair.state) {
             "on" -> {
                 val until = java.time.Instant.ofEpochMilli(Repair.endsAt).atZone(java.time.ZoneId.systemDefault()).toLocalTime().withSecond(0).withNano(0)
-                Text("On until $until. Add this address in Claude as a custom connector:", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                Text("On until $until. Connector address:", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                 androidx.compose.foundation.text.selection.SelectionContainer {
                     Text(Repair.address, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
                 }
@@ -272,7 +272,7 @@ private fun RepairPanel() {
                     TextButton(onClick = { Repair.stop(c) }) { Text("Turn off") }
                 }
                 if (Repair.check.isNotBlank()) Text(Repair.check, style = MaterialTheme.typography.bodySmall,
-                    color = if (Repair.check.startsWith("Tunnel works")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                    color = if (Repair.check.startsWith("Relay works")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
                 Text(if (Repair.last.isBlank()) "Nothing has reached Atlas yet." else "Last request: " + Repair.last,
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -281,10 +281,29 @@ private fun RepairPanel() {
                 TextButton(onClick = { Repair.stop(c) }) { Text("Cancel") }
             }
             else -> {
+                var relay by remember { mutableStateOf(Repair.relay(c)) }
+                var saved by remember { mutableStateOf(Repair.relay(c)) }
+                var addr by remember { mutableStateOf(Repair.addressFor(c)) }
                 Text((if (Repair.state == "failed") Repair.detail + " " else "") +
-                    "Lets Claude see and use Atlas's own screens and logs for ${Repair.MINUTES} minutes, through a secret address. Not your other apps or files.",
+                    "Lets Claude see and use Atlas's own screens and logs for ${Repair.MINUTES} minutes. Not your other apps or files.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
-                TextButton(onClick = { Repair.start(c) }) { Text("Turn on Repair mode") }
+                if (saved.isBlank()) {
+                    OutlinedTextField(relay, { relay = it }, label = { Text("Relay address") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                    TextButton(enabled = relay.isNotBlank(), onClick = { Repair.setRelay(c, relay); saved = Repair.relay(c); addr = Repair.addressFor(c) }) { Text("Save relay") }
+                } else {
+                    Text("Connector address (stays the same):", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+                    androidx.compose.foundation.text.selection.SelectionContainer {
+                        Text(addr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                    androidx.compose.foundation.layout.Row {
+                        TextButton(onClick = { Repair.start(c) }) { Text("Turn on") }
+                        TextButton(onClick = {
+                            val cm = c.getSystemService(android.content.ClipboardManager::class.java)
+                            cm?.setPrimaryClip(android.content.ClipData.newPlainText("Atlas repair address", addr))
+                        }) { Text("Copy") }
+                        TextButton(onClick = { Repair.newAddress(c); addr = Repair.addressFor(c) }) { Text("New address") }
+                    }
+                }
             }
         }
     }

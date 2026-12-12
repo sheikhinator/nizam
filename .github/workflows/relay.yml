@@ -1,0 +1,26 @@
+name: Deploy Atlas relay
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["relay/**", ".github/workflows/relay.yml"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Cloudflare keys are set
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$T" ] || { echo "CLOUDFLARE_API_TOKEN secret is missing"; exit 1; }
+          [ -n "$A" ] || { echo "CLOUDFLARE_ACCOUNT_ID secret is missing"; exit 1; }
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: relay
+          command: deploy

@@ -23,35 +23,27 @@ import android.view.MotionEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.nizam.app.feature.linux.LinuxEnv
-import com.nizam.app.feature.living.Engines
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.BufferedInputStream
-import java.io.OutputStream
 import java.lang.ref.WeakReference
-import java.net.InetAddress
-import java.net.ServerSocket
-import java.net.Socket
-import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
  * Repair mode. Off by default; the user turns it on. Atlas then runs a small MCP server on the phone,
- * reachable through a free Cloudflare tunnel at a secret address, so Claude can see Atlas's own screen,
+ * reachable through Atlas's relay at a fixed secret address, so Claude can see Atlas's own screen,
  * tap, type, scroll, go back and read Atlas's logs. Only Atlas's window: never other apps, files,
  * messages or keys. Shows a notification while on, and turns itself off after 30 minutes.
  */
 object Repair {
     const val MINUTES = 30
-    private const val PORT_HINT = 0
 
     var state by mutableStateOf("off")          // off, starting, on, failed
         private set
@@ -64,33 +56,25 @@ object Repair {
     /** The last request that reached Atlas and how it was answered, shown in the panel to see what Claude tried. */
     var last by mutableStateOf("")
         private set
-    /** Whether a request sent to the public address comes back through the tunnel. */
+    /** Whether a request sent to the public address comes back through the relay. */
     var check by mutableStateOf("")
         private set
-    private val tunnelLog = ArrayDeque<String>()
-    fun tunnelLogText() = synchronized(tunnelLog) { tunnelLog.joinToString("\n") }
 
-    private fun selfCheck(p: Process) {
-        check = "Checking the tunnel…"
-        val client = okhttp3.OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build()
-        val body = okhttp3.RequestBody.create("application/json".toMediaTypeOrNull(), "{\"jsonrpc\":\"2.0\",\"id\":\"self\",\"method\":\"ping\"}")
-        var why = ""
-        repeat(15) {
-            if (state != "on") return
-            if (!p.isAlive) { check = "The tunnel closed. Turn Repair mode off and on again."; return }
-            val r = runCatching { client.newCall(okhttp3.Request.Builder().url(address).header("X-Atlas-Self", "1").post(body).build()).execute().use { it.code } }
-            if (r.getOrNull() == 200) { check = "Tunnel works: Claude can reach Atlas at this address."; last = ""; Reports.crumb("repair tunnel check ok"); return }
-            why = r.exceptionOrNull()?.message ?: "answer ${r.getOrNull()}"
-            Thread.sleep(3000)
-        }
-        val err = tunnelLogText().lines().lastOrNull { it.contains("ERR") || it.contains("error", true) }?.substringAfter("ERR")?.trim()?.take(140).orEmpty()
-        check = "The tunnel isn't passing requests to Atlas ($why)." + (if (err.isNotBlank()) " Tunnel says: $err" else "") + " Try switching between Wi-Fi and mobile data, then turn Repair mode off and on."
-        Reports.crumb("repair tunnel check failed: $why")
+    /** The relay Atlas connects out to. Set once; the connector address then never changes. */
+    const val RELAY_DEFAULT = ""
+    fun relay(c: Context): String = prefs(c).getString("relay", "").orEmpty().ifBlank { RELAY_DEFAULT }.trim().trimEnd('/')
+    fun setRelay(c: Context, url: String) { prefs(c).edit().putString("relay", url.trim().trimEnd('/').let { if (it.isNotBlank() && !it.startsWith("http")) "https://$it" else it }).apply() }
+    private fun prefs(c: Context) = c.getSharedPreferences("atlas_repair", 0)
+    private fun keyFor(c: Context): String = prefs(c).getString("key", "").orEmpty().ifBlank {
+        ByteArray(24).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }.also { prefs(c).edit().putString("key", it).apply() }
     }
+    /** Makes a new secret address; the old connector stops working. */
+    fun newAddress(c: Context) { stop(c); prefs(c).edit().remove("key").apply() }
+    fun addressFor(c: Context): String = relay(c).takeIf { it.isNotBlank() }?.let { "$it/${keyFor(c)}/mcp" }.orEmpty()
 
     private var key = ""
-    private var server: ServerSocket? = null
-    private var tunnel: Process? = null
+    private var socket: okhttp3.WebSocket? = null
+    private val http by lazy { okhttp3.OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).connectTimeout(20, TimeUnit.SECONDS).readTimeout(0, TimeUnit.SECONDS).build() }
     private var activity: WeakReference<Activity>? = null
     private val main = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -115,49 +99,57 @@ object Repair {
     fun start(c: Context) {
         if (state == "starting" || state == "on") return
         app = c.applicationContext
-        state = "starting"; detail = "Starting the repair server…"; address = ""; check = ""; last = ""
-        scope.launch {
-            runCatching {
-                key = ByteArray(24).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
-                val s = ServerSocket(PORT_HINT, 16, InetAddress.getByName("127.0.0.1")); server = s
-                Thread { serve(s) }.apply { isDaemon = true }.start()
-                runCatching { androidx.core.content.ContextCompat.startForegroundService(c, Intent(c, RepairService::class.java)) }
+        val base = relay(c)
+        if (base.isBlank()) { state = "failed"; detail = "Add the relay address first."; return }
+        state = "starting"; detail = "Connecting to the relay…"; check = ""; last = ""
+        key = keyFor(c); address = "$base/$key/mcp"
+        runCatching { androidx.core.content.ContextCompat.startForegroundService(c, Intent(c, RepairService::class.java)) }
+        endsAt = System.currentTimeMillis() + MINUTES * 60_000L
+        main.removeCallbacks(offTimer); main.postDelayed(offTimer, MINUTES * 60_000L)
+        connect(c, base)
+    }
 
-                if (!LinuxEnv.available(c)) error("This build of Atlas doesn't include the Linux tools the tunnel needs.")
-                detail = "Getting the secure tunnel ready. The first time, Atlas downloads its Linux tools, which can take a few minutes…"
-                val d = Engines.linux(c) ?: error("Atlas's Linux computer couldn't be set up on this phone.")
-                val get = LinuxEnv.run(c, "command -v cloudflared >/dev/null || ((command -v curl >/dev/null || (apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl ca-certificates)) && curl -fsSL -o /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64 && chmod +x /usr/local/bin/cloudflared)", "/root", 600, d)
-                if (get.code != 0) error("Couldn't download the tunnel: " + get.out.takeLast(160))
-
-                detail = "Opening the tunnel…"
-                val pb = ProcessBuilder(LinuxEnv.command(c, d, listOf(d.shell, "-lc",
-                    "exec cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:${s.localPort}"), "/root")).redirectErrorStream(true)
-                pb.environment().clear(); pb.environment().putAll(LinuxEnv.env(c))
-                val p = pb.start(); tunnel = p
-                val found = CountDownLatch(1); var url = ""
-                Thread {
-                    runCatching {
-                        p.inputStream.bufferedReader().forEachLine { line ->
-                            synchronized(tunnelLog) { tunnelLog.addLast(line.take(200)); while (tunnelLog.size > 40) tunnelLog.removeFirst() }
-                            if (url.isBlank()) Regex("https://[a-z0-9-]+\\.trycloudflare\\.com").find(line)?.let { url = it.value; found.countDown() }
-                        }
-                    }
-                }.apply { isDaemon = true }.start()
-                if (!found.await(90, TimeUnit.SECONDS) || url.isBlank()) error("The tunnel didn't open. Your network may block Cloudflare; try another Wi-Fi or mobile data.")
-
-                address = "$url/$key/mcp"
-                endsAt = System.currentTimeMillis() + MINUTES * 60_000L
-                main.removeCallbacks(offTimer); main.postDelayed(offTimer, MINUTES * 60_000L)
+    private fun connect(c: Context, base: String) {
+        val ws = base.replaceFirst("https://", "wss://").replaceFirst("http://", "ws://") + "/$key/atlas"
+        socket = http.newWebSocket(okhttp3.Request.Builder().url(ws).build(), object : okhttp3.WebSocketListener() {
+            override fun onOpen(w: okhttp3.WebSocket, r: okhttp3.Response) {
+                val first = state != "on"
                 state = "on"; detail = ""
-                selfCheck(p)
-                Reports.crumb("Repair mode on")
-                runCatching { androidx.core.content.ContextCompat.startForegroundService(c, Intent(c, RepairService::class.java)) }
-            }.onFailure {
-                shutdown()
-                state = "failed"; detail = it.message ?: "Repair mode couldn't start."
-                runCatching { c.stopService(Intent(c, RepairService::class.java)) }
+                if (first) {
+                    Reports.crumb("Repair mode on")
+                    runCatching { androidx.core.content.ContextCompat.startForegroundService(c, Intent(c, RepairService::class.java)) }
+                    scope.launch { selfCheck() }
+                }
             }
-        }
+            override fun onMessage(w: okhttp3.WebSocket, text: String) {
+                scope.launch {
+                    val m = runCatching { JSONObject(text) }.getOrNull() ?: return@launch
+                    if (m.optString("type") == "pong") return@launch
+                    val (code, type, body) = respond(m.optString("method", "POST"), m.optString("body"))
+                    runCatching { w.send(JSONObject().put("id", m.optString("id")).put("status", code).put("type", type).put("body", body).toString()) }
+                }
+            }
+            override fun onFailure(w: okhttp3.WebSocket, t: Throwable, r: okhttp3.Response?) { lost(c, base, t.message ?: "connection failed") }
+            override fun onClosed(w: okhttp3.WebSocket, code: Int, reason: String) { if (reason != "replaced") lost(c, base, "closed") }
+        })
+    }
+
+    private fun lost(c: Context, base: String, why: String) {
+        if (state == "off" || key.isBlank()) return
+        if (state == "starting") { shutdown(); state = "failed"; detail = "Couldn't reach the relay ($why). Check your internet and try again."
+            runCatching { c.stopService(Intent(c, RepairService::class.java)) }; return }
+        check = "Lost the relay ($why), reconnecting…"
+        main.postDelayed({ if (state == "on") connect(c, base) }, 3000)
+    }
+
+    private fun selfCheck() {
+        check = "Checking the relay…"
+        val body = "{\"jsonrpc\":\"2.0\",\"id\":\"self\",\"method\":\"ping\"}".toRequestBody("application/json".toMediaType())
+        val r = runCatching { http.newCall(okhttp3.Request.Builder().url(address).post(body).build()).execute().use { it.code to it.body?.string().orEmpty() } }
+        check = if (r.getOrNull()?.first == 200 && r.getOrNull()?.second?.contains("result") == true) "Relay works: Claude can reach Atlas at this address."
+            else "The relay didn't pass a test request (${r.exceptionOrNull()?.message ?: r.getOrNull()?.first}). Turn Repair mode off and on."
+        last = ""
+        Reports.crumb("repair relay check: $check")
     }
 
     fun stop(c: Context) {
@@ -169,70 +161,26 @@ object Repair {
 
     private fun shutdown() {
         main.removeCallbacks(offTimer)
-        runCatching { server?.close() }; server = null
-        runCatching { tunnel?.destroy() }; tunnel = null
-        key = ""
+        val s = socket; socket = null; key = ""
+        runCatching { s?.close(1000, "off") }
     }
 
-    // ── the tiny HTTP + MCP server ────────────────────────────────────────────
-    private fun serve(s: ServerSocket) {
-        while (!s.isClosed) {
-            val sock = runCatching { s.accept() }.getOrNull() ?: break
-            Thread { runCatching { handle(sock) }; runCatching { sock.close() } }.apply { isDaemon = true }.start()
-        }
-    }
-
-    private fun handle(sock: Socket) {
-        sock.soTimeout = 30_000
-        val input = BufferedInputStream(sock.getInputStream())
-        val head = StringBuilder()
-        while (!head.endsWith("\r\n\r\n")) { val b = input.read(); if (b < 0) return; head.append(b.toChar()); if (head.length > 16_000) return }
-        val lines = head.lines()
-        val (method, path) = lines.first().split(" ").let { (it.getOrElse(0) { "" }) to (it.getOrElse(1) { "" }) }
-        val len = lines.firstOrNull { it.startsWith("content-length:", true) }?.substringAfter(':')?.trim()?.toIntOrNull() ?: 0
-        val chunked = lines.any { it.startsWith("transfer-encoding:", true) && it.contains("chunked", true) }
-        val body = if (chunked) readChunked(input) else ByteArray(len.coerceIn(0, 2_000_000)).also { var r = 0; while (r < it.size) { val n = input.read(it, r, it.size - r); if (n < 0) break; r += n } }
-        val out = sock.getOutputStream()
-        val tail = path.substringBefore('?').let { if (key.isNotBlank() && it.contains(key)) it.replace(key, "<key>") else it }.take(60)
-        last = "$method $tail"; Reports.crumb("repair request: $method $tail")
-        val k = key
-        val okPath = k.isNotBlank() && MessageDigest.isEqual(path.substringBefore('?').toByteArray(), "/$k/mcp".toByteArray())
-        if (!okPath) return write(out, 404, "application/json", "{\"error\":\"not_found\"}")
-        if (method == "OPTIONS") return write(out, 204, "text/plain", "")
-        if (method == "GET" || method == "DELETE" || method == "HEAD") return write(out, 405, "text/plain", "Use POST")
-        if (method != "POST") return write(out, 405, "text/plain", "Use POST")
-        val req = runCatching { JSONObject(String(body)) }.getOrNull() ?: return write(out, 400, "application/json", rpcError(null, -32700, "Parse error").toString())
+    /** Answers one request from Claude. Returns (status, content type, body). */
+    private fun respond(method: String, body: String): Triple<Int, String, String> {
+        last = method + " " + (runCatching { JSONObject(body).optString("method") }.getOrNull() ?: "?")
+        Reports.crumb("repair request: $last")
+        if (method != "POST") return Triple(405, "text/plain", "Use POST")
+        val req = runCatching { JSONObject(body) }.getOrNull() ?: return Triple(400, "application/json", rpcError(null, -32700, "Parse error").toString())
         val id = req.opt("id")
-        if (id == null || req.isNull("id")) return write(out, 202, "application/json", "")
+        if (id == null || req.isNull("id")) return Triple(202, "application/json", "")
         val res = runCatching { rpc(req.optString("method"), req.optJSONObject("params") ?: JSONObject()) }
             .fold({ JSONObject().put("jsonrpc", "2.0").put("id", id).put("result", it) }, { rpcError(id, -32603, it.message ?: "Error") })
-        write(out, 200, "application/json", res.toString())
-    }
-
-    private fun readChunked(input: BufferedInputStream): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
-        fun line(): String { val b = StringBuilder(); while (true) { val c = input.read(); if (c < 0 || c == '\n'.code) break; if (c != '\r'.code) b.append(c.toChar()) }; return b.toString() }
-        while (out.size() < 2_000_000) {
-            val size = line().substringBefore(';').trim().toIntOrNull(16) ?: break
-            if (size == 0) { line(); break }
-            val buf = ByteArray(size); var r = 0
-            while (r < size) { val n = input.read(buf, r, size - r); if (n < 0) break; r += n }
-            out.write(buf, 0, r); line()
-        }
-        return out.toByteArray()
+        last = "$last → answered"
+        return Triple(200, "application/json", res.toString())
     }
 
     private fun rpcError(id: Any?, code: Int, msg: String) = JSONObject().put("jsonrpc", "2.0").put("id", id ?: JSONObject.NULL)
         .put("error", JSONObject().put("code", code).put("message", msg))
-
-    private fun write(out: OutputStream, code: Int, type: String, text: String) {
-        val bytes = text.toByteArray()
-        val status = when (code) { 200 -> "OK"; 202 -> "Accepted"; 204 -> "No Content"; 400 -> "Bad Request"; 404 -> "Not Found"; else -> "Method Not Allowed" }
-        last = "$last → $code"
-        out.write(("HTTP/1.1 $code $status\r\nContent-Type: $type\r\nContent-Length: ${bytes.size}\r\nMcp-Session-Id: atlas-repair\r\n" +
-            "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: *\r\nAccess-Control-Allow-Methods: POST, GET, OPTIONS\r\nAccess-Control-Expose-Headers: Mcp-Session-Id\r\nConnection: close\r\n\r\n").toByteArray())
-        out.write(bytes); out.flush()
-    }
 
     private fun tool(name: String, desc: String, props: JSONObject = JSONObject(), required: List<String> = emptyList()) =
         JSONObject().put("name", name).put("description", desc)
@@ -319,7 +267,6 @@ object Repair {
             "read_logs" -> text(buildString {
                 append("Build ").append(com.nizam.app.BuildConfig.VERSION_NAME).append(", screen ").append(Reports.route ?: "unknown").append("\n\nSteps:\n").append(Reports.crumbsText())
                 append("\n\nCrash log:\n").append(app?.let { CrashGuard.report(it).take(8000) } ?: "")
-                append("\n\nTunnel:\n").append(tunnelLogText())
                 append("\n\nLogs:\n").append(Reports.logs())
             })
             else -> text("Unknown tool $name", true)
@@ -338,7 +285,7 @@ class RepairService : Service() {
             val until = if (Repair.endsAt > 0) java.time.Instant.ofEpochMilli(Repair.endsAt).atZone(java.time.ZoneId.systemDefault()).toLocalTime().withSecond(0).withNano(0).toString() else ""
             val n = Notification.Builder(this, "atlas_repair").setSmallIcon(android.R.drawable.ic_menu_manage)
                 .setContentTitle(if (Repair.state == "on") "Repair mode is on" else "Starting Repair mode…")
-                .setContentText(if (Repair.state == "on") "Claude can see and use Atlas until $until. Tap the flag in Atlas to turn it off." else "Atlas is opening the secure tunnel")
+                .setContentText(if (Repair.state == "on") "Claude can see and use Atlas until $until. Tap the flag in Atlas to turn it off." else "Atlas is connecting to its relay")
                 .setContentIntent(open).setOngoing(true).build()
             if (Build.VERSION.SDK_INT >= 34) startForeground(5711, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(5711, n)
         }
