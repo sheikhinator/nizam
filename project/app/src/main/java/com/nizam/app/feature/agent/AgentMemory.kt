@@ -54,6 +54,15 @@ interface AgentDao {
 
     @Query("DELETE FROM agent_note WHERE id = :id")
     suspend fun deleteNote(id: Long)
+
+    @Query("SELECT * FROM agent_note WHERE text LIKE '%' || :q || '%' ORDER BY createdAt DESC LIMIT 200")
+    suspend fun notesLike(q: String): List<AgentNote>
+
+    @Query("SELECT * FROM agent_turn WHERE text LIKE '%' || :q || '%' ORDER BY id DESC LIMIT :n")
+    suspend fun turnsLike(q: String, n: Int): List<AgentTurn>
+
+    @Query("DELETE FROM agent_turn WHERE text LIKE '%' || :q || '%'")
+    suspend fun deleteTurnsLike(q: String): Int
 }
 
 class AgentMemory(private val dao: AgentDao) {
@@ -69,6 +78,9 @@ class AgentMemory(private val dao: AgentDao) {
         dao.insertNote(AgentNote(kind = kind, text = text.take(2000)))
 
     suspend fun forget(note: AgentNote) = dao.deleteNote(note.id)
+    suspend fun notesLike(q: String) = dao.notesLike(q)
+    suspend fun turnsLike(q: String, n: Int = 30) = dao.turnsLike(q, n)
+    suspend fun deleteTurnsLike(q: String) = dao.deleteTurnsLike(q)
 
     suspend fun recall(): String {
         val notes = dao.notesOnce()

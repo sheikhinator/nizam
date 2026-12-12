@@ -81,6 +81,8 @@ object DuetStore {
     private val lock = Mutex()
     @Volatile private var dir: File? = null
     @Volatile private var loaded = false
+    /** The app, for the few places that name things from a route (repo names). */
+    @Volatile var ctx: Context? = null
 
     private val _msgs = MutableStateFlow<List<DMsg>>(emptyList())
     private val _tasks = MutableStateFlow<List<DTask>>(emptyList())
@@ -95,6 +97,7 @@ object DuetStore {
     @Synchronized
     fun load(c: Context) {
         if (loaded) return
+        ctx = c.applicationContext
         val d = File(c.applicationContext.filesDir, "duet").apply { mkdirs() }
         dir = d
         runCatching { File(d, "messages.json").takeIf { it.exists() }?.readText()?.let { t -> _msgs.value = JSONArray(t).let { a -> (0 until a.length()).mapNotNull { runCatching { msgFrom(a.getJSONObject(it)) }.getOrNull() } } } }

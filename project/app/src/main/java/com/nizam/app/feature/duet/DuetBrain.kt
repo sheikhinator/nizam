@@ -86,6 +86,9 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         // an API key pasted into the chat is added, and never kept in the chat or in memory
         val keyed = Welcome.hasKey(text)
         val shown = if (keyed) "🔑 An API key (kept out of the chat)" else text
+        val before = DuetStore.inChannel(channel)
+        val prevUser = before.lastOrNull { it.fromUser }?.text.orEmpty()
+        val prevReply = before.lastOrNull { !it.fromUser && it.kind == "text" && it.text.isNotBlank() }?.text.orEmpty()
         DuetStore.post(channel, if (files.isEmpty()) shown else com.nizam.app.feature.attach.Attachments.label(files) + "\n" + shown, fromUser = true)
         scope.launch {
             if (keyed) { Welcome.addKey(c, channel, text); return@launch }
@@ -98,6 +101,9 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 return@launch
             }
             if (!ChatModes.private) runCatching { c.agentMemory.addTurn(true, text) }
+            runCatching { com.nizam.app.feature.next12.Moments.onSaid(c.appContext, text) }
+            if (!ChatModes.private && prevReply.isNotBlank() && com.nizam.app.feature.next12.Lessons.isCorrection(text))
+                runCatching { com.nizam.app.feature.next12.Lessons.fromCorrection(c, prevUser, prevReply, text) }
             if (Welcome.handle(c, channel, text)) return@launch
             // the council, inside the one chat: six advisors argue it out, then a verdict
             if (text.startsWith("/council", true)) {
@@ -193,6 +199,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
 
     private suspend fun reply(c: AppContainer, channel: String, text: String, fileNotes: String = "") {
         typingOn(channel)
+        com.nizam.app.feature.next12.Sources.start()
         val channelNote = if (channel == DuetStore.MAIN) "" else {
             val ch = DuetStore.channel(channel)
             val recent = DuetStore.inChannel(channel).takeLast(10).joinToString("\n") { (if (it.fromUser) "User: " else "Atlas: ") + it.text.take(300) }
@@ -206,7 +213,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             val lane = Router.classify(text, false, fileNotes.isNotBlank(), servers)
             setDoing(channel, laneWords(lane.name))
             val chat: String? = if (lane != Router.Lane.CHAT) null else runCatching {
-                Converse.chat(c, text, extraContext = listOf(STYLE, channelNote, taskNote, screenNote, fileNotes).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
+                Converse.chat(c, text, extraContext = listOf(STYLE, com.nizam.app.feature.genui.GenUi.PROMPT, channelNote, taskNote, screenNote, fileNotes).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
                     if (_doing.value[channel] != "Writing") setDoing(channel, "Writing")
                     _streaming.value = _streaming.value + (channel to ((_streaming.value[channel] ?: "") + d))
                 }
@@ -218,14 +225,18 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                         if (e is com.nizam.app.net.Ai.MissingKeyException) AgentLoop.Outcome("I need an AI key before I can think. Add one here and send your message again. [open:${com.nizam.app.ui.nav.Routes.KEYS}]", emptyList())
                         else AgentLoop.Outcome("I couldn't do that just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList())
                     }
-            val replyText = AtlasMind.clean(outcome.reply).ifBlank { "Done." }
-            val parts = if (DuetPrefs.splitBubbles(c.appContext)) bubbles(replyText) else listOf(replyText)
+            val (saidText, screen) = com.nizam.app.feature.genui.GenUi.extract(AtlasMind.clean(outcome.reply))
+            val replyText = saidText.ifBlank { if (screen != null) "Here it is." else "Done." }
+            val sources = runCatching { com.nizam.app.feature.next12.Sources.forReply(replyText) }.getOrDefault("")
+            val parts = if (DuetPrefs.splitBubbles(c.appContext) && sources.isEmpty()) bubbles(replyText) else listOf(replyText)
             parts.forEachIndexed { i, p ->
                 if (i > 0) delay(520L + minOf(900L, p.length * 6L))
                 val last = i == parts.lastIndex
-                val posted = DuetStore.post(channel, p, chips = if (last && outcome.pendingApproval.isEmpty()) chipsFor(replyText) else emptyList())
-                if (last && outcome.pendingApproval.isEmpty()) smartChips(c, posted.id, text, replyText)
+                val posted = DuetStore.post(channel, p, payload = if (last) sources else "",
+                    chips = if (last && outcome.pendingApproval.isEmpty() && screen == null) chipsFor(replyText) else emptyList())
+                if (last && outcome.pendingApproval.isEmpty() && screen == null) smartChips(c, posted.id, text, replyText)
             }
+            if (screen != null) { delay(260); DuetStore.post(channel, runCatching { org.json.JSONObject(screen).optString("title") }.getOrDefault(""), kind = "genui", payload = screen) }
             if (outcome.steps.isNotEmpty()) {
                 val routes = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.distinct().take(3)
                 DuetStore.post(channel, "", kind = "card", card = DCard(
@@ -235,7 +246,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             if (com.nizam.app.ui.nav.OneAtlas.SINGLE) {
                 // one screen: what the reply shows, it shows live in the chat. A screen a step only mentions shows when they asked to see it
                 val said = AtlasMind.opens(outcome.reply)
-                val stepped = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.filter { DuetScreens.asked(text) || it == com.nizam.app.ui.nav.Routes.KEYS }
+                val stepped = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.filter { DuetScreens.asked(text) || it == com.nizam.app.ui.nav.Routes.KEYS || it.startsWith("repos/") || it.startsWith("atlas/") || it.startsWith("genui:") }
                 (said + stepped).distinct().take(2).forEach { DuetScreens.show(channel, it) }
             }
             if (outcome.pendingApproval.isNotEmpty()) postApproval(channel, outcome.pendingApproval, null)

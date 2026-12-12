@@ -100,7 +100,11 @@ class AgentLoop(private val container: () -> AppContainer) {
         val selectedToolBlock = selectedParts.orEmpty().firstOrNull { it.id == "connected_tools" }?.content.orEmpty()
         val extraBlock = if (contextParts == null) runCatching {
             SkillsPro.promptBlock(c.appContext) + com.nizam.app.feature.connect.Connectors.promptBlock(c.appContext) +
-                runCatching { com.nizam.app.feature.duet.AtlasMind.promptBlock(runMessage) }.getOrDefault("")
+                runCatching { com.nizam.app.feature.duet.AtlasMind.promptBlock(runMessage) }.getOrDefault("") +
+                runCatching { com.nizam.app.feature.repos.RepoActions.promptBlock(c.appContext) }.getOrDefault("") +
+                runCatching { com.nizam.app.feature.next12.Lessons.promptBlock(c.appContext, runMessage) }.getOrDefault("") +
+                "\n\nScreens made for the user (inside your final reply text):\n" + com.nizam.app.feature.genui.GenUi.PROMPT +
+                "\nWhen an action's result has [n] marks, keep them after the facts they support."
         }.getOrDefault("") else selectedToolBlock
         val mcpBlock = if (contextParts == null) runCatching {
             com.nizam.app.feature.mcp.Mcp.promptBlock(c.appContext, runMessage)
@@ -248,6 +252,15 @@ class AgentLoop(private val container: () -> AppContainer) {
                 if (changesOutside(name, args) && (name == "run_command" || (!autoApprove && !com.nizam.app.feature.agentic.AgentTrust.mayActAlone(c.appContext, name, args)))) {
                     pending.add(name to args)
                     results.appendLine("$name: waiting for the user to approve")
+                    continue
+                }
+
+                // purpose check: an act that doesn't follow from what was asked waits for a yes
+                val purposeWhy = if (autoApprove) null else com.nizam.app.feature.next12.Purpose.check(userMessage, name)
+                if (purposeWhy != null) {
+                    pending.add(name to args)
+                    steps.add(Step(name, purposeWhy, false))
+                    results.appendLine("$name: waiting for the user, because $purposeWhy")
                     continue
                 }
 

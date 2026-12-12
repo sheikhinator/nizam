@@ -52,7 +52,9 @@ object Router {
             "search|find|look up|google|download|share|save|note|alarm|timer|volume|flashlight|torch|dnd|" +
             "theme|icon|palette|module|mission|goal|task|budget|expense|spent|paid|workout|meal|prayed|" +
             "whenever|every time|autopilot|replay|timeline|yesterday|last (?:heard|talked|spoke|messaged|texted)|what happened|" +
-            "brief me|briefing|subscriptions?|bills?|zakat|open loops|anything open|family)\\b",
+            "brief me|briefing|subscriptions?|bills?|zakat|open loops|anything open|family|" +
+            "repos?|github|take in|forget|recall|do you remember|did i (?:ever|say|tell)|twin|values|what matters|hidden hands|kept quiet|lessons|" +
+            "when i (?:open|mention|see)|next time)\\b",
         RegexOption.IGNORE_CASE
     )
 

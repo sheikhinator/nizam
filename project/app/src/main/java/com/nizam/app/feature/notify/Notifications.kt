@@ -43,6 +43,7 @@ object Notifications {
         // everything is also kept in the in-app inbox; routine reminders can be held for a digest
         val held = runCatching { Inbox.record(context, channel, title, body) }.getOrDefault(false)
         if (held) return
+        if (channel == CHANNEL_NUDGE && !runCatching { com.nizam.app.feature.next12.Quiet.speak(context, title, body) }.getOrDefault(true)) return
         if (NotificationManagerCompat.from(context).areNotificationsEnabled().not()) return
         runCatching { com.nizam.app.feature.wild.Haptics.forNotification(context, title, body) }
         val intent = PendingIntent.getActivity(

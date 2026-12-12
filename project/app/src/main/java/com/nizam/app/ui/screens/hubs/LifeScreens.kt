@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -100,6 +101,11 @@ fun LifeScreen(container: AppContainer, onOpen: (String) -> Unit) {
                 }
             }
             return@AtlasScreen
+        }
+
+        item("new-h") { SectionHeader("New in Atlas") }
+        NEW_IN_ATLAS.forEachIndexed { i, (route, title, line) ->
+            item("new-$route") { ListRow(title, Modifier.arrive(i), supporting = line, icon = androidx.compose.material.icons.Icons.Outlined.AutoAwesome) { onOpen(route) } }
         }
 
         if (recent.isNotEmpty()) {
@@ -318,3 +324,15 @@ fun HubPage(hubName: String, container: AppContainer, onOpen: (String) -> Unit) 
         item("pad") { Spacer(Modifier.height(Space.xl)) }
     }
 }
+
+
+/** The newest parts of Atlas, so they can be found without asking. */
+private val NEW_IN_ATLAS = listOf(
+    Triple("repos", "Your repos", "Take in any public GitHub repo and use it inside Atlas"),
+    Triple("atlas/moments", "When the moment comes", "Reminders that wait for an app, a person or words"),
+    Triple("atlas/quiet", "Kept quiet", "Nudges Atlas held back because they could wait"),
+    Triple("atlas/twins", "Talking things", "Ask your car, plant or bike what it needs"),
+    Triple("atlas/values", "Time and what matters", "Your week set against what you said matters"),
+    Triple("atlas/hands", "Hidden hands", "What acted for you, and which AI saw what"),
+    Triple("atlas/lessons", "What Atlas learned", "Lessons from its own mistakes"),
+)

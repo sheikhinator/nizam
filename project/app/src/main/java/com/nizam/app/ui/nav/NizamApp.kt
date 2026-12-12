@@ -582,6 +582,30 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             composable("duet/plugins") { com.nizam.app.feature.connect.PluginsScreen(container) }
             composable("duet/make") { com.nizam.app.feature.studio.MakeScreen(container) }
             composable("duet/computers") { com.nizam.app.feature.pc.ComputersScreen(container) }
+            // repos taken in from GitHub: the library and market, a repo's page, taking one in, opening one, changing one
+            val goRepo: (String) -> Unit = { r -> runCatching { navController.navigate(r) { launchSingleTop = true } } }
+            composable("repos") { com.nizam.app.feature.repos.ReposScreen(container, goRepo) }
+            composable("repos/page/{id}?change={change}&delete={delete}", arguments = listOf(
+                androidx.navigation.navArgument("change") { defaultValue = "" }, androidx.navigation.navArgument("delete") { defaultValue = "" })) { e ->
+                com.nizam.app.feature.repos.RepoPage(container, e.arguments?.getString("id").orEmpty(), goRepo, { navController.popBackStack() },
+                    startChange = e.arguments?.getString("change") == "1", startDelete = e.arguments?.getString("delete") == "1")
+            }
+            composable("repos/takein?repo={repo}", arguments = listOf(androidx.navigation.navArgument("repo") { defaultValue = "" })) { e ->
+                com.nizam.app.feature.repos.TakeInScreen(container, e.arguments?.getString("repo").orEmpty(), goRepo) { navController.popBackStack() }
+            }
+            composable("repos/open/{id}") { e -> com.nizam.app.feature.repos.ModuleScreen(container, e.arguments?.getString("id").orEmpty(), goRepo) }
+            composable("repos/change/{id}?ask={ask}", arguments = listOf(androidx.navigation.navArgument("ask") { defaultValue = "" })) { e ->
+                com.nizam.app.feature.repos.ChangeScreen(container, e.arguments?.getString("id").orEmpty(), e.arguments?.getString("ask").orEmpty(), goRepo) { navController.popBackStack() }
+            }
+            composable("atlas/hands") { com.nizam.app.feature.lens.HandsScreen() }
+            composable("atlas/moments") { com.nizam.app.feature.next12.MomentsScreen(container) }
+            composable("atlas/quiet") { com.nizam.app.feature.next12.QuietScreen() }
+            composable("atlas/values") { com.nizam.app.feature.next12.ValuesScreen(container) }
+            composable("atlas/twins") { com.nizam.app.feature.next12.TwinsScreen(container, goRepo) }
+            composable("atlas/lessons") { com.nizam.app.feature.next12.LessonsScreen() }
+            composable("atlas/forget?thing={thing}", arguments = listOf(androidx.navigation.navArgument("thing") { defaultValue = "" })) { e ->
+                com.nizam.app.feature.next12.ForgetScreen(container, e.arguments?.getString("thing").orEmpty())
+            }
             composable(Routes.MODULES) {
                 com.nizam.app.ui.screens.hubs.LifeScreen(container) { navController.navigate(it) }
             }

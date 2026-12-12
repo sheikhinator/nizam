@@ -76,9 +76,11 @@ object WebSearch {
      * Search, read the best pages, and gather what they say, ready for a model to answer from.
      * Returns null when nothing could be reached, so the caller can say so plainly.
      */
+    /** Reads the top pages; each hit is also kept as a source the answer can cite. */
     suspend fun gather(query: String, pages: Int = 3, perPage: Int = 2500): String? {
         val hits = search(query)
         if (hits.isEmpty()) return null
+        runCatching { com.nizam.app.feature.next12.Sources.webHits(hits) }
         val read = coroutineScope {
             hits.take(pages).map { h ->
                 async(Dispatchers.IO) {

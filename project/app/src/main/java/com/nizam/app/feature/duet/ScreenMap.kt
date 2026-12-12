@@ -58,6 +58,13 @@ object ScreenMap {
         Triple("duet/memory", "What Atlas knows", "memory|my memory|memories|what you know about me|what do you know about me|what you know|forget|knowledge about me"),
         Triple("duet/plugins", "Plugins", "plugins|plugin|connectors|connector|connect apps|connect an app|connected apps|integrations|connect gmail|connect google|connect notion|connect calendar|connect drive"),
         Triple("duet/make", "Make", "make page|things you made|what you made|made for me|my creations|creations|make something"),
+        Triple("repos", "Your repos", "repos|repo|my repos|repo library|repository|repositories|github|github repos|repo market|market|marketplace|take in a repo|apps from github|modules from github|open source apps"),
+        Triple("atlas/hands", "Hidden hands", "hidden hands|who acted|what acted for me|activity|what did you do|what left my phone|privacy log|agent log|who did what|which ai saw"),
+        Triple("atlas/moments", "When the moment comes", "when the moment comes|intentions|remind me when|reminders when|prospective|moments|cues"),
+        Triple("atlas/quiet", "Kept quiet", "kept quiet|quiet log|what you didnt tell me|held back|nudges you held|silent"),
+        Triple("atlas/values", "Time and what matters", "values|what matters|time vs values|my values|where my time goes|time audit|priorities check"),
+        Triple("atlas/twins", "Talking things", "twins|talking things|my things|object twins|my car|my plant|my bike|things that talk"),
+        Triple("atlas/lessons", "What Atlas learned", "lessons|mistakes|what you learned|learned from mistakes|corrections"),
         Triple("duet/computers", "Computers", "computers|my computers|my laptop|connect my laptop|connected computers|my devices"),
         Triple("duet/appicon", "App icon", "app icon|icon|icons|change icon|change app icon|home screen icon|launcher icon|logo|app logo|change logo"),
         Triple("duet/tasks", "Tasks", "tasks|task|my tasks|todo|todos|to do|to dos|to do list|todo list|task list|tasks page"),
@@ -245,6 +252,7 @@ object ScreenMap {
         val r = route.substringBefore('?')
         if (r in byRoute) return true
         if (r.startsWith("duet/task/") || r == "tasks/habits") return true
+        if (r.startsWith("repos/page/") || r.startsWith("repos/open/") || r.startsWith("repos/change/") || r == "repos/takein" || r == "atlas/forget") return true
         if (r.startsWith("nx/")) return com.nizam.app.feature.nx.Nx.find(r.removePrefix("nx/")) != null
         if (r.startsWith("power/")) return runCatching { com.nizam.app.feature.future.Powers.ALL.any { it.id == r.removePrefix("power/") } }.getOrDefault(false)
         if (r.startsWith("module/") || r.startsWith("module-settings/") || r.startsWith("hub/")) return r.substringAfter('/').isNotBlank()

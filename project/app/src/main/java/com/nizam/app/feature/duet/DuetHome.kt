@@ -3,6 +3,7 @@ package com.nizam.app.feature.duet
 import androidx.compose.foundation.background
 import androidx.compose.material3.InputChip
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Image
@@ -129,6 +130,7 @@ private data class Space(val label: String, val icon: ImageVector, val route: St
 private val SPACES = listOf(
     Space("Today", Icons.Outlined.WbSunny, Routes.TODAY),
     Space("All of Atlas", Icons.Outlined.Apps, Routes.MODULES),
+    Space("Repos", androidx.compose.material.icons.Icons.Outlined.Extension, "repos"),
     Space("Money", Icons.Outlined.AccountBalanceWallet, Routes.FINANCE),
     Space("Gym", Icons.Outlined.FitnessCenter, Routes.GYM),
     Space("Diet", Icons.Outlined.Restaurant, Routes.DIET),
@@ -191,7 +193,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     val clipboard = LocalClipboardManager.current
     val ch = channels.firstOrNull { it.id == channel } ?: channels.first()
     val isTyping = channel in typing
-    val partial = streaming[channel].orEmpty()
+    val partial = streaming[channel].orEmpty().substringBefore("```atlas-ui").substringBefore("``` atlas-ui").trimEnd().let { if (it.endsWith("```")) it.dropLast(3) else it }
     val working = tasks.count { it.state == "working" }
     val ready = tasks.count { it.readyForYou }
 
@@ -695,6 +697,7 @@ private fun QuickAction(label: String, icon: ImageVector, modifier: Modifier, on
 fun MessageRow(m: DMsg, tail: Boolean, tasks: List<DTask>, onLong: () -> Unit, open: (String) -> Unit, onButton: (DButton) -> Unit,
                live: Boolean = true, onWake: () -> Unit = {}) {
     if (m.kind == "screen") { DuetScreens.Card(m.payload, live, onClose = { DuetStore.remove(m.id) }, onWake = onWake); return }
+    if (m.kind == "genui") { com.nizam.app.feature.genui.GenUi.Render(m); return }
     val task = m.taskId?.let { id -> tasks.firstOrNull { it.id == id } }
     var taskOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(bottom = if (tail) 6.dp else 0.dp)) {
@@ -711,6 +714,7 @@ fun MessageRow(m: DMsg, tail: Boolean, tasks: List<DTask>, onLong: () -> Unit, o
             CardView(card, Modifier.padding(vertical = 4.dp), onButton)
         } else if (m.text.isNotBlank()) {
             MsgBubble(m, tail, onLong, onLink = null)
+            if (!m.fromUser && m.payload.startsWith("{\"sources\"")) com.nizam.app.feature.genui.GenUi.SourcesRow(m)
         }
         if (tail && m.fromUser) Text(timeLabel(m.at), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             modifier = Modifier.align(Alignment.End).padding(end = 6.dp, top = 2.dp))

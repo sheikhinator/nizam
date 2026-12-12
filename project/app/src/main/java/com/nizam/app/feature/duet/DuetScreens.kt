@@ -66,6 +66,18 @@ object DuetScreens {
         if (t != "Open") return t
         if (r == Routes.KEYS) return "AI key"
         if (r.startsWith("duet/task/")) return "Task"
+        if (r == "atlas/forget") return "Forget"
+        if (r.startsWith("repos/")) {
+            val ctx = com.nizam.app.feature.duet.DuetStore.ctx
+            val id = r.substringAfter("repos/").substringAfter('/')
+            val name = ctx?.let { com.nizam.app.feature.repos.RepoStore.get(it, id)?.name } ?: id.replace('-', ' ').replaceFirstChar { it.uppercase() }
+            return when {
+                r.startsWith("repos/takein") -> "Take in " + (Regex("repo=([^&]+)").find(route)?.groupValues?.get(1)?.let { android.net.Uri.decode(it).substringAfter('/') } ?: "a repo")
+                r.startsWith("repos/open/") -> name
+                r.startsWith("repos/change/") -> "Change $name"
+                else -> name
+            }
+        }
         return r.substringAfterLast('/').replace('_', ' ').replace('-', ' ').replaceFirstChar { it.uppercase() }
     }
 

@@ -113,7 +113,16 @@ object Ai {
                 kotlin.coroutines.coroutineContext[com.nizam.app.feature.wild.AgentMeter.Tag]?.name, prompt.length + (system?.length ?: 0), out.length) }
         }
 
-    private suspend fun callRaw(e: Router.Endpoint, prompt: String, system: String?, maxOutputTokens: Int, useWeb: Boolean = false): String = when (e.kind) {
+    private suspend fun callRaw(e: Router.Endpoint, prompt: String, system: String?, maxOutputTokens: Int, useWeb: Boolean = false): String {
+        // hidden hands: every request that leaves the phone for an AI service is written down, on the phone
+        if (e.kind != "LOCAL") runCatching {
+            com.nizam.app.feature.lens.Hands.sent(e.name, e.model, prompt.length + (system?.length ?: 0),
+                when { system?.contains("[[being]]") == true -> "Atlas's inner life"; Engine.isBackground() -> "Background work"; else -> "Your request" })
+        }
+        return callRaw0(e, prompt, system, maxOutputTokens, useWeb)
+    }
+
+    private suspend fun callRaw0(e: Router.Endpoint, prompt: String, system: String?, maxOutputTokens: Int, useWeb: Boolean = false): String = when (e.kind) {
         "LOCAL" -> LocalModel.generate(Router.appContext!!, prompt, system, maxOutputTokens)
         "FOLAX" -> com.nizam.app.feature.jarvis.Folax.ask(Router.appContext!!, prompt.takeLast(1500))
         "GEMINI" -> {

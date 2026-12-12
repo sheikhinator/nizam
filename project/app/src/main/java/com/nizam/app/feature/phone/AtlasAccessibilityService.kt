@@ -109,6 +109,10 @@ class AtlasAccessibilityService : AccessibilityService() {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
         val entering = pkg != lastPkg
+        if (entering && pkg != packageName) runCatching {
+            val label = packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+            com.nizam.app.feature.next12.Moments.onApp(this, pkg, label)
+        }
         if (entering) runCatching { com.nizam.app.feature.nx.AfterCall.onWindow(this, lastPkg, pkg) }
         lastPkg = pkg
         if (entering) { enteredAt = System.currentTimeMillis(); fadeTo(0f) }

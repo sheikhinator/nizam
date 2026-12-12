@@ -47,6 +47,35 @@ data class AtlasApprovalReceipt(
     val message: String,
 )
 
+/** Something to bring up at a moment, submitted by an Android system agent for user approval. */
+@AppFunctionSerializable(isDescribedByKDoc = true)
+data class AtlasMomentRequest(
+    /** What to remind the user of, in plain words. */
+    val what: String,
+    /** The kind of moment: app, person, words, or time. */
+    val cueKind: String,
+    /** The app name, person's name, words, or for time an ISO date-time like 2026-12-14T17:30. */
+    val cue: String,
+)
+
+/** Plain text answer from Atlas. */
+@AppFunctionSerializable(isDescribedByKDoc = true)
+data class AtlasText(
+    /** The text. */
+    val text: String,
+)
+
+/** A request to use one tool of a repo the user has taken into Atlas. */
+@AppFunctionSerializable(isDescribedByKDoc = true)
+data class AtlasRepoToolRequest(
+    /** The repo's name in Atlas, as listRepoTools gives it. */
+    val module: String,
+    /** The tool's name, as listRepoTools gives it. */
+    val tool: String,
+    /** The tool's arguments as a JSON object, like {"query":"rain"}; use {} for none. */
+    val argsJson: String,
+)
+
 /**
  * Android system-agent bridge for Atlas.
  *
@@ -125,6 +154,77 @@ class AtlasAppFunctions {
                 purpose = "Log the PKR expense requested by an Android system agent.",
             )
         }
+
+    /**
+     * Stages a reminder that waits for a moment (opening an app, a person messaging, words the user says, or a time).
+     * Nothing is set until the user approves it in Atlas.
+     *
+     * @param request What to remind of, and the moment that brings it up.
+     */
+    @AppFunction(isDescribedByKDoc = true)
+    suspend fun requestMoment(appFunctionContext: AppFunctionContext, request: AtlasMomentRequest): AtlasApprovalReceipt =
+        withContext(Dispatchers.IO) {
+            val what = request.what.trim()
+            val kind = request.cueKind.trim().lowercase()
+            if (what.isEmpty() || what.length > 300) throw AppFunctionInvalidArgumentException("Say what to remind of, in 300 characters or fewer.")
+            if (kind !in setOf("app", "person", "words", "time")) throw AppFunctionInvalidArgumentException("cueKind must be app, person, words or time.")
+            if (request.cue.isBlank() || request.cue.length > 80) throw AppFunctionInvalidArgumentException("The cue must contain 1 to 80 characters.")
+            gemini("Asked to remember something at a moment")
+            val args = JSONObject().put("what", what).put("cue_kind", kind).put("cue", request.cue.trim())
+            if (kind == "time") args.put("at", request.cue.trim())
+            stageForApproval(appFunctionContext.context, "remember_when", args, "low", "Remind the user at a moment, asked by an Android system agent.")
+        }
+
+    /** Lists the tools of repos the user has taken into Atlas and opened to Gemini. Other repos stay hidden. */
+    @AppFunction(isDescribedByKDoc = true)
+    suspend fun listRepoTools(appFunctionContext: AppFunctionContext): AtlasText =
+        withContext(Dispatchers.IO) {
+            val c = appFunctionContext.context
+            val open = com.nizam.app.feature.repos.RepoStore.let { it.load(c); it.mods.value }.filter { it.on && it.allowed("gemini") }
+            gemini("Looked at which repo tools it may use")
+            AtlasText(if (open.isEmpty()) "No repos are open to system agents." else open.joinToString("\n") { m ->
+                "${m.name}: " + m.tools.joinToString("; ") { t -> "${t.name}(${t.args.joinToString(", ")}) ${t.about.take(80)}" }.ifBlank { "read_screen(); find_text(words)" }
+            })
+        }
+
+    /**
+     * Stages one tool of a repo in Atlas. It runs only after the user approves it in Atlas.
+     *
+     * @param request The repo, its tool and the tool's arguments.
+     */
+    @AppFunction(isDescribedByKDoc = true)
+    suspend fun requestRepoTool(appFunctionContext: AppFunctionContext, request: AtlasRepoToolRequest): AtlasApprovalReceipt =
+        withContext(Dispatchers.IO) {
+            val c = appFunctionContext.context
+            val m = com.nizam.app.feature.repos.RepoStore.find(c, request.module)
+                ?.takeIf { it.on && it.allowed("gemini") } ?: throw AppFunctionInvalidArgumentException("That repo isn't open to system agents.")
+            val args = runCatching { JSONObject(request.argsJson.ifBlank { "{}" }) }.getOrElse { throw AppFunctionInvalidArgumentException("argsJson must be a JSON object.") }
+            if (request.tool.isBlank() || request.tool.length > 60) throw AppFunctionInvalidArgumentException("Name the tool.")
+            gemini("Asked to use ${m.name}'s tool ${request.tool.take(40)}")
+            stageForApproval(c, "module_tool", JSONObject().put("module", m.name).put("tool", request.tool.trim()).put("args", args), "medium",
+                "Use a repo's tool, asked by an Android system agent.")
+        }
+
+    /**
+     * Answers a question from what the user has kept in Atlas, with where each part came from.
+     * Off unless the user turned it on in Atlas (Hidden hands).
+     *
+     * @param question The question, like "when did I last service the car?".
+     */
+    @AppFunction(isDescribedByKDoc = true)
+    suspend fun recallFromAtlas(appFunctionContext: AppFunctionContext, question: String): AtlasText =
+        withContext(Dispatchers.IO) {
+            val c = appFunctionContext.context
+            if (!c.getSharedPreferences("gemini", 0).getBoolean("recall", false))
+                return@withContext AtlasText("The user hasn't allowed system agents to ask Atlas about their life. They can allow it in Atlas.")
+            if (question.isBlank() || question.length > 300) throw AppFunctionInvalidArgumentException("Ask a question of 1 to 300 characters.")
+            gemini("Asked Atlas: ${question.take(60)}")
+            val container = (c.applicationContext as com.nizam.app.NizamApplication).container
+            val (a, _) = com.nizam.app.feature.next12.Recall.answer(container, question)
+            AtlasText(a)
+        }
+
+    private fun gemini(what: String) = runCatching { com.nizam.app.feature.lens.Hands.add("Gemini", "sent", what) }
 
     private fun stageForApproval(
         c: Context,

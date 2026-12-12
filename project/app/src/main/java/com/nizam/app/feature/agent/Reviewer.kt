@@ -19,7 +19,7 @@ object Reviewer {
     }
 
     /** Actions that never change anything — no review needed. */
-    private val readOnly = Regex("^(read_|list_|get_|find_|where_is|calculate|fact_check|replay_day|briefing|open_loops|family_status|zakat_due|vault_read|vault_search|vault_links|list_screens|open_screen|search)")
+    private val readOnly = Regex("^(read_|list_|get_|find_|where_is|calculate|fact_check|replay_day|briefing|open_loops|family_status|zakat_due|vault_read|vault_search|vault_links|list_screens|open_screen|search|repo_show|repo_open|repo_change|repo_delete|repo_update|recall|ask_twin|values_check|hands_today|kept_quiet|forget$|web_results)")
     fun isReadOnly(action: String): Boolean = readOnly.containsMatchIn(action)
 
     /** Words that always make an action high risk, whatever the model thinks. */
@@ -30,6 +30,8 @@ object Reviewer {
 
     suspend fun review(container: AppContainer, action: String, args: JSONObject, purpose: String): Verdict {
         if (isReadOnly(action)) return Verdict("low", "approve", "Only reads information.")
+        if (action == "module_tool" && Regex("^(read|get|list|find|search|show|look|check|read_screen|find_text)", RegexOption.IGNORE_CASE).containsMatchIn(args.optString("tool")))
+            return Verdict("low", "approve", "Only reads from a repo inside Atlas.")
         val argText = Secrets.redact(args.toString()).take(1500)
         val forcedHigh = alwaysHigh.containsMatchIn(action) || (action == "api_call" && args.optString("method", "GET").uppercase() != "GET" &&
             alwaysHigh.containsMatchIn(args.optString("path")))

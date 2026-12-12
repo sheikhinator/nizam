@@ -66,6 +66,8 @@ object Streaming {
             val t0 = System.currentTimeMillis()
             try {
                 onRouted(e)
+                if (e.kind != "LOCAL") runCatching { com.nizam.app.feature.lens.Hands.sent(e.name, e.model, prompt.length + system.length,
+                    if (attachments.isEmpty()) "Your chat" else "Your chat with ${attachments.size} ${if (attachments.size == 1) "file" else "files"}") }
                 val shield = e.kind != "LOCAL" && e.kind != "FOLAX" && com.nizam.app.feature.future.Privacy.on()
                 val m = com.nizam.app.feature.future.Privacy.Map()
                 val restorer = com.nizam.app.feature.future.Privacy.Restorer(m) { piece -> produced = true; onDelta(piece) }

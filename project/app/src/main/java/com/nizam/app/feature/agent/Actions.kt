@@ -190,6 +190,28 @@ object Actions {
         plan_day           {note}        builds today's plan around prayers and tasks
         shield_on          {minutes}     shield_off {}   focus shield that holds distracting apps
         search_web         {query}       read_link {url}   web_results {query}  (raw result links to open with read_link)
+        find_repos         {query}   search public GitHub repos Atlas can take in (apps, tools, games, bots)
+        list_repos         {}        the repos taken into Atlas, with their tools
+        repo_show          {repo}    show the take-in for a GitHub repo ("owner/name" or link): what Atlas will do; the user taps Take it in
+        repo_open          {module}  open a taken-in repo in the chat, in its own look
+        repo_change        {module, ask}   change a taken-in repo as asked: shows before and after; the user taps Apply
+        repo_switch        {module, on}    turn a taken-in repo on or off
+        repo_delete        {module}  show the delete sheet for a taken-in repo (the user confirms there)
+        repo_update        {module}  check for and show a newer version (the user's changes are kept)
+        module_tool        {module, tool, args}   use a tool a taken-in repo offers (listed under "Repos in Atlas")
+        remember_when      {what, cue_kind, cue, at?}   do something at a MOMENT, not a clock time: cue_kind app ("when I open WhatsApp"),
+                           person ("next time Sara messages"), words ("when I mention the car"), or time (at = ISO date-time)
+        list_moments       {}   the saved moments still waiting
+        recall             {question}   answer from EVERYTHING Atlas holds (chats, memory, notes, diary, tasks), with sources; says "I don't know" honestly
+        forget             {thing}   forget something everywhere, copies included; shows what would go and the user confirms; gives a receipt
+        make_twin          {name, kind, about?}   a talking twin for a thing the user owns (car, plant, bike, laptop) that keeps what's known about it
+        ask_twin           {twin, question}   ask a thing's twin (also how to tell it a new fact about itself)
+        set_values         {values}   what matters most to the user, comma separated (family, health, deen, career…)
+        values_check       {}   their last week set against what they said matters, drawn as a screen
+        hands_today        {}   hidden hands: what acted for them today, which AI saw what, what was stopped
+        list_lessons       {}   what Atlas learned from its mistakes
+        kept_quiet         {}   nudges Atlas held back because they could wait
+        always_tell        {words}   from now on, anything about these words always comes through
         use_pc             {task}        does a task on Atlas's own Linux desktop computer (browsing, apps, files) while the user watches
         run_command        {command, cwd, timeout}   runs in Atlas Terminal's Linux (user approves first); files in /root/projects
         read_notifications {limit}       reply_notification {match, message}
@@ -242,10 +264,16 @@ object Actions {
                 Result(true, "Your agent team is on it (thread $id). Open Agent teams to watch or steer.")
             } else if (action == "api_call" || action == "list_connectors" || action == "open_in_app" || action == "connector_help" || action == "ask_hermes") {
                 com.nizam.app.feature.connect.Connectors.act(container, action, args).let { Result(it.first, it.second) }
+            } else if (com.nizam.app.feature.repos.RepoActions.handles(action)) {
+                com.nizam.app.feature.repos.RepoActions.run(container, action, args).let { Result(it.first, it.second) }
+            } else if (com.nizam.app.feature.next12.FeatureActions.handles(action)) {
+                com.nizam.app.feature.next12.FeatureActions.run(container, action, args).let { Result(it.first, it.second) }
             } else runAction(container, action, args)
         } catch (e: Exception) {
             Result(false, "$action failed: ${com.nizam.app.ui.components.Feedback.friendly(e)}")
         }
+        if (!r.ok) runCatching { com.nizam.app.feature.next12.Lessons.fromFailure(container.appContext, action, args.toString().take(200), r.summary) }
+        if (action !in setOf("search_web", "web_results", "read_link")) runCatching { com.nizam.app.feature.lens.Hands.add("Atlas", if (r.ok) "did" else "refused", action.replace('_', ' ') + ": " + r.summary.take(120)) }
         // every action Atlas takes leaves a receipt in the activity feed
         runCatching { com.nizam.app.feature.next.Activity.log(container.appContext, action, r.summary, r.ok) }
         runCatching { com.nizam.app.feature.brain2.Skills.record(container.appContext, action, args, r.ok) }
