@@ -39,10 +39,10 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "marks,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "marks,task,tasksheet,duet/plugins,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
-            val darkOnes = listOf("marks", "chat:mockup", "chat:icons", "duet", "chat:finance", "chat:nx/being")
+            val darkOnes = listOf("marks", "task", "tasksheet", "duet/plugins", "chat:mockup", "chat:icons", "duet", "chat:finance", "chat:nx/being")
             return routes.map { arrayOf<Any>(it, false) } + darkOnes.filter { it in routes }.map { arrayOf<Any>(it, true) }
         }
     }
@@ -124,6 +124,34 @@ class Shots(private val route: String, private val dark: Boolean) {
                 com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, r)
             }
         }
+        if (route == "task" || route == "tasksheet") {
+            // a task under way, the way Duet shows one: the pill at the top, the step chip, and the details sheet
+            val D = com.nizam.app.feature.duet.DuetStore
+            D.load(app)
+            D.deleteTask("shot1")
+            val now = System.currentTimeMillis()
+            val ups = (1..26).map { com.nizam.app.feature.duet.DUpdate(now - (27 - it) * 600_000L, when (it) {
+                26 -> "You asked for the task view to work like Duet's"
+                25 -> "You added plugins: connect apps in Atlas the way Duet does"
+                24 -> "You said yes to the charcoal look on every screen"
+                23 -> "Build 611 is building with the six icons"
+                else -> "Step $it finished" }) }
+            D.putTask(com.nizam.app.feature.duet.DTask(id = "shot1", title = "Rebuild Atlas to work like Duet", state = "input",
+                summary = "Atlas gets Duet's look and way of working with its own name and marks. The six icons and the moving mark are in build 611 on the test branch.",
+                steps = listOf(
+                    com.nizam.app.feature.duet.DStep("Compare features, look and screenshots", "done"),
+                    com.nizam.app.feature.duet.DStep("Merge build 610: waiting for your yes", "doing"),
+                    com.nizam.app.feature.duet.DStep("Draw the six icons on a charcoal badge", "done"),
+                    com.nizam.app.feature.duet.DStep("Animate the chosen icon in a floating bubble", "done"),
+                    com.nizam.app.feature.duet.DStep("Task view with the header pill and details sheet", "doing"),
+                    com.nizam.app.feature.duet.DStep("Plugins page with connected apps and search"),
+                    com.nizam.app.feature.duet.DStep("Send you the screenshots")),
+                updates = ups, question = "Should I merge build 611 into the main Atlas build?", options = listOf("Merge it", "Not yet"),
+                request = "Rebuild Atlas to work like Duet"))
+            D.post("task:shot1", "also this kind of stuff when a task is undergoing get it?", fromUser = true)
+            D.post("task:shot1", "Got it. I'm adding the task pill at the top, the step chip over the input and the details sheet with the checklist.")
+            com.nizam.app.feature.duet.DuetBrain.setDoing("task:shot1", "Running a command")
+        }
         if (!styled) { com.nizam.app.ui.design.Style.set(app, com.nizam.app.ui.design.Minimal.STYLE); com.nizam.app.ui.design.AmbienceEngine.setOn(app, false) }
         rule.mainClock.autoAdvance = false
         rule.setContent {
@@ -153,6 +181,10 @@ class Shots(private val route: String, private val dark: Boolean) {
                         }
                         androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
                         com.nizam.app.ui.style.AtlasBubbleWithStatus(com.nizam.app.ui.style.MarkState.THINKING, "Thinking it through", 56.dp, onClick = {})
+                    } else if (route == "task") com.nizam.app.feature.duet.DuetTaskPage(container, "shot1", {}, {})
+                    else if (route == "tasksheet") androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(top = 40.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow, androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).padding(top = 22.dp)) {
+                        com.nizam.app.feature.duet.DuetStore.task("shot1")?.let { t -> com.nizam.app.feature.duet.TaskDetails(t, {}, {}) { } }
                     } else if (route.startsWith("rich")) androidx.compose.foundation.layout.Box(Modifier.padding(18.dp)) {
                         com.nizam.app.ui.components.ChatText(if (route == "rich") RICH_A else RICH_B)
                     } else NizamApp(container, startRoute = if (styled) com.nizam.app.ui.nav.Routes.TODAY else route)

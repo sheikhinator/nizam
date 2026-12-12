@@ -349,7 +349,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 4.dp,
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp)) {
                     Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { DuetScreens.show(channel, Routes.PLAYGROUND) }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { DuetScreens.show(channel, "duet/plugins") }, contentAlignment = Alignment.Center) {
                             Icon(Icons.Outlined.Power, "Connected apps", Modifier.size(20.dp))
                         }
                         val who by container.settingsRepository.displayName.collectAsState(initial = "")
@@ -374,7 +374,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         DrawerRow(Icons.Outlined.ChatBubbleOutline, "Chat") { drawer = false }
         DrawerRow(Icons.Outlined.TaskAlt, "Tasks", if (ready > 0) "$ready ready" else if (working > 0) "$working working" else null) { drawer = false; DuetScreens.show(channel, "duet/tasks") }
         DrawerRow(Icons.Outlined.Search, "Find a tool") { drawer = false; finding = true }
-        DrawerRow(Icons.Outlined.Power, "Connected apps") { drawer = false; DuetScreens.show(channel, Routes.PLAYGROUND) }
+        DrawerRow(Icons.Outlined.Power, "Plugins") { drawer = false; DuetScreens.show(channel, "duet/plugins") }
         DrawerRow(Icons.Outlined.Psychology, "What Atlas knows") { drawer = false; DuetScreens.show(channel, "duet/memory") }
         DrawerRow(Icons.Outlined.WbSunny, "Brief and check-ins") { drawer = false; DuetScreens.show(channel, "duet/settings") }
         DrawerRow(Icons.Outlined.NotificationsActive, if (floating) "Turn off the live pill over other apps" else "Live pill over other apps") { drawer = false; toggleFloating() }
@@ -564,10 +564,10 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
 
 /** A round floating button, the kind that sits over the chat in the header. */
 @Composable
-private fun FloatButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun FloatButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, tint: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified, onClick: () -> Unit) {
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 4.dp,
         modifier = modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(22.dp)) }
+        Box(contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(22.dp), tint = if (tint == androidx.compose.ui.graphics.Color.Unspecified) androidx.compose.material3.LocalContentColor.current else tint) }
     }
 }
 

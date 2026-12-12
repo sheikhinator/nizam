@@ -168,7 +168,7 @@ private fun Tile(s: Service, on: Boolean, modifier: Modifier, onClick: () -> Uni
 }
 
 @Composable
-private fun Detail(container: AppContainer, s: Service, back: () -> Unit) {
+internal fun Detail(container: AppContainer, s: Service, back: () -> Unit) {
     val c = LocalContext.current
     val scope = com.nizam.app.ui.design.rememberSafeScope()
     val v = Connectors.version

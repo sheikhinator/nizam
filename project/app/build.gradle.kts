@@ -163,6 +163,8 @@ dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.android.gms:play-services-nearby:19.3.0")
+    // Google sign-in for Gmail, Calendar and Drive (the user approves each permission on Google's own screen)
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     // Atlas Terminal: the terminal emulator and view Termux is built on (Apache 2.0)
     implementation("com.github.termux.termux-app:terminal-view:v0.118.0")

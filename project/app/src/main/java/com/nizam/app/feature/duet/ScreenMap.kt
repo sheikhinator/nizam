@@ -56,6 +56,7 @@ object ScreenMap {
         Triple(Routes.APPEARANCE, "Appearance", "appearance|theme|themes|dark mode|light mode|colours|colors|font|font size|look"),
         Triple("duet/settings", "Brief and check-ins", "brief|morning brief|check in|check ins|checkins|notifications|quiet hours|brief time|check in settings"),
         Triple("duet/memory", "What Atlas knows", "memory|my memory|memories|what you know about me|what do you know about me|what you know|forget|knowledge about me"),
+        Triple("duet/plugins", "Plugins", "plugins|plugin|connectors|connector|connect apps|connect an app|connected apps|integrations|connect gmail|connect google|connect notion|connect calendar|connect drive"),
         Triple("duet/appicon", "App icon", "app icon|icon|icons|change icon|change app icon|home screen icon|launcher icon|logo|app logo|change logo"),
         Triple("duet/tasks", "Tasks", "tasks|task|my tasks|todo|todos|to do|to dos|to do list|todo list|task list|tasks page"),
         Triple(Routes.TODAY, "Today", "today|my day|dashboard|overview|home|day view|todays plan"),
@@ -119,7 +120,7 @@ object ScreenMap {
         Triple(Routes.CALM, "Mind", "calm|meditate|meditation|breathe|breathing|relax|sleep sounds"),
         Triple(Routes.WHEREIS, "Find my things", "where did i put|lost item|lost items|where are my things|find my things"),
         Triple(Routes.QUOTES, "Quotes", "quotes|quote|quote of the day"),
-        Triple(Routes.PLAYGROUND, "Playground", "playground|plugins"),
+        Triple(Routes.PLAYGROUND, "Playground", "playground|mcp playground|test a tool"),
         Triple(Routes.APPSTORE, "App store", "app store|appstore|install apps"),
         Triple(Routes.MODULES, "All of Atlas", "all of atlas|everything|all tools|tools list|all features|features|modules")
     )

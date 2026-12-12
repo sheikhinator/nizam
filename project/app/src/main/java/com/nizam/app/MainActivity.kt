@@ -34,7 +34,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        if (savedInstanceState == null) window.decorView.post { nfcTag(intent) }
+        if (savedInstanceState == null) window.decorView.post { nfcTag(intent); pluginSignIn(intent) }
+        com.nizam.app.feature.connect.McpAuth.init(this)
         super.onCreate(savedInstanceState)
         com.nizam.app.feature.security.Security.applyPrivacyScreen(this)
         enableEdgeToEdge()
@@ -162,6 +163,22 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         (intent.getStringExtra("route") ?: com.nizam.app.feature.agentic.ToolServer.routeFrom(this, intent))?.let { r -> com.nizam.app.ui.screens.search.AtlasNav.go?.invoke(r) }
         nfcTag(intent)
+        pluginSignIn(intent)
+    }
+
+    /** The browser came back from a plugin's sign-in page: finish it and say so in the chat. */
+    private fun pluginSignIn(intent: android.content.Intent?) {
+        val uri = intent?.data
+        if (!com.nizam.app.feature.connect.McpAuth.isCallback(uri)) return
+        intent?.data = null
+        val app = applicationContext
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main).launch {
+            val r = com.nizam.app.feature.connect.McpAuth.finish(app, uri!!)
+            com.nizam.app.feature.duet.DuetStore.load(app)
+            val msg = r.fold({ "$it is connected. I can use it in chat now, and I'll ask you before I send, pay or delete anything there." }, { it.message ?: "That sign-in didn't finish." })
+            com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, msg)
+            android.widget.Toast.makeText(app, msg.substringBefore(". ") + ".", android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 
     // Ambient mode: plugging in while Atlas is open turns it into a bedside display (if chosen)

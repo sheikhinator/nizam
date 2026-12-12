@@ -74,7 +74,7 @@ object Mcp {
         sessions.remove(server.url); connect(server); rpcOnce(server, method, params, id)
     }
 
-    private suspend fun rpcOnce(server: McpServer, method: String, params: JSONObject?, id: Int = 1): JSONObject {
+    private suspend fun rpcOnce(server: McpServer, method: String, params: JSONObject?, id: Int = 1, retry401: Boolean = true): JSONObject {
         // legacy servers get their own transport
         if (server.url in useSse) return sseRpc(server, method, params, id)
         // a notification is a request WITHOUT an id — sending one makes servers error
@@ -82,10 +82,12 @@ object Mcp {
         val req = JSONObject().put("jsonrpc", "2.0").put("method", method)
         if (!notification) req.put("id", id)
         if (params != null) req.put("params", params)
+        // a pasted token wins; otherwise the sign-in made on the Plugins page (renewed when it runs out)
+        val bearer = server.token.ifBlank { com.nizam.app.feature.connect.McpAuth.token(server.url) }
         val headers = buildMap {
             put("Content-Type", "application/json")
             put("Accept", "application/json, text/event-stream")
-            if (server.token.isNotBlank()) put("Authorization", "Bearer ${server.token}")
+            if (bearer.isNotBlank()) put("Authorization", "Bearer $bearer")
             sessions[server.url]?.let { put("Mcp-Session-Id", it) }
             // required from 2025-06-18 onward; stricter servers reject requests without it
             protocolVersions[server.url]?.let { put("MCP-Protocol-Version", it) }
@@ -94,7 +96,15 @@ object Mcp {
             Http.postJsonWithHeaders(server.url, req.toString(), headers) { name, value ->
                 if (name.equals("Mcp-Session-Id", true)) sessions[server.url] = value    // keep the session alive
             }
-        }.getOrElse { throw explain(it) }
+        }.getOrElse { e ->
+            val signedIn = server.token.isBlank() && com.nizam.app.feature.connect.McpAuth.has(server.url)
+            if (signedIn && e.message.orEmpty().contains("HTTP 401") && retry401) {
+                // the sign-in ran out early: renew it once, then try again; if that fails the page shows Reconnect
+                if (com.nizam.app.feature.connect.McpAuth.refresh(server.url)) return rpcOnce(server, method, params, id, retry401 = false)
+                throw IllegalStateException("Your sign-in to ${server.name} has run out. Open Plugins and tap Reconnect.")
+            }
+            throw explain(e)
+        }
         val o = payload(raw)
         o.optJSONObject("error")?.let { throw IllegalStateException(it.optString("message", "MCP error ${it.optInt("code")}")) }
         return o.optJSONObject("result") ?: JSONObject()
@@ -269,7 +279,7 @@ object Mcp {
     fun isDown(url: String) = (downUntil[url] ?: 0L) > System.currentTimeMillis()
 
     /** Every tool the AI is allowed to reach, across all enabled servers that are answering. */
-    suspend fun allTools(c: Context): List<McpTool> = servers(c).filter { it.enabled && !isDown(it.url) }
+    suspend fun allTools(c: Context): List<McpTool> = com.nizam.app.feature.connect.GoogleTools.tools(c) + servers(c).filter { it.enabled && !isDown(it.url) }
         .flatMap { s -> runCatching { tools(s) }.onSuccess { downUntil.remove(s.url) }
             .getOrElse { downUntil[s.url] = System.currentTimeMillis() + 3 * 60_000L; emptyList() } }
 
@@ -288,6 +298,7 @@ object Mcp {
     }
 
     suspend fun findAndCallRich(c: Context, toolName: String, args: JSONObject): List<McpPart> {
+        if (com.nizam.app.feature.connect.GoogleTools.owns(toolName)) return listOf(McpPart("text", com.nizam.app.feature.connect.GoogleTools.call(c, toolName, args)))
         for (s in servers(c).filter { it.enabled }) {
             val match = runCatching { tools(s) }.getOrElse { emptyList() }.firstOrNull { it.name == toolName }
             if (match != null) return callRich(c, s, toolName, args).also { noteParts(it) }
@@ -296,6 +307,7 @@ object Mcp {
     }
 
     suspend fun findAndCall(c: Context, toolName: String, args: JSONObject): String {
+        if (com.nizam.app.feature.connect.GoogleTools.owns(toolName)) return com.nizam.app.feature.connect.GoogleTools.call(c, toolName, args).take(6000)
         for (s in servers(c).filter { it.enabled }) {
             val match = runCatching { tools(s) }.getOrElse { emptyList() }.firstOrNull { it.name == toolName }
             if (match != null) return callRich(c, s, toolName, args).also { noteParts(it) }.joinToString("\n") { p ->
@@ -310,7 +322,7 @@ object Mcp {
     }
     /** Same JSON-RPC messages, different plumbing: POST out, replies arrive on the held-open stream. */
     private suspend fun sseRpc(server: McpServer, method: String, params: JSONObject?, id: Int): JSONObject {
-        val transport = sseTransports.getOrPut(server.url) { SseTransport(server.url, server.token) }
+        val transport = sseTransports.getOrPut(server.url) { SseTransport(server.url, server.token.ifBlank { com.nizam.app.feature.connect.McpAuth.token(server.url) }) }
         val notification = method.startsWith("notifications/")
         val req = JSONObject().put("jsonrpc", "2.0").put("method", method)
         if (!notification) req.put("id", id)
