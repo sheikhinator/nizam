@@ -247,6 +247,9 @@
         <service android:name=".feature.duet.DuetWorkService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps tasks the user asked Atlas to do running until they finish, with live progress" />
         </service>
+        <service android:name=".feature.safe.RepairService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps Repair mode, which the user switched on, reachable for up to 30 minutes" />
+        </service>
         <service android:name=".feature.pc.PcService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps the Linux desktop the user started running while they switch apps" />
         </service>

@@ -373,6 +373,10 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    androidx.compose.runtime.LaunchedEffect(currentRoute) {
+        com.nizam.app.feature.safe.Reports.route = currentRoute
+        currentRoute?.let { com.nizam.app.feature.safe.Reports.crumb("opened " + it.substringBefore('?')) }
+    }
     // Refresh (F5): when Atlas finishes refreshing, the screen you're on is rebuilt with fresh data
     val refreshTick by com.nizam.app.feature.safe.AtlasRefresh.tick.collectAsState()
     var seenRefresh by remember { androidx.compose.runtime.mutableIntStateOf(refreshTick) }

@@ -89,6 +89,8 @@ class NizamApplication : Application() {
         runCatching { AtlasCore.initialize(this) }
         // the living brain: dreaming, learning time, the shield and the watchers run on their own
         runCatching { com.nizam.app.feature.living.LivingLife.start(this) }
+        runCatching { com.nizam.app.feature.safe.Reports.sendCrashes(this) }
+        runCatching { com.nizam.app.feature.safe.Repair.attach(this) }
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             runCatching { com.nizam.app.feature.mind.MindBridge.sync(this@NizamApplication) }
         }

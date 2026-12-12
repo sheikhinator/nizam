@@ -44,7 +44,7 @@ object CrashGuard {
                 p(app).edit().putString("times", recent.joinToString(",")).commit()
                 val f = log(app)
                 val old = if (f.exists() && f.length() < 40_000) f.readText() else ""
-                f.writeText("${Instant.ofEpochMilli(now)} [${t.name}] ${e::class.java.name}: ${e.message}\n${e.stackTrace.take(14).joinToString("\n") { "  at $it" }}\n\n$old".take(60_000))
+                f.writeText("${Instant.ofEpochMilli(now)} [${t.name}] ${e::class.java.name}: ${e.message}\n${e.stackTrace.take(14).joinToString("\n") { "  at $it" }}\n  steps before it:\n${Reports.crumbsText().lines().takeLast(12).joinToString("\n") { "    $it" }}\n\n$old".take(60_000))
             }
             previous?.uncaughtException(t, e)
         }
