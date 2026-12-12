@@ -2,6 +2,7 @@ package com.nizam.app.feature.living
 
 import android.content.Context
 import com.nizam.app.AppContainer
+import kotlinx.coroutines.async
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URL
@@ -101,7 +102,7 @@ object WebAgent {
 
     /** The web swarm: each teammate gets its own tab and its own part of the job, all at once. */
     suspend fun swarm(container: AppContainer, goal: String, parts: List<String>): String = kotlinx.coroutines.coroutineScope {
-        val jobs = parts.take(4).mapIndexed { i, p -> kotlinx.coroutines.async { p to run(container, "$p (part of: $goal)", tab = "mate$i", maxSteps = 12) } }
+        val jobs = parts.take(4).mapIndexed { i, p -> async { p to run(container, "$p (part of: $goal)", tab = "mate$i", maxSteps = 12) } }
         val done = jobs.map { it.await() }
         parts.indices.take(4).forEach { Gecko.close("mate$it") }
         done.joinToString("\n\n") { (p, o) -> "$p: " + o.text.take(700) }
