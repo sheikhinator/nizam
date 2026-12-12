@@ -580,6 +580,8 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             composable("duet/settings") { com.nizam.app.feature.duet.DuetSettingsScreen(container) { navController.popBackStack() } }
             composable("duet/appicon") { com.nizam.app.feature.icon.AppIconScreen() }
             composable("duet/plugins") { com.nizam.app.feature.connect.PluginsScreen(container) }
+            composable("duet/make") { com.nizam.app.feature.studio.MakeScreen(container) }
+            composable("duet/computers") { com.nizam.app.feature.pc.ComputersScreen(container) }
             composable(Routes.MODULES) {
                 com.nizam.app.ui.screens.hubs.LifeScreen(container) { navController.navigate(it) }
             }

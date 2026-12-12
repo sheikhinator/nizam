@@ -245,7 +245,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gradle testDebugUnitTest --tests 'com.nizam.app.Shots' --no-daemon 2>&1 | tail -n 40
+          for i in 1 2 3; do gradle testDebugUnitTest --tests 'com.nizam.app.Shots' --no-daemon > shots.log 2>&1 && break; grep -q '429\|Could not GET\|Could not download' shots.log || break; echo "download refused, trying again"; sleep 60; done; tail -n 40 shots.log
           echo "=== failures ==="
           grep -h -A6 "<failure" app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -n 120 || true
           ls app/build/shots || true

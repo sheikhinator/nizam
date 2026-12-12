@@ -57,6 +57,8 @@ object ScreenMap {
         Triple("duet/settings", "Brief and check-ins", "brief|morning brief|check in|check ins|checkins|notifications|quiet hours|brief time|check in settings"),
         Triple("duet/memory", "What Atlas knows", "memory|my memory|memories|what you know about me|what do you know about me|what you know|forget|knowledge about me"),
         Triple("duet/plugins", "Plugins", "plugins|plugin|connectors|connector|connect apps|connect an app|connected apps|integrations|connect gmail|connect google|connect notion|connect calendar|connect drive"),
+        Triple("duet/make", "Make", "make page|things you made|what you made|made for me|my creations|creations|make something"),
+        Triple("duet/computers", "Computers", "computers|my computers|my laptop|connect my laptop|connected computers|my devices"),
         Triple("duet/appicon", "App icon", "app icon|icon|icons|change icon|change app icon|home screen icon|launcher icon|logo|app logo|change logo"),
         Triple("duet/tasks", "Tasks", "tasks|task|my tasks|todo|todos|to do|to dos|to do list|todo list|task list|tasks page"),
         Triple(Routes.TODAY, "Today", "today|my day|dashboard|overview|home|day view|todays plan"),

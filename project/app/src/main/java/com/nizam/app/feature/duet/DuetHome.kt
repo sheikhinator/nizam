@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Power
+import androidx.compose.material.icons.outlined.Laptop
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -374,7 +376,9 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         DrawerRow(Icons.Outlined.ChatBubbleOutline, "Chat") { drawer = false }
         DrawerRow(Icons.Outlined.TaskAlt, "Tasks", if (ready > 0) "$ready ready" else if (working > 0) "$working working" else null) { drawer = false; DuetScreens.show(channel, "duet/tasks") }
         DrawerRow(Icons.Outlined.Search, "Find a tool") { drawer = false; finding = true }
+        DrawerRow(Icons.Outlined.AutoAwesome, "Make") { drawer = false; DuetScreens.show(channel, "duet/make") }
         DrawerRow(Icons.Outlined.Power, "Plugins") { drawer = false; DuetScreens.show(channel, "duet/plugins") }
+        DrawerRow(Icons.Outlined.Laptop, "Computers") { drawer = false; DuetScreens.show(channel, "duet/computers") }
         DrawerRow(Icons.Outlined.Psychology, "What Atlas knows") { drawer = false; DuetScreens.show(channel, "duet/memory") }
         DrawerRow(Icons.Outlined.WbSunny, "Brief and check-ins") { drawer = false; DuetScreens.show(channel, "duet/settings") }
         DrawerRow(Icons.Outlined.NotificationsActive, if (floating) "Turn off the live pill over other apps" else "Live pill over other apps") { drawer = false; toggleFloating() }

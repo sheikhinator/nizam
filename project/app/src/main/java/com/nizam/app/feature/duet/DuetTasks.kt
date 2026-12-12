@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import com.nizam.app.AppContainer
@@ -103,7 +104,7 @@ fun DuetTasksScreen(container: AppContainer, open: (String) -> Unit, back: () ->
     val resolved = tasks.filter { it.state == "resolved" }
     Column(Modifier.fillMaxSize()) {
         if (showHeader) DuetHeader("Tasks", back) { IconButton(onClick = { showAdd = true }) { Icon(Icons.Outlined.Add, "New task") } }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (tasks.none { it.state != "resolved" }) item(key = "empty") {
                 Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Outlined.TaskAlt, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
@@ -121,11 +122,12 @@ fun DuetTasksScreen(container: AppContainer, open: (String) -> Unit, back: () ->
                     items(list, key = { it.id }) { t ->
                         Box(Modifier.animateItem()) {
                             Appear("task-${t.id}") {
-                                if (t.state == "suggested") SuggestedCard(t, onAdd = {
-                                    DuetStore.editTask(t.id) { it.copy(state = "upnext", summary = it.summary.ifBlank { "Waiting to start." }) }
-                                    DuetBrain.resume(container, t.id)
-                                }, onDismiss = { DuetStore.deleteTask(t.id) })
-                                else TaskCard(t) { open("duet/task/${t.id}") }
+                                TaskRow(t, onOpen = { open("duet/task/${t.id}") },
+                                    onStart = if (t.state in setOf("upnext", "stopped", "suggested")) ({
+                                        if (t.state == "suggested") DuetStore.editTask(t.id) { it.copy(state = "upnext", summary = it.summary.ifBlank { "Waiting to start." }) }
+                                        DuetBrain.resume(container, t.id)
+                                    }) else null,
+                                    onDismiss = if (t.state == "suggested") ({ DuetStore.deleteTask(t.id) }) else null)
                             }
                         }
                     }
@@ -139,7 +141,7 @@ fun DuetTasksScreen(container: AppContainer, open: (String) -> Unit, back: () ->
                         Text(if (showResolved) "Hide" else "Show", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
                 }
-                if (showResolved) items(resolved, key = { it.id }) { t -> Box(Modifier.animateItem()) { TaskCard(t) { open("duet/task/${t.id}") } } }
+                if (showResolved) items(resolved, key = { it.id }) { t -> Box(Modifier.animateItem()) { TaskRow(t, onOpen = { open("duet/task/${t.id}") }) } }
             }
             item(key = "end") { Spacer(Modifier.navigationBarsPadding().height(16.dp)) }
         }
@@ -216,6 +218,45 @@ private fun SuggestedCard(t: DTask, onAdd: () -> Unit, onDismiss: () -> Unit) {
                 Button(onClick = onAdd) { Text("Start it") }
                 TextButton(onClick = onDismiss) { Text("Dismiss") }
             }
+        }
+    }
+}
+
+/**
+ * One line per task, the way Duet lists them: a state mark, the title, a small grey line under it with where it
+ * stands in its colour and the next step, and a Start button for anything that isn't running yet.
+ */
+@Composable
+fun TaskRow(t: DTask, onOpen: () -> Unit, onStart: (() -> Unit)? = null, onDismiss: (() -> Unit)? = null) {
+    val tone = taskTone(t.state)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 6.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        StepMark(when (t.state) { "resolved" -> "done"; "working", "review", "input" -> "doing"; else -> "todo" })
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(t.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = if (t.state == "resolved") MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+            val next = when {
+                t.state == "resolved" -> ago(t.updatedAt)
+                t.question.isNotBlank() -> t.question
+                t.state == "review" && t.outcome.isNotBlank() -> t.outcome
+                else -> t.nextStep?.text.orEmpty()
+            }
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                withStyle(androidx.compose.ui.text.SpanStyle(color = tone)) { append(DuetBrain.label(t.state)) }
+                if (next.isNotBlank()) append(" · $next")
+            }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (onStart != null) {
+            Spacer(Modifier.width(10.dp))
+            Surface(shape = RoundedCornerShape(50), color = androidx.compose.ui.graphics.Color.Transparent,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)),
+                modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClick = onStart)) {
+                Text("Start", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp))
+            }
+        }
+        if (onDismiss != null) IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+            Icon(Icons.Outlined.Close, "Dismiss", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

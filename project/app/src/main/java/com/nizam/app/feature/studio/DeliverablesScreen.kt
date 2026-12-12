@@ -156,7 +156,7 @@ private fun OrderBox(container: AppContainer) {
 }
 
 @Composable
-private fun JobCard(j: Deliverables.Job) {
+internal fun JobCard(j: Deliverables.Job) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -175,7 +175,7 @@ private fun JobCard(j: Deliverables.Job) {
 }
 
 @Composable
-private fun ShelfTile(c: android.content.Context, item: Deliverables.Item, onOpen: () -> Unit) {
+internal fun ShelfTile(c: android.content.Context, item: Deliverables.Item, onOpen: () -> Unit) {
     val thumb by produceState<Bitmap?>(null, item.id) { value = withContext(Dispatchers.IO) { thumbnail(c, item) } }
     Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         Box(Modifier.fillMaxWidth().aspectRatio(0.8f).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
@@ -220,7 +220,7 @@ private fun pdfPages(f: File): Int = runCatching {
 // ---------------------------------------------------------------------- viewer
 
 @Composable
-private fun Viewer(container: AppContainer, item: Deliverables.Item, onBack: () -> Unit) {
+internal fun Viewer(container: AppContainer, item: Deliverables.Item, onBack: () -> Unit) {
     val c = LocalContext.current
     var file by remember { mutableStateOf(item.main(c)) }
     var notes by remember { mutableStateOf("") }
