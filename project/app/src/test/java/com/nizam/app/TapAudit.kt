@@ -68,7 +68,7 @@ class TapAudit(private val route: String) {
         fun params(): List<Array<Any>> {
             val shard = System.getenv("AUDIT_SHARD")?.toIntOrNull() ?: 0
             val shards = System.getenv("AUDIT_SHARDS")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
-            val only = System.getenv("AUDIT_ROUTES")?.split(',')?.map { it.trim() }?.filter { it.isNotBlank() }
+            val only = System.getenv("AUDIT_ROUTES")?.split(',')?.map { it.trim() }?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }
             val all = only ?: (
                 runCatching { com.nizam.app.feature.duet.ScreenMap.entries.map { it.route } }.getOrDefault(emptyList()) +
                 runCatching { HubRegistry.all.map { it.route } }.getOrDefault(emptyList()) +

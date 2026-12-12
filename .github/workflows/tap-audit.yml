@@ -91,6 +91,7 @@ jobs:
             echo "Buttons that changed nothing: $(wc -l < out/tap_dead.txt)"
             echo "Layout problems: $(wc -l < out/tap_layout.txt)"
           } | tee out/summary.txt
+          for k in crash dead layout note; do echo "===== $k ($(wc -l < out/tap_$k.txt))"; cat out/tap_$k.txt; done
       - uses: actions/upload-artifact@v4
         with:
           name: tap-report

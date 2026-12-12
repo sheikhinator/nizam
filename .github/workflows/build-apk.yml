@@ -152,7 +152,7 @@ jobs:
         continue-on-error: true
         working-directory: ${{ steps.proj.outputs.dir }}
         run: |
-          gradle testDebugUnitTest --tests 'com.nizam.app.SpecLogicAudit' --tests 'com.nizam.app.MappingTest' --tests 'com.nizam.app.RefreshTest' --tests 'com.nizam.app.Audit' --no-daemon --continue 2>&1 | tail -n 25
+          gradle testDebugUnitTest --tests 'com.nizam.app.SpecLogicAudit' --tests 'com.nizam.app.MappingTest' --tests 'com.nizam.app.RefreshTest' --tests 'com.nizam.app.Audit' --tests 'com.nizam.app.ChipsTest' --no-daemon --continue 2>&1 | tail -n 25
           echo "=================== AUDIT REPORT: TOOLS ==================="
           head -n 150 app/build/audit/tools.txt 2>/dev/null || echo "no tools report"
           echo "=================== AUDIT REPORT: SCREENS ==================="
