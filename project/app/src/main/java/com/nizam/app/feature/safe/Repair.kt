@@ -60,6 +60,9 @@ object Repair {
         private set
     var endsAt by mutableStateOf(0L)
         private set
+    /** The last request that reached Atlas and how it was answered, shown in the panel to see what Claude tried. */
+    var last by mutableStateOf("")
+        private set
 
     private var key = ""
     private var server: ServerSocket? = null
@@ -161,12 +164,16 @@ object Repair {
         val lines = head.lines()
         val (method, path) = lines.first().split(" ").let { (it.getOrElse(0) { "" }) to (it.getOrElse(1) { "" }) }
         val len = lines.firstOrNull { it.startsWith("content-length:", true) }?.substringAfter(':')?.trim()?.toIntOrNull() ?: 0
-        val body = ByteArray(len.coerceIn(0, 2_000_000)).also { var r = 0; while (r < it.size) { val n = input.read(it, r, it.size - r); if (n < 0) break; r += n } }
+        val chunked = lines.any { it.startsWith("transfer-encoding:", true) && it.contains("chunked", true) }
+        val body = if (chunked) readChunked(input) else ByteArray(len.coerceIn(0, 2_000_000)).also { var r = 0; while (r < it.size) { val n = input.read(it, r, it.size - r); if (n < 0) break; r += n } }
         val out = sock.getOutputStream()
+        val tail = path.substringBefore('?').let { if (key.isNotBlank() && it.contains(key)) it.replace(key, "<key>") else it }.take(60)
+        last = "$method $tail"; Reports.crumb("repair request: $method $tail")
         val k = key
         val okPath = k.isNotBlank() && MessageDigest.isEqual(path.substringBefore('?').toByteArray(), "/$k/mcp".toByteArray())
-        if (!okPath) return write(out, 404, "text/plain", "Not found")
-        if (method == "GET" || method == "DELETE") return write(out, 405, "text/plain", "Use POST")
+        if (!okPath) return write(out, 404, "application/json", "{\"error\":\"not_found\"}")
+        if (method == "OPTIONS") return write(out, 204, "text/plain", "")
+        if (method == "GET" || method == "DELETE" || method == "HEAD") return write(out, 405, "text/plain", "Use POST")
         if (method != "POST") return write(out, 405, "text/plain", "Use POST")
         val req = runCatching { JSONObject(String(body)) }.getOrNull() ?: return write(out, 400, "application/json", rpcError(null, -32700, "Parse error").toString())
         val id = req.opt("id")
@@ -176,13 +183,28 @@ object Repair {
         write(out, 200, "application/json", res.toString())
     }
 
+    private fun readChunked(input: BufferedInputStream): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        fun line(): String { val b = StringBuilder(); while (true) { val c = input.read(); if (c < 0 || c == '\n'.code) break; if (c != '\r'.code) b.append(c.toChar()) }; return b.toString() }
+        while (out.size() < 2_000_000) {
+            val size = line().substringBefore(';').trim().toIntOrNull(16) ?: break
+            if (size == 0) { line(); break }
+            val buf = ByteArray(size); var r = 0
+            while (r < size) { val n = input.read(buf, r, size - r); if (n < 0) break; r += n }
+            out.write(buf, 0, r); line()
+        }
+        return out.toByteArray()
+    }
+
     private fun rpcError(id: Any?, code: Int, msg: String) = JSONObject().put("jsonrpc", "2.0").put("id", id ?: JSONObject.NULL)
         .put("error", JSONObject().put("code", code).put("message", msg))
 
     private fun write(out: OutputStream, code: Int, type: String, text: String) {
         val bytes = text.toByteArray()
-        val status = when (code) { 200 -> "OK"; 202 -> "Accepted"; 400 -> "Bad Request"; 404 -> "Not Found"; else -> "Method Not Allowed" }
-        out.write("HTTP/1.1 $code $status\r\nContent-Type: $type\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
+        val status = when (code) { 200 -> "OK"; 202 -> "Accepted"; 204 -> "No Content"; 400 -> "Bad Request"; 404 -> "Not Found"; else -> "Method Not Allowed" }
+        last = "$last → $code"
+        out.write(("HTTP/1.1 $code $status\r\nContent-Type: $type\r\nContent-Length: ${bytes.size}\r\nMcp-Session-Id: atlas-repair\r\n" +
+            "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: *\r\nAccess-Control-Allow-Methods: POST, GET, OPTIONS\r\nAccess-Control-Expose-Headers: Mcp-Session-Id\r\nConnection: close\r\n\r\n").toByteArray())
         out.write(bytes); out.flush()
     }
 
