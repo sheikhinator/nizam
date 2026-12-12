@@ -1,5 +1,15 @@
 package com.nizam.app.feature.duet
 
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Power
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.ColumnScope
 import android.app.Activity
 import android.content.Intent
 import android.speech.RecognizerIntent
@@ -227,7 +237,24 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         }
     }
 
+    // the mark at the top moves with what Atlas is doing, and the pill under it says what
+    val doing by DuetBrain.doing.collectAsState()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var headerH by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val busy = isTyping || working > 0
+    var wasBusy by remember { mutableStateOf(false) }
+    var justDone by remember { mutableStateOf(false) }
+    LaunchedEffect(busy) { if (wasBusy && !busy) { justDone = true; kotlinx.coroutines.delay(1800); justDone = false }; wasBusy = busy }
+    val markState = when { isTyping -> com.nizam.app.ui.style.MarkState.THINKING; working > 0 -> com.nizam.app.ui.style.MarkState.WORKING
+        justDone -> com.nizam.app.ui.style.MarkState.DONE; else -> com.nizam.app.ui.style.MarkState.IDLE }
+    val status = when { isTyping -> doing[channel] ?: "Thinking it through"
+        working > 0 -> com.nizam.app.ui.design.Island.agentBusy ?: "Running ${if (working == 1) "a task" else "$working tasks"}"
+        justDone -> "Done"; else -> null }
+    var drawer by remember { mutableStateOf(false) }
+    var profile by remember { mutableStateOf(false) }
+
     Column(Modifier.fillMaxSize().imePadding()) {
+        if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) {
         // ── header: the Atlas mark, the channel, and Today / Tasks one tap away ──
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.clip(CircleShape).clickable(enabled = com.nizam.app.ui.nav.OneAtlas.SINGLE) { calling = true }) {
@@ -273,14 +300,15 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             }
         }
 
-        // ── what's live, and a screen kept pinned above the chat ──
-        if (com.nizam.app.ui.nav.OneAtlas.SINGLE) {
+        }
+        if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) {
             LivePill(channel)
             PinnedBar(ctx)
         }
 
+        Box(Modifier.weight(1f).fillMaxWidth()) {
         // ── the conversation ──
-        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp + with(density) { headerH.toDp() }, bottom = 8.dp)) {
             items(rows, key = { it.key }) { row ->
                 Box(Modifier.animateItem()) {
                     when (row) {
@@ -298,9 +326,9 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             }
             if (partial.isNotBlank()) item(key = "streaming") {
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                    Surface(shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    Surface(shape = RoundedCornerShape(24.dp), color = atlasBubbleColor(),
                         modifier = Modifier.fillMaxWidth(0.86f)) {
-                        Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) { com.nizam.app.ui.components.RichText(partial) }
+                        Box(Modifier.padding(horizontal = 18.dp, vertical = 11.dp)) { com.nizam.app.ui.components.RichText(partial) }
                     }
                 }
             } else if (isTyping) item(key = "typing") { Box(Modifier.animateItem()) { Appear("typing-${rows.size}") { TypingBubble() } } }
@@ -311,8 +339,75 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             item(key = "end") { Spacer(Modifier.height(4.dp)) }
         }
 
+
+        // ── the floating header: round buttons over the chat, the mark in the middle with its status pill ──
+        if (com.nizam.app.ui.nav.OneAtlas.SINGLE) Column(Modifier.fillMaxWidth().onSizeChanged { headerH = it.height }
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to MaterialTheme.colorScheme.background, 0.7f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f), 1f to MaterialTheme.colorScheme.background.copy(alpha = 0f)))) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+                FloatButton(Icons.Outlined.Menu, "Menu", Modifier.align(Alignment.TopStart).padding(top = 4.dp)) { drawer = true }
+                com.nizam.app.ui.style.AtlasBubbleWithStatus(markState, status, 56.dp, onClick = { calling = true }, modifier = Modifier.align(Alignment.TopCenter))
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 4.dp,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp)) {
+                    Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { DuetScreens.show(channel, Routes.PLAYGROUND) }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.Power, "Connected apps", Modifier.size(20.dp))
+                        }
+                        val who by container.settingsRepository.displayName.collectAsState(initial = "")
+                        val initial = who.trim().firstOrNull()?.uppercase() ?: "A"
+                        Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(role = Role.Button) { profile = true },
+                            contentAlignment = Alignment.Center) { Text(initial, style = MaterialTheme.typography.titleSmall) }
+                    }
+                }
+            }
+            if (status == null) Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.Center) { LivePill(channel) }
+            PinnedBar(ctx)
+        }
+        }
+
         DuetComposer(draft, { draft = it }, if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
-            onSend = { send(draft) }, onMic = { listen() }, onPlus = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) null else { { showSpaces = true } })
+            onSend = { send(draft) }, onMic = { listen() }, onPlus = { showSpaces = true },
+            onVoice = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) { { calling = true } } else null)
+    }
+
+    // ── the menu: slides in from the left, the way Duet's does ──
+    AtlasDrawer(drawer, onClose = { drawer = false }) {
+        DrawerRow(Icons.Outlined.ChatBubbleOutline, "Chat") { drawer = false }
+        DrawerRow(Icons.Outlined.TaskAlt, "Tasks", if (ready > 0) "$ready ready" else if (working > 0) "$working working" else null) { drawer = false; DuetScreens.show(channel, "duet/tasks") }
+        DrawerRow(Icons.Outlined.Search, "Find a tool") { drawer = false; finding = true }
+        DrawerRow(Icons.Outlined.Power, "Connected apps") { drawer = false; DuetScreens.show(channel, Routes.PLAYGROUND) }
+        DrawerRow(Icons.Outlined.Psychology, "What Atlas knows") { drawer = false; DuetScreens.show(channel, "duet/memory") }
+        DrawerRow(Icons.Outlined.WbSunny, "Brief and check-ins") { drawer = false; DuetScreens.show(channel, "duet/settings") }
+        DrawerRow(Icons.Outlined.NotificationsActive, if (floating) "Turn off the live pill over other apps" else "Live pill over other apps") { drawer = false; toggleFloating() }
+        DrawerRow(Icons.Outlined.Delete, "Clear chat") { drawer = false; confirmClear = true }
+        Spacer(Modifier.weight(1f))
+        DrawerRow(Icons.Outlined.Settings, "Settings") { drawer = false; profile = true }
+    }
+
+    // ── settings as a sheet: the main ones, each opening in the chat ──
+    if (profile) ModalBottomSheet(onDismissRequest = { profile = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        val who by container.settingsRepository.displayName.collectAsState(initial = "")
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
+                com.nizam.app.ui.style.AtlasMarkIcon(com.nizam.app.feature.icon.AppIcons.shape(ctx), 44.dp)
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(who.ifBlank { "You" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Settings", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Column {
+                    SheetRow("App icon") { profile = false; DuetScreens.show(channel, "duet/appicon") }
+                    SheetRow("Appearance") { profile = false; DuetScreens.show(channel, Routes.APPEARANCE) }
+                    SheetRow("AI key") { profile = false; DuetScreens.show(channel, Routes.KEYS) }
+                    SheetRow("Brief and check-ins") { profile = false; DuetScreens.show(channel, "duet/settings") }
+                    SheetRow("What Atlas knows") { profile = false; DuetScreens.show(channel, "duet/memory") }
+                    SheetRow("All settings", last = true) { profile = false; DuetScreens.show(channel, Routes.SETTINGS) }
+                }
+            }
+            Spacer(Modifier.navigationBarsPadding().height(16.dp))
+        }
     }
 
     if (explainFloat) androidx.compose.material3.AlertDialog(onDismissRequest = { explainFloat = false },
@@ -437,12 +532,13 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 QuickAction("Ask the council", Icons.Outlined.Groups, Modifier.weight(1f)) { draft = "/council "; showSpaces = false }
                 QuickAction("New thread", Icons.Outlined.Tag, Modifier.weight(1f)) { showSpaces = false; showChannels = true }
-                QuickAction("Standing order", Icons.Outlined.Bolt, Modifier.weight(1f)) { showSpaces = false; open(Routes.JARVIS) }
+                QuickAction("Standing order", Icons.Outlined.Bolt, Modifier.weight(1f)) { showSpaces = false
+                    if (com.nizam.app.ui.nav.OneAtlas.SINGLE) DuetScreens.show(channel, Routes.JARVIS) else open(Routes.JARVIS) }
             }
-            Spacer(Modifier.height(16.dp))
-            Text("Spaces", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) Spacer(Modifier.height(16.dp))
+            if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) Text("Spaces", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
-            SPACES.chunked(4).forEachIndexed { r, row ->
+            if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) SPACES.chunked(4).forEachIndexed { r, row ->
                 Row(Modifier.fillMaxWidth()) {
                     row.forEachIndexed { i, s ->
                         Box(Modifier.weight(1f)) {
@@ -463,6 +559,73 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             }
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
         }
+    }
+}
+
+/** A round floating button, the kind that sits over the chat in the header. */
+@Composable
+private fun FloatButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 4.dp,
+        modifier = modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)) {
+        Box(contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(22.dp)) }
+    }
+}
+
+/** The left menu: slides in over the chat and pushes nothing. A tap outside closes it. */
+@Composable
+private fun AtlasDrawer(open: Boolean, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val still = com.nizam.app.ui.style.stillMotion()
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(open) { if (open) shown = true }
+    if (!shown) return
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val visible = remember { androidx.compose.animation.core.MutableTransitionState(false) }
+        LaunchedEffect(open) { visible.targetState = open }
+        LaunchedEffect(visible.currentState, visible.isIdle) { if (visible.isIdle && !visible.currentState && !open) shown = false }
+        Box(Modifier.fillMaxSize()) {
+            AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(interactionSource = null, indication = null, onClick = onClose))
+            }
+            AnimatedVisibility(visible,
+                enter = if (still) fadeIn(androidx.compose.animation.core.tween(0)) else androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 500f)) { -it },
+                exit = if (still) fadeOut(androidx.compose.animation.core.tween(0)) else androidx.compose.animation.slideOutHorizontally { -it }) {
+                Surface(color = MaterialTheme.colorScheme.background, shape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+                    modifier = Modifier.fillMaxHeight().fillMaxWidth(0.8f)) {
+                    Column(Modifier.statusBarsPadding().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 6.dp, bottom = 14.dp, top = 6.dp)) {
+                            val ctx = LocalContext.current
+                            com.nizam.app.ui.style.AtlasMarkIcon(com.nizam.app.feature.icon.AppIcons.shape(ctx), 34.dp)
+                            Spacer(Modifier.width(10.dp))
+                            Text("Atlas", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        }
+                        content()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DrawerRow(icon: ImageVector, label: String, detail: String? = null, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(22.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        if (detail != null) Text(detail, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun SheetRow(label: String, last: Boolean = false, onClick: () -> Unit) {
+    Column {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (!last) androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 18.dp), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 

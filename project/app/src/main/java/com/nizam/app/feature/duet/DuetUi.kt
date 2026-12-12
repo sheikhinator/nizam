@@ -38,6 +38,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Mic
@@ -115,17 +120,26 @@ fun StateBadge(state: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** The small bubble above a message that belongs to a task; a tap opens the task. */
+/** Atlas's grey bubble, and your terracotta one. */
+@Composable
+fun atlasBubbleColor(): Color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) MaterialTheme.colorScheme.surfaceContainerHigh
+    else MaterialTheme.colorScheme.surfaceVariant
+@Composable
+fun userBubbleColor(): Color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f)
+    androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.background, 0.42f) else MaterialTheme.colorScheme.tertiary
+@Composable
+fun onUserBubbleColor(): Color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFFF6EEE3) else Color.White
+
+/** The small line above a message that belongs to a task, the way Duet links a reply to its task; a tap opens the task. */
 @Composable
 fun TaskRef(task: DTask, onOpen: () -> Unit) {
-    Row(Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-        .clickable(role = Role.Button, onClick = onOpen).padding(start = 8.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
+    Row(Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClick = onOpen).padding(start = 6.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.TaskAlt, null, Modifier.size(15.dp), tint = stateColor(task.state))
+        Icon(Icons.Outlined.ChatBubbleOutline, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(6.dp))
-        Text(task.title, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
-        Spacer(Modifier.width(6.dp))
-        Text("· " + DuetBrain.label(task.state), style = MaterialTheme.typography.labelSmall, color = stateColor(task.state))
+        Text(task.title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
+        Text(" · " + DuetBrain.label(task.state), style = MaterialTheme.typography.labelMedium, color = stateColor(task.state), maxLines = 1)
     }
 }
 
@@ -134,22 +148,20 @@ fun TaskRef(task: DTask, onOpen: () -> Unit) {
 fun MsgBubble(m: DMsg, tail: Boolean, onLong: () -> Unit, onLink: ((String) -> Unit)? = null) {
     val user = m.fromUser
     val haptic = LocalHapticFeedback.current
-    val shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp,
-        bottomEnd = if (user && tail) 6.dp else 20.dp, bottomStart = if (!user && tail) 6.dp else 20.dp)
-    // Atlas Cream: Atlas writes straight on the page, your messages sit in soft bubbles
-    val minimal = com.nizam.app.ui.design.Minimal.on()
+    // Duet's way: round bubbles on both sides, yours a terracotta pill on the right, Atlas's grey on the left
+    val shape = RoundedCornerShape(24.dp)
+    val minimal = false
     Row(Modifier.fillMaxWidth().padding(vertical = if (minimal && !user) 4.dp else 2.dp), horizontalArrangement = if (user) Arrangement.End else Arrangement.Start) {
-        Box(Modifier.widthIn(max = if (minimal && !user) 600.dp else 310.dp).padding(bottom = if (m.reaction != null) 12.dp else 0.dp)) {
+        Box(Modifier.widthIn(max = if (user) 300.dp else 340.dp).padding(bottom = if (m.reaction != null) 12.dp else 0.dp)) {
             Surface(
                 shape = shape,
-                color = when { minimal && user -> MaterialTheme.colorScheme.surfaceVariant; minimal -> androidx.compose.ui.graphics.Color.Transparent
-                    user -> MaterialTheme.colorScheme.primary; else -> MaterialTheme.colorScheme.surfaceContainerHigh },
-                contentColor = if (user && !minimal) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                color = if (user) userBubbleColor() else atlasBubbleColor(),
+                contentColor = if (user) onUserBubbleColor() else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.clip(shape).combinedClickable(onClick = {}, onLongClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress); onLong()
                 })
             ) {
-                Box(Modifier.padding(horizontal = if (minimal && !user) 2.dp else 14.dp, vertical = 10.dp)) {
+                Box(Modifier.padding(horizontal = 18.dp, vertical = 11.dp)) {
                     if (user) Text(m.text, style = MaterialTheme.typography.bodyLarge)
                     else com.nizam.app.ui.components.RichText(m.text, onUrl = onLink)
                 }
@@ -171,7 +183,7 @@ fun MsgBubble(m: DMsg, tail: Boolean, onLong: () -> Unit, onLink: ((String) -> U
 fun TypingBubble() {
     val t = rememberInfiniteTransition(label = "typing")
     Row(Modifier.padding(vertical = 2.dp)) {
-        Row(Modifier.clip(RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        Row(Modifier.clip(RoundedCornerShape(24.dp)).background(atlasBubbleColor())
             .padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             repeat(3) { i ->
                 val a by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(480), RepeatMode.Reverse, StartOffset(i * 160)), label = "d$i")
@@ -185,8 +197,7 @@ fun TypingBubble() {
 /** One of Atlas's own cards: a header, a few lines, facts in a grid, and buttons. */
 @Composable
 fun CardView(card: DCard, modifier: Modifier = Modifier, onButton: (DButton) -> Unit) {
-    Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+    Surface(shape = RoundedCornerShape(24.dp), color = atlasBubbleColor(),
         modifier = modifier.widthIn(max = 340.dp).fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(card.header, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -229,10 +240,10 @@ fun ChipsRow(key: String, chips: List<String>, onChip: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         chips.forEachIndexed { i, c ->
             Appear("$key-chip-$i", delayMs = 120L + i * 70L) {
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                Surface(shape = RoundedCornerShape(50), color = Color.Transparent,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f)),
                     modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) { onChip(c) }) {
-                    Text(c, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    Text(c, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp))
                 }
             }
@@ -241,32 +252,35 @@ fun ChipsRow(key: String, chips: List<String>, onChip: (String) -> Unit) {
 }
 
 @Composable
-fun DuetComposer(draft: String, onDraft: (String) -> Unit, placeholder: String, onSend: () -> Unit, onMic: () -> Unit, onPlus: (() -> Unit)?) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.Bottom) {
-        if (onPlus != null) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onPlus)) {
-                Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.Add, contentDescription = "Tools and spaces") }
-            }
-            Spacer(Modifier.width(8.dp))
-        }
-        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.weight(1f)) {
-            Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+fun DuetComposer(draft: String, onDraft: (String) -> Unit, placeholder: String, onSend: () -> Unit, onMic: () -> Unit, onPlus: (() -> Unit)?,
+                 onVoice: (() -> Unit)? = null) {
+    // One pill, the way Duet's input looks: + on the left, the words, a mic, then the round voice button (send once you've typed)
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val pill = if (dark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLowest
+    Surface(shape = RoundedCornerShape(30.dp), color = pill, shadowElevation = if (dark) 0.dp else 2.dp,
+        border = if (dark) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Row(Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (onPlus != null) IconButton(onClick = onPlus, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Add, contentDescription = "More", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            else Spacer(Modifier.width(10.dp))
+            Box(Modifier.weight(1f).padding(vertical = 8.dp, horizontal = 4.dp)) {
                 if (draft.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 BasicTextField(value = draft, onValueChange = onDraft, maxLines = 6,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth())
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.tertiary), modifier = Modifier.fillMaxWidth())
             }
-        }
-        Spacer(Modifier.width(8.dp))
-        AnimatedContent(targetState = draft.isBlank(), transitionSpec = {
-            (scaleIn(initialScale = 0.6f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.6f) + fadeOut())
-        }, label = "sendmic") { empty ->
-            Surface(shape = CircleShape, color = if (empty) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.primary,
-                contentColor = if (empty) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button) { if (empty) onMic() else onSend() }) {
-                Box(contentAlignment = Alignment.Center) {
-                    if (empty) Icon(Icons.Filled.Mic, contentDescription = "Speak") else Icon(Icons.Filled.ArrowUpward, contentDescription = "Send")
+            if (draft.isBlank()) IconButton(onClick = onMic, modifier = Modifier.size(40.dp)) { Icon(Icons.Outlined.Mic, contentDescription = "Speak", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            AnimatedContent(targetState = draft.isBlank(), transitionSpec = {
+                (scaleIn(initialScale = 0.6f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.6f) + fadeOut())
+            }, label = "sendvoice") { empty ->
+                val face = if (dark) Color(0xFFF6EEE3) else Color(0xFF262522)
+                val ink = if (dark) Color(0xFF262522) else Color(0xFFF6EEE3)
+                Surface(shape = CircleShape, color = if (empty) face else MaterialTheme.colorScheme.tertiary,
+                    contentColor = if (empty) ink else Color.White,
+                    modifier = Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button) { if (empty) (onVoice ?: onMic)() else onSend() }) {
+                    Box(contentAlignment = Alignment.Center) {
+                        if (empty) Icon(Icons.Outlined.GraphicEq, contentDescription = "Talk with Atlas") else Icon(Icons.Filled.ArrowUpward, contentDescription = "Send")
+                    }
                 }
             }
         }

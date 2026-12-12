@@ -578,6 +578,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
             composable("duet/task/{id}") { e -> com.nizam.app.feature.duet.DuetTaskPage(container, e.arguments?.getString("id").orEmpty(), { r -> runCatching { navController.navigate(r) } }) { navController.popBackStack() } }
             composable("duet/memory") { OneKnows(container, 0) { navController.popBackStack() } }
             composable("duet/settings") { com.nizam.app.feature.duet.DuetSettingsScreen(container) { navController.popBackStack() } }
+            composable("duet/appicon") { com.nizam.app.feature.icon.AppIconScreen() }
             composable(Routes.MODULES) {
                 com.nizam.app.ui.screens.hubs.LifeScreen(container) { navController.navigate(it) }
             }

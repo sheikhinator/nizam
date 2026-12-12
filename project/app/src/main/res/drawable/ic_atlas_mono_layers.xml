@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from AtlasGlyphs.kt shapes. Charcoal badge, cream lines, terracotta accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M34,47 L54,35 L74,47" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:fillColor="#00000000" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    <path android:pathData="M34,59 L54,47 L74,59" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:fillColor="#00000000" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    <path android:pathData="M34,71 L54,59 L74,71" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:fillColor="#00000000" android:strokeLineJoin="round" android:strokeLineCap="round" />
+</vector>

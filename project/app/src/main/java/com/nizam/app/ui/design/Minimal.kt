@@ -21,8 +21,9 @@ object Minimal {
     /** Switches an existing install to the cream look once. Every other look stays in Settings. */
     suspend fun applyOnce(c: Context, setPalette: suspend (String) -> Unit) {
         val p = c.getSharedPreferences("look", 0)
-        if (p.getBoolean("cream_v1", false)) return
-        p.edit().putBoolean("cream_v1", true).apply()
+        // duet_v1: the charcoal and cream look of the new icons, once more for everyone
+        if (p.getBoolean("cream_v1", false) && p.getBoolean("duet_v1", false)) return
+        p.edit().putBoolean("cream_v1", true).putBoolean("duet_v1", true).apply()
         Style.load(c)
         Style.set(c, STYLE)
         AmbienceEngine.setOn(c, false)

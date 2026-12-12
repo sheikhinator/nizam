@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.nizam.app.ui.design.Button
@@ -81,13 +82,32 @@ fun IconPicker() {
         } else Feedback.show("This launcher wouldn't accept the change")
     }
 
+    Text("ATLAS MARKS", style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        AppIcons.MARKS.forEach { v ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.clickable(role = Role.Button) { choose(v) }) {
+                Box(Modifier.size(60.dp).then(if (current == v.key) Modifier.border(2.5.dp, Color(AtlasGlyphs.TERRACOTTA), CircleShape) else Modifier).padding(3.dp)) {
+                    com.nizam.app.ui.style.AtlasMarkIcon(v.shape, 54.dp)
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(v.name, style = MaterialTheme.typography.labelSmall,
+                    color = if (current == v.key) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+
     Text("PRESETS", style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        AppIcons.VARIANTS.forEach { v ->
+        AppIcons.VARIANTS.filter { it.shape == "diamond" }.forEach { v ->
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.clickable(role = Role.Button) { choose(v) }) {
                 AtlasMark(Color(v.ink), Color(v.background), 56.dp, selected = current == v.key)
@@ -129,7 +149,7 @@ fun IconPicker() {
     SwatchRow(IconCombos.INKS.map { Triple(it.key, it.name, Color(it.color)) }, ink) { ink = it }
     Text("Background", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     SwatchRow(IconCombos.BACKGROUNDS.map { Triple(it.key, it.name, Color(it.color)) }, bg) { bg = it }
-    Text("${AppIcons.ALL.size} icons in all. Or just ask Atlas: \"make the icon gold on navy\".",
+    Text("${AppIcons.ALL.size} icons in all. Or just ask Atlas: \"change the icon to halo\" or \"make the icon gold on navy\".",
         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 4.dp))
 }
@@ -156,5 +176,16 @@ private fun SwatchRow(options: List<Triple<String, String, Color>>, selected: St
                     color = if (key == selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
+}
+
+/** The app icon page, as Atlas shows it in the chat when you ask to change the icon. */
+@Composable
+fun AppIconScreen() {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text("App icon", style = MaterialTheme.typography.titleLarge)
+        Text("Pick how Atlas looks on your home screen. The mark at the top of the chat follows it.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        IconPicker()
     }
 }

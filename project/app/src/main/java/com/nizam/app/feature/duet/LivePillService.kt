@@ -64,10 +64,10 @@ class LivePillService : Service() {
     @SuppressLint("ClickableViewAccessibility")
     private fun show() {
         val view = TextView(this).apply {
-            textSize = 13f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
+            textSize = 13f; setTextColor(0xFFF6EEE3.toInt()); gravity = Gravity.CENTER; compoundDrawablePadding = dp(8)
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END; maxWidth = dp(220)
             setPadding(dp(14), dp(8), dp(14), dp(8))
-            background = GradientDrawable().apply { cornerRadius = dp(40).toFloat(); setColor(0xF0101114.toInt()) }
+            background = GradientDrawable().apply { cornerRadius = dp(40).toFloat(); setColor(0xF22B2A28.toInt()) }
             elevation = dp(8).toFloat(); contentDescription = "Atlas live pill"
         }
         val params = WindowManager.LayoutParams(
@@ -103,10 +103,13 @@ class LivePillService : Service() {
     fun update() {
         val v = pill ?: return
         val top = LiveBar.items.value.firstOrNull { it.loud }
+        // the chosen Atlas mark leads the pill, as it does in the app
+        val badge = runCatching { resources.getIdentifier("ic_atlas_badge_" + com.nizam.app.feature.icon.AppIcons.shape(this), "drawable", packageName) }.getOrDefault(0)
+        if (badge != 0) runCatching { getDrawable(badge)?.apply { setBounds(0, 0, dp(22), dp(22)) }?.let { v.setCompoundDrawablesRelative(it, null, null, null) } }
         v.text = when {
-            small -> top?.icon ?: "✦"
+            small -> if (badge != 0) "" else top?.icon ?: "✦"
             top != null -> "${top.icon}  ${top.label}"
-            else -> "✦  Atlas"
+            else -> "Atlas"
         }
     }
 

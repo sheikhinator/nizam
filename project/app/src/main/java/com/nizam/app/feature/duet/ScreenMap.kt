@@ -56,6 +56,7 @@ object ScreenMap {
         Triple(Routes.APPEARANCE, "Appearance", "appearance|theme|themes|dark mode|light mode|colours|colors|font|font size|look"),
         Triple("duet/settings", "Brief and check-ins", "brief|morning brief|check in|check ins|checkins|notifications|quiet hours|brief time|check in settings"),
         Triple("duet/memory", "What Atlas knows", "memory|my memory|memories|what you know about me|what do you know about me|what you know|forget|knowledge about me"),
+        Triple("duet/appicon", "App icon", "app icon|icon|icons|change icon|change app icon|home screen icon|launcher icon|logo|app logo|change logo"),
         Triple("duet/tasks", "Tasks", "tasks|task|my tasks|todo|todos|to do|to dos|to do list|todo list|task list|tasks page"),
         Triple(Routes.TODAY, "Today", "today|my day|dashboard|overview|home|day view|todays plan"),
         Triple(Routes.FINANCE, "Money", "money|finance|finances|spending|spend|expenses|expense|budget|budgets|transactions|transaction|balance|accounts|income"),

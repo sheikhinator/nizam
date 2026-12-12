@@ -11,11 +11,19 @@ import android.content.pm.PackageManager
  * Android removes and re-adds the launcher entry when this switches, so the icon can take a few
  * seconds to update, and some launchers need a moment or a restart.
  */
-data class IconVariant(val key: String, val name: String, val ink: Long, val background: Long)
+data class IconVariant(val key: String, val name: String, val ink: Long, val background: Long, val shape: String = "diamond")
 
 object AppIcons {
     val VARIANTS = listOf(
-        IconVariant("default", "Original", 0xFFE0603A, 0xFF0B0F1A),
+        // The six Atlas marks: charcoal badge, cream lines, a terracotta touch. Ship is the default icon.
+        IconVariant("default", "Ship", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "ship"),
+        IconVariant("floating", "Floating", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "floating"),
+        IconVariant("ring", "Ring", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "ring"),
+        IconVariant("peak", "Peak and star", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "peak"),
+        IconVariant("layers", "Layers", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "layers"),
+        IconVariant("halo", "Halo", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "halo"),
+        // the first diamond, kept
+        IconVariant("classic", "Original", 0xFFE0603A, 0xFF0B0F1A),
         IconVariant("gold", "Gold", 0xFFD4A24C, 0xFF141008),
         IconVariant("crimson", "Crimson", 0xFFD7263D, 0xFF12060A),
         IconVariant("mono", "Monochrome", 0xFFEDEFF5, 0xFF0B0F1A),
@@ -32,6 +40,18 @@ object AppIcons {
         else ComponentName(c, "com.nizam.app.IconAlias" + key.replaceFirstChar { it.uppercase() })
 
     fun current(c: Context) = c.getSharedPreferences("icon", 0).getString("variant", "default")!!
+
+    /** The six marks, in the order they're shown. */
+    val MARKS: List<IconVariant> get() = VARIANTS.filter { it.shape != "diamond" }.sortedBy { listOf("floating", "ring", "peak", "layers", "ship", "halo").indexOf(it.shape) }
+
+    /** The mark Atlas draws for itself in the app: the home-screen one, or Ship when the icon is a coloured diamond. */
+    fun shape(c: Context): String = find(current(c))?.shape?.takeIf { it != "diamond" } ?: "ship"
+
+    private val SHAPE_WORDS = mapOf(
+        "ship" to "default", "arrow" to "default", "rocket" to "default", "floating" to "floating", "float" to "floating", "shadow" to "floating",
+        "ring" to "ring", "circle" to "ring", "peak" to "peak", "star" to "peak", "mountain" to "peak", "layers" to "layers",
+        "layer" to "layers", "stack" to "layers", "chevrons" to "layers", "halo" to "halo", "arc" to "halo",
+        "original" to "classic", "classic" to "classic", "diamond" to "classic", "old" to "classic")
 
     fun find(key: String): IconVariant? = ALL.firstOrNull { it.key == key }
 
@@ -76,6 +96,7 @@ object AppIcons {
     /** Matches a spoken description to a variant: "make the icon gold", "red and black", "gold on navy". */
     fun match(text: String): IconVariant? {
         val t = text.lowercase()
+        Regex("[a-z]+").findAll(t).map { it.value }.firstNotNullOfOrNull { SHAPE_WORDS[it] }?.let { k -> find(k)?.let { return it } }
         ALL.firstOrNull { t.trim() == it.key || t.trim() == it.name.lowercase() }?.let { return it }
         // Colour words in the order they appear
         val words = Regex("[a-z]+").findAll(t).map { it.value }
@@ -90,7 +111,7 @@ object AppIcons {
                 if (ink2 != null && bg2 != null) find(IconCombos.key(ink2, bg2))?.let { return it }
             }
         }
-        return VARIANTS.firstOrNull { t.contains(it.key) || t.contains(it.name.lowercase()) }
+        return VARIANTS.firstOrNull { Regex("\\b" + Regex.escape(it.key) + "\\b").containsMatchIn(t) || Regex("\\b" + Regex.escape(it.name.lowercase()) + "\\b").containsMatchIn(t) }
             ?: when {
                 t.contains("red") || t.contains("blood") -> VARIANTS.first { it.key == "crimson" }
                 t.contains("black") && t.contains("white") -> VARIANTS.first { it.key == "mono" }
@@ -98,7 +119,7 @@ object AppIcons {
                 t.contains("purple") -> VARIANTS.first { it.key == "violet" }
                 t.contains("white") || t.contains("light") || t.contains("cream") -> VARIANTS.first { it.key == "ivory" }
                 t.contains("yellow") || t.contains("amber") -> VARIANTS.first { it.key == "gold" }
-                t.contains("original") || t.contains("reset") -> VARIANTS.first { it.key == "default" }
+                t.contains("reset") || t.contains("default") -> VARIANTS.first { it.key == "default" }
                 else -> words.firstOrNull()?.let { w -> INK_WORDS[w]?.let { find(IconCombos.key(it, "midnight")) } }
             }
     }

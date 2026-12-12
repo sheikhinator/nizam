@@ -95,14 +95,17 @@ fun LivePill(channel: String, modifier: Modifier = Modifier) {
     val top = loud.firstOrNull() ?: items.first()
     val pulse = rememberInfiniteTransition(label = "pill")
     val dot by pulse.animateFloat(0.35f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "dot")
-    val ink = Color(0xFF111214); val on = Color(0xFFF4F1EA); val soft = Color(0xFFA9A59C)
+    // the same quiet surface as the bubbles, so it reads in both themes; the dot is the icon's terracotta
+    val ink = MaterialTheme.colorScheme.surfaceContainerHigh; val on = MaterialTheme.colorScheme.onSurface; val soft = MaterialTheme.colorScheme.onSurfaceVariant
+    val still = com.nizam.app.ui.style.stillMotion()
     Box(modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp), contentAlignment = Alignment.Center) {
-        Surface(shape = RoundedCornerShape(if (open) 22.dp else 40.dp), color = ink,
-            modifier = Modifier.widthIn(max = if (open) 520.dp else 330.dp).animateContentSize(tween(260))) {
+        Surface(shape = RoundedCornerShape(if (open) 24.dp else 40.dp), color = ink, shadowElevation = 3.dp,
+            modifier = Modifier.widthIn(max = if (open) 520.dp else 330.dp).animateContentSize(if (still) androidx.compose.animation.core.snap() else
+                androidx.compose.animation.core.spring(dampingRatio = 0.72f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))) {
             Column {
                 Row(Modifier.clickable { open = !open }.padding(start = 12.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (items.any { it.busy }) Box(Modifier.size(7.dp).alpha(dot).clip(CircleShape).background(Color(0xFF4ADE80)))
+                    if (items.any { it.busy }) Box(Modifier.size(7.dp).alpha(if (still) 1f else dot).clip(CircleShape).background(Color(0xFFC96F4A)))
                     Text(top.icon, style = MaterialTheme.typography.labelLarge, color = on)
                     Text(top.label + if (top.at > 0) " · ${untilText(top.at, now)}" else "", style = MaterialTheme.typography.labelLarge,
                         color = on, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
@@ -110,7 +113,8 @@ fun LivePill(channel: String, modifier: Modifier = Modifier) {
                     Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, if (open) "Close" else "Show what's live",
                         Modifier.size(16.dp), tint = soft)
                 }
-                AnimatedVisibility(open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                AnimatedVisibility(open, enter = expandVertically(if (still) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(dampingRatio = 0.78f, stiffness = 380f)) + fadeIn(),
+                    exit = shrinkVertically(if (still) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(stiffness = 500f)) + fadeOut()) {
                     Column(Modifier.padding(bottom = 6.dp)) {
                         items.forEach { item ->
                             Row(Modifier.fillMaxWidth().clickable { open = false; DuetScreens.show(channel, item.route) }

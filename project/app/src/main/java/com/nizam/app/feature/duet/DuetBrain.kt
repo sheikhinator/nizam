@@ -38,8 +38,16 @@ object DuetBrain {
     private val running = java.util.Collections.synchronizedSet(mutableSetOf<String>())
     fun isRunning(id: String) = id in running
 
-    private fun typingOn(ch: String) { _typing.value = _typing.value + ch }
-    private fun typingOff(ch: String) { _typing.value = _typing.value - ch; _streaming.value = _streaming.value - ch }
+    /** A few words on what Atlas is doing right now, per chat, for the status pill under the mark. */
+    private val _doing = MutableStateFlow<Map<String, String>>(emptyMap())
+    val doing: StateFlow<Map<String, String>> = _doing
+    fun setDoing(ch: String, what: String?) { _doing.value = if (what == null) _doing.value - ch else _doing.value + (ch to what) }
+
+    /** For screenshots and previews: shows Atlas as busy in a chat without sending anything. */
+    fun preview(ch: String, doingWhat: String?) { if (doingWhat == null) typingOff(ch) else { _typing.value = _typing.value + ch; setDoing(ch, doingWhat) } }
+
+    private fun typingOn(ch: String) { _typing.value = _typing.value + ch; if (ch !in _doing.value) setDoing(ch, "Thinking it through") }
+    private fun typingOff(ch: String) { _typing.value = _typing.value - ch; _streaming.value = _streaming.value - ch; setDoing(ch, null) }
 
     private const val STYLE = """Write the way a friendly, sharp chief of staff texts: lead with the answer or the point in one short sentence,
 then at most two short paragraphs (blank line between them). Keep most replies under 60 words unless they asked for detail or a list.
@@ -101,6 +109,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 return@launch
             }
             if (pinWords(c.appContext, channel, text)) return@launch
+            if (iconWords(c.appContext, channel, text)) return@launch
             if (direct(channel, text)) return@launch
             if (wantsTask(text)) {
                 val req = text.removePrefix("/task").trim()
@@ -145,6 +154,26 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         return true
     }
 
+    /** "change the app icon", "use the halo icon": shows the icon picker, or switches straight to the one named. */
+    fun iconWords(ctx: android.content.Context, channel: String, text: String): Boolean {
+        val t = text.trim().trimEnd('.', '!', '?').lowercase()
+        if (!Regex("\\b(icon|icons|logo)\\b").containsMatchIn(t)) return false
+        if (!Regex("\\b(change|set|switch|use|make|pick|choose|want|show|new|different|another)\\b").containsMatchIn(t) && t.split(" ").size > 3) return false
+        val named = Regex("\\b(?:to|the|a|use|make it|pick)\\s+(.+?)\\s*(?:icon|one)?$").find(t)?.groupValues?.get(1)
+        val v = named?.let { com.nizam.app.feature.icon.AppIcons.match(it) } ?: com.nizam.app.feature.icon.AppIcons.match(t.replace(Regex("\\b(app|icon|icons|logo|change|set|switch|the|my|to|use|make|it)\\b"), " ").trim())
+            ?.takeIf { t.replace(Regex("\\b(app|icon|icons|logo|change|set|switch|the|my|to|use|make|it|a|new|please)\\b"), "").isNotBlank() }
+        if (v != null) {
+            if (com.nizam.app.feature.icon.AppIcons.apply(ctx, v.key))
+                DuetStore.post(channel, "Done, Atlas now wears the ${v.name} icon. Your home screen may take a few seconds to redraw it.")
+            else DuetStore.post(channel, "This launcher wouldn't take the change. You can still pick one here.")
+            DuetScreens.show(channel, "duet/appicon")
+            return true
+        }
+        DuetStore.post(channel, "Here are the icons. Tap one, or tell me its name, like \"halo\".")
+        DuetScreens.show(channel, "duet/appicon")
+        return true
+    }
+
     fun direct(channel: String, text: String): Boolean {
         if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) return false
         val e = ScreenMap.direct(text) ?: return false
@@ -166,8 +195,10 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         try {
             val servers = runCatching { com.nizam.app.feature.mcp.Mcp.servers(c.appContext).filter { it.enabled }.map { it.name } }.getOrDefault(emptyList())
             val lane = Router.classify(text, false, false, servers)
+            setDoing(channel, laneWords(lane.name))
             val chat: String? = if (lane != Router.Lane.CHAT) null else runCatching {
                 Converse.chat(c, text, extraContext = listOf(STYLE, channelNote, taskNote, screenNote).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
+                    if (_doing.value[channel] != "Writing") setDoing(channel, "Writing")
                     _streaming.value = _streaming.value + (channel to ((_streaming.value[channel] ?: "") + d))
                 }
             }.getOrNull()
@@ -201,6 +232,14 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             if (!ChatModes.private) runCatching { c.agentMemory.addTurn(false, replyText) }
             if (!ChatModes.private) runCatching { Learner.learn(c, text, replyText) }
         } finally { typingOff(channel) }
+    }
+
+    /** The status pill's words for the kind of work a message needs. */
+    private fun laneWords(lane: String): String = when {
+        lane.contains("SEARCH", true) || lane.contains("WEB", true) -> "Searching"
+        lane.contains("MCP", true) || lane.contains("TOOL", true) || lane.contains("AGENT", true) || lane.contains("ACT", true) -> "Using your tools"
+        lane.contains("CODE", true) -> "Working it out"
+        else -> "Thinking it through"
     }
 
     /** One thought per bubble: short replies are split at paragraph breaks, at most three bubbles. Lists, code and tables stay whole. */

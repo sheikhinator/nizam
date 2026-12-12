@@ -39,10 +39,10 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "marks,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
-            val darkOnes = listOf("duet", "chat:finance", "chat:nx/being")
+            val darkOnes = listOf("marks", "chat:mockup", "chat:icons", "duet", "chat:finance", "chat:nx/being")
             return routes.map { arrayOf<Any>(it, false) } + darkOnes.filter { it in routes }.map { arrayOf<Any>(it, true) }
         }
     }
@@ -67,6 +67,7 @@ class Shots(private val route: String, private val dark: Boolean) {
             // the live bar and pins are app-wide, so each shot starts from a clean slate
             if (r != "pin") com.nizam.app.feature.duet.Pins.unpin(app)
             com.nizam.app.ui.design.Island.agentBusy = if (r == "live") "Planning your week" else null
+            com.nizam.app.feature.duet.DuetBrain.preview(com.nizam.app.feature.duet.DuetStore.MAIN, null)
             if (r == "live") com.nizam.app.ui.design.FocusTimer.start(25) else com.nizam.app.ui.design.FocusTimer.stop()
             if (r == "welcome" || r == "welcome2") {
                 // the first run: Atlas introduces itself in the chat, asks a name, then asks for a key
@@ -78,6 +79,17 @@ class Shots(private val route: String, private val dark: Boolean) {
                         com.nizam.app.feature.duet.Welcome.handle(container, com.nizam.app.feature.duet.DuetStore.MAIN, "Sam")
                     }
                 }
+            } else if (r == "mockup") {
+                // the new look: bubbles both sides, a pinned screen, a question with replies, and Atlas thinking under the mark
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Pin my prayer times", fromUser = true)
+                com.nizam.app.feature.duet.DuetBrain.pinWords(app, com.nizam.app.feature.duet.DuetStore.MAIN, "pin prayer times")
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Build 611 is ready with the new icons and the moving mark. Should I merge it?",
+                    chips = listOf("Yes", "Not yet"))
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "What's on my plate today?", fromUser = true)
+                com.nizam.app.feature.duet.DuetBrain.preview(com.nizam.app.feature.duet.DuetStore.MAIN, "Thinking it through")
+            } else if (r == "icons") {
+                com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "change the app icon", fromUser = true)
+                com.nizam.app.feature.duet.DuetBrain.iconWords(app, com.nizam.app.feature.duet.DuetStore.MAIN, "change the app icon")
             } else if (r == "pin") {
                 com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "pin prayer times", fromUser = true)
                 com.nizam.app.feature.duet.DuetBrain.pinWords(app, com.nizam.app.feature.duet.DuetStore.MAIN, "pin prayer times")
@@ -128,6 +140,19 @@ class Shots(private val route: String, private val dark: Boolean) {
                         androidx.compose.foundation.layout.Row { faces.take(7).forEach { f -> com.nizam.app.feature.being.Robot(looks[0], com.nizam.app.feature.being.Pose.IDLE, f, Modifier.padding(2.dp).size(54.dp, 76.dp)) } }
                         androidx.compose.foundation.layout.Row { faces.drop(7).forEach { f -> com.nizam.app.feature.being.Robot(looks[1], com.nizam.app.feature.being.Pose.IDLE, f, Modifier.padding(2.dp).size(54.dp, 76.dp)) } }
                         com.nizam.app.feature.being.Robot(looks[2], com.nizam.app.feature.being.Pose.WAVE, com.nizam.app.feature.being.Face.HAPPY, Modifier.size(140.dp, 196.dp))
+                    } else if (route == "marks") androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(16.dp)) {
+                        // every mark in every state: idle, thinking, working, done
+                        androidx.compose.material3.Text("Idle · Thinking · Working · Done", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        com.nizam.app.feature.icon.AtlasGlyphs.ALL.forEach { g ->
+                            androidx.compose.foundation.layout.Row(Modifier.padding(vertical = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                com.nizam.app.ui.style.MarkState.values().forEach { st ->
+                                    com.nizam.app.ui.style.AtlasBubble(st, 64.dp, Modifier.padding(end = 14.dp), shape = g.key)
+                                }
+                                androidx.compose.material3.Text(g.name, color = MaterialTheme.colorScheme.onSurface)
+                            }
+                        }
+                        androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
+                        com.nizam.app.ui.style.AtlasBubbleWithStatus(com.nizam.app.ui.style.MarkState.THINKING, "Thinking it through", 56.dp, onClick = {})
                     } else if (route.startsWith("rich")) androidx.compose.foundation.layout.Box(Modifier.padding(18.dp)) {
                         com.nizam.app.ui.components.ChatText(if (route == "rich") RICH_A else RICH_B)
                     } else NizamApp(container, startRoute = if (styled) com.nizam.app.ui.nav.Routes.TODAY else route)
