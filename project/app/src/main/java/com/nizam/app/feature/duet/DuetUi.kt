@@ -253,7 +253,7 @@ fun ChipsRow(key: String, chips: List<String>, onChip: (String) -> Unit) {
 
 @Composable
 fun DuetComposer(draft: String, onDraft: (String) -> Unit, placeholder: String, onSend: () -> Unit, onMic: () -> Unit, onPlus: (() -> Unit)?,
-                 onVoice: (() -> Unit)? = null) {
+                 onVoice: (() -> Unit)? = null, hasFiles: Boolean = false) {
     // One pill, the way Duet's input looks: + on the left, the words, a mic, then the round voice button (send once you've typed)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val pill = if (dark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLowest
@@ -269,8 +269,8 @@ fun DuetComposer(draft: String, onDraft: (String) -> Unit, placeholder: String, 
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.tertiary), modifier = Modifier.fillMaxWidth())
             }
-            if (draft.isBlank()) IconButton(onClick = onMic, modifier = Modifier.size(40.dp)) { Icon(Icons.Outlined.Mic, contentDescription = "Speak", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-            AnimatedContent(targetState = draft.isBlank(), transitionSpec = {
+            if (draft.isBlank() && !hasFiles) IconButton(onClick = onMic, modifier = Modifier.size(40.dp)) { Icon(Icons.Outlined.Mic, contentDescription = "Speak", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            AnimatedContent(targetState = draft.isBlank() && !hasFiles, transitionSpec = {
                 (scaleIn(initialScale = 0.6f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.6f) + fadeOut())
             }, label = "sendvoice") { empty ->
                 val face = if (dark) Color(0xFFF6EEE3) else Color(0xFF262522)

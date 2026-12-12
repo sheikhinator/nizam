@@ -95,6 +95,14 @@ object Ai {
         } } finally { com.nizam.app.feature.agentic.AgentHalo.end() }
     }
 
+    /** The question, searched for real and read, attached to the prompt. A failed search leaves the prompt as it was. */
+    private suspend fun withWeb(prompt: String): String {
+        val q = (prompt.substringAfterLast("Search:", "").ifBlank { prompt.substringAfterLast("Question:", "") }.ifBlank { prompt })
+            .lines().map { it.trim() }.filter { it.isNotBlank() }.joinToString(" ").take(180)
+        val pages = runCatching { kotlinx.coroutines.withTimeout(25_000) { WebSearch.gather(q, pages = 3, perPage = 1800) } }.getOrNull() ?: return prompt
+        return "$prompt\n\nWeb pages Atlas read just now for this (cite them as [1], [2]; say if they don't answer it):\n$pages"
+    }
+
     private fun tooManyTokens(e: Exception) = e.message.orEmpty().let { it.contains("token", true) && (it.contains("max", true) || it.contains("limit", true)) }
 
     /** One request to one endpoint, the way that endpoint wants it. */
@@ -115,13 +123,15 @@ object Ai {
         }
         else -> {
             val or = e.url.contains("openrouter.ai")
-            // ":free" and ":online" cannot be stacked — swap the suffix instead of appending
+            // OpenRouter's own browsing costs credits, so a free model, and every other provider, gets a real
+            // search read for it instead (before this, these models never reached the internet at all)
+            val nativeWeb = or && !e.model.endsWith(":free")
             val slug = when {
-                !or || !useWeb -> e.model
+                !useWeb || !nativeWeb -> e.model
                 e.model.endsWith(":online") -> e.model
-                e.model.endsWith(":free") -> e.model.removeSuffix(":free") + ":online"
                 else -> "${e.model}:online"
             }
+            val prompt = if (useWeb && !nativeWeb && system?.contains("Available actions:") != true) withWeb(prompt) else prompt
             val budget = e.cap(maxOutputTokens.coerceAtMost(if (or) OPENROUTER_CEILING else 8192))
             try { OpenRouter.raw(e.key, slug, prompt, system, budget, endpoint = e.url, referer = or) }
             catch (x: Exception) { if (budget > 1500 && tooManyTokens(x)) OpenRouter.raw(e.key, slug, prompt, system, 1500, endpoint = e.url, referer = or) else throw x }

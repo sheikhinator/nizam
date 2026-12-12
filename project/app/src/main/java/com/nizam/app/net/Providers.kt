@@ -20,6 +20,9 @@ object Providers {
         Preset("claude", "Claude (Anthropic API)", "https://api.anthropic.com/v1/chat/completions", "claude-sonnet-5-5", true,
             "https://console.anthropic.com/settings/keys",
             "Claude as Atlas's brain, the strongest option for planning and acting. Pay-as-you-go on your own Anthropic account. When a key is added it is tried first. Use 'claude-haiku-5-5' as the model for something faster and cheaper.", "sk-ant-"),
+        Preset("astra", "GPT-6.3 Astra (free)", "https://api.experientiallabs.ai/v1/chat/completions", "gpt-6.3-astra:free", true,
+            "https://platform.experientiallabs.ai/models/gpt-6.3-astra",
+            "The free version of GPT-6.3 Astra through Experiential Labs. Reads very long chats and files at once, plus pictures and PDFs, and is strong at using tools. Make a key on that page and paste it here. Atlas keeps to the free model."),
         Preset("pollinations", "Pollinations (no key)", "https://text.pollinations.ai/openai", "openai", false, "https://pollinations.ai",
             "Free, no sign-up. Rate-limited per phone, so it's a safety net rather than a workhorse."),
         Preset("freellmapi", "FreeLLMAPI (34 free providers in one)", "http://127.0.0.1:3001/v1/chat/completions", "auto", true,
@@ -59,7 +62,9 @@ object Providers {
     /** The provider whose sign-up page was opened last — a key found on the clipboard afterwards is for it. */
     fun pending(c: Context) = p(c).getString("_pending", "").orEmpty()
     fun setPending(c: Context, id: String) = p(c).edit().putString("_pending", id).apply()
-    fun model(c: Context, pr: Preset) = state(c, pr.id).optString("model").ifBlank { pr.model }
+    fun model(c: Context, pr: Preset) = state(c, pr.id).optString("model").ifBlank { pr.model }.let {
+        // Astra is used on its free version only, whatever model name gets typed in
+        if (pr.id == "astra" && !it.endsWith(":free")) it.substringBefore(":") + ":free" else it }
     fun url(c: Context, pr: Preset) = state(c, pr.id).optString("url").ifBlank { pr.chatUrl }
     fun set(c: Context, pr: Preset, on: Boolean? = null, key: String? = null, model: String? = null, url: String? = null) {
         val o = state(c, pr.id)

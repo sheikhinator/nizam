@@ -1,6 +1,11 @@
 package com.nizam.app.feature.duet
 
 import androidx.compose.foundation.background
+import androidx.compose.material3.InputChip
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
@@ -190,7 +195,19 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     val working = tasks.count { it.state == "working" }
     val ready = tasks.count { it.readyForYou }
 
-    fun send(t: String) { if (t.isNotBlank()) { DuetBrain.send(container, channel, t); draft = "" } }
+    // files to send with the next message: picked from + (Files, Photos, Camera), shown as chips above the box
+    var attached by remember { mutableStateOf(listOf<com.nizam.app.feature.attach.Attachment>()) }
+    fun addUris(uris: List<android.net.Uri>) { if (uris.isEmpty()) return
+        uiScope.launch { val got = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { uris.mapNotNull { com.nizam.app.feature.attach.Attachments.fromUri(ctx, it) } }
+            attached = (attached + got).distinctBy { it.file.path }.take(10) } }
+    val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { addUris(it) }
+    val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { addUris(it) }
+    val snap = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp ->
+        if (bmp != null) uiScope.launch { val a = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.nizam.app.feature.attach.Attachments.fromBitmap(ctx, bmp) }; attached = attached + a } }
+    val camOk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) snap.launch(null) else com.nizam.app.ui.components.Feedback.show("Atlas needs the camera to take a photo") }
+    fun openCamera() { if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) snap.launch(null) else camOk.launch(android.Manifest.permission.CAMERA) }
+
+    fun send(t: String) { if (t.isNotBlank() || attached.isNotEmpty()) { DuetBrain.send(container, channel, t, attached); draft = ""; attached = emptyList() } }
 
     // the live bar: one loop for the app's life; the status-bar copy shows only while Atlas is in the background
     var floatAsk by remember { mutableStateOf(false) }
@@ -379,9 +396,18 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         }
         }
 
-        DuetComposer(draft, { draft = it }, if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
+        if (attached.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+            items(attached, key = { it.file.path }) { a ->
+                InputChip(selected = false, onClick = { attached = attached - a },
+                    label = { Text(a.name, maxLines = 1, style = MaterialTheme.typography.labelMedium) },
+                    leadingIcon = { Icon(if (a.mime.startsWith("image")) Icons.Outlined.Image else Icons.Outlined.Description, null, Modifier.size(16.dp)) },
+                    trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = "Remove ${a.name}", modifier = Modifier.size(16.dp)) })
+            }
+        }
+        DuetComposer(draft, { draft = it }, if (attached.isNotEmpty()) "Ask about ${if (attached.size == 1) "this file" else "these files"}" else if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
             onSend = { send(draft) }, onMic = { listen() }, onPlus = { showSpaces = true },
-            onVoice = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) { { calling = true } } else null)
+            onVoice = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) { { calling = true } } else null, hasFiles = attached.isNotEmpty())
     }
 
     // ── the menu: slides in from the left, the way Duet's does ──
@@ -539,6 +565,13 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     // ── + : every space and tool in Atlas, one tap away ──
     if (showSpaces) ModalBottomSheet(onDismissRequest = { showSpaces = false }) {
         Column(Modifier.padding(horizontal = 16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                QuickAction("Files", Icons.Outlined.Description, Modifier.weight(1f)) { showSpaces = false; pickFiles.launch(arrayOf("*/*")) }
+                QuickAction("Photos", Icons.Outlined.Image, Modifier.weight(1f)) { showSpaces = false
+                    pickPhotos.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) }
+                QuickAction("Camera", Icons.Outlined.PhotoCamera, Modifier.weight(1f)) { showSpaces = false; openCamera() }
+            }
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 QuickAction("Start a task", Icons.Outlined.Bolt, Modifier.weight(1f)) { draft = "/task "; showSpaces = false }
                 QuickAction("Brief me now", Icons.Outlined.WbSunny, Modifier.weight(1f)) { DuetBrain.briefNow(container); channel = DuetStore.MAIN; showSpaces = false }

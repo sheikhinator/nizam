@@ -189,7 +189,7 @@ object Actions {
         open_in            {service, query}   e.g. youtube, spotify, maps, daraz, foodpanda
         plan_day           {note}        builds today's plan around prayers and tasks
         shield_on          {minutes}     shield_off {}   focus shield that holds distracting apps
-        search_web         {query}       read_link {url}
+        search_web         {query}       read_link {url}   web_results {query}  (raw result links to open with read_link)
         use_pc             {task}        does a task on Atlas's own Linux desktop computer (browsing, apps, files) while the user watches
         run_command        {command, cwd, timeout}   runs in Atlas Terminal's Linux (user approves first); files in /root/projects
         read_notifications {limit}       reply_notification {match, message}
@@ -1016,7 +1016,16 @@ object Actions {
 
             "search_web" -> {
                 val q = args.optString("query").ifBlank { return Result(false, "No search query given") }
-                val found = com.nizam.app.net.Ai.generate(
+                // a real search that works with every provider, not only those that can browse themselves
+                val pages = runCatching { com.nizam.app.net.WebSearch.gather(q) }.getOrNull()
+                val found = if (pages != null) com.nizam.app.net.Ai.generate(
+                    settings = container.settingsRepository,
+                    prompt = "Answer the search below from these web pages, read just now. Be specific: dates, numbers, names. " +
+                        "Cite sources as [1], [2] and end with the links you used. If the pages don't answer it, say so plainly.\n\n" +
+                        "Search: $q\n\nPages:\n$pages",
+                    system = "You answer from the web pages given, factually, and never invent what they don't say.",
+                    maxOutputTokens = 1600
+                ) else com.nizam.app.net.Ai.generate(
                     settings = container.settingsRepository,
                     prompt = "Search the web and answer with what you find. Be specific, include dates, numbers and sources. " +
                         "If nothing current comes back, say so plainly.\n\nSearch: $q",
@@ -1024,6 +1033,13 @@ object Actions {
                     maxOutputTokens = 1600, useWeb = true
                 )
                 Result(true, found.take(3000))
+            }
+
+            "web_results" -> {
+                val q = args.optString("query").ifBlank { return Result(false, "No search query given") }
+                val hits = com.nizam.app.net.WebSearch.search(q, 8)
+                Result(hits.isNotEmpty(), if (hits.isEmpty()) "The search reached nothing. The phone may be offline."
+                    else hits.mapIndexed { i, h -> "${i + 1}. ${h.title} — ${h.url}\n   ${h.snippet}" }.joinToString("\n"))
             }
 
             "read_link" -> {

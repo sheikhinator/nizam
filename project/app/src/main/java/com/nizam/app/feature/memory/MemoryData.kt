@@ -16,7 +16,7 @@ data class Letter(val id: Long, val written: String, val deliver: String, val te
 /** Readable text from a web page: title, and the body with scripts, styles and tags stripped. */
 object Readable {
     suspend fun fetch(url: String): Pair<String, String> {
-        val html = Http.getText(url)
+        val html = Http.getText(url, com.nizam.app.net.WebSearch.HEADERS)
         val title = Regex("<title[^>]*>(.*?)</title>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
             .find(html)?.groupValues?.get(1)?.trim()?.let(::decode).orEmpty().ifBlank { url }
         val body = html

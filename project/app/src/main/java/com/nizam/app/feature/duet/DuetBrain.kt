@@ -78,16 +78,25 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         return (TASK_VERB.containsMatchIn(t) && t.length > 40) || t.length > 320
     }
 
-    fun send(c: AppContainer, channel: String, raw: String) {
-        val text = raw.trim()
+    fun send(c: AppContainer, channel: String, raw: String, files: List<com.nizam.app.feature.attach.Attachment> = emptyList()) {
+        val text = raw.trim().ifEmpty { if (files.isNotEmpty()) "Have a look at ${if (files.size == 1) "this file" else "these files"}." else "" }
         if (text.isEmpty()) return
         DuetStore.load(c.appContext)
         DuetStore.clearChips(channel)
         // an API key pasted into the chat is added, and never kept in the chat or in memory
         val keyed = Welcome.hasKey(text)
-        DuetStore.post(channel, if (keyed) "🔑 An API key (kept out of the chat)" else text, fromUser = true)
+        val shown = if (keyed) "🔑 An API key (kept out of the chat)" else text
+        DuetStore.post(channel, if (files.isEmpty()) shown else com.nizam.app.feature.attach.Attachments.label(files) + "\n" + shown, fromUser = true)
         scope.launch {
             if (keyed) { Welcome.addKey(c, channel, text); return@launch }
+            if (files.isNotEmpty()) {
+                // files go to whatever answers: read once (pictures and PDFs by a model that can see), then the notes ride along
+                typingOn(channel); setDoing(channel, "Reading ${if (files.size == 1) files[0].name else "${files.size} files"}")
+                val notes = runCatching { com.nizam.app.feature.attach.Attachments.digest(c.settingsRepository, files, text) }.getOrDefault("")
+                typingOff(channel)
+                reply(c, channel, text, notes)
+                return@launch
+            }
             if (!ChatModes.private) runCatching { c.agentMemory.addTurn(true, text) }
             if (Welcome.handle(c, channel, text)) return@launch
             // the council, inside the one chat: six advisors argue it out, then a verdict
@@ -182,7 +191,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         return true
     }
 
-    private suspend fun reply(c: AppContainer, channel: String, text: String) {
+    private suspend fun reply(c: AppContainer, channel: String, text: String, fileNotes: String = "") {
         typingOn(channel)
         val channelNote = if (channel == DuetStore.MAIN) "" else {
             val ch = DuetStore.channel(channel)
@@ -194,17 +203,17 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         val screenNote = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) AtlasMind.screenNote(text) else ""
         try {
             val servers = runCatching { com.nizam.app.feature.mcp.Mcp.servers(c.appContext).filter { it.enabled }.map { it.name } }.getOrDefault(emptyList())
-            val lane = Router.classify(text, false, false, servers)
+            val lane = Router.classify(text, false, fileNotes.isNotBlank(), servers)
             setDoing(channel, laneWords(lane.name))
             val chat: String? = if (lane != Router.Lane.CHAT) null else runCatching {
-                Converse.chat(c, text, extraContext = listOf(STYLE, channelNote, taskNote, screenNote).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
+                Converse.chat(c, text, extraContext = listOf(STYLE, channelNote, taskNote, screenNote, fileNotes).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
                     if (_doing.value[channel] != "Writing") setDoing(channel, "Writing")
                     _streaming.value = _streaming.value + (channel to ((_streaming.value[channel] ?: "") + d))
                 }
             }.getOrNull()
             _streaming.value = _streaming.value - channel
             val outcome = if (chat != null) AgentLoop.Outcome(chat, emptyList()) else
-                runCatching { c.agentLoop.run(if (channelNote.isBlank()) text else "$text\n\n($channelNote)", false, false) }
+                runCatching { c.agentLoop.run(listOf(text, fileNotes, channelNote.ifBlank { "" }.let { if (it.isBlank()) "" else "($it)" }).filter { it.isNotBlank() }.joinToString("\n\n"), false, false) }
                     .getOrElse { e ->
                         if (e is com.nizam.app.net.Ai.MissingKeyException) AgentLoop.Outcome("I need an AI key before I can think. Add one here and send your message again. [open:${com.nizam.app.ui.nav.Routes.KEYS}]", emptyList())
                         else AgentLoop.Outcome("I couldn't do that just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList())
