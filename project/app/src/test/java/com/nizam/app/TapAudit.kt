@@ -194,6 +194,7 @@ class TapAudit(private val route: String) {
         val errors = java.util.Collections.synchronizedList(ArrayList<Throwable>())
         Thread.setDefaultUncaughtExceptionHandler { _, e -> errors.add(e) }
         val started = System.currentTimeMillis()
+        File(System.getProperty("user.dir"), "build/audit").apply { mkdirs() }.resolve("tap_start.txt").appendText(route + "\n")
         val gen = mutableIntStateOf(0)
         try {
             val container = AppContainer(app)

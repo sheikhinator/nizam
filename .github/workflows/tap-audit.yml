@@ -57,13 +57,15 @@ jobs:
           AUDIT_ROUTES: ${{ github.event.inputs.routes }}
         run: |
           for i in 1 2 3; do
-            gradle testDebugUnitTest --tests 'com.nizam.app.TapAudit' --no-daemon --continue > tap.log 2>&1 && break
+            timeout 25m gradle testDebugUnitTest --tests 'com.nizam.app.TapAudit' --no-daemon --continue > tap.log 2>&1 && break
+            [ $? -eq 124 ] && { echo "stopped after 25 minutes"; break; }
             grep -q '429\|Could not GET\|Could not download' tap.log || break
             echo "download refused, trying again"; sleep 60
           done
           tail -n 30 tap.log
           ls app/build/audit || true
           for f in app/build/audit/tap_*.txt; do echo "== $f: $(wc -l < "$f")"; done 2>/dev/null || true
+          if [ -f app/build/audit/tap_start.txt ]; then echo "== still open when stopped:"; sort -u app/build/audit/tap_start.txt | while read -r r; do grep -qxF "$r" <(cut -d'|' -f1 app/build/audit/tap_ok.txt app/build/audit/tap_crash.txt 2>/dev/null | sed 's/ *$//') || echo "$r"; done; fi
           grep -h -B2 -A8 "<failure\|<error" app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -n 60 || true
 
       - uses: actions/upload-artifact@v4
