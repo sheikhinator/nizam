@@ -36,8 +36,23 @@ object AppIcons {
     val ALL: List<IconVariant> get() = VARIANTS + IconCombos.VARIANTS
 
     private fun alias(c: Context, key: String) =
-        if (key == "default") ComponentName(c, "com.nizam.app.MainActivity")
-        else ComponentName(c, "com.nizam.app.IconAlias" + key.replaceFirstChar { it.uppercase() })
+        ComponentName(c, "com.nizam.app.IconAlias" + key.replaceFirstChar { it.uppercase() })
+
+    /**
+     * Earlier builds put the default icon on MainActivity itself, so picking another icon switched
+     * MainActivity off and every "open Atlas" (the live pill, notifications, shortcuts) crashed.
+     * Turn it back on and re-apply the chosen icon once.
+     */
+    fun repair(c: Context) {
+        val p = c.getSharedPreferences("icon", 0)
+        if (p.getBoolean("fix_main_v1", false)) return
+        runCatching {
+            c.packageManager.setComponentEnabledSetting(ComponentName(c, "com.nizam.app.MainActivity"),
+                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+            apply(c, current(c))
+        }
+        p.edit().putBoolean("fix_main_v1", true).apply()
+    }
 
     fun current(c: Context) = c.getSharedPreferences("icon", 0).getString("variant", "default")!!
 

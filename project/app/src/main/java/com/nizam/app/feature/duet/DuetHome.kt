@@ -338,6 +338,18 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             if (last != null && !last.fromUser && last.chips.isNotEmpty() && !isTyping) item(key = "chips-${last.id}") {
                 ChipsRow("m${last.id}", last.chips) { send(it) }
             }
+            // Clear chat lives in the chat itself, under the newest message
+            if (msgs.size >= 2 && !isTyping && partial.isBlank()) item(key = "clear") {
+                Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
+                    Surface(onClick = { confirmClear = true }, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Delete, null, Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Clear chat", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
             item(key = "end") { Spacer(Modifier.height(4.dp)) }
         }
 
@@ -382,7 +394,6 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         DrawerRow(Icons.Outlined.Psychology, "What Atlas knows") { drawer = false; DuetScreens.show(channel, "duet/memory") }
         DrawerRow(Icons.Outlined.WbSunny, "Brief and check-ins") { drawer = false; DuetScreens.show(channel, "duet/settings") }
         DrawerRow(Icons.Outlined.NotificationsActive, if (floating) "Turn off the live pill over other apps" else "Live pill over other apps") { drawer = false; toggleFloating() }
-        DrawerRow(Icons.Outlined.Delete, "Clear chat") { drawer = false; confirmClear = true }
         Spacer(Modifier.weight(1f))
         DrawerRow(Icons.Outlined.Settings, "Settings") { drawer = false; profile = true }
     }
@@ -649,7 +660,7 @@ private fun QuickAction(label: String, icon: ImageVector, modifier: Modifier, on
 @Composable
 fun MessageRow(m: DMsg, tail: Boolean, tasks: List<DTask>, onLong: () -> Unit, open: (String) -> Unit, onButton: (DButton) -> Unit,
                live: Boolean = true, onWake: () -> Unit = {}) {
-    if (m.kind == "screen") { DuetScreens.Card(m.payload, live, onWake); return }
+    if (m.kind == "screen") { DuetScreens.Card(m.payload, live, onClose = { DuetStore.remove(m.id) }, onWake = onWake); return }
     val task = m.taskId?.let { id -> tasks.firstOrNull { it.id == id } }
     var taskOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(bottom = if (tail) 6.dp else 0.dp)) {
@@ -660,7 +671,7 @@ fun MessageRow(m: DMsg, tail: Boolean, tasks: List<DTask>, onLong: () -> Unit, o
         if (task != null && !m.fromUser) Box(Modifier.padding(bottom = 4.dp, top = 2.dp)) {
             TaskRef(task) { if (com.nizam.app.ui.nav.OneAtlas.SINGLE) taskOpen = !taskOpen else open("duet/task/${task.id}") }
         }
-        if (task != null && taskOpen) DuetScreens.Card("duet/task/${task.id}", true) {}
+        if (task != null && taskOpen) DuetScreens.Card("duet/task/${task.id}", true, onClose = { taskOpen = false }) {}
         val card = m.card
         if (m.kind == "card" && card != null) {
             CardView(card, Modifier.padding(vertical = 4.dp), onButton)

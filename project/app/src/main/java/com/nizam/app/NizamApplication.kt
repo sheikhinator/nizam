@@ -76,6 +76,7 @@ class NizamApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         com.nizam.app.feature.safe.CrashGuard.install(this)
+        com.nizam.app.feature.icon.AppIcons.repair(this)
         com.nizam.app.ui.design.Density.load(this)
         val startupSettings = SettingsRepository(this)
         // Restore staged files before Room or DataStore opens them.

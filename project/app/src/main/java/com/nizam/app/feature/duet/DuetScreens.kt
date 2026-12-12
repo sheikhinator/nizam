@@ -113,7 +113,7 @@ object DuetScreens {
 
     /** The screen as a reply: a card with the live screen in it, and a button to open it full height. */
     @Composable
-    fun Card(route: String, live: Boolean, onWake: () -> Unit) {
+    fun Card(route: String, live: Boolean, onClose: (() -> Unit)? = null, onWake: () -> Unit) {
         var full by remember { mutableStateOf(false) }
         var canBack by remember { mutableStateOf(false) }
         val nav = rememberNavController()
@@ -132,6 +132,7 @@ object DuetScreens {
                         Icon(if (pinned == route) Icons.Filled.PushPin else Icons.Outlined.PushPin, if (pinned == route) "Unpin" else "Pin to the top", Modifier.size(18.dp))
                     }
                     IconButton(onClick = { if (!live) onWake(); full = true }) { Icon(Icons.Outlined.OpenInFull, "Open full height", Modifier.size(18.dp)) }
+                    if (onClose != null) IconButton(onClick = { if (pinned == route) Pins.unpin(pctx); onClose() }) { Icon(Icons.Outlined.Close, "Close and remove from chat", Modifier.size(18.dp)) }
                 }
                 if (live && !full) Box(Modifier.fillMaxWidth().height(460.dp).clip(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp))) {
                     androidx.compose.runtime.CompositionLocalProvider(com.nizam.app.core.LocalEmbedded provides true) {
