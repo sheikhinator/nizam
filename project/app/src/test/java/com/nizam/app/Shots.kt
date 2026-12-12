@@ -39,10 +39,10 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "marks,task,tasksheet,duet/plugins,duet/make,duet/computers,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "marks,task,tasksheet,chat:duet/plugins,chat:duet/make,chat:duet/computers,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
-            val darkOnes = listOf("marks", "task", "tasksheet", "duet/plugins", "chat:mockup", "chat:icons", "duet", "chat:finance", "chat:nx/being")
+            val darkOnes = listOf("marks", "task", "tasksheet", "chat:duet/plugins", "chat:mockup", "chat:icons", "duet", "chat:finance", "chat:nx/being")
             return routes.map { arrayOf<Any>(it, false) } + darkOnes.filter { it in routes }.map { arrayOf<Any>(it, true) }
         }
     }

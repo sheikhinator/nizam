@@ -291,7 +291,7 @@ fun TaskDetails(t: DTask, onRefresh: () -> Unit, onClose: () -> Unit, menu: @Com
     var everything by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 10.dp, bottom = 28.dp)) {
         Row(verticalAlignment = Alignment.Top) {
-            Text(t.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f).padding(top = 6.dp, end = 6.dp))
+            Text(t.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f).padding(top = 6.dp, end = 6.dp))
             IconButton(onClick = onRefresh) { Icon(Icons.Outlined.Refresh, "Refresh") }
             Box {
                 IconButton(onClick = { more = true }) { Icon(Icons.Outlined.MoreVert, "More") }
@@ -305,13 +305,13 @@ fun TaskDetails(t: DTask, onRefresh: () -> Unit, onClose: () -> Unit, menu: @Com
             Text("Last updated " + lastUpdated(t.updatedAt), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
 
-            Text("What Atlas is doing", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 26.dp, bottom = 8.dp))
+            Text("What Atlas is doing", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 26.dp, bottom = 8.dp))
             if (t.steps.isEmpty()) Text("Atlas hasn't laid out the steps yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             t.steps.forEach { s -> ChecklistRow(s) }
 
             WavyLine(Modifier.fillMaxWidth().padding(vertical = 22.dp).height(10.dp))
 
-            Text("Decisions and updates", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
+            Text("Decisions and updates", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 8.dp))
             val lines = buildList {
                 if (t.question.isNotBlank()) add(t.question)
                 addAll(t.updates.reversed().map { it.text })
