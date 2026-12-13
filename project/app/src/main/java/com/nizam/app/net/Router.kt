@@ -141,7 +141,9 @@ object Router {
             listOf(gemini, custom, openRouter, fast).forEach { l -> l.firstOrNull()?.let { add(it) } }
             listOf(gemini, custom, openRouter, fast).forEach { addAll(it) }
             // the free-provider pool (Cerebras, Mistral, GitHub Models, NVIDIA, SambaNova, OpenCode Zen, Pollinations, Ollama…)
-            ctx?.let { cx -> Providers.endpoints(cx).forEach { e -> addAll(expand(e.name, e.kind, e.url, e.key, ModelLists.chain(cx, e.url, e.model), 2)) } }
+            // keyless Pollinations gives one reply per 45 seconds per phone: keep it for what you asked, never for quiet background work
+            ctx?.let { cx -> Providers.endpoints(cx).filterNot { e -> quiet.get() == true && e.key.isBlank() && e.url.contains("pollinations") }
+                .forEach { e -> addAll(expand(e.name, e.kind, e.url, e.key, ModelLists.chain(cx, e.url, e.model), 2)) } }
             local?.let { add(it) }
             // last resort, when nothing else answers: Folax, the assistant built into Infinix/Tecno/itel phones
             ctx?.takeIf { quiet.get() != true && folaxBackup(it) && com.nizam.app.feature.jarvis.Folax.available(it) }?.let { add(Endpoint("Folax", "FOLAX", "", "", "folax")) }
