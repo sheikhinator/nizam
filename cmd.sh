@@ -64,4 +64,4 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-ui t5; adb logcat -d -v time | grep -iE "router|provider|pollinations|http|endpoint|Ai\b|LocalModel|llm" | grep -v "uiautomator" | tail -40 | cut -c1-220 > net.txt
+p=$(adb shell pidof com.nizam.app); adb shell top -b -n1 -H -p $p | head -15 > top.txt; adb logcat -d -v time --pid=$p | grep -vE "StrictMode|uiautomator|^\s+at " | tail -40 | cut -c1-230 > app.txt
