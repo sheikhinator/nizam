@@ -64,4 +64,4 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-adb shell am start -n com.nizam.app/.MainActivity --es route nx/bills >/dev/null 2>&1; sleep 4; ui r1; shot r1
+adb shell am start -n com.nizam.app/.IconAliasRing --es route nx/bills 2>&1 | tail -2 > am.txt; sleep 4; ui r1; shot r1
