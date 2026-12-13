@@ -31,6 +31,15 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; sleep 0.7; else echo "no $1 on screen"; fi
 }
-tapx "App icon" 2.5
-shot m1
-ui m1
+shot n0
+tapx "Ring" 3
+shot n1
+ash dumpsys window | grep mCurrentFocus
+pause 3
+ash pm query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER | grep nizam
+key home
+pause 3
+shot n2
+launch 5
+ash dumpsys window | grep mCurrentFocus
+shot n3
