@@ -64,7 +64,6 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-update
-launch 6; front
-ask "what can you do?" 60 f1
-said f1 | tail -10
+adb shell input keyevent 4; sleep 1
+ask "what can you do?" 60 f2
+said f2 | tail -10
