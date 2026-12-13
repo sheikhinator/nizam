@@ -182,7 +182,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        (intent.getStringExtra("route") ?: com.nizam.app.feature.agentic.ToolServer.routeFrom(this, intent))?.let { r -> com.nizam.app.ui.screens.search.AtlasNav.go?.invoke(r) }
+        (intent.getStringExtra("route") ?: com.nizam.app.feature.agentic.ToolServer.routeFrom(this, intent))?.let { r ->
+            // one-screen Atlas: the screen opens as a card in the chat, whether or not the page navigator is set up
+            if (com.nizam.app.ui.nav.OneAtlas.SINGLE) runCatching { com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, r) }
+            else com.nizam.app.ui.screens.search.AtlasNav.go?.invoke(r)
+        }
         nfcTag(intent)
         pluginSignIn(intent)
     }

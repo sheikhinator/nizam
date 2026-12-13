@@ -477,6 +477,10 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
         navController.addOnDestinationChangedListener(l)
         onDispose { navController.removeOnDestinationChangedListener(l) }
     }
+    // opened from a reminder, a widget or a shortcut that names a screen: in one-screen mode it opens as a card in the chat
+    androidx.compose.runtime.LaunchedEffect(startRoute) {
+        if (OneAtlas.SINGLE && !startRoute.isNullOrBlank()) runCatching { com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, startRoute) }
+    }
     androidx.compose.runtime.DisposableEffect(navController) {
         com.nizam.app.ui.screens.search.AtlasNav.go = { r -> if (OneAtlas.SINGLE) com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, r)
             else runCatching { navController.navigate(r) { launchSingleTop = true } } }
