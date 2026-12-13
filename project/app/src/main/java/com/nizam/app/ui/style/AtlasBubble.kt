@@ -1,5 +1,7 @@
 package com.nizam.app.ui.style
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -186,7 +188,10 @@ fun AtlasMarkIcon(shape: String, size: Dp, modifier: Modifier = Modifier) {
 fun AtlasBubbleWithStatus(state: MarkState, status: String?, size: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val still = stillMotion()
     androidx.compose.foundation.layout.Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(size).clip(CircleShape).clickable(onClick = onClick)) { AtlasBubble(state, size) }
+        // the mood ring: Atlas's mood colours a thin ring around the mark, and its energy sets how strongly it shows
+        val mood by com.nizam.app.feature.mind.Mind.look.collectAsState()
+        val ring by androidx.compose.animation.animateColorAsState(Color(mood.color), androidx.compose.animation.core.tween(1600), label = "mood")
+        Box(Modifier.size(size).border(2.dp, ring.copy(alpha = 0.35f + 0.5f * mood.energy.coerceIn(0f, 1f)), CircleShape).clip(CircleShape).clickable(onClick = onClick)) { AtlasBubble(state, size) }
         AnimatedVisibility(!status.isNullOrBlank(),
             enter = if (still) fadeIn(tween(0)) else slideInVertically(spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow)) { -it } + fadeIn() +
                 expandHorizontally(spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow), expandFrom = Alignment.CenterHorizontally),
