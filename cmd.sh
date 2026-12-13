@@ -31,7 +31,6 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; sleep 0.7; else echo "no $1 on screen"; fi
 }
-tapx "Menu" 1.5
-tapx "Settings" 2.5
-shot l1
-ui l1
+tapx "App icon" 2.5
+shot m1
+ui m1
