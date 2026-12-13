@@ -64,4 +64,4 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-adb shell dumpsys connectivity | grep -E "VALIDATED|NetworkAgentInfo" | head -4 | cut -c1-250 > conn.txt
+tapx "S" 2; tapx "AI key" 3; ui k1; tapx "Test all keys" 25; ui k2; shot k2
