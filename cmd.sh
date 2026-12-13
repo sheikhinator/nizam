@@ -64,7 +64,5 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-ask "spent 500 on groceries" 25 m1
-said m1 | tail -8
-ask "remind me to pay rent on friday evening" 25 m2
-said m2 | tail -8
+ask "how much did I spend this month?" 40 m3
+said m3 | tail -8
