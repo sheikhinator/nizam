@@ -47,4 +47,4 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-tapx "Tell me something to remember" 1; txt "I prefer short answers"; tapx "Add" 2; ui wk3; shot wk3
+tapx "Tell me something to remember" 1.5; txt "I prefer short answers"; sleep 1; ui a1; tapx "Add" 2; adb shell input keyevent 111; sleep 1; ui wk4; shot wk4
