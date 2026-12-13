@@ -212,8 +212,11 @@ class MainActivity : ComponentActivity() {
     override fun onPause() { runCatching { unregisterReceiver(power) }; super.onPause() }
 
     // keep home-screen widgets current with whatever changed while Atlas was open
+    override fun onStart() { super.onStart(); com.nizam.app.feature.duet.LivePillService.inApp(true) }
+
     override fun onStop() {
         super.onStop()
+        com.nizam.app.feature.duet.LivePillService.inApp(false)
         if (!isChangingConfigurations) runCatching { com.nizam.app.feature.icon.AppIcons.settle(applicationContext) }
         lifecycleScope.launch { runCatching { com.nizam.app.feature.widget.MoneyWidget.refresh(applicationContext) }
             runCatching { com.nizam.app.feature.widget.MyWidget.refresh(applicationContext) }

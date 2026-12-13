@@ -97,12 +97,13 @@ class LivePillService : Service() {
                 else -> false
             }
         }
+        if (inApp) view.visibility = android.view.View.GONE
         runCatching { wm.addView(view, params); pill = view }
     }
 
     fun update() {
         val v = pill ?: return
-        val top = LiveBar.items.value.firstOrNull { it.loud }
+        val top = LiveBar.items.value.firstOrNull { it.loud } ?: LiveBar.items.value.firstOrNull()
         // the chosen Atlas mark leads the pill, as it does in the app
         val badge = runCatching { resources.getIdentifier("ic_atlas_badge_" + com.nizam.app.feature.icon.AppIcons.shape(this), "drawable", packageName) }.getOrDefault(0)
         if (badge != 0) runCatching { getDrawable(badge)?.apply { setBounds(0, 0, dp(22), dp(22)) }?.let { v.setCompoundDrawablesRelative(it, null, null, null) } }
@@ -128,6 +129,9 @@ class LivePillService : Service() {
         fun stop(c: Context) = runCatching { c.startService(Intent(c, LivePillService::class.java).setAction("stop")) }
         /** Called by the live bar's loop: the pill shows the newest live item. */
         fun refresh(c: Context) { val s = current ?: return; main.post { s.update() } }
+        /** Atlas is on screen: the pill steps aside so it never covers Atlas's own header, and comes back when you leave. */
+        @Volatile var inApp = false
+        fun inApp(on: Boolean) { inApp = on; val s = current ?: return; main.post { s.pill?.visibility = if (on) android.view.View.GONE else android.view.View.VISIBLE } }
         fun permissionIntent(c: Context) = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:${c.packageName}"))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
