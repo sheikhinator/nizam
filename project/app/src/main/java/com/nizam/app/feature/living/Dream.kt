@@ -27,7 +27,7 @@ object LivingLife {
             PeriodicWorkRequestBuilder<ShieldWorker>(24, TimeUnit.HOURS).setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build())
         wm.enqueueUniquePeriodicWork("living-watch", ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<WatchWorker>(1, TimeUnit.HOURS).setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build())
-        com.nizam.app.feature.mind.Inner.schedule(c)
+        com.nizam.app.feature.sentience.Inner.schedule(c)
     }
 
     fun container(c: Context): AppContainer? = runCatching { (c.applicationContext as NizamApplication).container }.getOrNull()
@@ -37,7 +37,7 @@ class DreamWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
     override suspend fun doWork(): Result {
         val c = LivingLife.container(applicationContext) ?: return Result.retry()
         runCatching { Dream.run(c) }
-        runCatching { com.nizam.app.feature.mind.Inner.dream(c) }
+        runCatching { com.nizam.app.feature.sentience.Inner.dream(c) }
         return Result.success()
     }
 }

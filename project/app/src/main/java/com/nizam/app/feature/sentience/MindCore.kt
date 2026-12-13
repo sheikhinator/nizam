@@ -1,4 +1,4 @@
-package com.nizam.app.feature.mind
+package com.nizam.app.feature.sentience
 
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow

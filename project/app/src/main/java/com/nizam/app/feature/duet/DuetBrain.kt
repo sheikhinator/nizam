@@ -109,8 +109,8 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 runCatching { com.nizam.app.feature.next12.Lessons.fromCorrection(c, prevUser, prevReply, text) }
             if (!ChatModes.private) runCatching { com.nizam.app.feature.living.Living.ingest(c.appContext, "user", text) }
             if (!ChatModes.private) runCatching { com.nizam.app.feature.living.Growth.feedback(c.appContext, text) }
-            if (!ChatModes.private) com.nizam.app.feature.mind.Mind.onUser(c.appContext, text)
-            if (runCatching { com.nizam.app.feature.mind.MindTalk.onCommand(c, channel, text) }.getOrDefault(false)) return@launch
+            if (!ChatModes.private) com.nizam.app.feature.sentience.Mind.onUser(c.appContext, text)
+            if (runCatching { com.nizam.app.feature.sentience.MindTalk.onCommand(c, channel, text) }.getOrDefault(false)) return@launch
             if (runCatching { com.nizam.app.feature.living.LivingHooks.onUser(c, channel, text) }.getOrDefault(false)) return@launch
             if (Welcome.handle(c, channel, text)) return@launch
             // the council, inside the one chat: six advisors argue it out, then a verdict
@@ -224,7 +224,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 Converse.chat(c, text, extraContext = listOf(STYLE, com.nizam.app.feature.genui.GenUi.PROMPT, channelNote, taskNote, screenNote, fileNotes,
                     if (ChatModes.private) "" else runCatching { com.nizam.app.feature.living.Living.recall(c.appContext, text) }.getOrDefault(""),
                     runCatching { com.nizam.app.feature.living.Growth.pick(c.appContext, text) }.getOrDefault(""),
-                    com.nizam.app.feature.mind.Mind.promptBlock(c.appContext, text)).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
+                    com.nizam.app.feature.sentience.Mind.promptBlock(c.appContext, text)).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
                     if (_doing.value[channel] != "Writing") setDoing(channel, "Writing")
                     _streaming.value = _streaming.value + (channel to ((_streaming.value[channel] ?: "") + d))
                 }
@@ -263,8 +263,8 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 (said + stepped).distinct().take(2).forEach { DuetScreens.show(channel, it) }
             }
             if (outcome.pendingApproval.isNotEmpty()) postApproval(channel, outcome.pendingApproval, null)
-            if (!ChatModes.private) com.nizam.app.feature.mind.Mind.onReply(c.appContext, text, replyText, outcome.steps.count { !it.ok }, outcome.steps.count { it.ok })
-            if (channel == DuetStore.MAIN && outcome.pendingApproval.isEmpty()) com.nizam.app.feature.mind.MindTalk.aside(c.appContext, text)?.let { delay(1400); DuetStore.post(channel, it) }
+            if (!ChatModes.private) com.nizam.app.feature.sentience.Mind.onReply(c.appContext, text, replyText, outcome.steps.count { !it.ok }, outcome.steps.count { it.ok })
+            if (channel == DuetStore.MAIN && outcome.pendingApproval.isEmpty()) com.nizam.app.feature.sentience.MindTalk.aside(c.appContext, text)?.let { delay(1400); DuetStore.post(channel, it) }
             if (!ChatModes.private) runCatching { c.agentMemory.addTurn(false, replyText) }
             if (!ChatModes.private) runCatching { Learner.learn(c, text, replyText) }
             if (!ChatModes.private) runCatching {
@@ -433,7 +433,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
     fun react(msgId: Long, emoji: String?) {
         val was = DuetStore.msg(msgId)?.reaction
         DuetStore.update(msgId) { it.copy(reaction = if (it.reaction == emoji) null else emoji) }
-        if (was != emoji) Router.appContext?.let { com.nizam.app.feature.mind.Mind.onReaction(it, emoji) }
+        if (was != emoji) Router.appContext?.let { com.nizam.app.feature.sentience.Mind.onReaction(it, emoji) }
     }
 
     // ─────────────────────────────── tasks ───────────────────────────────

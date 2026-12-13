@@ -189,7 +189,7 @@ fun AtlasBubbleWithStatus(state: MarkState, status: String?, size: Dp, onClick: 
     val still = stillMotion()
     androidx.compose.foundation.layout.Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         // the mood ring: Atlas's mood colours a thin ring around the mark, and its energy sets how strongly it shows
-        val mood by com.nizam.app.feature.mind.Mind.look.collectAsState()
+        val mood by com.nizam.app.feature.sentience.Mind.look.collectAsState()
         val ring by androidx.compose.animation.animateColorAsState(Color(mood.color), androidx.compose.animation.core.tween(1600), label = "mood")
         Box(Modifier.size(size).border(2.dp, ring.copy(alpha = 0.35f + 0.5f * mood.energy.coerceIn(0f, 1f)), CircleShape).clip(CircleShape).clickable(onClick = onClick)) { AtlasBubble(state, size) }
         AnimatedVisibility(!status.isNullOrBlank(),
