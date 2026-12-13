@@ -47,4 +47,4 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-adb shell dumpsys activity services com.nizam.app | grep -i "ServiceRecord" | head; adb shell input keyevent HOME; sleep 2; shot home
+adb shell input tap 540 203; sleep 3; adb shell dumpsys window | grep mCurrentFocus; shot pt
