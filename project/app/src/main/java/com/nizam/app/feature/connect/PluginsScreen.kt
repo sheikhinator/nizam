@@ -77,6 +77,7 @@ private tailrec fun Context.activity(): Activity? = when (this) { is Activity ->
 /** Why Google's sign-in didn't open, in plain words. */
 private fun googleWhy(e: Throwable): String {
     val code = (e as? ApiException)?.statusCode
+    if (e.message.orEmpty().contains("UNREGISTERED_ON_API_CONSOLE")) return "Google doesn't know this copy of Atlas yet. It needs a one-time Google Cloud setup with Atlas's package name and signing key."
     return when (code) {
         10 -> "Google sign-in isn't set up for Atlas yet. It needs a one-time Google Cloud setup with Atlas's package name and signing key."
         12501, 16 -> "Google sign-in was closed before it finished."
@@ -124,7 +125,9 @@ fun PluginsScreen(container: AppContainer) {
 
     val states = remember(v, authV, gV, registry.size) { (Plugins.START + registry + services).associate { it.id to Plugins.state(c, it) } }
     fun st(p: Plugin) = states[p.id] ?: PlugState.OFF
-    val connected = (Plugins.START + registry + services).filter { st(it) != PlugState.OFF }.distinctBy { if (it.kind == "google") "google" else it.id }
+    // free data feeds that need no key work for everyone, so they're built in, not something you connected
+    fun builtIn(p: Plugin) = p.service?.let { it.kind == "api" && it.fields.isEmpty() } == true
+    val connected = (Plugins.START + registry + services).filter { st(it) != PlugState.OFF && !builtIn(it) }.distinctBy { if (it.kind == "google") "google" else it.id }
     fun fits(p: Plugin) = (q.isBlank() || p.name.contains(q, true) || p.line.contains(q, true)) && when (group) {
         "All" -> true
         "Connected" -> st(p) != PlugState.OFF
