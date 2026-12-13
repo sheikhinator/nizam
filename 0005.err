@@ -1,0 +1,12 @@
+12-14 00:19:09.712 E/com.nizam.app( 7284): Not starting debugger since process cannot load the jdwp agent.
+12-14 00:19:13.508 E/ClipboardService(  520): Denying clipboard access to com.nizam.app, application is not in focus nor is it a system service for user 0
+12-14 00:19:20.091 D/AndroidRuntime( 7391): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:19:20.096 I/AndroidRuntime( 7391): Using default boot image
+12-14 00:19:20.097 I/AndroidRuntime( 7391): Leaving lock profiling enabled
+12-14 00:19:20.479 D/AndroidRuntime( 7391): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:19:24.660 D/AndroidRuntime( 7391): Shutting down VM
+12-14 00:19:26.885 D/AndroidRuntime( 7430): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:19:26.889 I/AndroidRuntime( 7430): Using default boot image
+12-14 00:19:26.890 I/AndroidRuntime( 7430): Leaving lock profiling enabled
+12-14 00:19:27.069 D/AndroidRuntime( 7430): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:19:32.012 D/AndroidRuntime( 7430): Shutting down VM
