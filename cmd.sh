@@ -64,4 +64,4 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-tapx "Close and remove from chat" 1; tapx "Close and remove from chat" 1; ask "what can you do?" 90 t2; adb logcat -d -b crash | grep -c "Fatal signal"; adb shell pidof com.nizam.app
+adb logcat -b crash -c; launch 6; ask "what can you do?" 120 t3; adb logcat -d -b crash | grep -c "Fatal signal"; adb logcat -d | grep -iE "LocalModel|LlmInference|backend" | tail -5 | cut -c1-200
