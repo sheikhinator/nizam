@@ -1,0 +1,52 @@
+name: Cloud phone
+
+# A virtual Android phone running the newest Atlas build, driven step by step from the
+# cloud-phone/cmd branch. Results (screenshots, screen text, logs) go to cloud-phone/out.
+on:
+  push:
+    branches: [cloud-phone/run]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cloud-phone
+  cancel-in-progress: true
+
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Get the newest Atlas build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release list --repo "${{ github.repository }}" --limit 1 --json tagName --jq '.[0].tagName')
+          echo "Atlas $TAG"; echo "$TAG" > atlas_tag.txt
+          gh release download "$TAG" --repo "${{ github.repository }}" --pattern Atlas.apk --dir .
+          ls -la Atlas.apk
+
+      - name: Run the phone
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: bash .github/cloud/loop.sh
