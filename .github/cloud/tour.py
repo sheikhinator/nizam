@@ -41,6 +41,10 @@ def errors(since):
 def stamp(): return sh("date '+%m-%d %H:%M:%S.000'").strip()
 
 titles = json.load(open('.github/cloud/titles.json'))
+only = '.github/cloud/only.txt'
+if os.path.exists(only):
+    want = set(l.strip() for l in open(only, encoding='utf8') if l.strip())
+    titles = {k: v for k, v in titles.items() if k in want}
 items = sorted(titles.items())[SH::N]
 sh('settings put system screen_off_timeout 1800000'); sh('svc power stayon true')
 sh('cmd alarm set-timezone Asia/Karachi')
@@ -77,10 +81,22 @@ open(f'{OUT}/start.txt', 'w').write('\n'.join((x['t'] or x['d']) + ' | ' + x['p'
 res = open(f'{OUT}/results.tsv', 'w')
 for i, (title, (route, src)) in enumerate(items):
     t0 = time.time(); since = stamp(); status = 'opened'; note = ''
-    if not front(): launch()
-    ok = menu()
-    n = dump(); f = find(n, 'Find a tool')
-    if not f:
+    if os.path.exists('.github/cloud/byroute'):
+        sh(f"am start -S -W -n {P}/.MainActivity --es route '{route}'", t=40); time.sleep(5); unblock()
+        if not front(): status = 'left-atlas'; note = sh('dumpsys window | grep mCurrentFocus').strip()[-90:]
+        adb('shell', 'screencap -p /sdcard/s.png'); adb('pull', '/sdcard/s.png', f'{OUT}/{i:04d}.png')
+        n = dump()
+        open(f'{OUT}/{i:04d}.txt', 'w').write('\n'.join((x['t'] or x['d']) for x in n if (x['t'] or x['d']) and x['p'] == P))
+        c = [x for x in n if x['d'] == 'Close and remove from chat']
+        if front() and not c: status = 'no-card'
+        if c: tap(c[-1]['x'], c[-1]['y'], 0.8)
+        f = True
+    else:
+        if not front(): launch()
+        ok = menu()
+        n = dump(); f = find(n, 'Find a tool')
+    if f is True: pass
+    elif not f:
         status = 'no-find-menu'
         adb('shell', 'screencap -p /sdcard/s.png'); adb('pull', '/sdcard/s.png', f'{OUT}/{i:04d}-nomenu.png')
         open(f'{OUT}/{i:04d}-nomenu.txt', 'w').write('\n'.join((x['t'] or x['d']) + ' | ' + x['p'] for x in n if x['t'] or x['d']))
@@ -113,7 +129,12 @@ for i, (title, (route, src)) in enumerate(items):
                     b = find(n, 'Back') or find(n, 'Close')
                     if b: tap(b['x'], b['y'], 0.8)
     cr = sh('logcat -d -b crash'); 
-    if 'com.nizam.app' in cr and 'FATAL' in cr: status = 'CRASH'; note = cr[-1500:].replace('\n', ' | '); sh('logcat -b crash -c'); launch()
+    if 'com.nizam.app' in cr and ('FATAL' in cr or 'Fatal signal' in cr):
+        status = 'CRASH'; open(f'{OUT}/{i:04d}.crash', 'w').write(cr[-20000:])
+        kind = 'native (offline AI)' if 'drishti' in cr else 'native' if 'Fatal signal' in cr else 'java'
+        m = re.search(r'(\w+(?:\.\w+)*(?:Exception|Error)[^\n]*)', cr)
+        note = kind + ': ' + (m.group(1)[:200] if m else '')
+        sh('logcat -b crash -c'); launch()
     er = errors(since)
     if er: open(f'{OUT}/{i:04d}.err', 'w').write('\n'.join(er))
     res.write('\t'.join([f'{i:04d}', title, route, src, status, str(len(er)), f'{time.time()-t0:.0f}s', note.replace('\t', ' ')]) + '\n'); res.flush()

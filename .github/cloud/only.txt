@@ -1,0 +1,425 @@
+AI lab
+API keys
+AR view
+Agent apprenticeship
+Agent firewall
+Agent teams
+App agent
+App firewall
+App time allowances
+Ask My Past
+Atlas as home screen
+Atlas-to-Atlas
+Attention budget
+Baby & pregnancy log
+Bank statement import
+Bedtime Routine Builder
+Before You Meet
+Bill Negotiator
+Bill Splitter
+Bill calendar
+Bill scanner
+Birthdays & anniversaries
+Blood Pressure Log
+Blood Sugar Log
+Board of mentors
+Board tutor
+Body Pattern Finder
+Book chat
+Both Sides Archive
+Brand kit
+Brief and check-ins
+Budget Doctor
+Caffeine & sunlight
+Call coach
+Calories & water
+Capture
+Care handoff board
+Care pack
+Cash Flow Forecast
+Catch-Up List
+Change Lens
+Change ledger
+Chat with Atlas
+Chat with a document
+Chat with your pet
+Chore Rota Maker
+Circle to search
+Claim & source ledger
+Comic & dream pictures
+Concrete & Bricks
+Confidence answers
+Connections
+Contradiction Catcher
+Cost Per Km
+Craving Log
+Craving Tracker Insight
+Cut-out & stickers
+DIY Fix Guide
+Daily Check-In Coach
+Daily Decision Budget
+Daily Quranic path
+Daily life
+Daily wisdom & intention
+Data Pack Planner
+Day Into Comic
+Day rehearsal
+Day-End Reflection
+Debt Escape Route
+Debt payoff plan
+Decide For Me (small things)
+Decision court
+Declutter Plan
+Delegation Ladder
+Doctor Visit Brief (from my logs)
+Doctor Visit Prep
+Documents
+Dream Diary
+Dream Patterns
+Dream journal
+Dream reader
+Dua For This Moment
+Eid planner
+Eidi & Gift Planner
+Elder Care Summary
+Elders' Stories
+Email Subject Lines
+Emergency Card Text
+Energy Log
+Errand Runner Plan
+Exam Study Plan
+Exercise library
+Expiry dates
+Eye & posture breaks
+Eye Break Coach
+Family Brief
+Family Day Ahead
+Family Money Map
+Family Storybook
+Family Wish Lists
+Family board
+Family budget
+Family quiz night
+Fasting With Health Plan
+Fasting health plan
+Fasting log
+Fasting-Day Hydration
+Finance
+First Week With Atlas
+Fitrana Calculator Helper
+Flashcard Maker
+Food Label Reader
+Freelance earnings
+Friend Money Reminder
+Generator & UPS log
+Gift Budget Guard
+Giving Journal
+Giving Record
+Goals & Results Writer
+Grammar & Style Fixer
+Haircut & grooming
+Hajj & Umrah Prep
+Hajj & Umrah companion
+Halal stock check
+Hard Talk Rehearsal
+Health Document Notes
+Health Navigator
+Heat & Smog Plan
+Hidden hands
+Home Repair List
+Home Rules Page
+Home Staff Notes
+Home Staff Pay Record
+Home inventory
+Home maintenance
+Home services
+Homework Buddy
+Hours of Work
+Household lists
+Impulse Brake
+Impulse check
+Inbox Bouncer
+Insurance & policies
+Interactive story
+Inventory
+Job Ad Writer
+Job Search Plan
+Jumu'ah mode
+Kids' growth
+Kind Things I Did
+Kind Words Kept
+Knowledge graph
+Lab Result Explainer
+Lab report explainer
+Learn From My Day
+Learning map
+Lens
+Lent & borrowed
+Let It Go
+Letter From Future Me
+Letters & applications
+Life Forecast
+Life scoreboard
+Life simulator
+Life soundtrack
+Life time-lapse
+Life-event workspace
+Live voice
+Loan Safety Check
+Local help
+Local safety map
+Long-Distance Closeness
+Look & comfort
+Magic Capture
+Maintenance history
+Maps
+Masjid & Jumuah Etiquette
+Masjid finder
+Meal & Mood Log
+Meal & Mood Match
+Meal Prep Planner
+Meal cost
+Meal plan vs pantry
+Medicine Buddy
+Medicine adherence
+Meeting Cost Check
+Meeting Time Finder
+Meeting prep
+Meeting tax
+Meeting to tasks
+Memory Honesty Check
+Memory palace
+Memory trainer
+Mind check-in
+Mistake Patterns
+Mnemonic Constellation
+Modes
+Modes & Navigation
+Money & Mood Link
+Money Heartbeat
+Money Mentor
+Money Talk Coach
+Money Transfer Compare
+Money autopilot
+Money desk
+Money owed to me
+Mood Check-In
+Mood Picker
+Mood Weather
+Mood music
+Movie picker
+My daily standup
+My style guide
+My voice
+Net worth
+Network Doctor
+New Phone Move Plan
+News, side by side
+Notes on places
+Notification Court
+Offline library
+Offline translator
+Offline voice
+On This Day, Deeper
+Pantry meal plan
+Parcel tracker
+Party games
+Past-paper coach
+Payday Plan
+Pet adventures
+Pet care
+Petrol & prices
+Phone Health Check
+Phone control
+Photo magic
+Photo privacy scrub
+Photo search
+Place Memory
+Place reminders
+Places To Visit
+Plan engine
+Plan my day
+Poem From My Week
+Portfolio Builder
+Post maker
+Power-cut mode
+Prayer-Aware Planner
+Price book
+Price tracker
+Privacy & security
+Privacy Receipt
+Product Price Setter
+Profile
+Project Time Guesser
+Promise Keeper
+Promise to project
+Promises Made
+Qaza Prayer Plan
+Qibla 3D
+Quote Finder From Me
+Quotes I Love
+Quran Finish Plan
+Quran Revision Planner
+Quran Study Partner
+Qurbani Planner
+Rain Day Plan
+Ramadan Plan
+Ration budget
+Reading List
+Real Discount
+Receipt Sorter
+Regret Check
+Rehearsal coach
+Rep counter
+Reply coach
+Reply twin
+Respect & Manners Reminder
+Retirement Reality
+Returns & Warranty Chaser
+Rides & commute cost
+Room scan
+Sadaqah Rule Maker
+Sadqa & giving
+Safe Copy Check
+Safety
+Salami ledger
+Savings goals
+School Choice Helper
+Screenshots
+Second brain
+Second opinion
+Second-Me Check
+Seerah Story Of The Day
+Self-debate
+Service forecast
+Share free times
+Shop khata
+Sibling Peace Plan
+Side-hustle finder
+Skill Duel
+Skill Gap Radar
+Skill sprint
+Skill-to-Income Map
+Sky & moon
+Sleep Cause Hunt
+Sleep Notes
+Sleep regularity
+Small Business Starter
+Smart wake
+Solitude
+Song ID
+Speech & Toast Writer
+Split costs
+Standing Orders Writer
+Storage Planner
+Story Of My Week
+Story Starter
+Stress Signals
+Study Doubts List
+Study Quiz Buddy
+Suhoor & Iftar Ideas
+Sun & Skin Guide
+Surprise Me
+Symptom Log
+TV guide
+TV remote
+Tailor & alterations
+Talk / Khutbah Outline
+Talk to my apps
+Tax Season Folder
+Tax return helper
+Theme studio
+Three Things Done
+Time Capsule Builder
+Time Capsules
+Time GPS
+Time and what matters
+Time-travel answers
+Tough Talk Rehearsal
+Travel planner
+Trial Day
+Trip Budget
+Trip Planning Buddy
+Trip autopilot
+Trip fuel cost
+Trip wallet
+Values vs Reality
+Vehicle Problem Log
+Video studio
+Vocabulary review
+Voice Note Sorter
+Voice changer
+Voice coach
+Voice to draft
+Waiting On
+Waiting-On List
+Walk Planner
+Walkie-talkie
+Wardrobe & laundry
+Warranty claim packet
+Wasiyat & inheritance
+Watch List
+Water By Activity
+Weather-Proof Plan
+Week As A Podcast
+What Atlas Learned About You
+What Atlas knows
+What Atlas learned
+What Happened Last Time
+What Should I Charge Per Hour
+What Usually Helps Me
+What Was That Charge
+What can I cook?
+What to wear
+What-If Money
+When my day ends
+Where I Left Off
+Where I Put It
+Where is it?
+Who To Ask
+Why Did Atlas Do That
+Wi-Fi & network doctor
+Widget Idea Writer
+Wins Log
+Workout By Mood
+Year In Review
+Your week in stories
+Zakat Year Tracker
+Zakat on gold & cash
+♟
+⚡
+⭕
+🇵🇰
+🌐
+🎙
+🎧
+🎨
+🎮
+👁
+💬
+📈
+🔐
+🛡
+🤖
+🧠
+🧭
+🪪
+QR studio
+Voice journal
+Tools
+Understand
+Rules
+Privacy alerts
+Shadow Run
+Sunnah Starter List
+Week In Review (with my data)
+Year In Numbers
+Relationship Pulse
+Ramadan Day Plan
+Startup in a box
+Where Should I Go
+Screen Time Diary
+Team Look-Back
+Slogan Lab
+Poem Maker
+🖼

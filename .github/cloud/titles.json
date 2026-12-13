@@ -1,866 +1,866 @@
 {
 "AI key": [
-"Routes.KEYS",
+"keys",
 "core"
 ],
 "Offline models": [
-"Routes.MODELS",
+"models",
 "core"
 ],
 "Settings": [
-"Routes.SETTINGS",
+"settings",
 "core"
 ],
 "Appearance": [
-"Routes.APPEARANCE",
+"appearance",
 "core"
 ],
 "Brief and check-ins": [
-"\"duet/settings\"",
+"duet/settings",
 "core"
 ],
 "What Atlas knows": [
-"\"duet/memory\"",
+"duet/memory",
 "core"
 ],
 "Plugins": [
-"\"duet/plugins\"",
+"duet/plugins",
 "core"
 ],
 "Make": [
-"\"duet/make\"",
+"duet/make",
 "core"
 ],
 "Your repos": [
-"\"repos\"",
+"repos",
 "core"
 ],
 "Hidden hands": [
-"\"atlas/hands\"",
+"atlas/hands",
 "core"
 ],
 "When the moment comes": [
-"\"atlas/moments\"",
+"atlas/moments",
 "core"
 ],
 "Kept quiet": [
-"\"atlas/quiet\"",
+"atlas/quiet",
 "core"
 ],
 "Time and what matters": [
-"\"atlas/values\"",
+"atlas/values",
 "core"
 ],
 "Talking things": [
-"\"atlas/twins\"",
+"atlas/twins",
 "core"
 ],
 "What Atlas learned": [
-"\"atlas/lessons\"",
+"atlas/lessons",
 "core"
 ],
 "Computers": [
-"\"duet/computers\"",
+"duet/computers",
 "core"
 ],
 "App icon": [
-"\"duet/appicon\"",
+"duet/appicon",
 "core"
 ],
 "Tasks": [
-"\"duet/tasks\"",
+"duet/tasks",
 "core"
 ],
 "Today": [
-"Routes.TODAY",
+"today",
 "core"
 ],
 "Money": [
-"Routes.FINANCE",
+"finance",
 "core"
 ],
 "Prayer": [
-"Routes.PRAYER",
+"prayer",
 "core"
 ],
 "Quran": [
-"Routes.QURAN",
+"quran",
 "core"
 ],
 "Hadith": [
-"Routes.HADITH",
+"hadith",
 "core"
 ],
 "Duas": [
-"Routes.DUAS",
+"duas",
 "core"
 ],
 "Islamic calendar": [
-"Routes.ISLAMICCAL",
+"islamiccal",
 "core"
 ],
 "Masjids": [
-"Routes.MASJIDS",
+"masjids",
 "core"
 ],
 "Notes": [
-"Routes.NOTES",
+"notes",
 "core"
 ],
 "Diary": [
-"Routes.DIARY",
+"diary",
 "core"
 ],
 "Habits": [
-"Routes.HABITS",
+"habits2",
 "core"
 ],
 "Missions": [
-"Routes.MISSIONS",
+"missions",
 "core"
 ],
 "Gym": [
-"Routes.GYM",
+"gym",
 "core"
 ],
 "Diet": [
-"Routes.DIET",
+"diet",
 "core"
 ],
 "Weather": [
-"Routes.WEATHER",
+"weather",
 "core"
 ],
 "Maps": [
-"Routes.MAPS",
+"maps",
 "core"
 ],
 "Timer": [
-"Routes.TIMER",
+"timer",
 "core"
 ],
 "News": [
-"Routes.NEWS",
+"news",
 "core"
 ],
 "Music": [
-"Routes.MUSIC",
+"music",
 "core"
 ],
 "Podcasts": [
-"Routes.PODCASTS",
+"podcasts",
 "core"
 ],
 "Live TV": [
-"Routes.IPTV",
+"iptv",
 "core"
 ],
 "Cinema": [
-"Routes.CINEMA",
+"cinema",
 "core"
 ],
 "Privacy and security": [
-"Routes.SECURITY",
+"security",
 "core"
 ],
 "Passwords": [
-"Routes.PASSWORDS",
+"passwords",
 "core"
 ],
 "Vault": [
-"Routes.VAULT",
+"vault",
 "core"
 ],
 "Subscriptions": [
-"Routes.SUBSCRIPTIONS",
+"subscriptions",
 "core"
 ],
 "Debts": [
-"Routes.DEBTS",
+"debts",
 "core"
 ],
 "Splits": [
-"Routes.SPLITS",
+"splits",
 "core"
 ],
 "Rates": [
-"Routes.RATES",
+"rates",
 "core"
 ],
 "Committees": [
-"Routes.COMMITTEES",
+"committees",
 "core"
 ],
 "Receipts": [
-"Routes.RECEIPTS",
+"receipts",
 "core"
 ],
 "Bill scan": [
-"Routes.BILLSCAN",
+"billscan",
 "core"
 ],
 "Price watch": [
-"Routes.PRICEWATCH",
+"pricewatch",
 "core"
 ],
 "Medicines": [
-"Routes.MEDICINES",
+"medicines",
 "core"
 ],
 "Emergency": [
-"Routes.EMERGENCY",
+"emergency",
 "core"
 ],
 "Document expiry": [
-"Routes.DOCEXPIRY",
+"docexpiry",
 "core"
 ],
 "Vehicle": [
-"Routes.VEHICLE",
+"vehicle",
 "core"
 ],
 "Pets": [
-"Routes.PETS",
+"pets",
 "core"
 ],
 "Companion": [
-"Routes.COMPANION",
+"companion",
 "core"
 ],
 "Inventory": [
-"Routes.INVENTORY",
+"inventory",
 "core"
 ],
 "Travel plan": [
-"Routes.TRAVELPLAN",
+"travelplan",
 "core"
 ],
 "Load shedding": [
-"Routes.LOADSHEDDING",
+"loadshedding",
 "core"
 ],
 "Free times": [
-"Routes.FREETIMES",
+"freetimes",
 "core"
 ],
 "Meeting": [
-"Routes.MEETING",
+"meeting",
 "core"
 ],
 "Library": [
-"Routes.LIBRARY",
+"library",
 "core"
 ],
 "Courses": [
-"Routes.COURSES",
+"courses",
 "core"
 ],
 "Learning": [
-"Routes.LEARNING",
+"learning",
 "core"
 ],
 "Language": [
-"Routes.LANGUAGE",
+"language",
 "core"
 ],
 "Scanner": [
-"Routes.SCAN",
+"scan",
 "core"
 ],
 "QR studio": [
-"Routes.QRSTUDIO",
+"qrstudio",
 "core"
 ],
 "Calculator": [
-"Routes.CALC",
+"calc",
 "core"
 ],
 "Browser": [
-"Routes.BROWSER",
+"browser",
 "core"
 ],
 "Search": [
-"Routes.SEARCH",
+"search",
 "core"
 ],
 "Council": [
-"Routes.COUNCIL",
+"council",
 "core"
 ],
 "Profile": [
-"Routes.PROFILE",
+"profile",
 "core"
 ],
 "Activity": [
-"Routes.ACTIVITY",
+"activity",
 "core"
 ],
 "Capture": [
-"Routes.CAPTURE",
+"capture",
 "core"
 ],
 "Voice journal": [
-"Routes.VOICE_JOURNAL",
+"voicejournal",
 "core"
 ],
 "Mind": [
-"Routes.CALM",
+"calm",
 "core"
 ],
 "Find my things": [
-"Routes.WHEREIS",
+"whereis",
 "core"
 ],
 "Quotes": [
-"Routes.QUOTES",
+"quotes",
 "core"
 ],
 "Playground": [
-"Routes.PLAYGROUND",
+"playground",
 "core"
 ],
 "App store": [
-"Routes.APPSTORE",
+"appstore",
 "core"
 ],
 "All of Atlas": [
-"Routes.MODULES",
+"modules",
 "core"
 ],
 "Deen": [
-"Routes.DEEN",
+"deen",
 "dest"
 ],
 "Finance": [
-"Routes.FINANCE",
+"finance",
 "dest"
 ],
 "Rep counter": [
-"Routes.REPS",
+"reps",
 "dest"
 ],
 "Snap plate": [
-"Routes.PLATE",
+"plate",
 "dest"
 ],
 "Voice coach": [
-"Routes.COACH",
+"coach",
 "dest"
 ],
 "Daily life": [
-"Routes.DAILY",
+"daily",
 "dest"
 ],
 "Pixel Town": [
-"Routes.TOWN",
+"town",
 "dest"
 ],
 "Tools": [
-"Routes.TOOLS",
+"tools",
 "dest"
 ],
 "Auto-logging": [
-"Routes.AUTOMONEY",
+"automoney",
 "dest"
 ],
 "Toolkit": [
-"Routes.TOOLKIT",
+"toolkit",
 "dest"
 ],
 "Survival": [
-"Routes.SURVIVAL",
+"survival",
 "dest"
 ],
 "API keys": [
-"Routes.KEYS",
+"keys",
 "dest"
 ],
 "Privacy & security": [
-"Routes.SECURITY",
+"security",
 "dest"
 ],
 "Chat with Atlas": [
-"Routes.ASSISTANT",
+"assistant",
 "dest"
 ],
 "Jarvis": [
-"Routes.JARVIS",
+"jarvis",
 "dest"
 ],
 "Modes & Navigation": [
-"\"nx/modesnavigation\"",
+"nx/modesnavigation",
 "dest"
 ],
 "Superpowers": [
-"Routes.POWERS",
+"powers",
 "dest"
 ],
 "Lent & borrowed": [
-"Routes.DEBTS",
+"debts",
 "hub"
 ],
 "Price tracker": [
-"Routes.PRICEWATCH",
+"pricewatch",
 "hub"
 ],
 "Split costs": [
-"Routes.SPLITS",
+"splits",
 "hub"
 ],
 "Bill scanner": [
-"Routes.BILLSCAN",
+"billscan",
 "hub"
 ],
 "Money autopilot": [
-"power(\"money\")",
+"power/money",
 "hub"
 ],
 "Daily Quranic path": [
-"Routes.DAILYPATH",
+"dailypath",
 "hub"
 ],
 "Islamic library": [
-"Routes.ISLAMLIB",
+"islamlib",
 "hub"
 ],
 "Masjid finder": [
-"Routes.MASJIDS",
+"masjids",
 "hub"
 ],
 "Barakah": [
-"Routes.BARAKAH",
+"barakah",
 "hub"
 ],
 "Calm": [
-"Routes.CALM",
+"calm",
 "hub"
 ],
 "Smart wake": [
-"Routes.WAKE",
+"smartwake",
 "hub"
 ],
 "Bedside": [
-"Routes.BEDSIDE",
+"bedside",
 "hub"
 ],
 "Focus": [
-"Routes.FLIP",
+"flip",
 "hub"
 ],
 "Pause": [
-"Routes.PAUSE",
+"pause",
 "hub"
 ],
 "Focus shield": [
-"Routes.SHIELD",
+"shield",
 "hub"
 ],
 "Wellbeing": [
-"Routes.WELLBEING_HUB",
+"wellbeinghub",
 "hub"
 ],
 "Thought reframe": [
-"Routes.REFRAME",
+"reframe",
 "hub"
 ],
 "Night companion": [
-"Routes.NIGHT",
+"night",
 "hub"
 ],
 "Quiz": [
-"power(\"quiz\")",
+"power/quiz",
 "hub"
 ],
 "Chess": [
-"power(\"chess\")",
+"power/chess",
 "hub"
 ],
 "Plan my day": [
-"Routes.PLAN",
+"plan",
 "hub"
 ],
 "Pakistan": [
-"power(\"pakistan\")",
+"power/pakistan",
 "hub"
 ],
 "Load-shedding": [
-"Routes.LOADSHEDDING",
+"loadshedding",
 "hub"
 ],
 "Home inventory": [
-"Routes.INVENTORY",
+"inventory",
 "hub"
 ],
 "Family board": [
-"Routes.FAMILYBOARD",
+"familyboard",
 "hub"
 ],
 "Atlas Circle": [
-"Routes.ATLASCIRCLE",
+"atlas-circle",
 "hub"
 ],
 "Family Day Ahead": [
-"Routes.FAMILYBRIEF",
+"familybrief",
 "hub"
 ],
 "Expiry dates": [
-"Routes.DOCEXPIRY",
+"docexpiry",
 "hub"
 ],
 "Driving mode": [
-"Routes.DRIVE",
+"drive",
 "hub"
 ],
 "Flows": [
-"\"nx/flows\"",
+"nx/flows",
 "hub"
 ],
 "Talk to my apps": [
-"\"nx/appchat\"",
+"nx/appchat",
 "hub"
 ],
 "Chief": [
-"\"nx/chief\"",
+"nx/chief",
 "hub"
 ],
 "Joytime": [
-"\"nx/joytime\"",
+"nx/joytime",
 "hub"
 ],
 "Second brain": [
-"Routes.BRAIN",
+"brain",
 "hub"
 ],
 "Read later": [
-"Routes.MEMORY",
+"memory",
 "hub"
 ],
 "Screenshots": [
-"Routes.SCREENSHOTS",
+"screenshots",
 "hub"
 ],
 "A day": [
-"Routes.DAY",
+"day",
 "hub"
 ],
 "Reflect": [
-"Routes.REFLECT",
+"reflect",
 "hub"
 ],
 "Story": [
-"Routes.STORY_HUB",
+"storyhub",
 "hub"
 ],
 "Mnemonic Constellation": [
-"\"nx/constellation\"",
+"nx/constellation",
 "hub"
 ],
 "Chronoverse": [
-"\"nx/chronoverse\"",
+"nx/chronoverse",
 "hub"
 ],
 "Anamnesis": [
-"\"nx/anamnesis\"",
+"nx/anamnesis",
 "hub"
 ],
 "Neurgraph": [
-"\"nx/neurgraph\"",
+"nx/neurgraph",
 "hub"
 ],
 "Cognitive Shadow": [
-"\"nx/shadow\"",
+"nx/shadow",
 "hub"
 ],
 "Attention Mirror": [
-"\"nx/attentionmirror\"",
+"nx/attentionmirror",
 "hub"
 ],
 "Aletheia": [
-"\"nx/aletheia\"",
+"nx/aletheia",
 "hub"
 ],
 "Solitude": [
-"\"nx/solitude\"",
+"nx/solitude",
 "hub"
 ],
 "Inheritance": [
-"\"nx/inheritance\"",
+"nx/inheritance",
 "hub"
 ],
 "Meeting notes": [
-"Routes.MEETING",
+"meeting",
 "hub"
 ],
 "Deliverables": [
-"Routes.DELIVERABLES",
+"deliverables",
 "hub"
 ],
 "Growth": [
-"Routes.GROWTH",
+"growth",
 "hub"
 ],
 "Insights": [
-"Routes.INSIGHTS",
+"insights",
 "hub"
 ],
 "Understand": [
-"Routes.UNDERSTAND_HUB",
+"understandhub",
 "hub"
 ],
 "Commit": [
-"Routes.COMMIT",
+"commit",
 "hub"
 ],
 "Progress": [
-"Routes.SELF",
+"self",
 "hub"
 ],
 "Grow": [
-"Routes.GROW_HUB",
+"growhub",
 "hub"
 ],
 "Life simulator": [
-"Routes.LIFESIM",
+"lifesim",
 "hub"
 ],
 "Decision court": [
-"Routes.COURT",
+"court",
 "hub"
 ],
 "Chat with your pet": [
-"Routes.PETCHAT",
+"petchat",
 "hub"
 ],
 "Catch me up": [
-"Routes.CATCHUP",
+"catchup",
 "hub"
 ],
 "Share free times": [
-"Routes.FREETIMES",
+"freetimes",
 "hub"
 ],
 "Rambler": [
-"Routes.RAMBLER",
+"rambler",
 "hub"
 ],
 "Negotiator": [
-"Routes.NEGOTIATOR",
+"negotiator",
 "hub"
 ],
 "People": [
-"Routes.PEOPLE",
+"people",
 "hub"
 ],
 "Reply twin": [
-"power(\"twin\")",
+"power/twin",
 "hub"
 ],
 "Call coach": [
-"Routes.CALLCOACH",
+"callcoach",
 "hub"
 ],
 "Attention": [
-"Routes.ATTENTION",
+"attention",
 "hub"
 ],
 "Rehearsal coach": [
-"Routes.REHEARSE",
+"rehearse",
 "hub"
 ],
 "Standing orders": [
-"Routes.JARVIS",
+"jarvis",
 "hub"
 ],
 "Bots": [
-"Routes.BOTS",
+"bots",
 "hub"
 ],
 "Agents": [
-"Routes.WORKFORCE",
+"workforce",
 "hub"
 ],
 "App agent": [
-"power(\"agent\")",
+"power/agent",
 "hub"
 ],
 "Automations": [
-"Routes.SCHEDULES",
+"schedules",
 "hub"
 ],
 "Rules": [
-"Routes.RULES",
+"rules",
 "hub"
 ],
 "Connections": [
-"Routes.PLAYGROUND",
+"playground",
 "hub"
 ],
 "Presence": [
-"Routes.PRESENCE",
+"presence",
 "hub"
 ],
 "HQ": [
-"Routes.HQ",
+"hq",
 "hub"
 ],
 "Modes": [
-"\"nx/modesnavigation\"",
+"nx/modesnavigation",
 "hub"
 ],
 "Patterns and charts": [
-"Routes.UNDERSTAND",
+"understand",
 "hub"
 ],
 "Future you": [
-"Routes.FUTURE",
+"future",
 "hub"
 ],
 "Ledger of you": [
-"Routes.YOU",
+"you",
 "hub"
 ],
 "App Store": [
-"Routes.APPSTORE",
+"appstore",
 "hub"
 ],
 "Authenticator": [
-"power(\"authenticator\")",
+"power/authenticator",
 "hub"
 ],
 "Documents": [
-"power(\"documents\")",
+"power/documents",
 "hub"
 ],
 "Summarise": [
-"power(\"summarise\")",
+"power/summarise",
 "hub"
 ],
 "Guardian": [
-"power(\"guardian\")",
+"power/guardian",
 "hub"
 ],
 "Game booster": [
-"power(\"booster\")",
+"power/booster",
 "hub"
 ],
 "Phone control": [
-"Routes.PHONE",
+"phone",
 "hub"
 ],
 "Privacy alerts": [
-"Routes.PRIVACY_ALERTS",
+"privacyalerts",
 "hub"
 ],
 "Agent firewall": [
-"Routes.FIREWALL",
+"firewall",
 "hub"
 ],
 "Skills": [
-"Routes.SKILLS",
+"skills",
 "hub"
 ],
 "Deep research": [
-"Routes.RESEARCH",
+"research",
 "hub"
 ],
 "Fact check": [
-"Routes.FACTCHECK",
+"factcheck",
 "hub"
 ],
 "Inbox": [
-"Routes.UNIINBOX",
+"uniinbox",
 "hub"
 ],
 "Financial twin": [
-"Routes.FINTWIN",
+"fintwin",
 "hub"
 ],
 "Memory palace": [
-"Routes.MEMCARDS",
+"memcards",
 "hub"
 ],
 "Where is it?": [
-"Routes.WHEREIS",
+"whereis",
 "hub"
 ],
 "Radar": [
-"Routes.RADAR",
+"radar",
 "hub"
 ],
 "Safety": [
-"Routes.SAFETY",
+"safety",
 "hub"
 ],
 "Autofill": [
-"Routes.AUTOFILL",
+"autofill",
 "hub"
 ],
 "My widget": [
-"Routes.MYWIDGET",
+"mywidget",
 "hub"
 ],
 "Look & comfort": [
-"Routes.APPEARANCE",
+"appearance",
 "hub"
 ],
 "Powers": [
-"Routes.POWERS",
+"powers",
 "hub"
 ],
 "Imagine": [
-"power(\"image\")",
+"power/image",
 "hub"
 ],
 "Magic Capture": [
-"Routes.MAGICCAPTURE",
+"magiccapture",
 "hub"
 ],
 "Studio": [
-"Routes.STUDIO",
+"studio",
 "hub"
 ],
 "Voice": [
-"Routes.VOICE",
+"voice",
 "hub"
 ],
 "Lab": [
-"Routes.LAB",
+"lab",
 "hub"
 ],
 "Mirror": [
-"Routes.MIRROR",
+"mirror",
 "hub"
 ],
 "Travel planner": [
-"Routes.TRAVELPLAN",
+"travelplan",
 "hub"
 ],
 "Translator": [
-"power(\"translator\")",
+"power/translator",
 "hub"
 ],
 "AR view": [
-"power(\"ar\")",
+"power/ar",
 "hub"
 ],
 "Lens": [
-"power(\"lens\")",
+"power/lens",
 "hub"
 ],
 "Circle to search": [
-"power(\"circle\")",
+"power/circle",
 "hub"
 ],
 "Photo search": [
-"power(\"photos\")",
+"power/photos",
 "hub"
 ],
 "Earbud mode": [
-"power(\"earbuds\")",
+"power/earbuds",
 "hub"
 ],
 "Live voice": [
-"power(\"live\")",
+"power/live",
 "hub"
 ],
 "Dashboards": [
@@ -2991,7 +2991,7 @@
 "nx/collide",
 "nx"
 ],
-"Explain like I'm\u2026": [
+"Explain like I'm…": [
 "nx/eli",
 "nx"
 ],
@@ -3739,7 +3739,7 @@
 "nx/trustboard",
 "nx"
 ],
-"Connector \u2192 module": [
+"Connector → module": [
 "nx/mcpmap",
 "nx"
 ],
@@ -3851,79 +3851,79 @@
 "nx/carepack",
 "nx"
 ],
-"\u2b55": [
+"⭕": [
 "power/circle",
 "power"
 ],
-"\ud83d\udc41": [
+"👁": [
 "power/lens",
 "power"
 ],
-"\ud83c\udf99": [
+"🎙": [
 "power/live",
 "power"
 ],
-"\ud83c\udf10": [
+"🌐": [
 "power/translator",
 "power"
 ],
-"\ud83e\udded": [
+"🧭": [
 "power/ar",
 "power"
 ],
-"\ud83d\uddbc": [
+"🖼": [
 "power/photos",
 "power"
 ],
-"\ud83c\udfa7": [
+"🎧": [
 "power/earbuds",
 "power"
 ],
-"\ud83e\udd16": [
+"🤖": [
 "power/agent",
 "power"
 ],
-"\ud83d\udcac": [
+"💬": [
 "power/twin",
 "power"
 ],
-"\ud83d\udee1": [
+"🛡": [
 "power/guardian",
 "power"
 ],
-"\ud83d\udcc8": [
+"📈": [
 "power/money",
 "power"
 ],
-"\ud83c\udfa8": [
+"🎨": [
 "power/image",
 "power"
 ],
-"\u26a1": [
+"⚡": [
 "power/summarise",
 "power"
 ],
-"\ud83d\udd10": [
+"🔐": [
 "power/authenticator",
 "power"
 ],
-"\ud83e\udeaa": [
+"🪪": [
 "power/documents",
 "power"
 ],
-"\ud83c\uddf5\ud83c\uddf0": [
+"🇵🇰": [
 "power/pakistan",
 "power"
 ],
-"\u265f": [
+"♟": [
 "power/chess",
 "power"
 ],
-"\ud83e\udde0": [
+"🧠": [
 "power/quiz",
 "power"
 ],
-"\ud83c\udfae": [
+"🎮": [
 "power/booster",
 "power"
 ]
