@@ -61,7 +61,7 @@ object Repair {
         private set
 
     /** The relay Atlas connects out to. Set once; the connector address then never changes. */
-    const val RELAY_DEFAULT = ""
+    const val RELAY_DEFAULT = "https://atlas-relay.sheikhrabeetzulfiqar.workers.dev"
     fun relay(c: Context): String = prefs(c).getString("relay", "").orEmpty().ifBlank { RELAY_DEFAULT }.trim().trimEnd('/')
     fun setRelay(c: Context, url: String) { prefs(c).edit().putString("relay", url.trim().trimEnd('/').let { if (it.isNotBlank() && !it.startsWith("http")) "https://$it" else it }).apply() }
     private fun prefs(c: Context) = c.getSharedPreferences("atlas_repair", 0)
