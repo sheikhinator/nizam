@@ -44,16 +44,47 @@ titles = json.load(open('.github/cloud/titles.json'))
 items = sorted(titles.items())[SH::N]
 sh('settings put system screen_off_timeout 1800000'); sh('svc power stayon true')
 sh('cmd alarm set-timezone Asia/Karachi')
-launch()
+def push(tag):
+    from PIL import Image
+    import glob, shutil
+    for f in glob.glob(f'{OUT}/*.png'):
+        try: Image.open(f).convert('RGB').resize((270, 600)).save(f[:-4] + '.jpg', quality=70); os.remove(f)
+        except Exception: pass
+    url = f"https://x-access-token:{os.environ['GH_TOKEN']}@github.com/{os.environ['REPO']}.git"
+    subprocess.run(f'rm -rf /tmp/po && cp -a {OUT} /tmp/po && cd /tmp/po && git init -q && git checkout -q -b o && git add -A && '
+                   f'git -c user.name=tour -c user.email=tour@users.noreply.github.com commit -qm "{tag}" && git push -q -f {url} o:refs/heads/cloud-phone/tour-out-{SH}',
+                   shell=True)
+def unblock():
+    # system pop-ups (permission asks, "app isn't responding") get a no, so the tour can go on
+    for _ in range(3):
+        n = dump()
+        b = next((x for x in n if x['p'] != P and (x['t'] in ("Don't allow", 'Deny', 'Close app', 'Wait', 'OK', 'Cancel'))), None)
+        if not b: return
+        tap(b['x'], b['y'], 1)
+def menu():
+    for k in range(3):
+        n = dump(); m = find(n, 'Menu')
+        if m: tap(m['x'], m['y'], 1.3); return True
+        unblock(); 
+        if not front(): launch()
+        sh('input keyevent 4') if k == 1 else None
+    return False
+launch(); unblock()
 n = dump(); s = find(n, 'Skip')
 if s: tap(s['x'], s['y'], 2)
+adb('shell', 'screencap -p /sdcard/s.png'); adb('pull', '/sdcard/s.png', f'{OUT}/start.png')
+open(f'{OUT}/start.txt', 'w').write('\n'.join((x['t'] or x['d']) + ' | ' + x['p'] for x in dump() if x['t'] or x['d']))
 res = open(f'{OUT}/results.tsv', 'w')
 for i, (title, (route, src)) in enumerate(items):
     t0 = time.time(); since = stamp(); status = 'opened'; note = ''
     if not front(): launch()
-    tap(94, 216, 1.2)                       # menu
+    ok = menu()
     n = dump(); f = find(n, 'Find a tool')
-    if not f: status = 'no-find-menu'; sh('input keyevent 4')
+    if not f:
+        status = 'no-find-menu'
+        adb('shell', 'screencap -p /sdcard/s.png'); adb('pull', '/sdcard/s.png', f'{OUT}/{i:04d}-nomenu.png')
+        open(f'{OUT}/{i:04d}-nomenu.txt', 'w').write('\n'.join((x['t'] or x['d']) + ' | ' + x['p'] for x in n if x['t'] or x['d']))
+        sh('input keyevent 4')
     else:
         tap(f['x'], f['y'], 1.2)
         ed = [x for x in dump() if 'EditText' in x['k']]
@@ -87,4 +118,5 @@ for i, (title, (route, src)) in enumerate(items):
     if er: open(f'{OUT}/{i:04d}.err', 'w').write('\n'.join(er))
     res.write('\t'.join([f'{i:04d}', title, route, src, status, str(len(er)), f'{time.time()-t0:.0f}s', note.replace('\t', ' ')]) + '\n'); res.flush()
     print(i, title, status, len(er), flush=True)
-res.close()
+    if i % 10 == 9: push(f'{i}')
+res.close(); push('done')

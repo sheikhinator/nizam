@@ -6,7 +6,7 @@ on:
     branches: [cloud-phone/tour]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: cloud-tour
@@ -36,6 +36,9 @@ jobs:
           pip install pillow -q || true
       - name: Open every tool in this share
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         with:
           api-level: 34
           target: google_apis
