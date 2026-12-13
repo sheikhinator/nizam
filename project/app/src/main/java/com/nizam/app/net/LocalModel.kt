@@ -108,8 +108,12 @@ object LocalModel {
         // a GPU that crashes the whole app (a native crash can't be caught) is caught here on the next start:
         // the try is marked before it and cleared only after a first good answer, so a crash leaves the mark behind
         trying = "gpu_try_${f.name}_${com.nizam.app.BuildConfig.VERSION_CODE}"
-        if (prefs.getBoolean(trying, false)) prefs.edit().putBoolean(flag, false).remove(trying).commit()
-        val gpuOk = prefs.getBoolean(flag, true)
+        // a crash is remembered for this model on this phone for good (not per version), so an update never crashes again
+        val crashed = "gpu_crashed_${f.name}"
+        if (prefs.getBoolean(trying, false) || prefs.all.keys.any { it.startsWith("gpu_try_${f.name}_") && prefs.getBoolean(it, false) })
+            prefs.edit().putBoolean(flag, false).putBoolean(crashed, true).apply { prefs.all.keys.filter { it.startsWith("gpu_try_") }.forEach { remove(it) } }.commit()
+        val emulator = android.os.Build.FINGERPRINT.contains("generic") || android.os.Build.FINGERPRINT.contains("emu") || android.os.Build.MODEL.contains("sdk_gphone")
+        val gpuOk = prefs.getBoolean(flag, true) && !prefs.getBoolean(crashed, false) && !emulator
         engine = if (gpuOk) runCatching { prefs.edit().putBoolean(trying, true).commit(); build(true).also { backend = "GPU" } }.getOrElse {
             prefs.edit().putBoolean(flag, false).remove(trying).apply(); build(false).also { backend = "CPU" } } else build(false).also { backend = "CPU" }
         enginePath = f.path
