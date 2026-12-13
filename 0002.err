@@ -1,0 +1,22 @@
+12-14 00:17:25.399 E/com.nizam.app( 6470): Not starting debugger since process cannot load the jdwp agent.
+12-14 00:17:29.083 E/ClipboardService(  521): Denying clipboard access to com.nizam.app, application is not in focus nor is it a system service for user 0
+12-14 00:17:30.352 E/SurfaceSyncGroup( 6470): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready
+12-14 00:17:30.352 E/SurfaceSyncGroup( 6470): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#1) as ready
+12-14 00:17:30.919 E/VoiceInputHelper( 1047): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:17:30.919 E/VoiceInputHelper( 1047): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:17:30.920 E/VoiceInputHelper( 1047): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:17:30.920 E/VoiceInputHelper( 1047): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:17:30.965 E/VoiceInputHelper( 1047): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:17:30.965 E/VoiceInputHelper( 1047): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:17:30.965 E/VoiceInputHelper( 1047): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:17:30.965 E/VoiceInputHelper( 1047): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:17:35.516 D/AndroidRuntime( 6840): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:17:35.534 I/AndroidRuntime( 6840): Using default boot image
+12-14 00:17:35.534 I/AndroidRuntime( 6840): Leaving lock profiling enabled
+12-14 00:17:35.676 D/AndroidRuntime( 6840): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:17:38.918 D/AndroidRuntime( 6840): Shutting down VM
+12-14 00:17:41.292 D/AndroidRuntime( 6880): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:17:41.299 I/AndroidRuntime( 6880): Using default boot image
+12-14 00:17:41.299 I/AndroidRuntime( 6880): Leaving lock profiling enabled
+12-14 00:17:41.483 D/AndroidRuntime( 6880): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:17:44.010 D/AndroidRuntime( 6880): Shutting down VM

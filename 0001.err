@@ -1,0 +1,14 @@
+12-14 00:16:57.775 E/com.nizam.app( 5846): Not starting debugger since process cannot load the jdwp agent.
+12-14 00:17:02.719 E/ClipboardService(  521): Denying clipboard access to com.nizam.app, application is not in focus nor is it a system service for user 0
+12-14 00:17:04.414 E/SurfaceSyncGroup( 5846): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready
+12-14 00:17:04.416 E/SurfaceSyncGroup( 5846): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#1) as ready
+12-14 00:17:09.872 D/AndroidRuntime( 6232): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:17:09.875 I/AndroidRuntime( 6232): Using default boot image
+12-14 00:17:09.875 I/AndroidRuntime( 6232): Leaving lock profiling enabled
+12-14 00:17:10.123 D/AndroidRuntime( 6232): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:17:15.279 D/AndroidRuntime( 6232): Shutting down VM
+12-14 00:17:17.637 D/AndroidRuntime( 6399): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:17:17.640 I/AndroidRuntime( 6399): Using default boot image
+12-14 00:17:17.640 I/AndroidRuntime( 6399): Leaving lock profiling enabled
+12-14 00:17:17.860 D/AndroidRuntime( 6399): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:17:22.182 D/AndroidRuntime( 6399): Shutting down VM
