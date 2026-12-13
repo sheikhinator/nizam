@@ -64,4 +64,4 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-tapx "Close and remove from chat" 1; ui t6; shot t6
+adb shell am start -n com.nizam.app/.MainActivity --es route nx/bills >/dev/null 2>&1; sleep 4; ui r1; shot r1
