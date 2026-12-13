@@ -64,5 +64,4 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-curl -s -m 30 -X POST https://text.pollinations.ai/openai -H 'Content-Type: application/json' -d '{"model":"openai","messages":[{"role":"user","content":"Reply with the single word: ready"}]}' -w '\nHTTP %{http_code}\n' | tail -c 600 > poll.txt
-curl -s -m 20 https://api-inference.huggingface.co -o /dev/null -w 'hf %{http_code}\n' >> poll.txt
+adb shell dumpsys connectivity | grep -E "VALIDATED|NetworkAgentInfo" | head -4 | cut -c1-250 > conn.txt
