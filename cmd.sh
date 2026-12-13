@@ -31,5 +31,6 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; sleep 0.7; else echo "no $1 on screen"; fi
 }
-tapx "To-dos" 2
-shot q1; ui q1
+tapx "Open full height" 2
+up
+shot r1; ui r1
