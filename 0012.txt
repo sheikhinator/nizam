@@ -1,0 +1,31 @@
+Hi, I'm Atlas. I keep your day in one chat: your tasks, money, prayers, notes and plans, and I can show any of them right here.
+What should I call you?
+Skip
+12:16 AM
+Privacy and security
+Pin to the top
+Open full height
+Close and remove from chat
+DATA &amp; BACKUP HEALTH
+Local database
+Healthy — encrypted database passed its integrity check.
+Saved API credentials
+Credentials are encrypted with this phone’s Android Keystore. Secret values are not shown here.
+AI data access
+When you use AI features, prompts may be sent to Google Gemini. No credential is saved for the selected provider.
+Automatic sync
+Off. Atlas keeps records on this phone; backup and device transfer are manual.
+Last manual backup
+No successful manual backup is recorded on this phone.
+Records live in their feature stores; some temporary logs are cleaned automatically. Use a feature’s delete control or Settings › Reset to erase Atlas data more broadly.
+Clear chat
+Menu
+Connected apps
+A
+&#128332;
+Fajr at 5:26 AM · 5 h 4 min
+Show what's live
+More
+Speak
+Talk with Atlas
+Report a problem
