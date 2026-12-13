@@ -74,8 +74,14 @@ class AgentMemory(private val dao: AgentDao) {
 
     suspend fun clearChat() = dao.clearTurns()
 
-    suspend fun remember(text: String, kind: String = "stated") =
-        dao.insertNote(AgentNote(kind = kind, text = text.take(2000)))
+    /** Saves a note once: the same words (ignoring case and punctuation) are never kept twice. */
+    suspend fun remember(text: String, kind: String = "stated") {
+        val t = text.trim().take(2000)
+        if (t.isEmpty()) return
+        fun key(s: String) = s.lowercase().replace(Regex("[^a-z0-9]"), "")
+        if (dao.notesOnce().any { key(it.text) == key(t) }) return
+        dao.insertNote(AgentNote(kind = kind, text = t))
+    }
 
     suspend fun forget(note: AgentNote) = dao.deleteNote(note.id)
     suspend fun notesLike(q: String) = dao.notesLike(q)
