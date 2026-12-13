@@ -84,7 +84,7 @@ fun SchedulesScreen() {
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Routines", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                if (!com.nizam.app.core.LocalEmbedded.current) Text("Routines", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("${jobs.count { it.enabled }} active · runs in the background, reports back, asks before anything risky",
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

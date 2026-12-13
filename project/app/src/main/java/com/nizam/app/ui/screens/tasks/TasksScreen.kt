@@ -83,7 +83,7 @@ fun TasksScreen(container: AppContainer, embedded: Boolean = false, startTab: In
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Spacer(Modifier.height(12.dp))
         if (!embedded) {
-            Text("Tasks", style = MaterialTheme.typography.displaySmall)
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Tasks", style = MaterialTheme.typography.displaySmall)
             Spacer(Modifier.height(12.dp))
             com.nizam.app.core.ChipRow(listOf("Tasks", "Habits"), if (tab == 0) "Tasks" else "Habits", { tab = if (it == "Tasks") 0 else 1 })
         }

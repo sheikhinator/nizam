@@ -149,7 +149,7 @@ private fun Installer(onDone: () -> Unit, onCancel: (() -> Unit)?) {
     androidx.compose.runtime.DisposableEffect(busy) { view.keepScreenOn = busy; onDispose { view.keepScreenOn = false } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (busy) Text("Keep Atlas open on this screen while it installs (the screen stays on).", color = WARN, style = MaterialTheme.typography.labelSmall)
-        Text("Set up a PC", color = FG, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Set up a PC", color = FG, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
         val p = progress
         if (p != null) Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(16.dp)).background(CARD).padding(14.dp)) {
             Text(p.stage, color = if (p.error.isNotBlank()) Color(0xFFF56565) else FG)

@@ -82,7 +82,7 @@ fun AirControlScreen(container: AppContainer) {
     }
     if (!started) {
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Air control", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Air control", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("Hands busy? Read and move through anything without touching the phone.", style = MaterialTheme.typography.bodyMedium)
             Text("✋ right hand up: next   ·   left hand up: back   ·   🙌 both: read aloud / stop", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)

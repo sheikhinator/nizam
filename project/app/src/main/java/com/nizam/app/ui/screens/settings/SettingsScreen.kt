@@ -160,7 +160,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)
     ) {
         Spacer(Modifier.height(16.dp))
-        Text("Settings", style = MaterialTheme.typography.displaySmall)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Settings", style = MaterialTheme.typography.displaySmall)
         Spacer(Modifier.height(12.dp))
         Surface(
             shape = MaterialTheme.shapes.medium,

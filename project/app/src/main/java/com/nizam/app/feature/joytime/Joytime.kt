@@ -136,7 +136,7 @@ fun JoytimeApp(container: AppContainer, open: (String) -> Unit) {
 @Composable
 private fun Gate(onAccept: () -> Unit, onExit: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center) {
-        Text("Joytime", style = MaterialTheme.typography.displaySmall)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Joytime", style = MaterialTheme.typography.displaySmall)
         Spacer(Modifier.height(10.dp))
         Text("Stories for adults. Some are explicit. By continuing you confirm you are 18 or older and that reading this is legal where you live.", style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(10.dp))

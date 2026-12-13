@@ -64,7 +64,7 @@ fun BotsScreen(onOpen: (Long) -> Unit) {
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 26.dp)) {
-                Text("Bots", fontSize = 34.sp, style = MaterialTheme.typography.displaySmall)
+                if (!com.nizam.app.core.LocalEmbedded.current) Text("Bots", fontSize = 34.sp, style = MaterialTheme.typography.displaySmall)
                 Text("Each one is a thread that remembers — you return to it, you don't restart it",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))

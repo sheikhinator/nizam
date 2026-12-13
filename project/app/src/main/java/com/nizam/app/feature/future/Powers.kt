@@ -54,7 +54,7 @@ fun PowersScreen(onOpen: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         item {
             Column(Modifier.padding(top = 18.dp, bottom = 4.dp)) {
-                Text("Superpowers", style = MaterialTheme.typography.displaySmall.copy(fontFamily = DisplayFamily))
+                if (!com.nizam.app.core.LocalEmbedded.current) Text("Superpowers", style = MaterialTheme.typography.displaySmall.copy(fontFamily = DisplayFamily))
                 Text("The newest things Atlas can do", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

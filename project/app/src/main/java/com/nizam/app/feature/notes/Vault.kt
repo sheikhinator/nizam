@@ -149,7 +149,7 @@ fun NotesScreen(container: AppContainer) {
         else Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
             Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Vault", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DisplayFamily))
+                    if (!com.nizam.app.core.LocalEmbedded.current) Text("Vault", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DisplayFamily))
                     Text("${notes.size} notes · ${notes.sumOf { Md.WIKI.findAll(it.body).count() }} links", style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

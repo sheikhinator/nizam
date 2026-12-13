@@ -394,7 +394,7 @@ fun PodcastsScreen(onShow: (String, String) -> Unit, onOpenPlayer: () -> Unit) {
             // ── hero ──
             Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) {
                 Column {
-                    Text("Podcasts", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold))
+                    if (!com.nizam.app.core.LocalEmbedded.current) Text("Podcasts", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DisplayFamily, fontWeight = FontWeight.Bold))
                     val (listened, saved) = remember(refresh) { store.stats() }
                     Text(if (listened > 0) "${listened / 3600}h ${listened % 3600 / 60}m listened · ${saved / 60} min saved by speed"
                         else "Four directories, one search. Plays with the screen off.",

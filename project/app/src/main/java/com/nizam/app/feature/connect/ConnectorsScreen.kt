@@ -97,7 +97,7 @@ fun ConnectorsScreen(container: AppContainer) {
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Connectors", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                if (!com.nizam.app.core.LocalEmbedded.current) Text("Connectors", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("${all.size} services · $connectedCount connected · plus thousands more through Zapier, Composio and Pipedream",
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

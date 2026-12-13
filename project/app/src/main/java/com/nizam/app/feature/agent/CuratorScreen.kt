@@ -259,7 +259,7 @@ fun CuratorScreen(container: AppContainer) {
             androidx.compose.material3.IconButton(onClick = { uiScope.launch { runCatching { drawer.open() } } }) {
                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Menu, contentDescription = "Chat history")
             }
-            Text("Atlas", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Atlas", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f)) else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             if (turns.isNotEmpty()) Text("New chat", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable(role = Role.Button) { newChat() }
                     .padding(8.dp))

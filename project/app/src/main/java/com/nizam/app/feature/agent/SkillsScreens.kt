@@ -75,7 +75,7 @@ fun SkillsProScreen(container: AppContainer) {
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Skills", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                if (!com.nizam.app.core.LocalEmbedded.current) Text("Skills", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("Things that worked once, saved so the next run starts from done", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Art3D("magic_wand", 60.dp)

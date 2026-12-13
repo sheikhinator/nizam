@@ -98,7 +98,7 @@ fun CognitiveShadowScreen() {
                 )
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text("The Shadow", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    if (!com.nizam.app.core.LocalEmbedded.current) Text("The Shadow", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                     Text("The part of you that argues back", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
             }

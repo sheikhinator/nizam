@@ -88,7 +88,7 @@ fun InboxScreen(open: (String) -> Unit = {}) {
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text("Notifications", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                if (!com.nizam.app.core.LocalEmbedded.current) Text("Notifications", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(if (unread > 0) "$unread unread" else "You're all caught up", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
             if (list.isNotEmpty()) {

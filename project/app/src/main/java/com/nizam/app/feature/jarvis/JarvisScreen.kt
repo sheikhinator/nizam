@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
 fun JarvisScreen(container: AppContainer) {
     var tab by remember { mutableStateOf("Orders") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("Jarvis", "Atlas acting on its own — on events, on goals, and on your voice")
+        ModuleTitle("Standing orders", "Atlas acting on its own — on events, on goals, and on your voice")
         ChipRow(listOf("Orders", "Autopilot", "Radar", "Routines", "Hands-free", "Replay"), tab, { tab = it })
         Spacer(Modifier.height(8.dp))
         when (tab) {

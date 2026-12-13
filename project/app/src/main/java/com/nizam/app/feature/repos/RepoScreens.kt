@@ -157,7 +157,7 @@ fun ReposScreen(container: AppContainer, go: (String) -> Unit) {
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         item {
-            Text("Your repos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Your repos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             Text(if (mods.isEmpty()) "Nothing taken in yet. Pick one below or paste a link." else "${mods.size} taken in. Each runs in its own sealed space, and Atlas can use their tools in chat.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(10.dp))

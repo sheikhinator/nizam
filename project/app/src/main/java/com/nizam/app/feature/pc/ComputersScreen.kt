@@ -65,7 +65,7 @@ fun ComputersScreen(container: AppContainer) {
     val cs = MaterialTheme.colorScheme
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp)) {
         item {
-            Text("Computers", style = MaterialTheme.typography.headlineMedium)
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Computers", style = MaterialTheme.typography.headlineMedium)
             Text("Where Atlas can do work for you. A green dot means it's reachable now.", style = MaterialTheme.typography.bodyMedium,
                 color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 14.dp))
         }

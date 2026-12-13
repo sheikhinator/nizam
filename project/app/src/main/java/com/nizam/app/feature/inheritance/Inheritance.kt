@@ -102,7 +102,7 @@ fun InheritanceScreen() {
                 .padding(horizontal = 22.dp, vertical = 30.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text("Inheritance", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Inheritance", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 "What someone else could carry when you are not in the room.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

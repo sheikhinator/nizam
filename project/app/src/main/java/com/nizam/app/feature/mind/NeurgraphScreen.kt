@@ -53,7 +53,7 @@ fun NeurgraphScreen() {
                 .padding(horizontal = 22.dp, vertical = 30.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("Neurgraph", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Neurgraph", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 "The living graph under everything Atlas remembers.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

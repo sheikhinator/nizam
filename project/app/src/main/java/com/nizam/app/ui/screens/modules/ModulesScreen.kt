@@ -293,7 +293,7 @@ fun ModulesScreen(container: AppContainer, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Spacer(Modifier.height(18.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Life", style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Life", style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f)) else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             Text(
                 if (editing) "Done" else "Edit",
                 style = MaterialTheme.typography.titleMedium,

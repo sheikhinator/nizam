@@ -77,7 +77,7 @@ fun FlowsScreen(container: AppContainer) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Flows", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                if (!com.nizam.app.core.LocalEmbedded.current) Text("Flows", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                 Text("Your own automations. Each flow starts with a trigger and runs steps, all on this phone.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

@@ -284,7 +284,9 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     LaunchedEffect(busy) { if (wasBusy && !busy) { justDone = true; kotlinx.coroutines.delay(1800); justDone = false }; wasBusy = busy }
     val markState = when { isTyping -> com.nizam.app.ui.style.MarkState.THINKING; working > 0 -> com.nizam.app.ui.style.MarkState.WORKING
         justDone -> com.nizam.app.ui.style.MarkState.DONE; else -> com.nizam.app.ui.style.MarkState.IDLE }
-    val status = when { isTyping -> doing[channel] ?: "Thinking it through"
+    val offline by com.nizam.app.net.LocalModel.running.collectAsState()
+    val status = when { isTyping && offline -> "Answering offline on this phone, which is slower"
+        isTyping -> doing[channel] ?: "Thinking it through"
         working > 0 -> com.nizam.app.ui.design.Island.agentBusy ?: "Running ${if (working == 1) "a task" else "$working tasks"}"
         justDone -> "Done"; else -> null }
     var drawer by remember { mutableStateOf(false) }

@@ -150,7 +150,7 @@ fun CinemaScreen(onFilm: (Int) -> Unit, onPlay: () -> Unit) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 14.dp)) {
-                    Text("Cinema", style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
+                    if (!com.nizam.app.core.LocalEmbedded.current) Text("Cinema", style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f)) else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                     IconButton(onClick = { keySetup = true }) { Icon(Icons.Filled.Settings, "Cinema settings") }
                 }
                 OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
@@ -232,7 +232,7 @@ private fun KeySetup(onDone: () -> Unit) {
     var omdb by remember { mutableStateOf(CinemaKeys.omdb(c)) }
     var region by remember { mutableStateOf(CinemaKeys.region(c)) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
-        Text("Cinema setup", style = MaterialTheme.typography.displaySmall)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Cinema setup", style = MaterialTheme.typography.displaySmall)
         Spacer(Modifier.height(8.dp))
         Text("TMDB key — free, takes two minutes at themoviedb.org > Settings > API. Either the API key or the " +
             "read-access token works.", style = MaterialTheme.typography.bodyMedium)

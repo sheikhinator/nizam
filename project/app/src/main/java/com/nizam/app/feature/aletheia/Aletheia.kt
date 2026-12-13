@@ -117,7 +117,7 @@ fun AletheiaScreen() {
                 .padding(horizontal = 22.dp, vertical = 30.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text("Aletheia", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Aletheia", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 "What you believe without checking.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

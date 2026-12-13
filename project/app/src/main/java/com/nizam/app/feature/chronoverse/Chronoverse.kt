@@ -48,7 +48,7 @@ fun ChronoverseScreen() {
     AtmosphereBackdrop {
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 8.dp)) {
-                Text("Chronoverse", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                if (!com.nizam.app.core.LocalEmbedded.current) Text("Chronoverse", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                 Text(
                     "One life, in order.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

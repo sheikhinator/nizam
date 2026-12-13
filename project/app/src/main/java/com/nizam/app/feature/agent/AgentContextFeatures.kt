@@ -351,7 +351,7 @@ fun RunContextReceiptScreen() {
     var confirmClear by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Run context receipt", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Run context receipt", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text("Review what Atlas included in recent agent requests. Receipts are encrypted on this device and the last 20 are kept.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp),
@@ -431,7 +431,7 @@ fun AssumptionCheckpointScreen() {
     var history by remember { mutableStateOf(AssumptionCheckpoint.all(c)) }
     var confirmClear by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Assumption checkpoint", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Assumption checkpoint", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text("When the agent reports an important inferred detail before an outside action, it pauses and asks you to correct or confirm it. Existing approval gates still apply.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp)) {

@@ -88,6 +88,8 @@ object LocalModel {
 
     /** How the last answer ran — shown in Settings › Offline models so you can see the speed. */
     @Volatile var backend = ""
+    /** True while the phone's own model is writing an answer, so the chat can say it's slower. */
+    val running = kotlinx.coroutines.flow.MutableStateFlow(false)
     @Volatile var lastSpeed = 0.0            // words per second
     @Volatile private var trying = ""
 
@@ -133,6 +135,7 @@ object LocalModel {
         val text = format(f.name, shortSystem, prompt.takeLast(1600), 2400)
         val t0 = System.currentTimeMillis()
         val out = StringBuilder()
+        running.value = true
         val raw = try {
             if (onDelta == null) engine!!.generateResponse(text)
             else engine!!.generateResponseAsync(text) { partial, _ ->
@@ -142,7 +145,7 @@ object LocalModel {
             if (e.message?.contains("too long", true) == true || e.message?.contains("exceed", true) == true)
                 engine!!.generateResponse(format(f.name, null, prompt.takeLast(700), 1000))
             else throw e
-        }
+        } finally { running.value = false }
         val answer = clean(raw.ifBlank { out.toString() })
         val secs = (System.currentTimeMillis() - t0) / 1000.0
         if (secs > 0.2) lastSpeed = answer.split(Regex("\\s+")).size / secs

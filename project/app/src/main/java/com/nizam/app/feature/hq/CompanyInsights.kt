@@ -158,7 +158,7 @@ fun CompanyInsights(container: AppContainer) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("HQ insights", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("HQ insights", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Read-only estimates from your team’s saved profiles, board and threads.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
 

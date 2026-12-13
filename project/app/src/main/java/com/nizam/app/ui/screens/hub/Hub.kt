@@ -88,7 +88,7 @@ fun HubScreen(title: String, subtitle: String, sections: List<HubSection>, onOpe
 fun AtlasHub(onOpen: (String) -> Unit) = HubScreen("Atlas", "Everything that acts for you", listOf(
     HubSection("", listOf(
         HubRow("Chat", "Ask, log, search, act", Routes.ASSISTANT),
-        HubRow("Jarvis", "Standing orders, autopilot, wake word, co-pilot, replay", Routes.JARVIS),
+        HubRow("Standing orders", "Autopilot, wake word, co-pilot, replay", Routes.JARVIS),
         HubRow("Bots", "Separate threads that remember — work, money, study, a project", Routes.BOTS),
         HubRow("Council", "Six advisors when a decision deserves debate", Routes.COUNCIL),
         HubRow("Decision court", "Argued, cross-examined, judged — and checked later", Routes.COURT),

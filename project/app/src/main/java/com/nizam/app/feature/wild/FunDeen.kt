@@ -171,7 +171,7 @@ fun PalaceScreen(container: AppContainer) {
         title = { Text(n.title) }, text = { Text(n.body.take(1500)) }) }
     val colours = listOf(Color(0xFF7C3AED), Color(0xFF0EA5E9), Color(0xFF10B981), Color(0xFFF59E0B), Color(0xFFEC4899), Color(0xFF6366F1), Color(0xFF14B8A6), Color(0xFFEF4444))
     Column(Modifier.fillMaxSize()) {
-        Text("Memory palace", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Memory palace", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             rooms.forEachIndexed { i, (name, l) -> Capsule("🚪 $name (${l.size})", room == i) { room = i; wall = 0 } } }
         if (rooms.isEmpty()) { Text("Write a few notes and your palace builds itself — one room per folder or #tag.", modifier = Modifier.padding(18.dp)); return }

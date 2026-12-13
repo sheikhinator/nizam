@@ -132,7 +132,7 @@ fun MeditateScreen() {
     var tab by remember { mutableStateOf("Meditate") }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
-            Text("Mind", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DisplayFamily))
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Mind", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DisplayFamily))
             ChipRow(listOf("Meditate", "Breathe", "Sleep", "History"), tab, { tab = it })
         }
         when (tab) {

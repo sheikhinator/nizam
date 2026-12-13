@@ -163,7 +163,7 @@ fun PluginsScreen(container: AppContainer) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 12.dp)) {
             item(key = "head") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Plugins", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                    if (!com.nizam.app.core.LocalEmbedded.current) Text("Plugins", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f)) else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                     ConnectedCapsule(connected) { group = "Connected" }
                 }
                 Text("Connect your apps and Atlas can use them in chat. It asks you before it sends, pays or deletes anything.",

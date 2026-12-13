@@ -60,6 +60,7 @@ object DuetScreens {
     /** A plain name for a screen, from the tool list. */
     fun title(route: String): String {
         val r = route.substringBefore('?')
+        if (r == Routes.JARVIS) return "Standing orders"
         runCatching { ScreenMap.title(r) }.getOrNull()?.let { return it }
         runCatching { com.nizam.app.ui.screens.hubs.HubRegistry.all.firstOrNull { it.route == r }?.title }.getOrNull()?.let { return it }
         val t = runCatching { AtlasMind.titleFor(r) }.getOrDefault("Open")

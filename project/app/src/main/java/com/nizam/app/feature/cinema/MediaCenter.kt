@@ -90,7 +90,7 @@ fun MediaCenterScreen(onMeta: (String, String) -> Unit, onPlay: () -> Unit, onTm
     var tab by remember { mutableStateOf("Board") }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Cinema", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DisplayFamily), modifier = Modifier.weight(1f))
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Cinema", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DisplayFamily), modifier = Modifier.weight(1f)) else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             val ctx = LocalContext.current
             var earn by remember { mutableStateOf(Leisure.on(ctx)) }
             Text(if (earn) "⏳ ${Leisure.balance(ctx).coerceAtLeast(0)} min earned" else "earn mode off",

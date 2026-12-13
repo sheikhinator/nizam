@@ -134,7 +134,7 @@ private fun Onboarding(engine: ChatEngine) {
             Icon(Icons.Filled.Lock, null, tint = Color.White, modifier = Modifier.size(44.dp))
         }
         Spacer(Modifier.height(20.dp))
-        Text("Atlas Messenger", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Atlas Messenger", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         Text("Private chats with other Atlas users.\nNo phone number. No company server.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(24.dp))
@@ -176,7 +176,7 @@ private fun Home(engine: ChatEngine, rev: Int, go: (String) -> Unit, openChat: (
         Column(Modifier.padding(pad).fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Messenger", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    if (!com.nizam.app.core.LocalEmbedded.current) Text("Messenger", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("@${engine.myName}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = { go("me") }) { Icon(Icons.Filled.QrCode, "My Atlas ID") }

@@ -18,7 +18,7 @@ object Welcome {
 
     /** Can Atlas think yet: a key for any provider, or the phone's own model. */
     suspend fun hasAi(c: AppContainer): Boolean =
-        runCatching { com.nizam.app.net.Router.endpoints(c.settingsRepository, c.appContext).isNotEmpty() }.getOrDefault(false) ||
+        runCatching { com.nizam.app.net.Router.endpoints(c.settingsRepository, c.appContext).any { it.key.isNotBlank() } }.getOrDefault(false) ||
             runCatching { com.nizam.app.net.LocalModel.available(c.appContext) }.getOrDefault(false)
 
     /** Opens the chat for someone new: ask their name, or skip to the key if Atlas already knows it. */
@@ -79,7 +79,10 @@ object Welcome {
     /** Asks for a key with the key screen live in the chat, unless Atlas can already think. */
     suspend fun askKey(c: AppContainer, channel: String) {
         if (hasAi(c)) { done(channel, c); return }
-        DuetStore.post(channel, "To think and answer, I need an AI key. Gemini's is free. Paste it here in the chat or in the box below, and I'll keep it out of the chat.",
+        val shared = runCatching { com.nizam.app.net.Router.endpoints(c.settingsRepository, c.appContext).isNotEmpty() }.getOrDefault(false)
+        if (shared) DuetStore.post(channel, "I can answer now through a free shared service, but it's slow and allows about one reply a minute. A free Gemini key makes me much quicker. Paste it here in the chat or in the box below, and I'll keep it out of the chat.",
+            chips = listOf("How do I get a free key?", "Skip for now"))
+        else DuetStore.post(channel, "To think and answer, I need an AI key. Gemini's is free. Paste it here in the chat or in the box below, and I'll keep it out of the chat.",
             chips = listOf("How do I get a free key?", "Skip for now"))
         DuetScreens.show(channel, com.nizam.app.ui.nav.Routes.KEYS)
         set(c.appContext, "key")

@@ -383,7 +383,7 @@ private fun SearchTab(all: List<Track>, openPlayer: () -> Unit, open: (Opened) -
     val myArtists = remember(q, all) { if (q.isBlank()) emptyList() else all.map { it.artist }.distinct().filter { it.contains(q, true) }.take(4) }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         item {
-            Text("Search", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Search", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
             OutlinedTextField(q, { q = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), leadingIcon = { Icon(Icons.Filled.Search, null) },
                 placeholder = { Text("What do you want to listen to?") })
         }
@@ -448,7 +448,7 @@ private fun LibraryTab(all: List<Track>, open: (Opened) -> Unit, onMenu: (Track)
     var sortAz by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Your Library", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Your Library", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)) else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             Text(if (sortAz) "A–Z" else "Recent", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clip(RoundedCornerShape(50)).clickable { sortAz = !sortAz }.padding(8.dp))
         }
@@ -524,7 +524,7 @@ private fun RadioTab(openPlayer: () -> Unit) {
     } }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         item {
-            Text("Radio", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Radio", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
             OutlinedTextField(q, { q = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), leadingIcon = { Icon(Icons.Filled.Search, null) },
                 placeholder = { Text("Find a station — FM 100, BBC, Quran…") })
             if (q.isBlank()) ChipRow(listOf("Pakistan", "World") + Radio.TAGS, tag, { tag = it }, modifier = Modifier.padding(vertical = 8.dp))

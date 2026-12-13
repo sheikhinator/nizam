@@ -88,7 +88,7 @@ fun CompanionMemoriesScreen() {
         Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("Pet memory capsules", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Pet memory capsules", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(
             "Pin only the moments you want ${Companion.load(c).name} to refer back to. These are separate from chat notes and stored encrypted on this device.",
             style = MaterialTheme.typography.bodyMedium,

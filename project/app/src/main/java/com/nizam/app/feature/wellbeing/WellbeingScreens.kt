@@ -172,7 +172,7 @@ fun CalmScreen() {
         }
     } }
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text("Calm", style = MaterialTheme.typography.headlineMedium)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Calm", style = MaterialTheme.typography.headlineMedium)
         Text("In for 4 · hold 4 · out for 6. Follow the vibration.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(30.dp))

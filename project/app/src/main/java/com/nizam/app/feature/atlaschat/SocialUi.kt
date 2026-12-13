@@ -120,7 +120,7 @@ private fun Join(chat: ChatEngine, @Suppress("UNUSED_PARAMETER") rev: Int) {
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Filled.Public, null, Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(14.dp))
-        Text("Atlas Social", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Atlas Social", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text("Share photos, stories and thoughts. It uses the same Atlas ID as Messenger, so pick your username once.", Modifier.padding(vertical = 10.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(name, { name = it.lowercase().filter { c -> c.isLetterOrDigit() || c == '_' }.take(20); err = "" }, label = { Text("Username") }, prefix = { Text("@") }, singleLine = true, isError = err.isNotEmpty(), supportingText = { Text(err) }, modifier = Modifier.fillMaxWidth())
         Button(onClick = { busy = true; scope.launch { err = chat.register(name).orEmpty(); busy = false } }, enabled = name.length >= 3 && !busy, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(if (busy) "Please wait…" else "Join") }
@@ -306,7 +306,7 @@ private fun FindPage(chat: ChatEngine, social: SocialEngine, rev: Int, open: (St
     val people = remember(rev) { (social.posts.values.map { it.author } + social.following).distinct().filter { it != social.me && it !in social.blocked }.take(60) }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 90.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text("Find people", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Find people", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(q, { q = it; msg = "" }, placeholder = { Text("@username or Atlas ID") }, singleLine = true, modifier = Modifier.weight(1f))
                 IconButton(onClick = { busy = true; msg = ""; scope.launch { val f = chat.find(q); if (f == null) msg = "Nobody found." else { social.profiles.putIfAbsent(f.pub, Profile(f.name, "")); open(f.pub) }; busy = false } }, enabled = q.length >= 3 && !busy) { Icon(Icons.Filled.Search, "Search") }

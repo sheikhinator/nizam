@@ -265,7 +265,7 @@ fun LostScreen(onUnlocked: () -> Unit) {
         Box(Modifier.clip(Radius.tile).background(wash(MaterialTheme.colorScheme.error, 0.2f)).padding(Space.l)) {
             androidx.compose.material3.Icon(Icons.Outlined.MobileOff, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.padding(Space.s))
         }
-        Text("This phone is lost", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = Space.l))
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("This phone is lost", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = Space.l))
         Text(LostMode.owner(ctx).ifBlank { "Please return it. The owner has been sent its location." },
             style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(top = Space.s))
         OutlinedTextField(attempt, { attempt = it }, Modifier.fillMaxWidth().padding(top = Space.xl), label = { Text("Owner's word") }, singleLine = true)

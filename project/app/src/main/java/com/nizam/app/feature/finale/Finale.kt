@@ -108,7 +108,7 @@ fun FinaleScreen(container: AppContainer) {
     val scope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main + kotlinx.coroutines.SupervisorJob()) }
     var tab by remember { mutableStateOf("Ledger") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        Text("You", fontSize = 34.sp, style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(top = 26.dp))
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("You", fontSize = 34.sp, style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(top = 26.dp))
         com.nizam.app.core.ChipRow(listOf("Ledger", "Teach", "Scripts"), tab, { tab = it })
         Spacer(Modifier.height(16.dp))
         when (tab) {

@@ -97,7 +97,7 @@ fun CrewScreen(container: AppContainer) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Agent teams", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                if (!com.nizam.app.core.LocalEmbedded.current) Text("Agent teams", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("${remember(v) { Crew.agents(c).size }} agents · they delegate, work in parallel and report back",
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

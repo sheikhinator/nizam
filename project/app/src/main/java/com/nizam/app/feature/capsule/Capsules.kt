@@ -123,7 +123,7 @@ fun CapsulesScreen() {
                 .padding(horizontal = 22.dp, vertical = 30.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text("Time Capsules", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Time Capsules", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 if (capsules.isEmpty()) "Write to someone who has not met this version of you yet."
                 else capsules.size.toString() + " sealed, " + ready.toString() + " ready to open.",

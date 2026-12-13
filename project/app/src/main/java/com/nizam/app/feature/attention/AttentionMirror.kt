@@ -62,7 +62,7 @@ fun AttentionMirrorScreen() {
                 .padding(horizontal = 22.dp, vertical = 30.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text("Attention", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Attention", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 "Where it actually went, not where you meant to put it.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

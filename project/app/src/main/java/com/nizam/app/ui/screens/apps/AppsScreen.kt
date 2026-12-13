@@ -55,7 +55,7 @@ fun AppsScreen(onOpen: (String) -> Unit) {
             Column(Modifier.padding(top = 18.dp)) {
                 Text(java.time.LocalDate.now().let { "${it.dayOfWeek.name.lowercase().replaceFirstChar { c -> c.uppercase() }} ${it.dayOfMonth} ${it.month.name.lowercase().replaceFirstChar { c -> c.uppercase() }}" },
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Apps", style = MaterialTheme.typography.displaySmall.copy(fontFamily = DisplayFamily))
+                if (!com.nizam.app.core.LocalEmbedded.current) Text("Apps", style = MaterialTheme.typography.displaySmall.copy(fontFamily = DisplayFamily))
             }
         }
         // a home-screen row of the apps first, then each with what it does

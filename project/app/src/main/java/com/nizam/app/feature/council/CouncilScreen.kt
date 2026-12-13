@@ -145,7 +145,7 @@ fun CouncilScreen(container: AppContainer) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("The Council", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DisplayFamily))
+                    if (!com.nizam.app.core.LocalEmbedded.current) Text("The Council", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DisplayFamily))
                     Text(
                         when {
                             convening -> "Convening…"
