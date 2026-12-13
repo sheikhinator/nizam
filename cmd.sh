@@ -64,4 +64,8 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-adb logcat -c; adb shell am start -n com.nizam.app/.IconAliasRing --es route duet/appicon >/dev/null 2>&1; sleep 4; ui r5; p=$(adb shell pidof com.nizam.app); adb logcat -d --pid=$p | grep -vE "EGL_emulation|StrictMode|^\s+at " | tail -15 | cut -c1-200 > ni.txt
+update
+adb shell dumpsys package com.nizam.app | grep versionCode | head -1
+adb shell am force-stop com.nizam.app; sleep 1
+adb shell am start -W -n com.nizam.app/.MainActivity --es route nx/bills; sleep 7
+ui route1; shot route1
