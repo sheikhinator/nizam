@@ -1,7 +1,7 @@
 shot() { adb exec-out screencap -p > "$1.png" && echo "shot $1"; }
+tap 487 711
+pause 4
 key back
-tap 241 1121
-txt "Sam"
 pause 1
-shot c1
-ui c1
+shot d1
+ui d1
