@@ -345,7 +345,7 @@ object Actions {
 
             "add_task" -> {
                 container.taskRepository.add(
-                    args.optString("title"), null, args.optInt("priority", 1)
+                    args.optString("title"), args.optLong("due", 0L).takeIf { it > 0L }, args.optInt("priority", 1)
                 )
                 Result(true, "Task added: ${args.optString("title")}")
             }

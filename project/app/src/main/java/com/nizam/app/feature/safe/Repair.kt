@@ -20,6 +20,7 @@ import android.view.InputDevice
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.MotionEvent
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -215,35 +216,110 @@ object Repair {
         done.await(5, TimeUnit.SECONDS); return r
     }
 
+    /** Every Atlas window that is showing now (the screen, dialogs, menus, sheets), bottom first. */
+    private fun windows(): List<android.view.View> {
+        val all = if (Build.VERSION.SDK_INT >= 29) runCatching { android.view.inspector.WindowInspector.getGlobalWindowViews() }.getOrDefault(emptyList())
+            else listOfNotNull(activity?.get()?.window?.decorView)
+        return all.filter { v ->
+            val type = (v.layoutParams as? android.view.WindowManager.LayoutParams)?.type ?: 2
+            v.isAttachedToWindow && v.windowVisibility == android.view.View.VISIBLE && v.width > 0 && v.height > 0 &&
+                type < android.view.WindowManager.LayoutParams.FIRST_SYSTEM_WINDOW
+        }
+    }
+
+    private fun screenXY(v: android.view.View) = IntArray(2).also { v.getLocationOnScreen(it) }
+
+    /** Brings Atlas to the front when it's in the background, so Claude works on the real screen. */
+    private fun bringToFront(): Boolean {
+        if (onMain { windows().isNotEmpty() } == true) return true
+        val c = app ?: return false
+        runCatching {
+            val i = c.packageManager.getLaunchIntentForPackage(c.packageName) ?: return false
+            c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        }
+        repeat(20) { Thread.sleep(150); if (onMain { windows().isNotEmpty() } == true) return true }
+        return false
+    }
+
+    /** The whole screen as the owner sees it: the main screen with every dialog, menu and sheet drawn on top. */
+    private fun shot(): Pair<ByteArray?, String>? {
+        val wins = windows().ifEmpty { return null }
+        val base = wins.first().rootView
+        val w = base.width; val h = base.height
+        lastScale = minOf(1f, 900f / w.coerceAtLeast(1))
+        val bmp = android.graphics.Bitmap.createBitmap((w * lastScale).toInt().coerceAtLeast(1), (h * lastScale).toInt().coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp); canvas.scale(lastScale, lastScale)
+        val origin = screenXY(base)
+        wins.forEach { v ->
+            val lp = v.layoutParams as? android.view.WindowManager.LayoutParams
+            if (v !== wins.first() && lp != null && lp.flags and android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND != 0)
+                canvas.drawColor(android.graphics.Color.argb((lp.dimAmount * 255).toInt().coerceIn(0, 255), 0, 0, 0))
+            val at = screenXY(v)
+            canvas.save(); canvas.translate((at[0] - origin[0]).toFloat(), (at[1] - origin[1]).toFloat())
+            runCatching { v.draw(canvas) }; canvas.restore()
+        }
+        val out = java.io.ByteArrayOutputStream(); bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 78, out); bmp.recycle()
+        return out.toByteArray() to "${(w * lastScale).toInt()}x${(h * lastScale).toInt()}"
+    }
+
+    /** Sends a touch to the window the owner's finger would reach: the top window under the point, or a tap outside a pop-up, which closes it. */
     private fun touch(points: List<Pair<Float, Float>>) {
-        val a = activity?.get() ?: return
+        val target = onMain {
+            val wins = windows(); val base = wins.firstOrNull() ?: return@onMain null
+            val o = screenXY(base); val sx = o[0] + points.first().first / lastScale; val sy = o[1] + points.first().second / lastScale
+            var hit: android.view.View? = null; var outside: android.view.View? = null
+            for (v in wins.reversed()) {
+                val at = screenXY(v)
+                if (sx >= at[0] && sx < at[0] + v.width && sy >= at[1] && sy < at[1] + v.height) { hit = v; break }
+                val lp = v.layoutParams as? android.view.WindowManager.LayoutParams
+                if (lp != null && lp.flags and android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL == 0) { outside = v; break }
+                if (outside == null) outside = v
+            }
+            val out = outside
+            if (hit == null && out != null) {
+                val now = SystemClock.uptimeMillis()
+                MotionEvent.obtain(now, now, MotionEvent.ACTION_OUTSIDE, 0f, 0f, 0).also { out.dispatchTouchEvent(it); it.recycle() }
+                null
+            } else hit?.let { it to screenXY(it).let { a -> (a[0] - o[0]).toFloat() to (a[1] - o[1]).toFloat() } }
+        } ?: return
+        val (view, off) = target
         val down = SystemClock.uptimeMillis()
         points.forEachIndexed { i, (x, y) ->
             val action = when (i) { 0 -> MotionEvent.ACTION_DOWN; points.lastIndex -> MotionEvent.ACTION_UP; else -> MotionEvent.ACTION_MOVE }
             onMain {
-                val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x / lastScale, y / lastScale, 0)
-                e.source = InputDevice.SOURCE_TOUCHSCREEN
-                a.window.decorView.dispatchTouchEvent(e).also { e.recycle() }
+                val props = arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_FINGER })
+                val coords = arrayOf(MotionEvent.PointerCoords().apply { this.x = x / lastScale - off.first; this.y = y / lastScale - off.second; pressure = 1f; size = 1f })
+                val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 1, props, coords, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+                view.dispatchTouchEvent(e).also { e.recycle() }
             }
             Thread.sleep(if (points.size > 2) 16 else 60)
         }
     }
 
+    /** The top window, which gets typing and keys: the one with focus, else the top one. */
+    private fun keyWindow(): android.view.View? = windows().let { w -> w.lastOrNull { it.hasWindowFocus() } ?: w.lastOrNull() }
+
+    private fun back() {
+        val top = windows().lastOrNull() ?: return
+        val owner = runCatching { top.findViewTreeOnBackPressedDispatcherOwner() }.getOrNull()
+        if (owner != null) { owner.onBackPressedDispatcher.onBackPressed(); return }
+        val now = SystemClock.uptimeMillis()
+        listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { top.dispatchKeyEvent(KeyEvent(now, SystemClock.uptimeMillis(), it, KeyEvent.KEYCODE_BACK, 0)) }
+    }
+
     private fun call(name: String, a: JSONObject): JSONObject {
         Reports.crumb("repair: $name")
+        if (name != "read_logs" && name != "see_screen") bringToFront()
         val act = activity?.get()
         if (act == null && name != "read_logs") return text("Atlas isn't on screen. Ask the owner to open Atlas.", true)
         return when (name) {
             "see_screen" -> {
-                val shot = onMain {
-                    val v = act!!.window.decorView
-                    lastScale = minOf(1f, 900f / v.width.coerceAtLeast(1))
-                    Reports.capture(v) to "${(v.width * lastScale).toInt()}x${(v.height * lastScale).toInt()}"
-                }
-                if (shot?.first == null) text("Couldn't take the picture.", true)
+                bringToFront()
+                val shot = onMain { shot() }
+                if (shot?.first == null) text("Couldn't take the picture. Atlas may be closed: ask the owner to open it.", true)
                 else JSONObject().put("content", JSONArray()
                     .put(JSONObject().put("type", "image").put("mimeType", "image/jpeg").put("data", Base64.encodeToString(shot.first, Base64.NO_WRAP)))
-                    .put(JSONObject().put("type", "text").put("text", "Screen: ${Reports.route ?: "unknown"}. Picture size ${shot.second}. Dialogs and the keyboard aren't in the picture.")))
+                    .put(JSONObject().put("type", "text").put("text", "Screen: ${Reports.route ?: "unknown"}. Picture size ${shot.second}. Pop-ups, menus and sheets are in the picture; the keyboard isn't.")))
             }
             "tap" -> { touch(listOf(a.optDouble("x").toFloat() to a.optDouble("y").toFloat(), a.optDouble("x").toFloat() to a.optDouble("y").toFloat())); text("Tapped.") }
             "swipe" -> {
@@ -253,13 +329,13 @@ object Repair {
             "type" -> {
                 val events = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(a.optString("text").toCharArray())
                 if (events == null) text("Only plain English letters, numbers and symbols can be typed this way.", true)
-                else { onMain { events.forEach { act!!.window.decorView.dispatchKeyEvent(it) } }; text("Typed.") }
+                else { onMain { val w = keyWindow(); events.forEach { (w ?: act!!.window.decorView).dispatchKeyEvent(it) } }; text("Typed.") }
             }
             "key" -> {
                 when (a.optString("name").lowercase()) {
-                    "back" -> onMain { (act as? androidx.activity.ComponentActivity)?.onBackPressedDispatcher?.onBackPressed() }
-                    "enter" -> onMain { listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { act!!.window.decorView.dispatchKeyEvent(KeyEvent(it, KeyEvent.KEYCODE_ENTER)) } }
-                    "delete" -> onMain { listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { act!!.window.decorView.dispatchKeyEvent(KeyEvent(it, KeyEvent.KEYCODE_DEL)) } }
+                    "back" -> onMain { back() }
+                    "enter" -> onMain { val w = keyWindow() ?: act!!.window.decorView; listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { w.dispatchKeyEvent(KeyEvent(it, KeyEvent.KEYCODE_ENTER)) } }
+                    "delete" -> onMain { val w = keyWindow() ?: act!!.window.decorView; listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { w.dispatchKeyEvent(KeyEvent(it, KeyEvent.KEYCODE_DEL)) } }
                     else -> return text("Use back, enter or delete.", true)
                 }
                 text("Pressed.")

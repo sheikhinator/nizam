@@ -90,9 +90,13 @@ object LocalCommands {
             }
 
         // Task
-        Regex("""^(?:add (?:a )?task|remind me to|todo)[: ]+(.{3,80})$""").find(t)?.let { m ->
-            val title = raw.trim().takeLast(m.groupValues[1].length).trim()
-            return Hit("add_task", JSONObject().put("title", title), "Task added: $title")
+        Regex("""^(?:add (?:a |an )?(?:new )?task|remind me to|todo)(?:\s+for me)?(?:\s*[:,-]\s*|\s+)(?:to\s+)?(.{3,80})$""").find(t)?.let { m ->
+            var title = raw.trim().takeLast(m.groupValues[1].length).trim()
+            val (cleaned, due) = dueFrom(title)
+            title = cleaned.replaceFirstChar { it.uppercase() }
+            val args = JSONObject().put("title", title).also { a -> due?.let { a.put("due", it) } }
+            val whenText = due?.let { " for " + java.text.SimpleDateFormat("EEE d MMM, h:mm a", java.util.Locale.getDefault()).format(java.util.Date(it)) }.orEmpty()
+            return Hit("add_task", args, "Task added: $title$whenText")
         }
 
         // Theme
@@ -111,5 +115,23 @@ object LocalCommands {
         val hit = parse(message) ?: return null
         val result = Actions.run(container, hit.action, hit.args)
         return if (result.ok) hit.spoken else null
+    }
+
+    /** Pulls a day and time of day out of a task ("... on Monday morning") and returns the title without it and the due time. */
+    fun dueFrom(title: String): Pair<String, Long?> {
+        val days = listOf("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
+        val r = Regex("""\s*(?:on\s+|by\s+)?(today|tonight|tomorrow|${days.joinToString("|")})(?:\s+(morning|afternoon|evening|night))?\b""", RegexOption.IGNORE_CASE)
+        val m = r.find(title) ?: return title to null
+        val word = m.groupValues[1].lowercase(); val part = m.groupValues[2].lowercase().ifBlank { if (word == "tonight") "night" else "" }
+        val cal = java.util.Calendar.getInstance()
+        when (word) {
+            "today", "tonight" -> {}
+            "tomorrow" -> cal.add(java.util.Calendar.DAY_OF_YEAR, 1)
+            else -> { val target = days.indexOf(word) + 1; var add = (target - cal.get(java.util.Calendar.DAY_OF_WEEK) + 7) % 7; if (add == 0) add = 7; cal.add(java.util.Calendar.DAY_OF_YEAR, add) }
+        }
+        cal.set(java.util.Calendar.HOUR_OF_DAY, when (part) { "morning" -> 9; "afternoon" -> 14; "evening" -> 18; "night" -> 21; else -> 9 })
+        cal.set(java.util.Calendar.MINUTE, 0); cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0)
+        val rest = title.removeRange(m.range).replace(Regex("""\s{2,}"""), " ").trim().trimEnd(',', '.', ' ')
+        return rest.ifBlank { title } to cal.timeInMillis
     }
 }

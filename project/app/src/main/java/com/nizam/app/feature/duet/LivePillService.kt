@@ -88,8 +88,8 @@ class LivePillService : Service() {
                     val moved = abs(e.rawX - downX) + abs(e.rawY - downY)
                     when {
                         moved < 20 && e.eventTime - e.downTime > 500 -> { small = !small; update() }   // hold: shrink to a dot, or grow back
-                        moved < 20 -> startActivity(Intent(this, MainActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+                        moved < 20 -> runCatching { startActivity((packageManager.getLaunchIntentForPackage(packageName) ?: Intent(this, MainActivity::class.java))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
                         e.rawY > resources.displayMetrics.heightPixels * 0.9f -> { DuetPrefs.setFloating(this, false); stopSelf() }
                     }
                     true
