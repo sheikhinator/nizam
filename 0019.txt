@@ -1,0 +1,34 @@
+Tip: put several keys in one slot, separated by commas — Atlas rotates through them, and when a key or model hits its limit it moves to the next one on its own.
+AI engine
+Background AI today: 1 of 80 · repeat questions answered from memory · tap to see every source
+Test all keys
+Widget Idea Writer
+Pin to the top
+Open full height
+Close and remove from chat
+Ideas
+A list to star, try, and turn into tasks
+&#128161;
+Turn a widget wish into ideas you can star, try, or make into tasks.
+Quick start
+Prayer times
+Daily spending
+Study focus
+What should it show?
+Allow microphone
+Use what Atlas knows about me
+Off: a general answer
+Go
+How do I get a free key?
+Skip for now
+Clear chat
+Menu
+Connected apps
+A
+&#128332;
+Fajr at 5:26 AM · 4 h 51 min
+Show what's live
+More
+Speak
+Talk with Atlas
+Report a problem

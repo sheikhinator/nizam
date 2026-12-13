@@ -1,0 +1,38 @@
+Tip: put several keys in one slot, separated by commas — Atlas rotates through them, and when a key or model hits its limit it moves to the next one on its own.
+AI engine
+Background AI today: 1 of 80 · repeat questions answered from memory · tap to see every source
+Test all keys
+Meal &amp; Mood Match
+Pin to the top
+Open full height
+Close and remove from chat
+From your data
+Key numbers and patterns from what you've logged
+&#127869;️
+See how your meals may affect your mood later.
+Uses: Meal, mood, sleep, and routine entries you've logged in Atlas
+Quick start
+Lunch slump
+Calm breakfast
+Late dinner
+Include my Atlas data? (Yes sends your logs to your AI provider)
+No
+Yes
+Go
+Run this for me automatically
+Off
+Every morning
+Every week
+How do I get a free key?
+Skip for now
+Clear chat
+Menu
+Connected apps
+A
+&#128332;
+Fajr at 5:26 AM · 4 h 57 min
+Show what's live
+More
+Speak
+Talk with Atlas
+Report a problem

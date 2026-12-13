@@ -1,0 +1,26 @@
+I can answer now through a free shared service, but it's slow and allows about one reply a minute. A free Gemini key makes me much quicker. Paste it here in the chat or in the box below, and I'll keep it out of the chat. | com.nizam.app
+AI key | com.nizam.app
+Pin to the top | com.nizam.app
+Open full height | com.nizam.app
+Close and remove from chat | com.nizam.app
+Paste all your keys at once | com.nizam.app
+Gemini, OpenRouter, Groq, Hugging Face, Hadith — in any order. Atlas recognises each one and sets itself up for speed. | com.nizam.app
+Paste here | com.nizam.app
+Import keys | com.nizam.app
+Tip: put several keys in one slot, separated by commas — Atlas rotates through them, and when a key or model hits its limit it moves to the next one on its own. | com.nizam.app
+AI engine | com.nizam.app
+Background AI today: 1 of 80 · repeat questions answered from memory · tap to see every source | com.nizam.app
+Test all keys | com.nizam.app
+How do I get a free key? | com.nizam.app
+Skip for now | com.nizam.app
+Clear chat | com.nizam.app
+Menu | com.nizam.app
+Connected apps | com.nizam.app
+A | com.nizam.app
+&#128332; | com.nizam.app
+Fajr at 5:26 AM · 5 h 1 min | com.nizam.app
+Show what's live | com.nizam.app
+More | com.nizam.app
+Speak | com.nizam.app
+Talk with Atlas | com.nizam.app
+Report a problem | com.nizam.app
