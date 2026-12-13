@@ -64,8 +64,7 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-adb logcat -b crash -c
-adb shell am force-stop com.nizam.app; sleep 1
-adb shell am start -W -n com.nizam.app/.MainActivity --es route nx/bills >/dev/null; sleep 8
-ui route2; shot route2
-adb logcat -d -b crash | grep -c Fatal
+tapx "Close and remove from chat" 2>/dev/null; sleep 1
+ask "what can you do?" 50 c1
+said c1 | tail -25
+adb shell run-as com.nizam.app cat shared_prefs/local_model.xml 2>/dev/null | head
