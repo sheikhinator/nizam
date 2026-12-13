@@ -47,4 +47,5 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-adb shell input tap 540 203; sleep 3; adb shell dumpsys window | grep mCurrentFocus; shot pt
+tapx "Report a problem" 2; ui rp; shot rp; tapx "Cancel" 1; tapx "Close" 1
+adb shell dumpsys notification --noredact | grep -E "pkg=com.nizam.app|android.title=|android.text=" | grep -A2 "com.nizam.app" | head -20 > notif.txt; cat notif.txt
