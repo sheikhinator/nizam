@@ -47,5 +47,4 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-key BACK; sleep 1; front; tapx "More" 2; tapx "Start a task" 2; ui st; shot st; key BACK; sleep 1; front
-adb shell appops set com.nizam.app SYSTEM_ALERT_WINDOW allow; tapx "Menu" 2; tapx "Live pill over other apps" 2; ui lp; shot lp
+adb shell dumpsys activity services com.nizam.app | grep -i "ServiceRecord" | head; adb shell input keyevent HOME; sleep 2; shot home
