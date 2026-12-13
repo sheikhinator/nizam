@@ -252,6 +252,18 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     }.onFailure { com.nizam.app.ui.components.Feedback.show("Voice input isn't available on this phone") }
 
     val ear = rememberEar({ draft }, { draft = it }, fallback = { listenOutside() })
+    // reminders, the morning brief and check-ins arrive as notifications: Android 13+ needs a yes for them,
+    // asked once, the first time something has a time to remind you of
+    val notifyAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
+    val timed by container.taskRepository.all().collectAsState(initial = emptyList())
+    androidx.compose.runtime.LaunchedEffect(timed.any { it.due != null && it.completedAt == null }) {
+        val pref = ctx.getSharedPreferences("duet", 0)
+        if (android.os.Build.VERSION.SDK_INT >= 33 && timed.any { it.due != null && it.completedAt == null } && !pref.getBoolean("asked_notify", false) &&
+            androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            pref.edit().putBoolean("asked_notify", true).apply()
+            runCatching { notifyAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+        }
+    }
     val hearing = ear.hearing
     fun listen() = ear.toggle()
 

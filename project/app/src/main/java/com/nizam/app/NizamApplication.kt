@@ -89,6 +89,13 @@ class NizamApplication : Application() {
         runCatching { AtlasCore.initialize(this) }
         // the living brain: dreaming, learning time, the shield and the watchers run on their own
         runCatching { com.nizam.app.feature.living.LivingLife.start(this) }
+        // the background loop carries the morning brief and check-ins: it must run from the first install, not only once
+        // someone finds the old notifications switch (that switch still decides the other alerts, inside the loop)
+        runCatching { com.nizam.app.feature.notify.Notifications.schedule(this) }
+        // a reminder set anywhere (chat, a tool, the to-do list) gets its alarm straight away, not only once the to-do list is opened
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            runCatching { container.taskRepository.all().collect { t -> runCatching { com.nizam.app.ui.screens.tasks.TaskAlarms.sync(this@NizamApplication, t) } } }
+        }
         runCatching { com.nizam.app.feature.safe.Reports.sendCrashes(this) }
         runCatching { com.nizam.app.feature.safe.Repair.attach(this) }
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
