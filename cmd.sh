@@ -64,7 +64,6 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-tapx "Close and remove from chat" 2>/dev/null; sleep 1
-ask "what can you do?" 50 c1
-said c1 | tail -25
-adb shell run-as com.nizam.app cat shared_prefs/local_model.xml 2>/dev/null | head
+sleep 40; ui c2; shot c2
+said c2 | tail -14
+adb logcat -d -v time | grep -iE "pollinations|402|429|router|LlmInference|drishti" | tail -15
