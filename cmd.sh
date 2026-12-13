@@ -64,5 +64,7 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-ask "how much did I spend this month?" 40 m3
-said m3 | tail -8
+update
+launch 6; front
+ask "what can you do?" 60 f1
+said f1 | tail -10
