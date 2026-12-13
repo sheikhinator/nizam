@@ -31,15 +31,22 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; sleep 0.7; else echo "no $1 on screen"; fi
 }
-shot n0
-tapx "Ring" 3
-shot n1
-ash dumpsys window | grep mCurrentFocus
-pause 3
-ash pm query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER | grep nizam
-key home
-pause 3
-shot n2
-launch 5
-ash dumpsys window | grep mCurrentFocus
-shot n3
+tapx "S" 2
+tapx "Appearance" 3
+shot o1; ui o1
+tapx "Close and remove from chat" 1
+tapx "S" 2
+tapx "AI key" 3
+shot o2; ui o2
+tapx "Close and remove from chat" 1
+tapx "S" 2
+tapx "Brief and check-ins" 3
+shot o3; ui o3
+tapx "Close and remove from chat" 1
+tapx "S" 2
+tapx "What Atlas knows" 3
+shot o4; ui o4
+tapx "Close and remove from chat" 1
+tapx "S" 2
+tapx "All settings" 3
+shot o5; ui o5
