@@ -1,0 +1,25 @@
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:111)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): Error reporting crash
+12-14 00:20:03.162 E/AndroidRuntime( 8205): java.lang.RuntimeException: Bad file descriptor
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at android.os.BinderProxy.transactNative(Native Method)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at android.util.Singleton.get(Singleton.java:43)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-14 00:20:03.162 E/AndroidRuntime( 8205): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+12-14 00:20:04.881 D/AndroidRuntime( 8238): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:20:04.948 I/AndroidRuntime( 8238): Using default boot image
+12-14 00:20:04.948 I/AndroidRuntime( 8238): Leaving lock profiling enabled
+12-14 00:20:05.373 D/AndroidRuntime( 8238): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:20:10.605 D/AndroidRuntime( 8238): Shutting down VM
