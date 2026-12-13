@@ -64,7 +64,4 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-python3 -c "import json;print(json.dumps({'model':'openai','messages':[{'role':'system','content':'You are Atlas. '*700},{'role':'user','content':'what can you do?'}],'max_tokens':800}))" > /tmp/b.json
-curl -s -m 60 -X POST https://text.pollinations.ai/openai -H 'Content-Type: application/json' -d @/tmp/b.json -w '\nHTTP %{http_code} %{time_total}\n' | tail -c 400 > poll2.txt
-python3 -c "import json;print(json.dumps({'model':'mistral','messages':[{'role':'user','content':'hi'}]}))" > /tmp/c.json
-curl -s -m 60 -X POST https://text.pollinations.ai/openai -H 'Content-Type: application/json' -d @/tmp/c.json -w '\nHTTP %{http_code}\n' | tail -c 300 >> poll2.txt
+tapx "Close and remove from chat" 1; ui t6; shot t6
