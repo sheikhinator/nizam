@@ -64,6 +64,8 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-adb logcat -d -b crash | tail -40
-adb shell pidof com.nizam.app; echo pid
-adb logcat -d -v time | grep -iE "nizam|AndroidRuntime" | grep -E " E/| W/ActivityTask|Force|died|Kill" | tail -25
+adb logcat -b crash -c
+adb shell am force-stop com.nizam.app; sleep 1
+adb shell am start -W -n com.nizam.app/.MainActivity --es route nx/bills >/dev/null; sleep 8
+ui route2; shot route2
+adb logcat -d -b crash | grep -c Fatal
