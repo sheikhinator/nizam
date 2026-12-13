@@ -31,6 +31,10 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; sleep 0.7; else echo "no $1 on screen"; fi
 }
-tapx "To-dos" 2
-up
-shot s1; ui s1
+txt() { adb shell input text "$(printf '%s' "$1" | sed -e 's/ /%s/g' -e "s/'/\\\\'/g" -e 's/[()&<>;|?*"]/\\&/g')"; sleep $(( ${#1} / 12 + 1 )); }
+tapx "Close" 1.5
+clearlogs
+ask "add a task to call the bank tomorrow morning" 6 t1
+ask "remind me to pay rent on friday" 6 t2
+ask "spent 500 on groceries" 6 t3
+adb logcat -d -v time | grep -E "Fatal signal|has died" | head
