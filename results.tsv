@@ -1,0 +1,22 @@
+0000	AR view	power/ar	hub	left-atlas	15	26s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0001	Blood Pressure Log	nx/bplog	nx	left-atlas	10	11s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0002	Chat with Atlas	assistant	dest	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0003	Daily wisdom & intention	nx/wisdom	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0004	Eidi & Gift Planner	nx/eidgift	nx	left-atlas	18	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0005	Fasting With Health Plan	nx/fastfriendly	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0006	Halal stock check	nx/halalscreen	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0007	Interactive story	nx/story	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0008	Life simulator	lifesim	hub	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0009	Medicine Buddy	nx/medbuddy	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0010	Money autopilot	power/money	hub	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0011	On This Day, Deeper	nx/onthisdaydeep	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0012	Poem Maker	nx/poemmaker	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0013	Quotes I Love	nx/quoteslog	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0014	Returns & Warranty Chaser	nx/returnschaser	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0015	Share free times	freetimes	hub	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0016	Startup in a box	nx/startup	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0017	Theme studio	nx/themestudio	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0018	Vocabulary review	nx/vocab	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0019	What Atlas learned	atlas/lessons	core	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0020	Year In Review	nx/yearreview	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0021	🧠	power/quiz	power	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}

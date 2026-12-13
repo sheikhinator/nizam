@@ -1,0 +1,18 @@
+12-14 00:18:37.694 E/VoiceInputHelper( 5427): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:18:37.694 E/VoiceInputHelper( 5427): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:18:37.696 E/VoiceInputHelper( 5427): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:18:37.696 E/VoiceInputHelper( 5427): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:18:37.700 E/VoiceInputHelper( 5427): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:18:37.700 E/VoiceInputHelper( 5427): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:18:37.708 E/VoiceInputHelper( 5427): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:18:37.708 E/VoiceInputHelper( 5427): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:18:42.161 D/AndroidRuntime( 6719): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:18:42.165 I/AndroidRuntime( 6719): Using default boot image
+12-14 00:18:42.165 I/AndroidRuntime( 6719): Leaving lock profiling enabled
+12-14 00:18:42.278 D/AndroidRuntime( 6719): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:18:43.330 D/AndroidRuntime( 6719): Shutting down VM
+12-14 00:18:44.782 D/AndroidRuntime( 6755): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:18:44.787 I/AndroidRuntime( 6755): Using default boot image
+12-14 00:18:44.787 I/AndroidRuntime( 6755): Leaving lock profiling enabled
+12-14 00:18:44.888 D/AndroidRuntime( 6755): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:18:45.911 D/AndroidRuntime( 6755): Shutting down VM
