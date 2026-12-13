@@ -65,6 +65,11 @@ object DuetScreens {
         runCatching { com.nizam.app.ui.screens.hubs.HubRegistry.all.firstOrNull { it.route == r }?.title }.getOrNull()?.let { return it }
         val t = runCatching { AtlasMind.titleFor(r) }.getOrDefault("Open")
         if (t != "Open") return t
+        // a tool folded into another one keeps the name it was opened by ("Giving Record", not "Sadaqahgiven")
+        if (r.startsWith("nx/")) runCatching {
+            val id = r.removePrefix("nx/")
+            (com.nizam.app.feature.nx.Nx.all.firstOrNull { it.id == id } ?: com.nizam.app.feature.nx.Nx.find(id))?.title
+        }.getOrNull()?.takeIf { it.isNotBlank() }?.let { return it }
         if (r == Routes.KEYS) return "AI key"
         if (r.startsWith("duet/task/")) return "Task"
         if (r == "atlas/forget") return "Forget"

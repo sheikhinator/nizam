@@ -97,7 +97,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
+            if (!com.nizam.app.core.LocalEmbedded.current) Text(
                 when (state.language) {
                     "Urdu" -> "اٹلس موڈز اور نیویگیشن"
                     "Roman Urdu" -> "Atlas modes aur navigation"

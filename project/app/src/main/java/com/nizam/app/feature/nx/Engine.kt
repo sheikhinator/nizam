@@ -592,7 +592,8 @@ fun LogToolScreen(spec: LogSpec, container: AppContainer? = null) {
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<String?>(null) }
     fun reset() { spec.fields.forEach { values[it.key] = it.default.ifBlank { if (it.kind == K.DATE) java.time.LocalDate.now().toString() else "" } }; editing = null }
-    val summary = remember(list) { runCatching { spec.summary(list) }.getOrDefault(emptyList()) }
+    // nothing logged yet means nothing to sum up (an average of nothing would read "NaN"); a stray NaN reads as a dash
+    val summary = remember(list) { if (list.isEmpty()) emptyList() else runCatching { spec.summary(list).map { it.replace("NaN", "–") } }.getOrDefault(emptyList()) }
     val logBp = rememberBlueprint(spec, container)
     var query by remember { mutableStateOf("") }
     val shown = remember(list, query) { if (query.isBlank()) list else list.filter { o -> spec.fields.any { f -> o.optString(f.key).contains(query.trim(), ignoreCase = true) } } }

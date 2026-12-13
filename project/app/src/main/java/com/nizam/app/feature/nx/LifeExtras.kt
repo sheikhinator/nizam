@@ -135,9 +135,10 @@ fun LocalHelpScreen(container: AppContainer) {
             val lat = container.settingsRepository.latitude.first(); val lon = container.settingsRepository.longitude.first()
             val d = 0.035
             val q = "[out:json][timeout:20];(nwr${kind.third}(${lat - d},${lon - d},${lat + d},${lon + d}););out center tags 60;"
-            val body = listOf("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter").firstNotNullOfOrNull { h ->
-                runCatching { Http.getJson("$h?data=${encU(q)}") }.getOrNull() } ?: error("The map service is busy — try again")
-            val els = JSONObject(body).optJSONArray("elements") ?: JSONArray()
+            // a busy map server answers with a web page instead of data: that server counts as failed and the next one is asked
+            val els = listOf("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter").firstNotNullOfOrNull { h ->
+                runCatching { JSONObject(Http.getJson("$h?data=${encU(q)}")).optJSONArray("elements") ?: JSONArray() }.getOrNull() }
+                ?: error("The map service is busy right now. Try again in a minute.")
             (0 until els.length()).map { els.getJSONObject(it) }.mapNotNull { e ->
                 val t = e.optJSONObject("tags") ?: return@mapNotNull null
                 val la = if (e.has("lat")) e.optDouble("lat") else e.optJSONObject("center")?.optDouble("lat") ?: return@mapNotNull null
@@ -151,7 +152,7 @@ fun LocalHelpScreen(container: AppContainer) {
     AtlasScreen(title = "Local help", subtitle = "Within about 4 km of your saved location", hub = Hub.Travel) {
         item("k") { Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             HELP.forEach { h -> Capsule("${h.second} ${h.first}", h == kind) { kind = h } } } }
-        item("e") { Row(Modifier.padding(Space.page), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item("e") { Row(Modifier.horizontalScroll(rememberScrollState()).padding(Space.page), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { c.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:1122"))) }) { Text("🚑 Rescue 1122") }
             OutlinedButton(onClick = { c.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:15"))) }) { Text("🚓 Police 15") }
             OutlinedButton(onClick = { c.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:16"))) }) { Text("🚒 Fire 16") }
