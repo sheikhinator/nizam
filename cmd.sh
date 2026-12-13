@@ -64,4 +64,5 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-up; up; sleep 1; ui r2; down; down; down; sleep 1; ui r3; shot r3
+tapcomposer; for i in $(seq 1 8); do adb shell input keyevent 67; done; adb shell input keyevent 111; tapx "Close and remove from chat" 1; tapx "Close and remove from chat" 1
+adb shell am start -n com.nizam.app/.IconAliasRing --es route nx/bills >/dev/null 2>&1; sleep 4; ui r4; shot r4
