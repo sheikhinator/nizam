@@ -47,4 +47,4 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-tapx "End call" 2; front; tapx "Talk with Atlas" 5; ui tw4; shot tw4; sleep 6; ui tw5; shot tw5; tapx "End call" 2
+front; tapx "Menu" 2; tapx "What Atlas knows" 3; ui wk; shot wk
