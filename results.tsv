@@ -1,0 +1,21 @@
+0000	App agent	power/agent	hub	opened	23	35s	
+0001	Body Pattern Finder	nx/bodypatterns	nx	opened	14	36s	
+0002	Circle to search	power/circle	hub	opened	15	31s	
+0003	Day-End Reflection	nx/dayendmuhasaba	nx	opened	22	35s	
+0004	Emergency Card Text	nx/emergencycard	nx	opened	14	30s	
+0005	Finance	finance	dest	opened	14	33s	
+0006	Heat & Smog Plan	nx/heatsafety	nx	opened	14	32s	
+0007	Jumu'ah mode	nx/jumuah	nx	opened	14	27s	
+0008	Live voice	power/live	hub	opened	14	29s	
+0009	Meeting prep	nx/meetprep	nx	opened	14	31s	
+0010	Mood Picker	nx/moodpick	nx	opened	14	32s	
+0011	Past-paper coach	nx/pastpaper	nx	opened	14	34s	
+0012	Prayer-Aware Planner	nx/prayerplanner	nx	opened	15	31s	
+0013	Qurbani Planner	nx/qurbaniplan	nx	opened	14	31s	
+0014	Sadaqah Rule Maker	nx/sadaqahrule	nx	opened	14	32s	
+0015	Skill Duel	nx/skillduel	nx	opened	14	30s	
+0016	Stress Signals	nx/stresssignals	nx	opened	14	32s	
+0017	Time GPS	nx/timegps	nx	opened	14	31s	
+0018	Voice journal	voicejournal	core	opened	14	29s	
+0019	What Was That Charge	nx/whatdidipay	nx	opened	14	31s	
+0020	♟	power/chess	power	opened	14	45s	
