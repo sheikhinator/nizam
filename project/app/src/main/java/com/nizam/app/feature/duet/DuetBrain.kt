@@ -245,10 +245,12 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 if (last && outcome.pendingApproval.isEmpty() && screen == null) smartChips(c, posted.id, text, replyText)
             }
             if (screen != null) { delay(260); DuetStore.post(channel, runCatching { org.json.JSONObject(screen).optString("title") }.getOrDefault(""), kind = "genui", payload = screen) }
-            if (outcome.steps.isNotEmpty()) {
+            // a step the reply already says in words needs no card of its own
+            val news = outcome.steps.filterNot { st -> AtlasMind.stepLine(st.summary).trim().let { l -> l.length > 6 && replyText.contains(l.take(48), ignoreCase = true) } }
+            if (news.isNotEmpty()) {
                 val routes = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.distinct().take(3)
                 DuetStore.post(channel, "", kind = "card", card = DCard(
-                    "What I did", sections = outcome.steps.take(8).map { (if (it.ok) "✓ " else "✕ ") + AtlasMind.stepLine(it.summary) },
+                    "What I did", sections = news.take(8).map { (if (it.ok) "✓ " else "✕ ") + AtlasMind.stepLine(it.summary) },
                     buttons = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) emptyList() else routes.map { r -> DButton("open:$r", "Open " + AtlasMind.titleFor(r)) }))
             }
             if (com.nizam.app.ui.nav.OneAtlas.SINGLE) {
@@ -280,7 +282,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
     fun bubbles(reply: String): List<String> {
         val r = reply.trim()
         if (r.length > 1100 || r.contains("```") || r.contains("\n|") || r.contains("$$")) return listOf(r)
-        val paras = r.split(Regex("\\n\\s*\\n")).map { it.trim() }.filter { it.isNotEmpty() }
+        val paras = r.split(Regex("\\n\\s*\\n")).map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase().replace(Regex("[^a-z0-9]"), "") }
         if (paras.size <= 1) return listOf(r)
         // a list stays with the line that introduces it
         val merged = mutableListOf<String>()

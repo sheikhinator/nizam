@@ -245,11 +245,15 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             if (!spoken.isNullOrBlank()) draft = if (draft.isBlank()) spoken else "$draft $spoken"
         }
     }
-    fun listen() = runCatching {
+    fun listenOutside() = runCatching {
         listener.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_PROMPT, "Talk to Atlas"))
     }.onFailure { com.nizam.app.ui.components.Feedback.show("Voice input isn't available on this phone") }
+
+    val ear = rememberEar({ draft }, { draft = it }, fallback = { listenOutside() })
+    val hearing = ear.hearing
+    fun listen() = ear.toggle()
 
     LaunchedEffect(rows.size, isTyping, partial.length / 80) {
         com.nizam.app.ui.design.guard {
@@ -409,7 +413,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = "Remove ${a.name}", modifier = Modifier.size(16.dp)) })
             }
         }
-        DuetComposer(draft, { draft = it }, if (attached.isNotEmpty()) "Ask about ${if (attached.size == 1) "this file" else "these files"}" else if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
+        DuetComposer(draft, { draft = it }, if (attached.isNotEmpty()) "Ask about ${if (attached.size == 1) "this file" else "these files"}" else if (hearing) "Listening…" else if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
             onSend = { send(draft) }, onMic = { listen() }, onPlus = { showSpaces = true },
             onVoice = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) { { calling = true } } else null, hasFiles = attached.isNotEmpty())
     }

@@ -190,8 +190,9 @@ fun DuetTaskPage(container: AppContainer, id: String, open: (String) -> Unit, ba
             }
         }
         StepChip(now, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp))
-        DuetComposer(draft, { draft = it }, "Add a reply",
-            onSend = { if (draft.isNotBlank()) { DuetBrain.sendInTask(container, id, draft); draft = "" } }, onMic = {}, onPlus = null)
+        val ear = rememberEar({ draft }, { draft = it })
+        DuetComposer(draft, { draft = it }, if (ear.hearing) "Listening…" else "Add a reply",
+            onSend = { if (draft.isNotBlank()) { DuetBrain.sendInTask(container, id, draft); draft = "" } }, onMic = { ear.toggle() }, onPlus = null)
     }
 
     if (details) {

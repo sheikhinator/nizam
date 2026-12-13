@@ -187,7 +187,7 @@ fun PluginsScreen(container: AppContainer) {
                 item(key = "lab-start") { Label(if (group == "Connected") "Connected" else "Start here") }
                 items(start, key = { it.id }) { p -> PluginRow(p, st(p), p.id in busy || (p.kind == "google" && "google" in busy), { connect(p) }, { Plugins.disconnect(c, p); note = "${p.name} is disconnected." }) }
             }
-            val reg = registry.filter { fits(it) }.let { if (q.isBlank() && group == "All") it.take(30) else it }
+            val reg = registry.filter { fits(it) }.distinctBy { it.id }.let { if (q.isBlank() && group == "All") it.take(30) else it }
             if (reg.isNotEmpty() || (registryLoading && group == "All")) {
                 item(key = "lab-reg") { Label("More apps that sign in with one tap") }
                 if (registryLoading) item(key = "reg-loading") {
@@ -198,7 +198,7 @@ fun PluginsScreen(container: AppContainer) {
                 }
                 items(reg, key = { it.id }) { p -> PluginRow(p, st(p), p.id in busy, { connect(p) }, { Plugins.disconnect(c, p); note = "${p.name} is disconnected." }) }
             }
-            val svc = services.filter { fits(it) }.let { if (q.isBlank() && group == "All") it.filter { s -> s.service?.popular == true }.take(30) else it }
+            val svc = services.filter { fits(it) }.distinctBy { it.id }.let { if (q.isBlank() && group == "All") it.filter { s -> s.service?.popular == true }.take(30) else it }
             if (svc.isNotEmpty()) {
                 item(key = "lab-svc") { Label("Connect with a key") }
                 items(svc, key = { it.id }) { p -> PluginRow(p, st(p), false, { connect(p) }, { Plugins.disconnect(c, p); note = "${p.name} is disconnected." }) }

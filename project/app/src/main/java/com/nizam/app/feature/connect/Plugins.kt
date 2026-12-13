@@ -101,7 +101,7 @@ object Plugins {
         (0 until list.length()).mapNotNull { list.optJSONObject(it) }.mapNotNull { o ->
             val url = o.optString("url")
             if (url in known) null else Plugin("reg:" + o.optString("id"), o.optString("name"), o.optString("line"), guessGroup(o.optString("name") + " " + o.optString("line")), "remote", url)
-        }.distinctBy { it.url }
+        }.distinctBy { it.url }.distinctBy { it.id }
     }
 
     private fun guessGroup(t: String): String {

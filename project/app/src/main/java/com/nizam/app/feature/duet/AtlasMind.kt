@@ -120,6 +120,7 @@ object AtlasMind {
             appendLine("Never say what is installed or running on it from memory: check with run_command using a read-only command (apk info, ps, df), or say plainly that you haven't checked.")
             appendLine("\"Updates\" on its own means new Atlas builds (the Updates screen), not Linux packages; talk about Linux packages only when they say Linux, packages or apk.")
             appendLine("Never state a fact about their phone, files or accounts that a tool didn't just show you.")
+            appendLine("Say each thing once: never repeat a list or a paragraph in the same reply. Number lists as 1. 2. 3., never with emoji numbers.")
             if (com.nizam.app.ui.nav.OneAtlas.SINGLE) appendLine(screenNote(message).lines().take(1).joinToString())
             if (picked.isNotEmpty()) {
                 appendLine("Tools that fit this message:")
@@ -175,7 +176,9 @@ object AtlasMind {
     /** Screens a step offered to open, so the chat can show buttons for them. */
     fun opens(text: String): List<String> = OPEN.findAll(text).map { it.groupValues[1] }.distinct().toList()
 
-    fun clean(text: String): String = text.replace(OPEN, "").trim()
+    fun clean(text: String): String = text.replace(OPEN, "")
+        .replace(Regex("(?m)^(\\s*)([0-9])\\uFE0F?\\u20E3\\s*"), "$1$2. ")   // 1️⃣ keycaps become plain "1."
+        .replace("\uD83D\uDD1F", "10.").trim()
 
     /**
      * One plain line for a "What I did" card: no markdown marks, tables read as "Version: Firefox 162.0",
