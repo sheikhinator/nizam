@@ -64,5 +64,7 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-curl -s -m 60 https://text.pollinations.ai/openai -H 'content-type: application/json' -d '{"model":"openai","messages":[{"role":"system","content":"You are Atlas, a personal assistant app on the user phone. You can show screens, add tasks, track money, prayer times."},{"role":"user","content":"what can you do?"}]}' | head -c 1200; echo
-ui c3; said c3 | tail -6; shot c3
+ask "spent 500 on groceries" 25 m1
+said m1 | tail -8
+ask "remind me to pay rent on friday evening" 25 m2
+said m2 | tail -8
