@@ -33,6 +33,4 @@ PY
 }
 txt() { adb shell input text "$(printf '%s' "$1" | sed -e 's/ /%s/g' -e "s/'/\\\\'/g" -e 's/[()&<>;|?*"]/\\&/g')"; sleep $(( ${#1} / 12 + 1 )); }
 launch() { adb shell am start -n "$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $P | tail -1)" >/dev/null 2>&1; sleep "${1:-4}"; }
-tapx "Close" 1; tapx "More" 2; ui mo; shot mo; key BACK; sleep 1; front
-tapx "Connected apps" 2; ui ca; shot ca; key BACK; sleep 1; front
-tapx "Show what's live" 2; ui sl; shot sl
+tapx "Chat" 2; front; ui z0; shot z0; tapx "Show what's live" 2; ui sl2; shot sl2
