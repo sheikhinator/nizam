@@ -47,4 +47,6 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-for i in $(seq 1 25); do adb shell input keyevent 67; done; adb logcat -b crash -c; txt "Chat with Atlas"; sleep 1.5; tapn "Book chat" 1 5; ui bc; shot bc; adb logcat -d -b crash > bc.crash
+launch 5; front; tapx "More" 2; tapx "Start a task" 2; ui st; shot st; key BACK; sleep 1; front
+tapx "More" 2; tapx "Standing order" 2; ui so; shot so; key BACK; sleep 1; front
+tapx "More" 2; tapx "New thread" 2; ui nt; shot nt
