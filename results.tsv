@@ -1,0 +1,21 @@
+0000	Bank statement import	nx/statementimport	nx	opened	23	29s	
+0001	Calories & water	nx/bmr	nx	opened	15	33s	
+0002	Craving Log	nx/cravinglog	nx	opened	23	30s	
+0003	Doctor Visit Prep	nx/doctorqs	nx	opened	15	33s	
+0004	Family Brief	nx/familybrief	nx	opened	14	29s	
+0005	Gift Budget Guard	nx/giftbudget	nx	opened	14	30s	
+0006	Home services	nx/services	nx	opened	14	29s	
+0007	Learning map	nx/prereq	nx	opened	14	30s	
+0008	Maps	maps	core	left-atlas	14	21s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0009	Mnemonic Constellation	nx/constellation	hub	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0010	Network Doctor	nx/networkdoctor	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0011	Photo privacy scrub	nx/scrub	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0012	Project Time Guesser	nx/pert	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0013	Regret Check	nx/regretcheck	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0014	Screenshots	screenshots	hub	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0015	Slogan Lab	nx/slogan	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0016	TV guide	nx/epg	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0017	Trip Planning Buddy	nx/travelbuddy	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0018	Wasiyat & inheritance	nx/wasiyat	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0019	Where is it?	whereis	hub	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0020	🎮	power/booster	power	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
