@@ -1,0 +1,21 @@
+0000	Attention budget	nx/attnbudget	nx	opened	15	27s	
+0001	Caffeine & sunlight	nx/caffeine	nx	opened	15	26s	
+0002	Contradiction Catcher	nx/contradictions	nx	opened	15	26s	
+0003	Delegation Ladder	nx/delegationladder	nx	opened	14	24s	
+0004	Eye & posture breaks	nx/eyebreaks	nx	opened	14	21s	
+0005	Friend Money Reminder	nx/moneyreminder	nx	opened	14	27s	
+0006	Home inventory	inventory	hub	opened	12	24s	
+0007	Lab report explainer	nx/labreport	nx	opened	14	24s	
+0008	Magic Capture	magiccapture	hub	left-atlas	14	18s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0009	Mind check-in	nx/checkin	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0010	My voice	nx/myvoice	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0011	Phone control	phone	hub	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0012	Product Price Setter	nx/smallbizprice	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0013	Real Discount	nx/discount	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0014	School Choice Helper	nx/schoolchoice	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0015	Sleep Notes	nx/sleepnotes	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0016	Surprise Me	nx/surpriseme	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0017	Trial Day	nx/trialday	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0018	Wardrobe & laundry	nx/wardrobe	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0019	Where I Put It	nx/lostfound	nx	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+0020	🎧	power/earbuds	power	left-atlas	10	10s	missioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
