@@ -47,4 +47,6 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-tapx "Tell me something to remember" 1.5; txt "I prefer short answers"; sleep 1; ui a1; tapx "Add" 2; adb shell input keyevent 111; sleep 1; ui wk4; shot wk4
+adb shell dumpsys jobscheduler | grep -A3 "u0a.*com.nizam.app\|JOB #.*nizam" | grep -oE "com.nizam.app/[A-Za-z.]+|tag:\S+|Enqueue time|Run time: [^ ]+" | sort | uniq -c | head -30 > jobs.txt
+adb shell dumpsys alarm | grep -B1 -A3 "com.nizam.app" | grep -oE "tag=\S+|origWhen [^ ]+|type=\S+" | sort | uniq -c | head -30 > alarms.txt
+adb shell dumpsys appwidget | grep -oE "provider=ComponentInfo\{com.nizam.app/[^}]+" | sort -u > widgets.txt
