@@ -1,0 +1,20 @@
+12-14 00:17:04.839 E/com.nizam.app( 5150): Not starting debugger since process cannot load the jdwp agent.
+12-14 00:17:05.385 E/VoiceInputHelper( 1042): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:17:05.385 E/VoiceInputHelper( 1042): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:17:05.385 E/VoiceInputHelper( 1042): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:17:05.385 E/VoiceInputHelper( 1042): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:17:05.947 E/VoiceInputHelper( 1042): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:17:05.947 E/VoiceInputHelper( 1042): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:17:05.951 E/VoiceInputHelper( 1042): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:17:05.951 E/VoiceInputHelper( 1042): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:17:08.899 E/ClipboardService(  518): Denying clipboard access to com.nizam.app, application is not in focus nor is it a system service for user 0
+12-14 00:17:15.652 D/AndroidRuntime( 5461): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:17:15.667 I/AndroidRuntime( 5461): Using default boot image
+12-14 00:17:15.668 I/AndroidRuntime( 5461): Leaving lock profiling enabled
+12-14 00:17:16.001 D/AndroidRuntime( 5461): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:17:23.575 D/AndroidRuntime( 5461): Shutting down VM
+12-14 00:17:26.994 D/AndroidRuntime( 5638): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:17:27.005 I/AndroidRuntime( 5638): Using default boot image
+12-14 00:17:27.005 I/AndroidRuntime( 5638): Leaving lock profiling enabled
+12-14 00:17:27.388 D/AndroidRuntime( 5638): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:17:33.438 D/AndroidRuntime( 5638): Shutting down VM
