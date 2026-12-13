@@ -33,4 +33,18 @@ PY
 }
 txt() { adb shell input text "$(printf '%s' "$1" | sed -e 's/ /%s/g' -e "s/'/\\\\'/g" -e 's/[()&<>;|?*"]/\\&/g')"; sleep $(( ${#1} / 12 + 1 )); }
 launch() { adb shell am start -n "$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $P | tail -1)" >/dev/null 2>&1; sleep "${1:-4}"; }
-for i in $(seq 1 25); do adb shell input keyevent 67; done; adb logcat -b crash -c; txt "Book chat"; sleep 1.5; tapx "Book chat" 4; ui bc; shot bc; adb logcat -d -b crash > bc.crash; adb logcat -d -b crash | head -40
+tapn() {
+  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
+  c=$(python3 - "$1" "$2" <<'PY'
+import re,sys
+x=open('/tmp/u.xml',encoding='utf8',errors='ignore').read(); q=sys.argv[1].lower(); k=int(sys.argv[2]); i=0
+for m in re.finditer(r'<node ([^>]*)',x):
+    a=dict(re.findall(r'(\S+)="([^"]*)"',m.group(1)))
+    if a.get('text','').strip().lower()==q or a.get('content-desc','').strip().lower()==q:
+        i+=1
+        if i==k: b=[int(v) for v in re.findall(r'\d+',a['bounds'])]; print(f"{(b[0]+b[2])//2} {(b[1]+b[3])//2}"); break
+PY
+)
+  if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
+}
+for i in $(seq 1 25); do adb shell input keyevent 67; done; adb logcat -b crash -c; txt "Chat with Atlas"; sleep 1.5; tapn "Book chat" 1 5; ui bc; shot bc; adb logcat -d -b crash > bc.crash
