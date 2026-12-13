@@ -1,5 +1,6 @@
 package com.nizam.app.feature.duet
 
+import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -102,10 +103,28 @@ fun DuetTasksScreen(container: AppContainer, open: (String) -> Unit, back: () ->
         "Suggested" to tasks.filter { it.state == "suggested" }
     )
     val resolved = tasks.filter { it.state == "resolved" }
+    // the to-dos you add in chat ("add a task to call the bank") live in the to-do list; show them here too, so there is one list
+    val todos by container.taskRepository.all().collectAsState(initial = emptyList())
+    val openTodos = todos.filter { it.completedAt == null && it.deletedAt == null }.sortedBy { it.due ?: Long.MAX_VALUE }
+    val todoScope = androidx.compose.runtime.rememberCoroutineScope()
     Column(Modifier.fillMaxSize()) {
         if (showHeader) DuetHeader("Tasks", back) { IconButton(onClick = { showAdd = true }) { Icon(Icons.Outlined.Add, "New task") } }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (tasks.none { it.state != "resolved" }) item(key = "empty") {
+            if (openTodos.isNotEmpty()) {
+                item(key = "todo-head") { Text("Your to-dos", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) }
+                items(openTodos.take(30), key = { "todo-${it.id}" }) { t ->
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Checkbox(checked = false, onCheckedChange = { todoScope.launch { container.taskRepository.toggleComplete(t) } })
+                        Column(Modifier.weight(1f)) {
+                            Text(t.title, style = MaterialTheme.typography.bodyLarge)
+                            t.due?.let { d -> Text(java.text.SimpleDateFormat("EEE d MMM, h:mm a", java.util.Locale.getDefault()).format(java.util.Date(d)),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        }
+                    }
+                }
+            }
+            if (tasks.none { it.state != "resolved" } && openTodos.isEmpty()) item(key = "empty") {
                 Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Outlined.TaskAlt, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.height(12.dp))

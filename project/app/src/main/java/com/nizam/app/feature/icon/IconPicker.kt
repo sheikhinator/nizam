@@ -78,7 +78,7 @@ fun IconPicker() {
     fun choose(v: IconVariant) {
         if (AppIcons.apply(context, v.key)) {
             current = v.key
-            Feedback.show("Icon set to ${v.name}")
+            Feedback.show("Icon set to ${v.name}. Your home screen shows it once you leave Atlas.")
         } else Feedback.show("This launcher wouldn't accept the change")
     }
 

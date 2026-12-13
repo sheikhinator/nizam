@@ -77,6 +77,20 @@ object AppIcons {
         runCatching {
             pm.setComponentEnabledSetting(alias(c, chosen.key),
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+        }.onFailure { return false }
+        // switching the old icon off while Atlas is open closes Atlas (Android drops the window of a switched-off launcher entry);
+        // so the old one goes off when you leave Atlas, in settle()
+        c.getSharedPreferences("icon", 0).edit().putString("variant", chosen.key).putBoolean("settle", true).apply()
+        return true
+    }
+
+    /** Turns off every icon but the chosen one. Called when Atlas goes to the background. */
+    fun settle(c: Context) {
+        val p = c.getSharedPreferences("icon", 0)
+        if (!p.getBoolean("settle", false)) return
+        val chosen = find(current(c)) ?: return
+        val pm = c.packageManager
+        runCatching {
             ALL.filter { it.key != chosen.key }.forEach {
                 // skip ones already off: 80+ package-manager writes per switch is needlessly slow
                 val component = alias(c, it.key)
@@ -86,9 +100,8 @@ object AppIcons {
                 if (on) pm.setComponentEnabledSetting(component,
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
             }
-        }.onFailure { return false }
-        c.getSharedPreferences("icon", 0).edit().putString("variant", chosen.key).apply()
-        return true
+        }
+        p.edit().putBoolean("settle", false).apply()
     }
 
     // Colour words → ink / background keys. Order in the sentence decides the role: the first colour

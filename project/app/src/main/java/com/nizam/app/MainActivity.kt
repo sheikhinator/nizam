@@ -214,6 +214,7 @@ class MainActivity : ComponentActivity() {
     // keep home-screen widgets current with whatever changed while Atlas was open
     override fun onStop() {
         super.onStop()
+        if (!isChangingConfigurations) runCatching { com.nizam.app.feature.icon.AppIcons.settle(applicationContext) }
         lifecycleScope.launch { runCatching { com.nizam.app.feature.widget.MoneyWidget.refresh(applicationContext) }
             runCatching { com.nizam.app.feature.widget.MyWidget.refresh(applicationContext) }
             runCatching { com.nizam.app.feature.widget.SmartStackWidget.refresh(applicationContext) } }

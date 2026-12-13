@@ -185,7 +185,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             ?.takeIf { t.replace(Regex("\\b(app|icon|icons|logo|change|set|switch|the|my|to|use|make|it|a|new|please)\\b"), "").isNotBlank() }
         if (v != null) {
             if (com.nizam.app.feature.icon.AppIcons.apply(ctx, v.key))
-                DuetStore.post(channel, "Done, Atlas now wears the ${v.name} icon. Your home screen may take a few seconds to redraw it.")
+                DuetStore.post(channel, "Done, Atlas now wears the ${v.name} icon. Your home screen shows it once you leave Atlas.")
             else DuetStore.post(channel, "This launcher wouldn't take the change. You can still pick one here.")
             DuetScreens.show(channel, "duet/appicon")
             return true

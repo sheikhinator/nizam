@@ -525,7 +525,7 @@ object Actions {
                         com.nizam.app.feature.icon.IconCombos.INKS.joinToString { it.name.lowercase() } +
                         "; backgrounds: " + com.nizam.app.feature.icon.IconCombos.BACKGROUNDS.joinToString { it.name.lowercase() })
                 if (com.nizam.app.feature.icon.AppIcons.apply(ctx, variant.key))
-                    Result(true, "App icon set to ${variant.name}. Your launcher may take a few seconds to redraw it.")
+                    Result(true, "App icon set to ${variant.name}. Your home screen shows it once you leave Atlas.")
                 else Result(false, "Couldn't change the icon on this launcher")
             }
 

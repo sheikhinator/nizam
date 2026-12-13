@@ -122,7 +122,7 @@ fun LivePill(channel: String, modifier: Modifier = Modifier) {
                                 Text(item.icon, color = on, modifier = Modifier.width(26.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(item.label, style = MaterialTheme.typography.bodyMedium, color = on, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    if (item.detail.isNotBlank()) Text(item.detail, style = MaterialTheme.typography.labelSmall, color = soft,
+                                    if (item.detail.isNotBlank() && !item.detail.equals(item.label, ignoreCase = true)) Text(item.detail, style = MaterialTheme.typography.labelSmall, color = soft,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 if (item.at > 0) Text(untilText(item.at, now), style = MaterialTheme.typography.labelMedium, color = soft)

@@ -141,10 +141,15 @@ fun PlaceBar(current: OneAtlas.Place?, badge: Int, onSelect: (OneAtlas.Place) ->
 }
 
 /** A title, a row of plain text tabs, and the chosen tab's page below. */
+/** The tab last picked on each merged page, kept while Atlas runs. */
+object MergedTabs { val picked = HashMap<String, Int>(); val start = HashMap<String, Int>(); val filter = HashMap<String, String>() }
+
 @Composable
 fun MergedPage(title: String, tabs: List<String>, start: Int, action: (@Composable (Int) -> Unit)? = null, page: @Composable (Int) -> Unit) {
-    var tab by rememberSaveable(title) { mutableIntStateOf(start.coerceIn(0, tabs.lastIndex)) }
-    LaunchedEffect(start) { tab = start.coerceIn(0, tabs.lastIndex) }
+    // the card and its full-height view are two places on screen: they share the last tab you picked, so opening full height keeps it
+    var tab by rememberSaveable(title) { mutableIntStateOf((MergedTabs.picked[title]?.takeIf { MergedTabs.start[title] == start } ?: start).coerceIn(0, tabs.lastIndex)) }
+    LaunchedEffect(start) { if (MergedTabs.start[title] != start) { MergedTabs.start[title] = start; tab = start.coerceIn(0, tabs.lastIndex) } }
+    LaunchedEffect(tab) { MergedTabs.picked[title] = tab }
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -99,7 +99,8 @@ fun PluginsScreen(container: AppContainer) {
     val authV by McpAuth.version.collectAsState()
     val gV by GoogleTools.state.collectAsState()
     remember { McpAuth.init(c); 0 }
-    var group by remember { mutableStateOf("All") }
+    var group by remember { mutableStateOf(com.nizam.app.ui.nav.MergedTabs.filter["plugins"] ?: "All") }
+    androidx.compose.runtime.LaunchedEffect(group) { com.nizam.app.ui.nav.MergedTabs.filter["plugins"] = group }
     var q by remember { mutableStateOf("") }
     var note by remember { mutableStateOf<String?>(null) }
     var detail by remember { mutableStateOf<Service?>(null) }

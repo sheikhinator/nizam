@@ -65,7 +65,7 @@ object Plugins {
 
     /** The catalogue's services that can be connected (keys, MCP URLs, hubs), as plugins. */
     fun services(c: Context): List<Plugin> = Connectors.services(c).filter { it.kind in setOf("api", "mcp", "hub") }.map { s ->
-        Plugin("svc:${s.id}", s.name, s.notes.lineSequence().firstOrNull().orEmpty().take(90).ifBlank { s.cat }, groupOf(s.cat), "service", service = s, emoji = s.emoji)
+        Plugin("svc:${s.id}", s.name, plainBlurb(s), groupOf(s.cat), "service", service = s, emoji = s.emoji)
     }
 
     fun state(c: Context, p: Plugin): PlugState = when (p.kind) {
@@ -149,3 +149,18 @@ object Plugins {
         out
     }.getOrNull()
 }
+
+/** A plain line for a service: never the raw web calls kept in its notes for the model. */
+internal fun plainBlurb(s: Service): String {
+    val first = s.notes.lineSequence().firstOrNull().orEmpty().trim()
+    val raw = Regex("^(GET|POST|PUT|PATCH|DELETE)\\s|/[a-z0-9_]+[/?]", RegexOption.IGNORE_CASE).containsMatchIn(first)
+    if (first.isNotBlank() && !raw) return first.take(90)
+    return when (s.cat) {
+        "Money" -> if (s.fields.isEmpty()) "Live prices and rates, free and read-only" else "Your money in ${s.name}"
+        "Commerce" -> "Your orders and products"
+        "CRM" -> "Your contacts and deals"
+        "Files" -> "Find and read your files"
+        else -> "Use ${s.name} from chat"
+    }
+}
+
