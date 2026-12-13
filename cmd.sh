@@ -31,9 +31,5 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; sleep 0.7; else echo "no $1 on screen"; fi
 }
-tapx "Close and remove from chat" 1
-tapx "Close and remove from chat" 1
-tapx "Close and remove from chat" 1
-tapx "Menu" 1.5
-tapx "Tasks" 3
-shot p1; ui p1
+tapx "To-dos" 2
+shot q1; ui q1
