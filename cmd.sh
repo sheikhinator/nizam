@@ -47,4 +47,4 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-adb shell dumpsys package com.nizam.app | grep -E "POST_NOTIFICATIONS|SCHEDULE_EXACT|USE_EXACT" | head > perm.txt
+update; sleep 3; launch 8; front; ui u0; shot u0; adb shell dumpsys package com.nizam.app | grep versionCode | head -1
