@@ -1,7 +1,7 @@
 shot() { adb exec-out screencap -p > "$1.png" && echo "shot $1"; }
 # ask Atlas something in the chat: ask "text" wait name
 front() { adb shell dumpsys window | grep -q "mCurrentFocus.*com.nizam.app" || { echo "Atlas was not in front, reopening"; launch 3; }; }
-ask() { front; tapcls EditText; txt "$1"; tapx "Send"; pause "${2:-15}"; ui "$3"; shot "$3"; echo "asked: $1"; }
+ask() { front; tapcomposer; txt "$1"; tapx "Send"; pause "${2:-15}"; ui "$3"; shot "$3"; echo "asked: $1"; }
 # just the newest chat lines
 said() { tail -n +1 "$1.txt" | grep -v -E "^'' |Menu|Connected apps|Speak|Talk with Atlas|More' |Report a problem|Show what's live|Fajr|Dhuhr|Asr|Maghrib|Isha|&#" ; }
 # tap the node whose text or label is exactly $1
@@ -47,4 +47,21 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-tapx "Allow" 2; ui t1b; ask "what can you do?" 75 t2; adb logcat -d -b crash | grep -c "Fatal signal"; adb shell pidof com.nizam.app; adb shell dumpsys alarm | grep -c "com.nizam.app"
+
+# the chat's own message box: the lowest text box on screen
+tapcomposer() {
+  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
+  c=$(python3 - <<'PY'
+import re
+x=open('/tmp/u.xml',encoding='utf8',errors='ignore').read(); best=None
+for m in re.finditer(r'<node ([^>]*)',x):
+    a=dict(re.findall(r'(\S+)="([^"]*)"',m.group(1)))
+    if 'EditText' in a.get('class',''):
+        b=[int(v) for v in re.findall(r'\d+',a['bounds'])]
+        if best is None or b[1]>best[1]: best=b
+if best: print(f"{(best[0]+best[2])//2} {(best[1]+best[3])//2}")
+PY
+)
+  [ -n "$c" ] && adb shell input tap $c && sleep 0.7
+}
+tapx "Close and remove from chat" 1; tapx "Close and remove from chat" 1; ask "what can you do?" 90 t2; adb logcat -d -b crash | grep -c "Fatal signal"; adb shell pidof com.nizam.app
