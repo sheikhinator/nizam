@@ -31,22 +31,9 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; sleep 0.7; else echo "no $1 on screen"; fi
 }
-tapx "S" 2
-tapx "Appearance" 3
-shot o1; ui o1
 tapx "Close and remove from chat" 1
-tapx "S" 2
-tapx "AI key" 3
-shot o2; ui o2
 tapx "Close and remove from chat" 1
-tapx "S" 2
-tapx "Brief and check-ins" 3
-shot o3; ui o3
 tapx "Close and remove from chat" 1
-tapx "S" 2
-tapx "What Atlas knows" 3
-shot o4; ui o4
-tapx "Close and remove from chat" 1
-tapx "S" 2
-tapx "All settings" 3
-shot o5; ui o5
+tapx "Menu" 1.5
+tapx "Tasks" 3
+shot p1; ui p1
