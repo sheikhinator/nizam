@@ -31,8 +31,10 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; sleep 0.7; else echo "no $1 on screen"; fi
 }
-ask "add a task to call the bank tomorrow morning" 10 h1
-ask "What can you do?" 30 h2
-ask "how much did I spend this month" 25 h3
-ask "open your PC and tell me whats installed" 40 h4
-logs 900 h
+key back
+front
+clearlogs
+tapcls EditText; txt "add a task to call the bank tomorrow morning"; tapx "Send"
+pause 2; shot i1; ash dumpsys window | grep mCurrentFocus
+pause 4; shot i2; ash dumpsys window | grep mCurrentFocus
+adb logcat -d -v time | grep -v -E "ImeTracker|uiautomator|AccessibilityManager" | grep -E "ActivityTaskManager|nizam|AndroidRuntime|START|Exception" | head -40
