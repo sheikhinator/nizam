@@ -64,6 +64,23 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-adb shell input keyevent 4; sleep 1
-ask "what can you do?" 60 f2
-said f2 | tail -10
+allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; done; }
+clearlogs
+launch 8; allow; pause 3; allow
+ui f00; shot 00-open
+said f00 | tail -15
+ask "Atlas, status" 6 01-status
+ask "humour to 70%" 5 02-humour-dial
+ask "honesty to 50%" 5 03-honesty-is-fixed
+ask "are you human?" 5 04-are-you-human
+ask "mission: find the best free AI models that run on phones" 5 05-mission
+ask "thanks yaar, that's perfect" 40 06-thanks
+ask "I have an interview tomorrow" 40 07-interview
+ask "your memories" 5 08-memories-with-feeling
+ask "you can use the battery sense" 5 09-senses
+ask "show your mind log" 6 10-mind-log
+ask "Atlas, status" 6 11-status-after
+for f in f00 01-status 02-humour-dial 03-honesty-is-fixed 04-are-you-human 05-mission 06-thanks 07-interview 08-memories-with-feeling 09-senses 10-mind-log 11-status-after; do echo "== $f"; said $f | tail -8; done
+crashes; logs 400
+QUIT() { :; }
+QUIT
