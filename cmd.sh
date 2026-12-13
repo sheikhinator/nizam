@@ -33,5 +33,4 @@ PY
 }
 txt() { adb shell input text "$(printf '%s' "$1" | sed -e 's/ /%s/g' -e "s/'/\\\\'/g" -e 's/[()&<>;|?*"]/\\&/g')"; sleep $(( ${#1} / 12 + 1 )); }
 launch() { adb shell am start -n "$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $P | tail -1)" >/dev/null 2>&1; sleep "${1:-4}"; }
-tapx "Close" 1; tapx "Close and remove from chat" 1; tapx "Menu" 2; tapx "Find a tool" 2; tapcls EditText; txt "Bill scanner"; sleep 1; ui f1; shot f1
-key BACK; sleep 1; ui f2; shot f2
+for q in "Bill calendar" "Cut out stickers" "Brief and check-ins" "Decision court" "Chat with Atlas"; do adb shell input keyevent KEYCODE_MOVE_END; for i in $(seq 1 25); do adb shell input keyevent 67; done; txt "$q"; sleep 1.5; n=$(echo "$q"|tr ' ' _); ui "q_$n" >/dev/null; done; echo ok
