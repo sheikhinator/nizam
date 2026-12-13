@@ -47,5 +47,4 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-front; tapx "Talk with Atlas" 3; ui tw; shot tw; key BACK; sleep 1; front
-tapx "Menu" 2; tapx "What Atlas knows" 3; ui wk; shot wk
+adb shell pm grant com.nizam.app android.permission.RECORD_AUDIO; tapx "Allow the microphone to talk" 3; ui tw2; shot tw2; sleep 4; ui tw3; shot tw3; adb logcat -d -t 200 | grep -iE "nizam|Live|voice|audio" | grep -E " E | W " | tail -15 > vlog.txt
