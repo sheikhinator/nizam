@@ -31,10 +31,7 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; sleep 0.7; else echo "no $1 on screen"; fi
 }
-clearlogs
-launch 6
-shot k1
-ash dumpsys window | grep mCurrentFocus
-pause 6
-ash dumpsys window | grep mCurrentFocus
-adb logcat -d -v time | grep -E "Fatal signal|has died|FATAL" | head
+tapx "Menu" 1.5
+tapx "Settings" 2.5
+shot l1
+ui l1
