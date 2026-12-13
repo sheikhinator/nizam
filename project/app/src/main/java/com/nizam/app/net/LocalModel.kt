@@ -89,6 +89,7 @@ object LocalModel {
     /** How the last answer ran — shown in Settings › Offline models so you can see the speed. */
     @Volatile var backend = ""
     @Volatile var lastSpeed = 0.0            // words per second
+    @Volatile private var trying = ""
 
     private fun open(c: Context, f: File) {
         runCatching { engine?.close() }
@@ -102,9 +103,13 @@ object LocalModel {
         // A GPU failure is remembered per app version, so an update (or a better model file) gets another try.
         val prefs = c.getSharedPreferences("local_model", 0)
         val flag = "gpu_ok_${f.name}_${com.nizam.app.BuildConfig.VERSION_CODE}"
+        // a GPU that crashes the whole app (a native crash can't be caught) is caught here on the next start:
+        // the try is marked before it and cleared only after a first good answer, so a crash leaves the mark behind
+        trying = "gpu_try_${f.name}_${com.nizam.app.BuildConfig.VERSION_CODE}"
+        if (prefs.getBoolean(trying, false)) prefs.edit().putBoolean(flag, false).remove(trying).commit()
         val gpuOk = prefs.getBoolean(flag, true)
-        engine = if (gpuOk) runCatching { build(true).also { backend = "GPU" } }.getOrElse {
-            prefs.edit().putBoolean(flag, false).apply(); build(false).also { backend = "CPU" } } else build(false).also { backend = "CPU" }
+        engine = if (gpuOk) runCatching { prefs.edit().putBoolean(trying, true).commit(); build(true).also { backend = "GPU" } }.getOrElse {
+            prefs.edit().putBoolean(flag, false).remove(trying).apply(); build(false).also { backend = "CPU" } } else build(false).also { backend = "CPU" }
         enginePath = f.path
     }
 
@@ -141,7 +146,8 @@ object LocalModel {
         val answer = clean(raw.ifBlank { out.toString() })
         val secs = (System.currentTimeMillis() - t0) / 1000.0
         if (secs > 0.2) lastSpeed = answer.split(Regex("\\s+")).size / secs
-        c.getSharedPreferences("local_model", 0).edit().putString("last_run", "$backend · ${"%.1f".format(lastSpeed)} words/s").apply()
+        c.getSharedPreferences("local_model", 0).edit().putString("last_run", "$backend · ${"%.1f".format(lastSpeed)} words/s")
+            .apply { if (trying.isNotEmpty()) remove(trying) }.apply()
         return answer
     }
 
