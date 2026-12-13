@@ -64,5 +64,4 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-tapcomposer; for i in $(seq 1 8); do adb shell input keyevent 67; done; adb shell input keyevent 111; tapx "Close and remove from chat" 1; tapx "Close and remove from chat" 1
-adb shell am start -n com.nizam.app/.IconAliasRing --es route nx/bills >/dev/null 2>&1; sleep 4; ui r4; shot r4
+adb logcat -c; adb shell am start -n com.nizam.app/.IconAliasRing --es route duet/appicon >/dev/null 2>&1; sleep 4; ui r5; p=$(adb shell pidof com.nizam.app); adb logcat -d --pid=$p | grep -vE "EGL_emulation|StrictMode|^\s+at " | tail -15 | cut -c1-200 > ni.txt
