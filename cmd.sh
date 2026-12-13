@@ -47,4 +47,4 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-tapx "Forget" 2; ui wk2; shot wk2; adb shell uiautomator dump /sdcard/u.xml >/dev/null; tapx "Tell me something to remember" 1; tapcls EditText; sleep 0.5
+tapx "Tell me something to remember" 1; txt "I prefer short answers"; tapx "Add" 2; ui wk3; shot wk3
