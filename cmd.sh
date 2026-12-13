@@ -31,7 +31,8 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; sleep 0.7; else echo "no $1 on screen"; fi
 }
-key back
-front
-shot g0
-ask "Prayer times" 12 g1
+ask "add a task to call the bank tomorrow morning" 10 h1
+ask "What can you do?" 30 h2
+ask "how much did I spend this month" 25 h3
+ask "open your PC and tell me whats installed" 40 h4
+logs 900 h
