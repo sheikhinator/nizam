@@ -47,5 +47,5 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-tapx "Report a problem" 2; ui rp; shot rp; tapx "Cancel" 1; tapx "Close" 1
-adb shell dumpsys notification --noredact | grep -E "pkg=com.nizam.app|android.title=|android.text=" | grep -A2 "com.nizam.app" | head -20 > notif.txt; cat notif.txt
+front; tapx "Talk with Atlas" 3; ui tw; shot tw; key BACK; sleep 1; front
+tapx "Menu" 2; tapx "What Atlas knows" 3; ui wk; shot wk
