@@ -1,0 +1,18 @@
+12-14 00:19:59.718 E/VoiceInputHelper( 6128): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:19:59.718 E/VoiceInputHelper( 6128): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:19:59.721 E/VoiceInputHelper( 6128): Error parsing com.nizam.app package recognition service meta-data
+12-14 00:19:59.721 E/VoiceInputHelper( 6128): org.xmlpull.v1.XmlPullParserException: No android.speech meta-data for com.nizam.app package
+12-14 00:20:00.766 E/com.nizam.app( 7151): Not starting debugger since process cannot load the jdwp agent.
+12-14 00:20:06.722 E/ClipboardService(  521): Denying clipboard access to com.nizam.app, application is not in focus nor is it a system service for user 0
+12-14 00:20:07.994 E/SurfaceSyncGroup( 7151): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready
+12-14 00:20:07.995 E/SurfaceSyncGroup( 7151): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#1) as ready
+12-14 00:20:13.173 D/AndroidRuntime( 7478): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:20:13.183 I/AndroidRuntime( 7478): Using default boot image
+12-14 00:20:13.183 I/AndroidRuntime( 7478): Leaving lock profiling enabled
+12-14 00:20:13.467 D/AndroidRuntime( 7478): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:20:19.843 D/AndroidRuntime( 7478): Shutting down VM
+12-14 00:20:22.916 D/AndroidRuntime( 7539): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 00:20:22.935 I/AndroidRuntime( 7539): Using default boot image
+12-14 00:20:22.935 I/AndroidRuntime( 7539): Leaving lock profiling enabled
+12-14 00:20:23.352 D/AndroidRuntime( 7539): Calling main entry com.android.commands.uiautomator.Launcher
+12-14 00:20:27.891 D/AndroidRuntime( 7539): Shutting down VM
