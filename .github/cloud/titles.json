@@ -1,0 +1,3930 @@
+{
+"AI key": [
+"Routes.KEYS",
+"core"
+],
+"Offline models": [
+"Routes.MODELS",
+"core"
+],
+"Settings": [
+"Routes.SETTINGS",
+"core"
+],
+"Appearance": [
+"Routes.APPEARANCE",
+"core"
+],
+"Brief and check-ins": [
+"\"duet/settings\"",
+"core"
+],
+"What Atlas knows": [
+"\"duet/memory\"",
+"core"
+],
+"Plugins": [
+"\"duet/plugins\"",
+"core"
+],
+"Make": [
+"\"duet/make\"",
+"core"
+],
+"Your repos": [
+"\"repos\"",
+"core"
+],
+"Hidden hands": [
+"\"atlas/hands\"",
+"core"
+],
+"When the moment comes": [
+"\"atlas/moments\"",
+"core"
+],
+"Kept quiet": [
+"\"atlas/quiet\"",
+"core"
+],
+"Time and what matters": [
+"\"atlas/values\"",
+"core"
+],
+"Talking things": [
+"\"atlas/twins\"",
+"core"
+],
+"What Atlas learned": [
+"\"atlas/lessons\"",
+"core"
+],
+"Computers": [
+"\"duet/computers\"",
+"core"
+],
+"App icon": [
+"\"duet/appicon\"",
+"core"
+],
+"Tasks": [
+"\"duet/tasks\"",
+"core"
+],
+"Today": [
+"Routes.TODAY",
+"core"
+],
+"Money": [
+"Routes.FINANCE",
+"core"
+],
+"Prayer": [
+"Routes.PRAYER",
+"core"
+],
+"Quran": [
+"Routes.QURAN",
+"core"
+],
+"Hadith": [
+"Routes.HADITH",
+"core"
+],
+"Duas": [
+"Routes.DUAS",
+"core"
+],
+"Islamic calendar": [
+"Routes.ISLAMICCAL",
+"core"
+],
+"Masjids": [
+"Routes.MASJIDS",
+"core"
+],
+"Notes": [
+"Routes.NOTES",
+"core"
+],
+"Diary": [
+"Routes.DIARY",
+"core"
+],
+"Habits": [
+"Routes.HABITS",
+"core"
+],
+"Missions": [
+"Routes.MISSIONS",
+"core"
+],
+"Gym": [
+"Routes.GYM",
+"core"
+],
+"Diet": [
+"Routes.DIET",
+"core"
+],
+"Weather": [
+"Routes.WEATHER",
+"core"
+],
+"Maps": [
+"Routes.MAPS",
+"core"
+],
+"Timer": [
+"Routes.TIMER",
+"core"
+],
+"News": [
+"Routes.NEWS",
+"core"
+],
+"Music": [
+"Routes.MUSIC",
+"core"
+],
+"Podcasts": [
+"Routes.PODCASTS",
+"core"
+],
+"Live TV": [
+"Routes.IPTV",
+"core"
+],
+"Cinema": [
+"Routes.CINEMA",
+"core"
+],
+"Privacy and security": [
+"Routes.SECURITY",
+"core"
+],
+"Passwords": [
+"Routes.PASSWORDS",
+"core"
+],
+"Vault": [
+"Routes.VAULT",
+"core"
+],
+"Subscriptions": [
+"Routes.SUBSCRIPTIONS",
+"core"
+],
+"Debts": [
+"Routes.DEBTS",
+"core"
+],
+"Splits": [
+"Routes.SPLITS",
+"core"
+],
+"Rates": [
+"Routes.RATES",
+"core"
+],
+"Committees": [
+"Routes.COMMITTEES",
+"core"
+],
+"Receipts": [
+"Routes.RECEIPTS",
+"core"
+],
+"Bill scan": [
+"Routes.BILLSCAN",
+"core"
+],
+"Price watch": [
+"Routes.PRICEWATCH",
+"core"
+],
+"Medicines": [
+"Routes.MEDICINES",
+"core"
+],
+"Emergency": [
+"Routes.EMERGENCY",
+"core"
+],
+"Document expiry": [
+"Routes.DOCEXPIRY",
+"core"
+],
+"Vehicle": [
+"Routes.VEHICLE",
+"core"
+],
+"Pets": [
+"Routes.PETS",
+"core"
+],
+"Companion": [
+"Routes.COMPANION",
+"core"
+],
+"Inventory": [
+"Routes.INVENTORY",
+"core"
+],
+"Travel plan": [
+"Routes.TRAVELPLAN",
+"core"
+],
+"Load shedding": [
+"Routes.LOADSHEDDING",
+"core"
+],
+"Free times": [
+"Routes.FREETIMES",
+"core"
+],
+"Meeting": [
+"Routes.MEETING",
+"core"
+],
+"Library": [
+"Routes.LIBRARY",
+"core"
+],
+"Courses": [
+"Routes.COURSES",
+"core"
+],
+"Learning": [
+"Routes.LEARNING",
+"core"
+],
+"Language": [
+"Routes.LANGUAGE",
+"core"
+],
+"Scanner": [
+"Routes.SCAN",
+"core"
+],
+"QR studio": [
+"Routes.QRSTUDIO",
+"core"
+],
+"Calculator": [
+"Routes.CALC",
+"core"
+],
+"Browser": [
+"Routes.BROWSER",
+"core"
+],
+"Search": [
+"Routes.SEARCH",
+"core"
+],
+"Council": [
+"Routes.COUNCIL",
+"core"
+],
+"Profile": [
+"Routes.PROFILE",
+"core"
+],
+"Activity": [
+"Routes.ACTIVITY",
+"core"
+],
+"Capture": [
+"Routes.CAPTURE",
+"core"
+],
+"Voice journal": [
+"Routes.VOICE_JOURNAL",
+"core"
+],
+"Mind": [
+"Routes.CALM",
+"core"
+],
+"Find my things": [
+"Routes.WHEREIS",
+"core"
+],
+"Quotes": [
+"Routes.QUOTES",
+"core"
+],
+"Playground": [
+"Routes.PLAYGROUND",
+"core"
+],
+"App store": [
+"Routes.APPSTORE",
+"core"
+],
+"All of Atlas": [
+"Routes.MODULES",
+"core"
+],
+"Deen": [
+"Routes.DEEN",
+"dest"
+],
+"Finance": [
+"Routes.FINANCE",
+"dest"
+],
+"Rep counter": [
+"Routes.REPS",
+"dest"
+],
+"Snap plate": [
+"Routes.PLATE",
+"dest"
+],
+"Voice coach": [
+"Routes.COACH",
+"dest"
+],
+"Daily life": [
+"Routes.DAILY",
+"dest"
+],
+"Pixel Town": [
+"Routes.TOWN",
+"dest"
+],
+"Tools": [
+"Routes.TOOLS",
+"dest"
+],
+"Auto-logging": [
+"Routes.AUTOMONEY",
+"dest"
+],
+"Toolkit": [
+"Routes.TOOLKIT",
+"dest"
+],
+"Survival": [
+"Routes.SURVIVAL",
+"dest"
+],
+"API keys": [
+"Routes.KEYS",
+"dest"
+],
+"Privacy & security": [
+"Routes.SECURITY",
+"dest"
+],
+"Chat with Atlas": [
+"Routes.ASSISTANT",
+"dest"
+],
+"Jarvis": [
+"Routes.JARVIS",
+"dest"
+],
+"Modes & Navigation": [
+"\"nx/modesnavigation\"",
+"dest"
+],
+"Superpowers": [
+"Routes.POWERS",
+"dest"
+],
+"Lent & borrowed": [
+"Routes.DEBTS",
+"hub"
+],
+"Price tracker": [
+"Routes.PRICEWATCH",
+"hub"
+],
+"Split costs": [
+"Routes.SPLITS",
+"hub"
+],
+"Bill scanner": [
+"Routes.BILLSCAN",
+"hub"
+],
+"Money autopilot": [
+"power(\"money\")",
+"hub"
+],
+"Daily Quranic path": [
+"Routes.DAILYPATH",
+"hub"
+],
+"Islamic library": [
+"Routes.ISLAMLIB",
+"hub"
+],
+"Masjid finder": [
+"Routes.MASJIDS",
+"hub"
+],
+"Barakah": [
+"Routes.BARAKAH",
+"hub"
+],
+"Calm": [
+"Routes.CALM",
+"hub"
+],
+"Smart wake": [
+"Routes.WAKE",
+"hub"
+],
+"Bedside": [
+"Routes.BEDSIDE",
+"hub"
+],
+"Focus": [
+"Routes.FLIP",
+"hub"
+],
+"Pause": [
+"Routes.PAUSE",
+"hub"
+],
+"Focus shield": [
+"Routes.SHIELD",
+"hub"
+],
+"Wellbeing": [
+"Routes.WELLBEING_HUB",
+"hub"
+],
+"Thought reframe": [
+"Routes.REFRAME",
+"hub"
+],
+"Night companion": [
+"Routes.NIGHT",
+"hub"
+],
+"Quiz": [
+"power(\"quiz\")",
+"hub"
+],
+"Chess": [
+"power(\"chess\")",
+"hub"
+],
+"Plan my day": [
+"Routes.PLAN",
+"hub"
+],
+"Pakistan": [
+"power(\"pakistan\")",
+"hub"
+],
+"Load-shedding": [
+"Routes.LOADSHEDDING",
+"hub"
+],
+"Home inventory": [
+"Routes.INVENTORY",
+"hub"
+],
+"Family board": [
+"Routes.FAMILYBOARD",
+"hub"
+],
+"Atlas Circle": [
+"Routes.ATLASCIRCLE",
+"hub"
+],
+"Family Day Ahead": [
+"Routes.FAMILYBRIEF",
+"hub"
+],
+"Expiry dates": [
+"Routes.DOCEXPIRY",
+"hub"
+],
+"Driving mode": [
+"Routes.DRIVE",
+"hub"
+],
+"Flows": [
+"\"nx/flows\"",
+"hub"
+],
+"Talk to my apps": [
+"\"nx/appchat\"",
+"hub"
+],
+"Chief": [
+"\"nx/chief\"",
+"hub"
+],
+"Joytime": [
+"\"nx/joytime\"",
+"hub"
+],
+"Second brain": [
+"Routes.BRAIN",
+"hub"
+],
+"Read later": [
+"Routes.MEMORY",
+"hub"
+],
+"Screenshots": [
+"Routes.SCREENSHOTS",
+"hub"
+],
+"A day": [
+"Routes.DAY",
+"hub"
+],
+"Reflect": [
+"Routes.REFLECT",
+"hub"
+],
+"Story": [
+"Routes.STORY_HUB",
+"hub"
+],
+"Mnemonic Constellation": [
+"\"nx/constellation\"",
+"hub"
+],
+"Chronoverse": [
+"\"nx/chronoverse\"",
+"hub"
+],
+"Anamnesis": [
+"\"nx/anamnesis\"",
+"hub"
+],
+"Neurgraph": [
+"\"nx/neurgraph\"",
+"hub"
+],
+"Cognitive Shadow": [
+"\"nx/shadow\"",
+"hub"
+],
+"Attention Mirror": [
+"\"nx/attentionmirror\"",
+"hub"
+],
+"Aletheia": [
+"\"nx/aletheia\"",
+"hub"
+],
+"Solitude": [
+"\"nx/solitude\"",
+"hub"
+],
+"Inheritance": [
+"\"nx/inheritance\"",
+"hub"
+],
+"Meeting notes": [
+"Routes.MEETING",
+"hub"
+],
+"Deliverables": [
+"Routes.DELIVERABLES",
+"hub"
+],
+"Growth": [
+"Routes.GROWTH",
+"hub"
+],
+"Insights": [
+"Routes.INSIGHTS",
+"hub"
+],
+"Understand": [
+"Routes.UNDERSTAND_HUB",
+"hub"
+],
+"Commit": [
+"Routes.COMMIT",
+"hub"
+],
+"Progress": [
+"Routes.SELF",
+"hub"
+],
+"Grow": [
+"Routes.GROW_HUB",
+"hub"
+],
+"Life simulator": [
+"Routes.LIFESIM",
+"hub"
+],
+"Decision court": [
+"Routes.COURT",
+"hub"
+],
+"Chat with your pet": [
+"Routes.PETCHAT",
+"hub"
+],
+"Catch me up": [
+"Routes.CATCHUP",
+"hub"
+],
+"Share free times": [
+"Routes.FREETIMES",
+"hub"
+],
+"Rambler": [
+"Routes.RAMBLER",
+"hub"
+],
+"Negotiator": [
+"Routes.NEGOTIATOR",
+"hub"
+],
+"People": [
+"Routes.PEOPLE",
+"hub"
+],
+"Reply twin": [
+"power(\"twin\")",
+"hub"
+],
+"Call coach": [
+"Routes.CALLCOACH",
+"hub"
+],
+"Attention": [
+"Routes.ATTENTION",
+"hub"
+],
+"Rehearsal coach": [
+"Routes.REHEARSE",
+"hub"
+],
+"Standing orders": [
+"Routes.JARVIS",
+"hub"
+],
+"Bots": [
+"Routes.BOTS",
+"hub"
+],
+"Agents": [
+"Routes.WORKFORCE",
+"hub"
+],
+"App agent": [
+"power(\"agent\")",
+"hub"
+],
+"Automations": [
+"Routes.SCHEDULES",
+"hub"
+],
+"Rules": [
+"Routes.RULES",
+"hub"
+],
+"Connections": [
+"Routes.PLAYGROUND",
+"hub"
+],
+"Presence": [
+"Routes.PRESENCE",
+"hub"
+],
+"HQ": [
+"Routes.HQ",
+"hub"
+],
+"Modes": [
+"\"nx/modesnavigation\"",
+"hub"
+],
+"Patterns and charts": [
+"Routes.UNDERSTAND",
+"hub"
+],
+"Future you": [
+"Routes.FUTURE",
+"hub"
+],
+"Ledger of you": [
+"Routes.YOU",
+"hub"
+],
+"App Store": [
+"Routes.APPSTORE",
+"hub"
+],
+"Authenticator": [
+"power(\"authenticator\")",
+"hub"
+],
+"Documents": [
+"power(\"documents\")",
+"hub"
+],
+"Summarise": [
+"power(\"summarise\")",
+"hub"
+],
+"Guardian": [
+"power(\"guardian\")",
+"hub"
+],
+"Game booster": [
+"power(\"booster\")",
+"hub"
+],
+"Phone control": [
+"Routes.PHONE",
+"hub"
+],
+"Privacy alerts": [
+"Routes.PRIVACY_ALERTS",
+"hub"
+],
+"Agent firewall": [
+"Routes.FIREWALL",
+"hub"
+],
+"Skills": [
+"Routes.SKILLS",
+"hub"
+],
+"Deep research": [
+"Routes.RESEARCH",
+"hub"
+],
+"Fact check": [
+"Routes.FACTCHECK",
+"hub"
+],
+"Inbox": [
+"Routes.UNIINBOX",
+"hub"
+],
+"Financial twin": [
+"Routes.FINTWIN",
+"hub"
+],
+"Memory palace": [
+"Routes.MEMCARDS",
+"hub"
+],
+"Where is it?": [
+"Routes.WHEREIS",
+"hub"
+],
+"Radar": [
+"Routes.RADAR",
+"hub"
+],
+"Safety": [
+"Routes.SAFETY",
+"hub"
+],
+"Autofill": [
+"Routes.AUTOFILL",
+"hub"
+],
+"My widget": [
+"Routes.MYWIDGET",
+"hub"
+],
+"Look & comfort": [
+"Routes.APPEARANCE",
+"hub"
+],
+"Powers": [
+"Routes.POWERS",
+"hub"
+],
+"Imagine": [
+"power(\"image\")",
+"hub"
+],
+"Magic Capture": [
+"Routes.MAGICCAPTURE",
+"hub"
+],
+"Studio": [
+"Routes.STUDIO",
+"hub"
+],
+"Voice": [
+"Routes.VOICE",
+"hub"
+],
+"Lab": [
+"Routes.LAB",
+"hub"
+],
+"Mirror": [
+"Routes.MIRROR",
+"hub"
+],
+"Travel planner": [
+"Routes.TRAVELPLAN",
+"hub"
+],
+"Translator": [
+"power(\"translator\")",
+"hub"
+],
+"AR view": [
+"power(\"ar\")",
+"hub"
+],
+"Lens": [
+"power(\"lens\")",
+"hub"
+],
+"Circle to search": [
+"power(\"circle\")",
+"hub"
+],
+"Photo search": [
+"power(\"photos\")",
+"hub"
+],
+"Earbud mode": [
+"power(\"earbuds\")",
+"hub"
+],
+"Live voice": [
+"power(\"live\")",
+"hub"
+],
+"Dashboards": [
+"nx/dashboards",
+"nx"
+],
+"Look: instruments & sound": [
+"nx/instruments",
+"nx"
+],
+"Local help": [
+"nx/localhelp",
+"nx"
+],
+"Group brain": [
+"nx/groupbrain",
+"nx"
+],
+"Du'a circle": [
+"nx/duacircle",
+"nx"
+],
+"Mood music": [
+"nx/moodmusic",
+"nx"
+],
+"Life time-lapse": [
+"nx/timelapse",
+"nx"
+],
+"Offline voice": [
+"nx/offlinevoice",
+"nx"
+],
+"Pause cutter": [
+"nx/pausecutter",
+"nx"
+],
+"Dub a video": [
+"nx/dubbing",
+"nx"
+],
+"Face groups": [
+"nx/facegroups",
+"nx"
+],
+"App freezer": [
+"nx/freezer",
+"nx"
+],
+"Clinic visit pack": [
+"nx/clinicpack",
+"nx"
+],
+"Medicine adherence": [
+"nx/adherence",
+"nx"
+],
+"Training cycle": [
+"nx/trainingcycle",
+"nx"
+],
+"Sleep regularity": [
+"nx/sleepreg",
+"nx"
+],
+"Fasting log": [
+"nx/fasting",
+"nx"
+],
+"My worship routine": [
+"nx/worship",
+"nx"
+],
+"Ayah reflections": [
+"nx/reflect",
+"nx"
+],
+"Hajj & Umrah companion": [
+"nx/hajj",
+"nx"
+],
+"Pilgrimage checklist": [
+"nx/hajjpack",
+"nx"
+],
+"Oral viva coach": [
+"nx/viva",
+"nx"
+],
+"Pronunciation lab": [
+"nx/pronounce",
+"nx"
+],
+"Capstone builder": [
+"nx/capstone",
+"nx"
+],
+"News, side by side": [
+"nx/newscompare",
+"nx"
+],
+"Learning map": [
+"nx/prereq",
+"nx"
+],
+"Writing brief": [
+"nx/brief",
+"nx"
+],
+"My style guide": [
+"nx/styleguide",
+"nx"
+],
+"Consistency pass": [
+"nx/consistency",
+"nx"
+],
+"Claim & source ledger": [
+"nx/claims",
+"nx"
+],
+"Long-form desk": [
+"nx/longform",
+"nx"
+],
+"Job offer comparator": [
+"nx/offers",
+"nx"
+],
+"Money owed to me": [
+"nx/receivables",
+"nx"
+],
+"Client profitability": [
+"nx/clientprofit",
+"nx"
+],
+"Shift to payslip check": [
+"nx/payslip",
+"nx"
+],
+"Estimate calibration": [
+"nx/estimates",
+"nx"
+],
+"Values decision matrix": [
+"nx/valuesmatrix",
+"nx"
+],
+"Personal experiments": [
+"nx/experiments",
+"nx"
+],
+"Habit lapse debrief": [
+"nx/lapse",
+"nx"
+],
+"Utility meters": [
+"nx/meters",
+"nx"
+],
+"Service forecast": [
+"nx/odometer",
+"nx"
+],
+"Warranty claim packet": [
+"nx/warrantyclaim",
+"nx"
+],
+"Room inventory": [
+"nx/rooms",
+"nx"
+],
+"Return windows": [
+"nx/returns",
+"nx"
+],
+"Lent things": [
+"nx/lent",
+"nx"
+],
+"Gift runway": [
+"nx/gifts",
+"nx"
+],
+"Pet care": [
+"nx/pets",
+"nx"
+],
+"Care handoff board": [
+"nx/carehandoff",
+"nx"
+],
+"Trip wallet": [
+"nx/tripwallet",
+"nx"
+],
+"Trip readiness check": [
+"nx/tripready",
+"nx"
+],
+"Self-Check": [
+"nx/selfcheck",
+"nx"
+],
+"Change ledger": [
+"nx/ledger",
+"nx"
+],
+"Screen recorder": [
+"nx/recorder",
+"nx"
+],
+"App firewall": [
+"nx/appfirewall",
+"nx"
+],
+"Walkie-talkie": [
+"nx/walkie",
+"nx"
+],
+"Intruder alert": [
+"nx/intruder",
+"nx"
+],
+"Errand Runner Plan": [
+"nx/errandplan",
+"nx"
+],
+"Helpline Call Script": [
+"nx/hotlineplan",
+"nx"
+],
+"Waiting-On List": [
+"nx/waitwatch",
+"nx"
+],
+"Subscription Assassin": [
+"nx/subassassin",
+"nx"
+],
+"Appointment Juggler": [
+"nx/apptjuggle",
+"nx"
+],
+"Inbox Bouncer": [
+"nx/inboxbouncer",
+"nx"
+],
+"After-Meeting Closer": [
+"nx/aftermeeting",
+"nx"
+],
+"Standing Orders Writer": [
+"nx/standingorders",
+"nx"
+],
+"Delegation Ladder": [
+"nx/delegationladder",
+"nx"
+],
+"Overnight Shift Planner": [
+"nx/overnightshift",
+"nx"
+],
+"Panic Plan": [
+"nx/panicplan",
+"nx"
+],
+"Travel Rescue Plan": [
+"nx/travelrescue",
+"nx"
+],
+"Returns & Warranty Chaser": [
+"nx/returnschaser",
+"nx"
+],
+"Quote Comparer": [
+"nx/quotecompare",
+"nx"
+],
+"Proxy Reply": [
+"nx/proxyreply",
+"nx"
+],
+"Habit Mechanic": [
+"nx/habitmechanic",
+"nx"
+],
+"Before You Send / Pay": [
+"nx/doorstepguard",
+"nx"
+],
+"Paperwork Pilot": [
+"nx/paperworkpilot",
+"nx"
+],
+"Dispute Writer": [
+"nx/disputewriter",
+"nx"
+],
+"Daily Decision Budget": [
+"nx/dailydecision",
+"nx"
+],
+"Cool-Down Draft": [
+"nx/cooldownqueue",
+"nx"
+],
+"Shadow Run": [
+"nx/shadowmode",
+"nx"
+],
+"Holiday Autopilot Plan": [
+"nx/holidayautopilot",
+"nx"
+],
+"Who Said What": [
+"nx/whosaidwhat",
+"nx"
+],
+"Ask My Past": [
+"nx/askpast",
+"nx"
+],
+"Person Page": [
+"nx/personpage",
+"nx"
+],
+"Place Memory": [
+"nx/placememory",
+"nx"
+],
+"Both Sides Archive": [
+"nx/argumentarchive",
+"nx"
+],
+"On This Day, Deeper": [
+"nx/onthisdaydeep",
+"nx"
+],
+"Unfinished Business": [
+"nx/unfinished",
+"nx"
+],
+"Idea Compost": [
+"nx/ideacompost",
+"nx"
+],
+"Quote Finder From Me": [
+"nx/quotefromme",
+"nx"
+],
+"Voice Note Sorter": [
+"nx/voicememosort",
+"nx"
+],
+"Screenshot Text Filer": [
+"nx/screenshotbrain",
+"nx"
+],
+"Why I Chose This": [
+"nx/whyichose",
+"nx"
+],
+"Advice I Was Given": [
+"nx/adviceledger",
+"nx"
+],
+"Elders' Stories": [
+"nx/elderstories",
+"nx"
+],
+"Dream Patterns": [
+"nx/dreamlog",
+"nx"
+],
+"What Was That Charge": [
+"nx/whatdidipay",
+"nx"
+],
+"Reading Notes Keeper": [
+"nx/readingmemory",
+"nx"
+],
+"Chat Squasher": [
+"nx/chatcompress",
+"nx"
+],
+"Let It Go": [
+"nx/forgetonpurpose",
+"nx"
+],
+"Time Capsule Builder": [
+"nx/timecapsule",
+"nx"
+],
+"Legacy Plan": [
+"nx/legacyplan",
+"nx"
+],
+"Memory Honesty Check": [
+"nx/memoryhealth",
+"nx"
+],
+"Impulse Brake": [
+"nx/impulsebrake",
+"nx"
+],
+"What-If Money": [
+"nx/whatifmoney",
+"nx"
+],
+"Emergency Fund Target": [
+"nx/emergencyfund",
+"nx"
+],
+"Family Money Map": [
+"nx/familymoneymap",
+"nx"
+],
+"Net Worth Snapshot": [
+"nx/assetsnapshot",
+"nx"
+],
+"Friend Money Reminder": [
+"nx/moneyreminder",
+"nx"
+],
+"Gift Budget Guard": [
+"nx/giftbudget",
+"nx"
+],
+"Value Per Rupee Review": [
+"nx/valueperrupee",
+"nx"
+],
+"Bargain Trainer": [
+"nx/bargaintrainer",
+"nx"
+],
+"Money Transfer Compare": [
+"nx/remitoptimizer",
+"nx"
+],
+"Zakat Year Tracker": [
+"nx/zakatyear",
+"nx"
+],
+"Loan Safety Check": [
+"nx/loansafety",
+"nx"
+],
+"Business Cash Pulse": [
+"nx/bizcashpulse",
+"nx"
+],
+"Receipt Sorter": [
+"nx/receiptreader",
+"nx"
+],
+"Tax Season Folder": [
+"nx/taxfolder",
+"nx"
+],
+"Giving Journal": [
+"nx/charityjournal",
+"nx"
+],
+"Money Talk Coach": [
+"nx/moneytalk",
+"nx"
+],
+"Retirement Reality": [
+"nx/retirereality",
+"nx"
+],
+"Peer Spending Check": [
+"nx/spendingtwin",
+"nx"
+],
+"Scam Radar": [
+"nx/scamradar",
+"nx"
+],
+"Trigger Predictor": [
+"nx/migrainepredict",
+"nx"
+],
+"Hydration By Behaviour": [
+"nx/hydrationbehav",
+"nx"
+],
+"Medicine Buddy": [
+"nx/medbuddy",
+"nx"
+],
+"Health Document Notes": [
+"nx/healthvault",
+"nx"
+],
+"Second Opinion Prep": [
+"nx/secondopinion",
+"nx"
+],
+"Fasting With Health Plan": [
+"nx/fastfriendly",
+"nx"
+],
+"Walk Planner": [
+"nx/walkplanner",
+"nx"
+],
+"Pregnancy Companion": [
+"nx/pregnancycompanion",
+"nx"
+],
+"Child Health Notes": [
+"nx/childhealth",
+"nx"
+],
+"Heat & Smog Plan": [
+"nx/heatsafety",
+"nx"
+],
+"Emergency Card Text": [
+"nx/emergencycard",
+"nx"
+],
+"Workout By Mood": [
+"nx/workoutmood",
+"nx"
+],
+"Eye Break Coach": [
+"nx/eyebreak",
+"nx"
+],
+"Posture Plan": [
+"nx/postureplan",
+"nx"
+],
+"Message Mood Reader": [
+"nx/messagemood",
+"nx"
+],
+"Peacemaker Message": [
+"nx/peacemaker",
+"nx"
+],
+"Relative Visit Planner": [
+"nx/visitplan",
+"nx"
+],
+"Homework Buddy": [
+"nx/kidshomework",
+"nx"
+],
+"Chore Rota Maker": [
+"nx/choreplan",
+"nx"
+],
+"Family Wish Lists": [
+"nx/wishlistfamily",
+"nx"
+],
+"Home Rules Page": [
+"nx/homerules",
+"nx"
+],
+"Wedding Planner Brain": [
+"nx/weddingbrain",
+"nx"
+],
+"New Baby Helper": [
+"nx/newbabyhelper",
+"nx"
+],
+"Friend Plan Maker": [
+"nx/friendorganizer",
+"nx"
+],
+"Long-Distance Closeness": [
+"nx/longdistance",
+"nx"
+],
+"Respect & Manners Reminder": [
+"nx/manners",
+"nx"
+],
+"Khushoo Coach": [
+"nx/khushoo",
+"nx"
+],
+"Tafsir Question Helper": [
+"nx/tafsirq",
+"nx"
+],
+"Dua For This Moment": [
+"nx/duamoment",
+"nx"
+],
+"Seerah Story Of The Day": [
+"nx/seerahdaily",
+"nx"
+],
+"Who To Ask": [
+"nx/fiqhrouter",
+"nx"
+],
+"Sunnah Starter List": [
+"nx/sunnahlist",
+"nx"
+],
+"Hajj & Umrah Prep": [
+"nx/hajjprep",
+"nx"
+],
+"Friday Prep": [
+"nx/fridayprep",
+"nx"
+],
+"Fresh Start Plan": [
+"nx/taubahspace",
+"nx"
+],
+"Halal Ingredient Check": [
+"nx/halalcheck",
+"nx"
+],
+"Arabic Word Of The Day": [
+"nx/arabicword",
+"nx"
+],
+"Qurbani Planner": [
+"nx/qurbaniplan",
+"nx"
+],
+"Skill Gap Radar": [
+"nx/skillgap",
+"nx"
+],
+"Portfolio Builder": [
+"nx/portfoliobuilder",
+"nx"
+],
+"Interview Sparring": [
+"nx/interviewspar",
+"nx"
+],
+"Boss Whisperer": [
+"nx/bosswhisper",
+"nx"
+],
+"Meeting Cost Check": [
+"nx/meetingcost",
+"nx"
+],
+"Deep Work Planner": [
+"nx/deepworkplan",
+"nx"
+],
+"Email Debt Clearer": [
+"nx/emaildebt",
+"nx"
+],
+"7-Day Learning Sprint": [
+"nx/learningsprint",
+"nx"
+],
+"Teach To Learn": [
+"nx/teachtolearn",
+"nx"
+],
+"Resume Tailor": [
+"nx/tailoredresume",
+"nx"
+],
+"Office Conflict Guide": [
+"nx/officeconflict",
+"nx"
+],
+"Productivity Autopsy": [
+"nx/weekautopsy",
+"nx"
+],
+"Side Project Board": [
+"nx/sideproject",
+"nx"
+],
+"Reference Request Writer": [
+"nx/refrequest",
+"nx"
+],
+"Role Handover Doc": [
+"nx/handoverdoc",
+"nx"
+],
+"Why Did I Open This": [
+"nx/whyopen",
+"nx"
+],
+"Notification Court": [
+"nx/notifycourt",
+"nx"
+],
+"App Diet": [
+"nx/appdiet",
+"nx"
+],
+"Storage Surgeon": [
+"nx/storagesurgeon",
+"nx"
+],
+"Network Doctor": [
+"nx/networkdoctor",
+"nx"
+],
+"Travel Mode Checklist": [
+"nx/travelmode",
+"nx"
+],
+"Widget Idea Writer": [
+"nx/widgetwriter",
+"nx"
+],
+"Safe Copy Check": [
+"nx/clipboardguard",
+"nx"
+],
+"Phone Health Check": [
+"nx/phonehealth",
+"nx"
+],
+"New Phone Move Plan": [
+"nx/newphone",
+"nx"
+],
+"Kid-Safe Phone Plan": [
+"nx/kidmodeplan",
+"nx"
+],
+"Load-Shedding Day Plan": [
+"nx/loadsheddingplan",
+"nx"
+],
+"Low Gas Cooking Plan": [
+"nx/gasplan",
+"nx"
+],
+"Government Office Guide": [
+"nx/govguide",
+"nx"
+],
+"Appliance Doctor": [
+"nx/appliancedoc",
+"nx"
+],
+"Property Notes": [
+"nx/propertynotes",
+"nx"
+],
+"Seasonal Home Calendar": [
+"nx/seasonalhome",
+"nx"
+],
+"Safe Route Home": [
+"nx/safehome",
+"nx"
+],
+"Rain Day Plan": [
+"nx/rainday",
+"nx"
+],
+"Wedding Season Survival": [
+"nx/weddingseason",
+"nx"
+],
+"Bazaar Price Compass": [
+"nx/bazaarprices",
+"nx"
+],
+"Home Staff Notes": [
+"nx/staffledger",
+"nx"
+],
+"Neighbourhood Help Post": [
+"nx/mohallahelp",
+"nx"
+],
+"Day Into Comic": [
+"nx/daycomic",
+"nx"
+],
+"Week As A Podcast": [
+"nx/weekpodcast",
+"nx"
+],
+"Poem From My Week": [
+"nx/poemweek",
+"nx"
+],
+"Family Cookbook": [
+"nx/familycookbook",
+"nx"
+],
+"Personal Almanac": [
+"nx/personalalmanac",
+"nx"
+],
+"Skill Duel": [
+"nx/skillduel",
+"nx"
+],
+"Wisdom Roulette": [
+"nx/wisdomroulette",
+"nx"
+],
+"Memory Quiz From My Life": [
+"nx/lifememoryquiz",
+"nx"
+],
+"Mini Documentary Of A Person": [
+"nx/minidoc",
+"nx"
+],
+"Guess The Week": [
+"nx/guessweek",
+"nx"
+],
+"Letter From Future Me": [
+"nx/futureself",
+"nx"
+],
+"Budget Doctor": [
+"nx/budgetfix",
+"nx"
+],
+"Atlas as home screen": [
+"nx/launcher",
+"nx"
+],
+"App drawer": [
+"nx/appdrawer",
+"nx"
+],
+"Cause Finder": [
+"nx/causefinder",
+"nx"
+],
+"Rough Patch Predictor": [
+"nx/crashpredictor",
+"nx"
+],
+"Values vs Reality": [
+"nx/valuesreality",
+"nx"
+],
+"Promise Keeper": [
+"nx/promisekeeper",
+"nx"
+],
+"Regret Check": [
+"nx/regretcheck",
+"nx"
+],
+"Honest Planner": [
+"nx/honestplanner",
+"nx"
+],
+"What Usually Helps Me": [
+"nx/whathelpsme",
+"nx"
+],
+"Money & Mood Link": [
+"nx/moneymood",
+"nx"
+],
+"Week In Review (with my data)": [
+"nx/weekinreview",
+"nx"
+],
+"Year In Numbers": [
+"nx/yearinnumbers",
+"nx"
+],
+"Contradiction Catcher": [
+"nx/contradictions",
+"nx"
+],
+"Mistake Patterns": [
+"nx/mistakepatterns",
+"nx"
+],
+"Sleep Cause Hunt": [
+"nx/sleepcausehunt",
+"nx"
+],
+"Body Pattern Finder": [
+"nx/bodypatterns",
+"nx"
+],
+"Energy Map": [
+"nx/energymap",
+"nx"
+],
+"Symptom Pattern Summary": [
+"nx/painpatternalert",
+"nx"
+],
+"Doctor Visit Brief (from my logs)": [
+"nx/doctorbrief",
+"nx"
+],
+"Day-End Reflection": [
+"nx/dayendmuhasaba",
+"nx"
+],
+"Barakah Look-Back": [
+"nx/barakahlookback",
+"nx"
+],
+"Cash Flow Forecast": [
+"nx/cashflowforecast",
+"nx"
+],
+"Debt Escape Route": [
+"nx/debtescape",
+"nx"
+],
+"Payday Plan": [
+"nx/paydayplan",
+"nx"
+],
+"Hidden Fees Hunt": [
+"nx/hiddenfees",
+"nx"
+],
+"Relationship Pulse": [
+"nx/relationshippulse",
+"nx"
+],
+"Occasion Radar": [
+"nx/occasionradar",
+"nx"
+],
+"Life Forecast": [
+"nx/lifeforecast",
+"nx"
+],
+"What Happened Last Time": [
+"nx/priordaysame",
+"nx"
+],
+"Self-Experiment Designer": [
+"nx/selfexperiment",
+"nx"
+],
+"Trial Day": [
+"nx/trialday",
+"nx"
+],
+"Decide For Me (small things)": [
+"nx/decideforme",
+"nx"
+],
+"Second-Me Check": [
+"nx/secondme",
+"nx"
+],
+"Change Lens": [
+"nx/changelens",
+"nx"
+],
+"Pick Up Where I Left Off": [
+"nx/pickup",
+"nx"
+],
+"Worry Court": [
+"nx/worrycourt",
+"nx"
+],
+"Overthinking Breaker": [
+"nx/overthinkbreak",
+"nx"
+],
+"Hard Day Kit": [
+"nx/hardday",
+"nx"
+],
+"Small Wins Radar": [
+"nx/smallwins",
+"nx"
+],
+"Identity Builder": [
+"nx/identitybuilder",
+"nx"
+],
+"Failure Autopsy": [
+"nx/failureautopsy",
+"nx"
+],
+"Procrastination Reason Finder": [
+"nx/procrastreason",
+"nx"
+],
+"Motivation Matcher": [
+"nx/motivationmatch",
+"nx"
+],
+"Boundary Coach": [
+"nx/boundarycoach",
+"nx"
+],
+"Apology Timing": [
+"nx/apologytiming",
+"nx"
+],
+"Conflict Patterns": [
+"nx/conflictmemory",
+"nx"
+],
+"Family Brief": [
+"nx/familybrief",
+"nx"
+],
+"Parent Check-In Helper": [
+"nx/elderbrief",
+"nx"
+],
+"Skill-to-Income Map": [
+"nx/skillincome",
+"nx"
+],
+"Learn From My Day": [
+"nx/learnfromday",
+"nx"
+],
+"Career Compass": [
+"nx/careercompass",
+"nx"
+],
+"Negotiation Prep": [
+"nx/negotiatecoach",
+"nx"
+],
+"Meal & Mood Match": [
+"nx/mealmood",
+"nx"
+],
+"Craving Tracker Insight": [
+"nx/craving",
+"nx"
+],
+"Stress Signals": [
+"nx/stresssignals",
+"nx"
+],
+"Injury Recovery Plan": [
+"nx/injuryrecovery",
+"nx"
+],
+"Elder Care Summary": [
+"nx/elderhealth",
+"nx"
+],
+"Lab Result Explainer": [
+"nx/labexplain",
+"nx"
+],
+"Food Label Reader": [
+"nx/foodlabel",
+"nx"
+],
+"Ramadan Day Plan": [
+"nx/ramadanday",
+"nx"
+],
+"Weekly Muhasaba": [
+"nx/muhasabaweek",
+"nx"
+],
+"Sadaqah Rule Maker": [
+"nx/sadaqahrule",
+"nx"
+],
+"Quran Revision Planner": [
+"nx/quranrevision",
+"nx"
+],
+"Tough Talk Rehearsal": [
+"nx/hardtalkprep2",
+"nx"
+],
+"Story Of My Week": [
+"nx/weekstory",
+"nx"
+],
+"Name My Day": [
+"nx/daytitle",
+"nx"
+],
+"Best Time Finder": [
+"nx/whenfree",
+"nx"
+],
+"Money Heartbeat": [
+"nx/plainmoneyday",
+"nx"
+],
+"Privacy Receipt": [
+"nx/consentreview",
+"nx"
+],
+"Alternate Life Story": [
+"nx/alternatelife",
+"nx"
+],
+"Debate Partner": [
+"nx/debatepartner",
+"nx"
+],
+"Mystery Walk": [
+"nx/mysterywalk",
+"nx"
+],
+"Surprise Me": [
+"nx/surpriseme",
+"nx"
+],
+"Handover Pack": [
+"nx/handoverpack",
+"nx"
+],
+"TV guide": [
+"nx/epg",
+"nx"
+],
+"Private topics stay on the phone": [
+"nx/privaterouting",
+"nx"
+],
+"When my day ends": [
+"nx/dayline",
+"nx"
+],
+"App time allowances": [
+"nx/allowances",
+"nx"
+],
+"Temperature & pulse": [
+"nx/tempready",
+"nx"
+],
+"Series progress": [
+"nx/episodes",
+"nx"
+],
+"Song ID": [
+"nx/songid",
+"nx"
+],
+"Video studio": [
+"nx/videostudio",
+"nx"
+],
+"Photo magic": [
+"nx/photomagic",
+"nx"
+],
+"Cut-out & stickers": [
+"nx/cutout",
+"nx"
+],
+"Offline translator": [
+"nx/offlinetranslate",
+"nx"
+],
+"My voice": [
+"nx/myvoice",
+"nx"
+],
+"Comic & dream pictures": [
+"nx/pictureit",
+"nx"
+],
+"Sky & moon": [
+"nx/sky",
+"nx"
+],
+"Offline library": [
+"nx/wiki",
+"nx"
+],
+"Duels": [
+"nx/duels",
+"nx"
+],
+"What Atlas Learned About You": [
+"nx/atlaslearned",
+"nx"
+],
+"Safe arrival": [
+"nx/safearrival",
+"nx"
+],
+"Tool Forge": [
+"nx/toolforge",
+"nx"
+],
+"Speed check": [
+"nx/speedcheck",
+"nx"
+],
+"Local safety map": [
+"nx/safetymap",
+"nx"
+],
+"Play on TV": [
+"nx/tvhandoff",
+"nx"
+],
+"Meal plan vs pantry": [
+"nx/pantrysync",
+"nx"
+],
+"Style generator": [
+"nx/stylegen",
+"nx"
+],
+"Chat with a document": [
+"nx/docchat",
+"nx"
+],
+"Room scan": [
+"nx/roomscan",
+"nx"
+],
+"Photo privacy scrub": [
+"nx/scrub",
+"nx"
+],
+"Passport photo": [
+"nx/passport",
+"nx"
+],
+"Whiteboard & signature": [
+"nx/whiteboard",
+"nx"
+],
+"Voice changer": [
+"nx/voicefx",
+"nx"
+],
+"Food scanner": [
+"nx/food",
+"nx"
+],
+"Portable Atlas": [
+"nx/export",
+"nx"
+],
+"Live subtitles": [
+"nx/livesubs",
+"nx"
+],
+"My constitution": [
+"nx/constitution",
+"nx"
+],
+"Your week in stories": [
+"nx/stories",
+"nx"
+],
+"Badges": [
+"nx/badges",
+"nx"
+],
+"Mood wheel": [
+"nx/moodwheel",
+"nx"
+],
+"Vision board": [
+"nx/visionboard",
+"nx"
+],
+"Daily wisdom & intention": [
+"nx/wisdom",
+"nx"
+],
+"Pet adventures": [
+"nx/adventures",
+"nx"
+],
+"Audio briefing": [
+"nx/briefing",
+"nx"
+],
+"Qibla 3D": [
+"nx/qibla3d",
+"nx"
+],
+"World clock globe": [
+"nx/globe",
+"nx"
+],
+"Self-repair": [
+"nx/selfrepair",
+"nx"
+],
+"Split thinking": [
+"nx/splitthink",
+"nx"
+],
+"Confidence answers": [
+"nx/confident",
+"nx"
+],
+"Evidence Receipts": [
+"nx/receipts",
+"nx"
+],
+"Instant ask": [
+"nx/quickask",
+"nx"
+],
+"Knowledge graph": [
+"nx/kgraph",
+"nx"
+],
+"Make a screen": [
+"nx/genscreen",
+"nx"
+],
+"Atlas-to-Atlas": [
+"nx/atlascard",
+"nx"
+],
+"Zero-UI mode": [
+"nx/zeroui",
+"nx"
+],
+"Time capsules": [
+"nx/capsule",
+"nx"
+],
+"Podcast downloads": [
+"nx/podpolicy",
+"nx"
+],
+"Media desk": [
+"nx/mediadesk",
+"nx"
+],
+"Money desk": [
+"nx/moneydesk",
+"nx"
+],
+"Why did I open my phone?": [
+"nx/unlockintent",
+"nx"
+],
+"Habit genome": [
+"nx/habitgenome",
+"nx"
+],
+"Prayer-anchored time": [
+"nx/prayerclock",
+"nx"
+],
+"Paper Atlas": [
+"nx/paperatlas",
+"nx"
+],
+"Proof-of-effort receipts": [
+"nx/effortreceipt",
+"nx"
+],
+"Attention budget": [
+"nx/attnbudget",
+"nx"
+],
+"Impulse check": [
+"nx/impulse",
+"nx"
+],
+"Wishlist cooldown": [
+"nx/wishcool",
+"nx"
+],
+"Debt payoff plan": [
+"nx/snowball",
+"nx"
+],
+"Halal stock check": [
+"nx/halalscreen",
+"nx"
+],
+"Tax return helper": [
+"nx/filer",
+"nx"
+],
+"Family budget": [
+"nx/familybudget",
+"nx"
+],
+"Zakat on gold & cash": [
+"nx/zakatquick",
+"nx"
+],
+"Symptom diary": [
+"nx/symptoms",
+"nx"
+],
+"Lab report explainer": [
+"nx/labreport",
+"nx"
+],
+"Fasting health plan": [
+"nx/fastplan",
+"nx"
+],
+"Kids' growth": [
+"nx/kidsgrowth",
+"nx"
+],
+"Mind check-in": [
+"nx/checkin",
+"nx"
+],
+"Calories & water": [
+"nx/bmr",
+"nx"
+],
+"Exam mode": [
+"nx/examplan",
+"nx"
+],
+"Board tutor": [
+"nx/boardtutor",
+"nx"
+],
+"English speaking coach": [
+"nx/englishcoach",
+"nx"
+],
+"Quranic Arabic": [
+"nx/quranwords",
+"nx"
+],
+"Coding mentor": [
+"nx/codementor",
+"nx"
+],
+"Skill sprint": [
+"nx/sprint",
+"nx"
+],
+"Debate dojo": [
+"nx/debatedojo",
+"nx"
+],
+"Documentary": [
+"nx/documentary",
+"nx"
+],
+"Decision journal": [
+"nx/decisions",
+"nx"
+],
+"Belief tracker": [
+"nx/beliefs",
+"nx"
+],
+"Board of mentors": [
+"nx/board",
+"nx"
+],
+"Character arc": [
+"nx/arc",
+"nx"
+],
+"Gratitude jar": [
+"nx/gratitude",
+"nx"
+],
+"Habit chain": [
+"nx/habitchain",
+"nx"
+],
+"Get unstuck": [
+"nx/unstuck",
+"nx"
+],
+"Parallel lives": [
+"nx/parallel",
+"nx"
+],
+"Reply coach": [
+"nx/replycoach",
+"nx"
+],
+"Condolence helper": [
+"nx/condolence",
+"nx"
+],
+"Family tree": [
+"nx/familytree",
+"nx"
+],
+"Wedding planner": [
+"nx/wedding",
+"nx"
+],
+"Bedtime story": [
+"nx/kidsstory",
+"nx"
+],
+"Document wallet": [
+"nx/docwallet",
+"nx"
+],
+"Emergency card": [
+"nx/emergency",
+"nx"
+],
+"Home services": [
+"nx/services",
+"nx"
+],
+"Moving checklist": [
+"nx/moving",
+"nx"
+],
+"Where I parked": [
+"nx/parking",
+"nx"
+],
+"Meeting prep": [
+"nx/meetprep",
+"nx"
+],
+"Meeting to tasks": [
+"nx/minutes",
+"nx"
+],
+"My daily standup": [
+"nx/standup",
+"nx"
+],
+"Salary negotiation coach": [
+"nx/negotiate",
+"nx"
+],
+"Side-hustle finder": [
+"nx/sidehustle",
+"nx"
+],
+"Startup in a box": [
+"nx/startup",
+"nx"
+],
+"Brand kit": [
+"nx/brandkit",
+"nx"
+],
+"Trip autopilot": [
+"nx/tripplan",
+"nx"
+],
+"Walking guide": [
+"nx/cityguide",
+"nx"
+],
+"My newspaper": [
+"nx/newspaper",
+"nx"
+],
+"Life soundtrack": [
+"nx/soundtrack",
+"nx"
+],
+"Values for my children": [
+"nx/ethicalwill",
+"nx"
+],
+"Negotiation Sparring": [
+"nx/negotiatesparring",
+"nx"
+],
+"Hard Talk Rehearsal": [
+"nx/hardtalkroleplay",
+"nx"
+],
+"English Speaking Partner": [
+"nx/speakingpartner",
+"nx"
+],
+"Urdu Writing Coach": [
+"nx/urduwritingcoach",
+"nx"
+],
+"Quran Study Partner": [
+"nx/quranteacher",
+"nx"
+],
+"Daily Check-In Coach": [
+"nx/coachdaily",
+"nx"
+],
+"Devil's Advocate": [
+"nx/devilsadvocate",
+"nx"
+],
+"Calm Buddy": [
+"nx/calmbuddy",
+"nx"
+],
+"Study Quiz Buddy": [
+"nx/studybuddy",
+"nx"
+],
+"Career Mentor": [
+"nx/careermentor",
+"nx"
+],
+"Money Mentor": [
+"nx/moneymentor",
+"nx"
+],
+"Parenting Helper": [
+"nx/parentingcoach",
+"nx"
+],
+"Relationship Helper": [
+"nx/marriagehelper",
+"nx"
+],
+"Presentation Coach": [
+"nx/presentationcoach",
+"nx"
+],
+"Writing Partner": [
+"nx/writingpartner",
+"nx"
+],
+"Trip Planning Buddy": [
+"nx/travelbuddy",
+"nx"
+],
+"Kitchen Buddy": [
+"nx/cookbuddy",
+"nx"
+],
+"Tech Helper": [
+"nx/techhelper",
+"nx"
+],
+"Legal Basics Guide": [
+"nx/legalbasics",
+"nx"
+],
+"Health Navigator": [
+"nx/healthnavigator",
+"nx"
+],
+"Time GPS": [
+"nx/timegps",
+"nx"
+],
+"Mood Weather": [
+"nx/moodweather",
+"nx"
+],
+"Cooling-Off Plan": [
+"nx/lifeundo",
+"nx"
+],
+"Before You Meet": [
+"nx/beforemeet",
+"nx"
+],
+"Old Me Says": [
+"nx/oldmesays",
+"nx"
+],
+"Prayer-Aware Planner": [
+"nx/prayerplanner",
+"nx"
+],
+"Why Did Atlas Do That": [
+"nx/whyatlas",
+"nx"
+],
+"Plain-Words Glossary": [
+"nx/glossary",
+"nx"
+],
+"First Week With Atlas": [
+"nx/firstweek",
+"nx"
+],
+"Switch To Atlas Guide": [
+"nx/importguide",
+"nx"
+],
+"Family Storybook": [
+"nx/familystorybook",
+"nx"
+],
+"Where Should I Go": [
+"nx/wheretogo",
+"nx"
+],
+"Weather-Proof Plan": [
+"nx/rainycal",
+"nx"
+],
+"Cooler Home Tips": [
+"nx/coolerhome",
+"nx"
+],
+"Suhoor & Iftar Ideas": [
+"nx/sehriiftar",
+"nx"
+],
+"Eidi & Gift Planner": [
+"nx/eidgift",
+"nx"
+],
+"Fitrana Calculator Helper": [
+"nx/zakatfitr",
+"nx"
+],
+"Masjid & Jumuah Etiquette": [
+"nx/masjidetiquette",
+"nx"
+],
+"Welcome A Guest": [
+"nx/guestwelcome",
+"nx"
+],
+"Will Preparation Notes": [
+"nx/simplewill",
+"nx"
+],
+"School Choice Helper": [
+"nx/schoolchoice",
+"nx"
+],
+"Scholarship Search Plan": [
+"nx/scholarshipfinder",
+"nx"
+],
+"Freelance Starter Plan": [
+"nx/freelancestart",
+"nx"
+],
+"Small Business Starter": [
+"nx/smallbizstart",
+"nx"
+],
+"CV Polish": [
+"nx/cvpolish",
+"nx"
+],
+"Job Search Plan": [
+"nx/jobsearchplan",
+"nx"
+],
+"Profile Summary Writer": [
+"nx/linkedinabout",
+"nx"
+],
+"Email Templates Pack": [
+"nx/emailtemplates",
+"nx"
+],
+"Meeting Time Finder": [
+"nx/timezonemeet",
+"nx"
+],
+"Slide Outline Maker": [
+"nx/presentationoutline",
+"nx"
+],
+"Contract Read-Through": [
+"nx/contractcheck",
+"nx"
+],
+"Sibling Peace Plan": [
+"nx/quarrelfix",
+"nx"
+],
+"In-Laws Etiquette Coach": [
+"nx/inlaws",
+"nx"
+],
+"Friendship Repair": [
+"nx/friendbreak",
+"nx"
+],
+"Social Battery Planner": [
+"nx/socialenergy",
+"nx"
+],
+"Small Talk Prep": [
+"nx/smalltalkprep",
+"nx"
+],
+"Appreciation Notes": [
+"nx/thankyouboss",
+"nx"
+],
+"Bedtime Routine Builder": [
+"nx/bedtimeroutine",
+"nx"
+],
+"Morning Routine Builder": [
+"nx/morningroutine",
+"nx"
+],
+"Smart Food Swaps": [
+"nx/dietswap",
+"nx"
+],
+"Step Goal Setter": [
+"nx/stepsgoal",
+"nx"
+],
+"Fasting-Day Hydration": [
+"nx/hydrationheat",
+"nx"
+],
+"Sun & Skin Guide": [
+"nx/sunscreenguide",
+"nx"
+],
+"Fever At Home Guide": [
+"nx/carewhenfever",
+"nx"
+],
+"First Aid Quick Guide": [
+"nx/firstaidguide",
+"nx"
+],
+"Mood Check-In": [
+"nx/mentalcheck",
+"nx"
+],
+"Day rehearsal": [
+"nx/rehearsal",
+"nx"
+],
+"Regret shield": [
+"nx/regrets",
+"nx"
+],
+"Jumu'ah mode": [
+"nx/jumuah",
+"nx"
+],
+"Handoff packet": [
+"nx/handoffpacket",
+"nx"
+],
+"Commute classroom": [
+"nx/commute",
+"nx"
+],
+"Meeting tax": [
+"nx/meetingtax",
+"nx"
+],
+"Place reminders": [
+"nx/placereminders",
+"nx"
+],
+"Eye & posture breaks": [
+"nx/eyebreaks",
+"nx"
+],
+"Pregnancy week by week": [
+"nx/pregnancy",
+"nx"
+],
+"No-spend challenge": [
+"nx/nospend",
+"nx"
+],
+"Bank statement import": [
+"nx/statementimport",
+"nx"
+],
+"Round-up savings": [
+"nx/roundup",
+"nx"
+],
+"Mental-math trainer": [
+"nx/mathtrain",
+"nx"
+],
+"Typing practice": [
+"nx/typingpractice",
+"nx"
+],
+"Sensor tools": [
+"nx/sensors",
+"nx"
+],
+"Battery doctor": [
+"nx/battery",
+"nx"
+],
+"Storage cleaner": [
+"nx/storage",
+"nx"
+],
+"Wi-Fi & network doctor": [
+"nx/netdoctor",
+"nx"
+],
+"TV remote": [
+"nx/irremote",
+"nx"
+],
+"Power-cut mode": [
+"nx/powercut",
+"nx"
+],
+"App manager": [
+"nx/apps",
+"nx"
+],
+"Data guard": [
+"nx/dataguard",
+"nx"
+],
+"Pantry meal plan": [
+"nx/pantryplan",
+"nx"
+],
+"Nutrition deep-dive": [
+"nx/nutrition",
+"nx"
+],
+"Meal cost": [
+"nx/mealcost",
+"nx"
+],
+"Vocabulary review": [
+"nx/vocab",
+"nx"
+],
+"Draft revisions": [
+"nx/drafts",
+"nx"
+],
+"Voice to draft": [
+"nx/voicedraft",
+"nx"
+],
+"Reflection map": [
+"nx/reflectmap",
+"nx"
+],
+"Promise to project": [
+"nx/promise",
+"nx"
+],
+"Context-switch map": [
+"nx/switches",
+"nx"
+],
+"Maintenance history": [
+"nx/maintlog",
+"nx"
+],
+"Trust Center": [
+"nx/trust",
+"nx"
+],
+"Explain my numbers": [
+"nx/whynumbers",
+"nx"
+],
+"Notes on places": [
+"nx/placenotes",
+"nx"
+],
+"Household lists": [
+"nx/household",
+"nx"
+],
+"Universal Compare & Merge Studio": [
+"nx/comparemerge",
+"nx"
+],
+"Life-event workspace": [
+"nx/lifeeventworkspace",
+"nx"
+],
+"Night Shift": [
+"nx/nightshift",
+"nx"
+],
+"Race your ghost": [
+"nx/raceghost",
+"nx"
+],
+"After-call catch": [
+"nx/aftercall",
+"nx"
+],
+"Atlas calls you": [
+"nx/atlascalls",
+"nx"
+],
+"Theme studio": [
+"nx/themestudio",
+"nx"
+],
+"AI lab": [
+"nx/ailab",
+"nx"
+],
+"Atlas Roads": [
+"nx/roads",
+"nx"
+],
+"Parcel tracker": [
+"nx/parcels",
+"nx"
+],
+"Wardrobe & laundry": [
+"nx/wardrobe",
+"nx"
+],
+"What to wear": [
+"nx/outfit",
+"nx"
+],
+"Tailor & alterations": [
+"nx/tailor",
+"nx"
+],
+"Insurance & policies": [
+"nx/insurance",
+"nx"
+],
+"Haircut & grooming": [
+"nx/grooming",
+"nx"
+],
+"Caffeine & sunlight": [
+"nx/caffeine",
+"nx"
+],
+"Baby & pregnancy log": [
+"nx/babylog",
+"nx"
+],
+"Rides & commute cost": [
+"nx/rides",
+"nx"
+],
+"Networking notes": [
+"nx/networking",
+"nx"
+],
+"Eid planner": [
+"nx/eidplan",
+"nx"
+],
+"Errands run": [
+"nx/errands",
+"nx"
+],
+"Family quiz night": [
+"nx/familyquiz",
+"nx"
+],
+"Tone translator": [
+"nx/tone",
+"nx"
+],
+"Ghostwriter": [
+"nx/ghost",
+"nx"
+],
+"Letters & applications": [
+"nx/letters",
+"nx"
+],
+"CV maker": [
+"nx/cv",
+"nx"
+],
+"Job finder": [
+"nx/jobs",
+"nx"
+],
+"Greeting cards": [
+"nx/cards",
+"nx"
+],
+"Movie picker": [
+"nx/movie",
+"nx"
+],
+"Event planner": [
+"nx/event",
+"nx"
+],
+"Past-paper coach": [
+"nx/pastpaper",
+"nx"
+],
+"Audio overview": [
+"nx/overview",
+"nx"
+],
+"Idea incubator": [
+"nx/incubator",
+"nx"
+],
+"Idea collider": [
+"nx/collide",
+"nx"
+],
+"Explain like I'm\u2026": [
+"nx/eli",
+"nx"
+],
+"Self-debate": [
+"nx/selfdebate",
+"nx"
+],
+"Second opinion": [
+"nx/second",
+"nx"
+],
+"Gift genius": [
+"nx/gift",
+"nx"
+],
+"Urdu poetry": [
+"nx/poetry",
+"nx"
+],
+"Dream reader": [
+"nx/dreamread",
+"nx"
+],
+"Exercise library": [
+"nx/exercise",
+"nx"
+],
+"What can I cook?": [
+"nx/recipes",
+"nx"
+],
+"Post maker": [
+"nx/post",
+"nx"
+],
+"Live scores": [
+"nx/scores",
+"nx"
+],
+"Petrol & prices": [
+"nx/fuel",
+"nx"
+],
+"Wasiyat & inheritance": [
+"nx/wasiyat",
+"nx"
+],
+"Readiness": [
+"nx/readiness",
+"nx"
+],
+"Label decoder": [
+"nx/labels",
+"nx"
+],
+"Time-travel answers": [
+"nx/timetravel",
+"nx"
+],
+"Mentors": [
+"nx/mentor",
+"nx"
+],
+"Book chat": [
+"nx/book",
+"nx"
+],
+"Instant expert": [
+"nx/expert",
+"nx"
+],
+"Reverse interview": [
+"nx/interview",
+"nx"
+],
+"Interactive story": [
+"nx/story",
+"nx"
+],
+"Homework tutor": [
+"nx/tutor",
+"nx"
+],
+"Shop khata": [
+"nx/shopkhata",
+"nx"
+],
+"Salami ledger": [
+"nx/salami",
+"nx"
+],
+"Rent": [
+"nx/rent",
+"nx"
+],
+"Price book": [
+"nx/pricebook",
+"nx"
+],
+"Ration budget": [
+"nx/ration",
+"nx"
+],
+"Generator & UPS log": [
+"nx/genlog",
+"nx"
+],
+"Home maintenance": [
+"nx/upkeep",
+"nx"
+],
+"Sadqa & giving": [
+"nx/sadqa",
+"nx"
+],
+"School marks": [
+"nx/school",
+"nx"
+],
+"Birthdays & anniversaries": [
+"nx/birthdays",
+"nx"
+],
+"Chores": [
+"nx/chores",
+"nx"
+],
+"Loyalty cards": [
+"nx/loyalty",
+"nx"
+],
+"Pantry": [
+"nx/pantry",
+"nx"
+],
+"Net worth": [
+"nx/networth",
+"nx"
+],
+"Envelope budget": [
+"nx/envelopes",
+"nx"
+],
+"Bill calendar": [
+"nx/bills",
+"nx"
+],
+"Savings goals": [
+"nx/goals",
+"nx"
+],
+"Side income": [
+"nx/side",
+"nx"
+],
+"Life scoreboard": [
+"nx/scoreboard",
+"nx"
+],
+"Dream journal": [
+"nx/dreams",
+"nx"
+],
+"Salary tax": [
+"nx/salarytax",
+"nx"
+],
+"Electricity bill": [
+"nx/bill",
+"nx"
+],
+"Meter slab warning": [
+"nx/slab",
+"nx"
+],
+"Plot area": [
+"nx/plot",
+"nx"
+],
+"Desi units": [
+"nx/units",
+"nx"
+],
+"Gold value": [
+"nx/gold",
+"nx"
+],
+"Loan compare": [
+"nx/loans",
+"nx"
+],
+"Qurbani share": [
+"nx/qurbani",
+"nx"
+],
+"Trip fuel cost": [
+"nx/trip",
+"nx"
+],
+"Freelance earnings": [
+"nx/freelance",
+"nx"
+],
+"Body numbers": [
+"nx/body",
+"nx"
+],
+"Solar payback": [
+"nx/solar",
+"nx"
+],
+"Profit margin": [
+"nx/margin",
+"nx"
+],
+"Savings plan": [
+"nx/savegoal",
+"nx"
+],
+"Rent increase": [
+"nx/rentup",
+"nx"
+],
+"Official services": [
+"nx/govlinks",
+"nx"
+],
+"Data Pack Planner": [
+"nx/datausage",
+"nx"
+],
+"Battery Runtime": [
+"nx/batteryrun",
+"nx"
+],
+"Storage Planner": [
+"nx/storageplan",
+"nx"
+],
+"Screen Time Diary": [
+"nx/screendiary",
+"nx"
+],
+"Regex Helper": [
+"nx/regexhelper",
+"nx"
+],
+"Command Explainer": [
+"nx/cmdexplain",
+"nx"
+],
+"Error Decoder": [
+"nx/errordecode",
+"nx"
+],
+"Spreadsheet Formula Writer": [
+"nx/formulawriter",
+"nx"
+],
+"Email Subject Lines": [
+"nx/subjectlines",
+"nx"
+],
+"Interview Question Bank": [
+"nx/interviewbank",
+"nx"
+],
+"Job Ad Writer": [
+"nx/jdwriter",
+"nx"
+],
+"Goals & Results Writer": [
+"nx/okrwriter",
+"nx"
+],
+"Team Look-Back": [
+"nx/retro",
+"nx"
+],
+"30-Second Pitch": [
+"nx/pitch30",
+"nx"
+],
+"Break-Even Calculator": [
+"nx/breakeven",
+"nx"
+],
+"What Should I Charge Per Hour": [
+"nx/hourlyrate",
+"nx"
+],
+"Wins Log": [
+"nx/winslog",
+"nx"
+],
+"Client Follow-Ups": [
+"nx/clientfollow",
+"nx"
+],
+"Delegation Helper": [
+"nx/delegation",
+"nx"
+],
+"Project Time Guesser": [
+"nx/pert",
+"nx"
+],
+"Paint Needed": [
+"nx/paint",
+"nx"
+],
+"Tiles Needed": [
+"nx/tiles",
+"nx"
+],
+"Concrete & Bricks": [
+"nx/concrete",
+"nx"
+],
+"Water Tank Size": [
+"nx/watertank",
+"nx"
+],
+"AC Size": [
+"nx/accooling",
+"nx"
+],
+"Cleaning Rota": [
+"nx/cleaning",
+"nx"
+],
+"Home Repair List": [
+"nx/repairwish",
+"nx"
+],
+"Declutter Plan": [
+"nx/declutter",
+"nx"
+],
+"Guest Hosting Planner": [
+"nx/hosting",
+"nx"
+],
+"Appliance Running Cost": [
+"nx/appliancecost",
+"nx"
+],
+"LPG Cylinder Days": [
+"nx/lpgdays",
+"nx"
+],
+"DIY Fix Guide": [
+"nx/diyfix",
+"nx"
+],
+"Inflation Eraser": [
+"nx/inflation",
+"nx"
+],
+"Retirement Target": [
+"nx/retirement",
+"nx"
+],
+"Compound Growth": [
+"nx/compound",
+"nx"
+],
+"Hours of Work": [
+"nx/worktime",
+"nx"
+],
+"Real Discount": [
+"nx/discount",
+"nx"
+],
+"Bill Splitter": [
+"nx/tipsplit",
+"nx"
+],
+"Cost Per Km": [
+"nx/costperkm",
+"nx"
+],
+"Cash In Hand": [
+"nx/cashonhand",
+"nx"
+],
+"Big Purchases Wishlist": [
+"nx/bigbuys",
+"nx"
+],
+"Income Sources": [
+"nx/incomesources",
+"nx"
+],
+"Salary Splitter": [
+"nx/salarybudget",
+"nx"
+],
+"Bill Negotiator": [
+"nx/billnegotiate",
+"nx"
+],
+"Investing Explained Simply": [
+"nx/investexplain",
+"nx"
+],
+"Product Price Setter": [
+"nx/smallbizprice",
+"nx"
+],
+"Apology Writer": [
+"nx/apology",
+"nx"
+],
+"Thank-You Note Writer": [
+"nx/thanks",
+"nx"
+],
+"Conversation Starters": [
+"nx/starters",
+"nx"
+],
+"Catch-Up List": [
+"nx/catchup",
+"nx"
+],
+"Hard Conversation Prep": [
+"nx/hardtalk",
+"nx"
+],
+"Speech & Toast Writer": [
+"nx/toast",
+"nx"
+],
+"Exam Study Plan": [
+"nx/studyplan",
+"nx"
+],
+"Flashcard Maker": [
+"nx/flashcards",
+"nx"
+],
+"Essay Outline": [
+"nx/essayoutline",
+"nx"
+],
+"Chapter Questions": [
+"nx/chapterq",
+"nx"
+],
+"Marks Needed": [
+"nx/marksneeded",
+"nx"
+],
+"Maths Step-by-Step": [
+"nx/mathsolver",
+"nx"
+],
+"Grammar & Style Fixer": [
+"nx/grammarfix",
+"nx"
+],
+"Reading List": [
+"nx/readinglist",
+"nx"
+],
+"Teach Me Simply": [
+"nx/teach5",
+"nx"
+],
+"Study Sessions": [
+"nx/studysessions",
+"nx"
+],
+"Heart-Rate Zones": [
+"nx/hrzones",
+"nx"
+],
+"Protein Target": [
+"nx/protein",
+"nx"
+],
+"Water By Activity": [
+"nx/waterbyact",
+"nx"
+],
+"Run Pace Calculator": [
+"nx/pace",
+"nx"
+],
+"Calories Burned": [
+"nx/kcalburn",
+"nx"
+],
+"Sleep Debt": [
+"nx/sleepdebt",
+"nx"
+],
+"Blood Pressure Log": [
+"nx/bplog",
+"nx"
+],
+"Blood Sugar Log": [
+"nx/sugarlog",
+"nx"
+],
+"Steps Log": [
+"nx/steplog",
+"nx"
+],
+"Pain Diary": [
+"nx/paindiary",
+"nx"
+],
+"Home Workout Builder": [
+"nx/homeworkout",
+"nx"
+],
+"Meal Prep Planner": [
+"nx/mealprep",
+"nx"
+],
+"Desk Stretch Break": [
+"nx/deskstretch",
+"nx"
+],
+"Doctor Visit Prep": [
+"nx/doctorqs",
+"nx"
+],
+"Quotes I Love": [
+"nx/quoteslog",
+"nx"
+],
+"Lessons Learned": [
+"nx/lessonslog",
+"nx"
+],
+"Kind Words Kept": [
+"nx/kindwords",
+"nx"
+],
+"Weekly Review Questions": [
+"nx/weeklyreview",
+"nx"
+],
+"Year In Review": [
+"nx/yearreview",
+"nx"
+],
+"Journal Prompts": [
+"nx/journalprompts",
+"nx"
+],
+"Story Starter": [
+"nx/storystarter",
+"nx"
+],
+"Slogan Lab": [
+"nx/slogan",
+"nx"
+],
+"Short Video Script": [
+"nx/videoscript",
+"nx"
+],
+"Poem Maker": [
+"nx/poemmaker",
+"nx"
+],
+"Product Description Writer": [
+"nx/productdesc",
+"nx"
+],
+"Caption Writer": [
+"nx/captions",
+"nx"
+],
+"Watch List": [
+"nx/watchlist",
+"nx"
+],
+"Music To Try": [
+"nx/musictry",
+"nx"
+],
+"Games Backlog": [
+"nx/gamesbacklog",
+"nx"
+],
+"Mood Picker": [
+"nx/moodpick",
+"nx"
+],
+"Business Zakat": [
+"nx/zakatbiz",
+"nx"
+],
+"Fidya Calculator": [
+"nx/fidya",
+"nx"
+],
+"Qaza Prayer Plan": [
+"nx/qazaplan",
+"nx"
+],
+"Quran Finish Plan": [
+"nx/quranpages",
+"nx"
+],
+"Dhikr Counter Log": [
+"nx/dhikrlog",
+"nx"
+],
+"Ramadan Plan": [
+"nx/ramadanplan",
+"nx"
+],
+"Muslim Baby Names": [
+"nx/babynames",
+"nx"
+],
+"Talk / Khutbah Outline": [
+"nx/khutbaoutline",
+"nx"
+],
+"Baggage Weight": [
+"nx/packweight",
+"nx"
+],
+"Trip Budget": [
+"nx/tripbudget",
+"nx"
+],
+"Travel Phrasebook": [
+"nx/phrasebook",
+"nx"
+],
+"Places To Visit": [
+"nx/placeslist",
+"nx"
+],
+"Favours Ledger": [
+"nx/favours",
+"nx"
+],
+"Parked Thoughts": [
+"nx/thoughtpark",
+"nx"
+],
+"Craving Log": [
+"nx/cravinglog",
+"nx"
+],
+"Gratitude With Detail": [
+"nx/gratitudeplus",
+"nx"
+],
+"Tension Log": [
+"nx/conflictlog",
+"nx"
+],
+"Promises Made": [
+"nx/promisesmade",
+"nx"
+],
+"Waiting On": [
+"nx/waitingon",
+"nx"
+],
+"Mistakes Book": [
+"nx/mistakesbook",
+"nx"
+],
+"Giving Record": [
+"nx/sadaqahgiven",
+"nx"
+],
+"Dream Diary": [
+"nx/dreamdiary",
+"nx"
+],
+"Symptom Log": [
+"nx/symptomlog",
+"nx"
+],
+"Meal & Mood Log": [
+"nx/mealmoodlog",
+"nx"
+],
+"Energy Log": [
+"nx/energylog",
+"nx"
+],
+"Child Health Log": [
+"nx/kidhealthlog",
+"nx"
+],
+"Elder Care Log": [
+"nx/elderlog",
+"nx"
+],
+"Home Staff Pay Record": [
+"nx/staffpay",
+"nx"
+],
+"Occasions Coming Up": [
+"nx/occasionsplan",
+"nx"
+],
+"Kind Things I Did": [
+"nx/kindwordsgiven",
+"nx"
+],
+"Sleep Notes": [
+"nx/sleepnotes",
+"nx"
+],
+"Learned Today": [
+"nx/learnedtoday",
+"nx"
+],
+"Where I Put It": [
+"nx/lostfound",
+"nx"
+],
+"Vehicle Problem Log": [
+"nx/vehicleissues",
+"nx"
+],
+"Study Doubts List": [
+"nx/classnotes",
+"nx"
+],
+"Three Things Done": [
+"nx/dailywin3",
+"nx"
+],
+"Where I Left Off": [
+"nx/pickuplog",
+"nx"
+],
+"Trust Dashboard": [
+"nx/trustboard",
+"nx"
+],
+"Connector \u2192 module": [
+"nx/mcpmap",
+"nx"
+],
+"Atlas HQ": [
+"nx/hq",
+"nx"
+],
+"Agent teams": [
+"nx/crew",
+"nx"
+],
+"Run context receipt": [
+"nx/contextreceipt",
+"nx"
+],
+"Assumption checkpoint": [
+"nx/assumptioncheckpoint",
+"nx"
+],
+"Connectors": [
+"nx/connectors",
+"nx"
+],
+"Plan engine": [
+"nx/planengine",
+"nx"
+],
+"Time Capsules": [
+"nx/capsule",
+"nx"
+],
+"Qaza tracker": [
+"nx/qaza",
+"nx"
+],
+"Cricket scorer": [
+"nx/cricket",
+"nx"
+],
+"Party games": [
+"nx/party",
+"nx"
+],
+"Polls": [
+"nx/polls",
+"nx"
+],
+"Speed reading": [
+"nx/speedread",
+"nx"
+],
+"Memory trainer": [
+"nx/memgame",
+"nx"
+],
+"Clipboard brain": [
+"nx/clipboard",
+"nx"
+],
+"Letters to future you": [
+"nx/letters2future",
+"nx"
+],
+"Heartbeat checklist": [
+"nx/heartbeat",
+"nx"
+],
+"Atlas's soul": [
+"nx/soul",
+"nx"
+],
+"Model arena": [
+"nx/arena",
+"nx"
+],
+"Website watch": [
+"nx/webwatch",
+"nx"
+],
+"Dictionary": [
+"nx/dictionary",
+"nx"
+],
+"Password breach check": [
+"nx/breach",
+"nx"
+],
+"Air quality": [
+"nx/air",
+"nx"
+],
+"Invoice maker": [
+"nx/invoice",
+"nx"
+],
+"Qaida": [
+"nx/qaida",
+"nx"
+],
+"Seasons": [
+"nx/seasons",
+"nx"
+],
+"Agent apprenticeship": [
+"nx/apprentice",
+"nx"
+],
+"Care pack": [
+"nx/carepack",
+"nx"
+],
+"\u2b55": [
+"power/circle",
+"power"
+],
+"\ud83d\udc41": [
+"power/lens",
+"power"
+],
+"\ud83c\udf99": [
+"power/live",
+"power"
+],
+"\ud83c\udf10": [
+"power/translator",
+"power"
+],
+"\ud83e\udded": [
+"power/ar",
+"power"
+],
+"\ud83d\uddbc": [
+"power/photos",
+"power"
+],
+"\ud83c\udfa7": [
+"power/earbuds",
+"power"
+],
+"\ud83e\udd16": [
+"power/agent",
+"power"
+],
+"\ud83d\udcac": [
+"power/twin",
+"power"
+],
+"\ud83d\udee1": [
+"power/guardian",
+"power"
+],
+"\ud83d\udcc8": [
+"power/money",
+"power"
+],
+"\ud83c\udfa8": [
+"power/image",
+"power"
+],
+"\u26a1": [
+"power/summarise",
+"power"
+],
+"\ud83d\udd10": [
+"power/authenticator",
+"power"
+],
+"\ud83e\udeaa": [
+"power/documents",
+"power"
+],
+"\ud83c\uddf5\ud83c\uddf0": [
+"power/pakistan",
+"power"
+],
+"\u265f": [
+"power/chess",
+"power"
+],
+"\ud83e\udde0": [
+"power/quiz",
+"power"
+],
+"\ud83c\udfae": [
+"power/booster",
+"power"
+]
+}
