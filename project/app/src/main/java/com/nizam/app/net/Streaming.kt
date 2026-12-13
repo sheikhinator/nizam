@@ -164,7 +164,27 @@ object Streaming {
         return answer
     }
 
+    /** A canned refusal ("I'm sorry, but I can't assist with that.") that a free, keyless service gives to a long prompt. */
+    private val REFUSAL = Regex("^(i'?m sorry|sorry|i apologi[sz]e)[,.]? (but )?i (can'?t|cannot|am unable to|won'?t be able to) (assist|help) with (that|this)( request)?[.!]?$", RegexOption.IGNORE_CASE)
+    fun refused(answer: String) = REFUSAL.matches(answer.trim().replace('\u2019', '\''))
+
     private fun openAi(
+        e: Router.Endpoint, prompt: String, system: String, maxTokens: Int,
+        attachments: List<Attachment>, onDelta: (String) -> Unit
+    ): String {
+        // the free keyless service sometimes refuses Atlas's long instructions outright: its answer is held back until
+        // it's known not to be a refusal, and then asked again with short instructions so the chat still gets a real answer
+        if (e.key.isBlank() && e.url.contains("pollinations")) {
+            val held = openAiOnce(e, prompt, system, maxTokens, attachments) {}
+            if (!refused(held)) { onDelta(held); return held }
+            val short = "You are Atlas, the user's personal assistant app on their phone. It keeps their tasks, money, prayers, notes and plans " +
+                "in one chat and can show any of its screens. Answer helpfully, briefly and in plain words."
+            return openAiOnce(e, prompt.takeLast(4000), short, maxTokens, attachments, onDelta)
+        }
+        return openAiOnce(e, prompt, system, maxTokens, attachments, onDelta)
+    }
+
+    private fun openAiOnce(
         e: Router.Endpoint, prompt: String, system: String, maxTokens: Int,
         attachments: List<Attachment>, onDelta: (String) -> Unit
     ): String {

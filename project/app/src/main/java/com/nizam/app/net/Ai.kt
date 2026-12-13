@@ -261,6 +261,8 @@ object OpenRouter {
         if (choices.length() == 0) throw IllegalStateException("OpenRouter returned nothing.")
         val content = Compat.clean(choices.getJSONObject(0).optJSONObject("message")?.optString("content").orEmpty())
         if (content.isBlank()) throw IllegalStateException("The provider returned an empty message.")
+        // a free keyless service's canned refusal is no answer: the next provider is asked instead
+        if (apiKey.isBlank() && Streaming.refused(content)) throw IllegalStateException("The free service declined this one.")
         content
     }
 
