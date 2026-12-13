@@ -47,6 +47,4 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-adb shell dumpsys jobscheduler | grep -A3 "u0a.*com.nizam.app\|JOB #.*nizam" | grep -oE "com.nizam.app/[A-Za-z.]+|tag:\S+|Enqueue time|Run time: [^ ]+" | sort | uniq -c | head -30 > jobs.txt
-adb shell dumpsys alarm | grep -B1 -A3 "com.nizam.app" | grep -oE "tag=\S+|origWhen [^ ]+|type=\S+" | sort | uniq -c | head -30 > alarms.txt
-adb shell dumpsys appwidget | grep -oE "provider=ComponentInfo\{com.nizam.app/[^}]+" | sort -u > widgets.txt
+adb logcat -c; adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS -p com.nizam.app >/dev/null; sleep 6; adb logcat -d | grep -i "DiagnosticsWrkr\|WM-Diag" | cut -c30-260 > wm.txt
