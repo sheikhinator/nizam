@@ -64,4 +64,4 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-pause 120; ui t4; shot t4; adb logcat -d -b crash | grep -c "Fatal signal"
+ui t5; adb logcat -d -v time | grep -iE "router|provider|pollinations|http|endpoint|Ai\b|LocalModel|llm" | grep -v "uiautomator" | tail -40 | cut -c1-220 > net.txt
