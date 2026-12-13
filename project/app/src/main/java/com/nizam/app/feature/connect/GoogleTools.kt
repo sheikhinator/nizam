@@ -59,6 +59,16 @@ object GoogleTools {
     /** Starts Google's permission screen. Returns a result that may need [AuthorizationResult.getPendingIntent] launched. */
     suspend fun authorize(a: Activity): AuthorizationResult = Identity.getAuthorizationClient(a).authorize(request()).await()
 
+    /** Set while Google's permission screen is open, so Atlas can finish the sign-in on return even if the screen that started it is gone. */
+    @Volatile var pending = false
+
+    /** Called when Atlas comes back to the front: if a Google sign-in was open, asks Google again (no screen this time) and keeps the token. */
+    suspend fun finishPending(a: Activity) {
+        if (!pending) return
+        pending = false
+        runCatching { authorize(a) }.onSuccess { r -> if (!r.hasResolution()) accept(a.applicationContext, r) }
+    }
+
     /** Keeps the token Google gave and marks Google as connected. */
     fun accept(c: Context, r: AuthorizationResult) {
         val t = r.accessToken.orEmpty()

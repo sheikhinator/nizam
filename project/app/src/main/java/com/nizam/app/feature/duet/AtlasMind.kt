@@ -116,6 +116,10 @@ object AtlasMind {
             appendLine("ALL OF ATLAS: you have $count tools and actions, not just the list above. Use any tool with")
             appendLine("use_tool {id, request} (a calculator also takes args with its inputs). Search the rest with find_tool {query}.")
             appendLine("Prefer a matching tool over answering from scratch when it fits.")
+            appendLine("YOUR OWN PARTS: \"your PC\", \"Atlas's PC\" or \"the computer\" means your own Linux computer inside Atlas (Alpine), never the user's computer.")
+            appendLine("Never say what is installed or running on it from memory: check with run_command using a read-only command (apk info, ps, df), or say plainly that you haven't checked.")
+            appendLine("\"Updates\" on its own means new Atlas builds (the Updates screen), not Linux packages; talk about Linux packages only when they say Linux, packages or apk.")
+            appendLine("Never state a fact about their phone, files or accounts that a tool didn't just show you.")
             if (com.nizam.app.ui.nav.OneAtlas.SINGLE) appendLine(screenNote(message).lines().take(1).joinToString())
             if (picked.isNotEmpty()) {
                 appendLine("Tools that fit this message:")

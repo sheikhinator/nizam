@@ -113,7 +113,7 @@ fun PluginsScreen(container: AppContainer) {
     val services = remember(v) { Plugins.services(c) }
 
     val googleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
-        busy.remove("google")
+        busy.remove("google"); GoogleTools.pending = false
         runCatching { Identity.getAuthorizationClient(c).getAuthorizationResultFromIntent(res.data) }
             .onSuccess { r -> GoogleTools.accept(c, r); note = if (GoogleTools.connected(c)) "Gmail, Calendar and Drive are connected. Ask me about them in chat." else "Google didn't give Atlas access." }
             .onFailure { note = googleWhy(it) }
@@ -138,7 +138,7 @@ fun PluginsScreen(container: AppContainer) {
                 busy.add("google")
                 scope.launch {
                     runCatching { GoogleTools.authorize(act) }.onSuccess { r ->
-                        if (r.hasResolution()) r.pendingIntent?.let { pi -> googleLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build()) } ?: busy.remove("google")
+                        if (r.hasResolution()) r.pendingIntent?.let { pi -> GoogleTools.pending = true; googleLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build()) } ?: busy.remove("google")
                         else { GoogleTools.accept(c, r); busy.remove("google"); note = "Gmail, Calendar and Drive are connected." }
                     }.onFailure { busy.remove("google"); note = googleWhy(it) }
                 }

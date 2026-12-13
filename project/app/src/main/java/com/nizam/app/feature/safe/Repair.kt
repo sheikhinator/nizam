@@ -343,7 +343,7 @@ object Repair {
             "read_logs" -> text(buildString {
                 append("Build ").append(com.nizam.app.BuildConfig.VERSION_NAME).append(", screen ").append(Reports.route ?: "unknown").append("\n\nSteps:\n").append(Reports.crumbsText())
                 append("\n\nCrash log:\n").append(app?.let { CrashGuard.report(it).take(8000) } ?: "")
-                append("\n\nLogs:\n").append(Reports.logs())
+                append("\n\nLogs:\n").append(Reports.logs().lines().filterNot { l -> listOf("dispatchKeyEvent", "enqueueInputEvent", "ImeTracker", "Choreographer").any { it in l } }.joinToString("\n").takeLast(12_000))
             })
             else -> text("Unknown tool $name", true)
         }

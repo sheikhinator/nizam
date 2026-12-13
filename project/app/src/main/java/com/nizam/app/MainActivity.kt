@@ -208,7 +208,7 @@ class MainActivity : ComponentActivity() {
             if (com.nizam.app.ui.design.Comfort.get(c).ambientOnCharge) com.nizam.app.ui.screens.search.AtlasNav.go?.invoke(com.nizam.app.ui.nav.Routes.AMBIENT)
         }
     }
-    override fun onResume() { super.onResume(); runCatching { com.nizam.app.feature.wild.Clip.capture(this) }; runCatching { registerReceiver(power, android.content.IntentFilter(android.content.Intent.ACTION_POWER_CONNECTED)) } }
+    override fun onResume() { super.onResume(); lifecycleScope.launch { kotlinx.coroutines.delay(600); runCatching { com.nizam.app.feature.connect.GoogleTools.finishPending(this@MainActivity) } }; runCatching { com.nizam.app.feature.wild.Clip.capture(this) }; runCatching { registerReceiver(power, android.content.IntentFilter(android.content.Intent.ACTION_POWER_CONNECTED)) } }
     override fun onPause() { runCatching { unregisterReceiver(power) }; super.onPause() }
 
     // keep home-screen widgets current with whatever changed while Atlas was open
