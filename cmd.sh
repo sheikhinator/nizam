@@ -64,6 +64,5 @@ PY
 )
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
-sleep 40; ui c2; shot c2
-said c2 | tail -14
-adb logcat -d -v time | grep -iE "pollinations|402|429|router|LlmInference|drishti" | tail -15
+curl -s -m 60 https://text.pollinations.ai/openai -H 'content-type: application/json' -d '{"model":"openai","messages":[{"role":"system","content":"You are Atlas, a personal assistant app on the user phone. You can show screens, add tasks, track money, prayer times."},{"role":"user","content":"what can you do?"}]}' | head -c 1200; echo
+ui c3; said c3 | tail -6; shot c3
