@@ -47,4 +47,4 @@ PY
 )
   if [ -n "$c" ]; then adb shell input tap $c; echo "tapn '$1' $2"; sleep "${3:-1}"; else echo "tapn '$1' $2: NOT FOUND"; fi
 }
-adb logcat -b crash -c; ask "remind me to pay rent on friday evening" 6 t1; ask "what can you do?" 60 t2; adb logcat -d -b crash | grep -c "Fatal signal"; adb shell pidof com.nizam.app
+tapx "Allow" 2; ui t1b; ask "what can you do?" 75 t2; adb logcat -d -b crash | grep -c "Fatal signal"; adb shell pidof com.nizam.app; adb shell dumpsys alarm | grep -c "com.nizam.app"
