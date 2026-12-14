@@ -66,7 +66,8 @@ PY
 }
 allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; done; }
 hidekb() { adb shell dumpsys input_method | grep -q "mInputShown=true" && key back; true; }
-ask2() { front; tapcomposer; txt "$1"; tapx "Send"; hidekb; pause "${2:-15}"; ui "$3"; shot "$3"; echo "asked: $1"; }
+bottom() { for i in 1 2 3 4 5 6; do adb shell input swipe 540 1500 540 400 150; sleep 0.4; done; sleep 1; }
+ask2() { front; tapcomposer; txt "$1"; tapx "Send"; hidekb; pause "${2:-15}"; bottom; ui "$3"; shot "$3"; echo "asked: $1"; }
 launch 8; allow; hidekb
 ask2 "open the doorway" 12 m01-doorway
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
@@ -84,7 +85,7 @@ echo "--- send from browser"; curl -s -c $J -b $J -H 'Content-Type: application/
 pause 20
 echo "--- messages"; curl -s -c $J -b $J "${ADDR}api/msgs?after=0" | python3 -c "import sys,json; d=json.load(sys.stdin); [print(('ME ' if m['me'] else 'AT ')+m['text'][:120].replace(chr(10),' ')) for m in d['msgs'][-6:]]"
 echo "--- no cookie"; curl -s -o /dev/null -w "%{http_code}\n" "${ADDR}home"
-front; hidekb; ui m02; shot m02-after-web
+front; hidekb; bottom; ui m02; shot m02-after-web
 said m02 | tail -12
 ask2 "close the doorway" 4 m03-closed
 echo "--- after close"; curl -s -o /dev/null -w "%{http_code}\n" "$ADDR"
