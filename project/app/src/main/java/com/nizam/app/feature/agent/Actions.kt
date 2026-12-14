@@ -212,7 +212,10 @@ object Actions {
         list_lessons       {}   what Atlas learned from its mistakes
         kept_quiet         {}   nudges Atlas held back because they could wait
         always_tell        {words}   from now on, anything about these words always comes through
-        use_pc             {task}        does a task on Atlas's own Linux desktop computer (browsing, apps, files) while the user watches
+        use_pc             {task}        Atlas does a task on its OWN Linux desktop PC by looking at the screen and clicking/typing (websites, apps); runs in the background, result comes back to this chat
+        pc_command         {command, timeout}   runs a shell command on Atlas's OWN PC (its desktop distro, as root) and returns the output; for files, installs, downloads, scripts, checking what's there
+        pc_status          {}            Atlas's own PCs: distro, desktop, ready or not, running or not, browser, disk, and what Atlas is doing on it now
+        pc_start {}   pc_stop {}         turns Atlas's own PC desktop on or off
         run_command        {command, cwd, timeout}   runs in Atlas Terminal's Linux (user approves first); files in /root/projects
         read_notifications {limit}       reply_notification {match, message}
     """.trimIndent()
@@ -957,13 +960,30 @@ object Actions {
             }
             "list_screens" -> Result(true, com.nizam.app.ui.screens.search.DESTINATIONS.joinToString { it.name })
             "use_pc" -> {
-                // hands the task to Atlas's own Linux computer and shows it working
+                // Atlas works on its own Linux computer in the background; the result comes back to the chat
                 val t = args.optString("task").ifBlank { args.optString("text") }
                 if (t.isBlank()) return Result(false, "What should I do on the PC?")
-                com.nizam.app.feature.pc.PcAgent.queued = t
-                val go = com.nizam.app.ui.screens.search.AtlasNav.go ?: return Result(false, "Atlas isn't open on screen right now")
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { go(com.nizam.app.feature.nx.Nx.route("pc")) }
-                return Result(true, "Working on it on Atlas's PC — you can watch it there.")
+                val pc = com.nizam.app.feature.pc.PcAccess.pc(ctx)
+                    ?: return Result(false, com.nizam.app.feature.pc.PcAccess.NO_PC)
+                if (com.nizam.app.feature.pc.PcAgent.running) return Result(false, "I'm still busy on my PC with: ${com.nizam.app.feature.pc.PcAgent.task}. It finishes first; say stop to end it.")
+                com.nizam.app.feature.pc.PcAgent.start(container, pc.optString("id"), t)
+                return Result(true, "Started on my PC (${pc.optString("name")}): $t. I'll post the result here when it's done. Watch it live: [open:${com.nizam.app.feature.nx.Nx.route("pc")}]")
+            }
+            "pc_command" -> {
+                val cmd = args.optString("command").ifBlank { args.optString("cmd") }
+                if (cmd.isBlank()) return Result(false, "Which command?")
+                return com.nizam.app.feature.pc.PcAccess.run(ctx, cmd, args.optLong("timeout", 180).coerceIn(5, 1800)).let { Result(it.first, it.second) }
+            }
+            "pc_status" -> return Result(true, com.nizam.app.feature.pc.PcAccess.status(ctx))
+            "pc_start" -> {
+                val pc = com.nizam.app.feature.pc.PcAccess.pc(ctx) ?: return Result(false, com.nizam.app.feature.pc.PcAccess.NO_PC)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { com.nizam.app.feature.pc.PcEnv.start(ctx, pc.optString("id")) }
+                return Result(true, "My PC (${pc.optString("name")}) is on. [open:${com.nizam.app.feature.nx.Nx.route("pc")}]")
+            }
+            "pc_stop" -> {
+                com.nizam.app.feature.pc.PcAgent.stop()
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { com.nizam.app.feature.pc.PcEnv.stop(ctx) }
+                return Result(true, "My PC is off.")
             }
             "run_command" -> {
                 // a shell command in Atlas Terminal's Linux (always asked for first, see AgentLoop)

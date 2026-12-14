@@ -56,6 +56,12 @@ object PcAgent {
             log("✓ $result")
             // the chat that asked gets the outcome
             runCatching { container.agentMemory.addTurn(false, "🖥 **On Atlas's PC** — $request\n\n$result") }
+            runCatching {
+                withContext(Dispatchers.Main) {
+                    com.nizam.app.feature.duet.DuetStore.load(c)
+                    com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Done on my PC: $request\n\n$result")
+                }
+            }
         }
     }
 
@@ -64,7 +70,7 @@ object PcAgent {
         "{\"think\":\"what you see and why\",\"action\":\"click|double_click|right_click|move|drag|scroll|type|key|shell|open|wait|ask|done\",…}\n" +
         "click/double_click/right_click/move: \"x\",\"y\" (pixels in THIS screenshot). drag: \"x\",\"y\",\"x2\",\"y2\". scroll: \"x\",\"y\",\"amount\" (+down/−up, in notches). " +
         "type: \"text\" (click into the field first). key: \"keys\" like \"enter\", \"ctrl+l\", \"alt+f4\", \"ctrl+shift+t\". " +
-        "shell: \"command\" (runs as root in the PC's terminal, output comes back; the GUI is DISPLAY=:1; start GUI apps with '&'). " +
+        "shell: \"command\" (runs as root in the PC's terminal, output comes back; the GUI is DISPLAY=:1; start GUI apps with '&'; the web browser is atlas-browser). " +
         "open: \"app\" or \"url\" (launches a program or opens a web page in the browser). wait: \"seconds\". ask: \"question\" for the user. " +
         "done: \"summary\" in Markdown of what you did and found.\n" +
         "Add \"risky\":true (with a short \"reason\") when the step pays money, sends a message or email, posts publicly, signs in or enters a password, " +
@@ -110,7 +116,7 @@ object PcAgent {
                 "shell" -> { val r = PcEnv.shell(c, pcId, a.optString("command"), 300); "exit ${r.first}: " + r.second.takeLast(2500) }
                 "open" -> {
                     val target = a.optString("url").ifBlank { a.optString("app") }
-                    val cmd = if (target.startsWith("http")) "(xdg-open '$target' || firefox '$target' || firefox-esr '$target' || falkon '$target') >/dev/null 2>&1 &" else "($target) >/dev/null 2>&1 &"
+                    val cmd = if (target.startsWith("http")) "(atlas-browser '$target' || xdg-open '$target' || firefox-esr '$target' || firefox '$target' || falkon '$target') >/dev/null 2>&1 &" else "($target) >/dev/null 2>&1 &"
                     PcEnv.shell(c, pcId, cmd, 20); "opened $target"
                 }
                 "wait" -> { delay((a.optDouble("seconds", 2.0) * 1000).toLong().coerceIn(500, 20_000)); "waited" }
