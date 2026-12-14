@@ -68,25 +68,15 @@ allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; 
 hidekb() { adb shell dumpsys input_method | grep -q "mInputShown=true" && key back; true; }
 bottom() { for i in 1 2 3 4 5 6; do adb shell input swipe 540 1500 540 400 150; sleep 0.4; done; sleep 1; }
 ask2() { front; tapcomposer; txt "$1"; tapx "Send"; hidekb; pause "${2:-15}"; bottom; ui "$3"; shot "$3"; echo "asked: $1"; }
+# build 659 look check
+adb shell cmd uimode night no
 launch 8; allow; hidekb
-ask2 "open the doorway" 12 m01-doorway
-adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
-ADDR=$(grep -o 'https://atlas-relay[^ "&]*/door/' /tmp/u.xml | tail -1)
-PW=$(grep -o 'Password: [*]*[a-z0-9]*' /tmp/u.xml | tail -1 | sed 's/.*: [*]*//')
-grep -o 'text="[^"]*doorway[^"]*"' /tmp/u.xml | sed 's#[0-9a-f]\{48\}#KEY#g' | cut -c1-200
-echo "addr=${ADDR:0:60}... pw_len=${#PW}"
-J=/tmp/jar; rm -f $J
-echo "--- login page"; curl -s -c $J -b $J "$ADDR" | head -c 400; echo
-echo "--- wrong password"; curl -s -o /dev/null -w "%{http_code}\n" -c $J -b $J --data-urlencode "password=wrong" "$ADDR"
-echo "--- right password"; curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" -c $J -b $J --data-urlencode "password=$PW" "$ADDR" | sed 's#[0-9a-f]\{48\}#KEY#'
-echo "--- home"; curl -s -c $J -b $J "${ADDR}home" | head -c 700; echo
-echo "--- chat page"; curl -s -c $J -b $J "${ADDR}chat" | head -c 200; echo
-echo "--- send from browser"; curl -s -c $J -b $J -H 'Content-Type: application/json' -d '{"text":"Hello from the doorway on my laptop"}' "${ADDR}api/send"; echo
-pause 20
-echo "--- messages"; curl -s -c $J -b $J "${ADDR}api/msgs?after=0" | python3 -c "import sys,json; d=json.load(sys.stdin); [print(('ME ' if m['me'] else 'AT ')+m['text'][:120].replace(chr(10),' ')) for m in d['msgs'][-6:]]"
-echo "--- no cookie"; curl -s -o /dev/null -w "%{http_code}\n" "${ADDR}home"
-front; hidekb; bottom; ui m02; shot m02-after-web
-said m02 | tail -12
-ask2 "close the doorway" 4 m03-closed
-echo "--- after close"; curl -s -o /dev/null -w "%{http_code}\n" "$ADDR"
+pause 4; shot 01-open; ui 01-open
+tapcomposer; txt "Sheikh"; tapx "Send"; pause 6; hidekb; shot 02-named; ui 02-named
+ask "Atlas, status" 20 03-status
+hidekb; bottom; shot 04-status-bottom
+tapx "Menu" 2; shot 05-menu; key back; pause 1
+tapx "Connected apps" 3; shot 06-plugins; key back; pause 1
+ask "show my tasks" 20 07-tasks
+hidekb; bottom; shot 08-tasks-bottom
 crashes
