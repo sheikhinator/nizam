@@ -18,6 +18,11 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -109,12 +114,51 @@ object WonderUi {
     }
 
     // ───────────── a local page (inventions, prototypes, the company's work): no network ─────────────
-    @SuppressLint("SetJavaScriptEnabled")
+    // In chat it is a short preview that never takes your finger: the chat scrolls straight past it.
+    // A tap (or Open) shows the whole page full screen, with a close button; Android back closes it too.
     @Composable
     fun Page(path: String, h: Int) {
         val f = File(path.removePrefix("file://"))
         if (!f.exists()) { Text("That page is gone.", style = MaterialTheme.typography.bodySmall); return }
-        AndroidView(modifier = Modifier.fillMaxWidth().height(h.dp).clip(RoundedCornerShape(14.dp)), factory = { ctx ->
+        var open by remember { mutableStateOf(false) }
+        val title = remember(path) { runCatching { Regex("<title>(.*?)</title>|<h1[^>]*>(.*?)</h1>", RegexOption.IGNORE_CASE).find(f.readText())
+            ?.let { m -> (m.groupValues[1].ifBlank { m.groupValues[2] }).replace(Regex("<[^>]+>"), "").trim() } }.getOrNull().orEmpty().ifBlank { "Page" } }
+        val shape = RoundedCornerShape(16.dp)
+        Column(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth().height(minOf(h, 190).dp).clip(shape)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)) {
+                PageView(f, Modifier.fillMaxSize())
+                // a soft fade at the bottom, and a cover that catches taps so the page can't trap the chat's scroll
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to MaterialTheme.colorScheme.surfaceContainerLowest)))
+                Box(Modifier.fillMaxSize().clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Open full screen") { open = true })
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                androidx.compose.material3.Button(onClick = { open = true },
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = Color.White)) { Text("Open") }
+            }
+        }
+        if (open) androidx.compose.ui.window.Dialog(onDismissRequest = { open = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+            androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Column(Modifier.fillMaxSize().systemBarsPadding()) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.IconButton(onClick = { open = false }) {
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Close, contentDescription = "Close")
+                        }
+                        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { open = false }) { Text("Done") }
+                    }
+                    PageView(f, Modifier.fillMaxWidth().weight(1f))
+                }
+            }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Composable
+    private fun PageView(f: File, modifier: Modifier) {
+        AndroidView(modifier = modifier, factory = { ctx ->
             WebView(ctx).apply {
                 settings.javaScriptEnabled = true
                 settings.allowFileAccess = true
