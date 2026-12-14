@@ -1,0 +1,45 @@
+name: PC install test
+on:
+  push:
+    branches: [test/pc-install]
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [debian:bookworm, ubuntu:24.04, kalilinux/kali-rolling]
+        runner: [ubuntu-24.04-arm, ubuntu-latest]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Atlas's PC setup script (xfce)
+        run: bash pc-setup.sh 2>&1 | tee install.log; test ${PIPESTATUS[0]} -eq 0
+      - name: Start the desktop and the browser
+        run: |
+          set -x
+          uname -m; which atlas-browser; cat /usr/local/bin/atlas-browser
+          for b in firefox-esr firefox falkon epiphany netsurf-gtk; do command -v $b && break; done
+          apt-get install -y --no-install-recommends x11-apps imagemagick procps >/dev/null 2>&1 || true
+          mkdir -p /tmp/.X11-unix /tmp/runtime-root; chmod 1777 /tmp/.X11-unix; chmod 700 /tmp/runtime-root
+          export DISPLAY=:1 XDG_RUNTIME_DIR=/tmp/runtime-root HOME=/root
+          Xvnc :1 -geometry 1280x720 -depth 24 -SecurityTypes None -localhost -rfbport 5901 >/tmp/xvnc.log 2>&1 &
+          sleep 4
+          (dbus-launch --exit-with-session startxfce4 >/tmp/desktop.log 2>&1 &)
+          sleep 12
+          (atlas-browser https://example.com >/tmp/browser.log 2>&1 &)
+          sleep 40
+          ps -eo pid,comm | grep -E "xfce|firefox|falkon|epiphany|netsurf|Xvnc" || true
+          xwd -root -display :1 | convert xwd:- /tmp/screen.png || true
+          tail -20 /tmp/browser.log || true
+          ps -eo comm | grep -qE "firefox|falkon|epiphany|netsurf"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shot-${{ strategy.job-index }}
+          path: |
+            /tmp/screen.png
+            install.log
