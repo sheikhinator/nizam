@@ -154,7 +154,7 @@ object Updater {
     private suspend fun fromApi(c: Context): List<Info> {
         val token = com.nizam.app.feature.chief.ChiefStore.githubToken(c)
         val arr = JSONArray(com.nizam.app.net.Http.getJson(API, mapOf("Accept" to "application/vnd.github+json") + (if (token.isBlank()) emptyMap() else mapOf("Authorization" to "Bearer $token"))))
-        (0 until arr.length()).map { arr.getJSONObject(it) }.filter { !it.optBoolean("draft") }.mapNotNull { r ->
+        return (0 until arr.length()).map { arr.getJSONObject(it) }.filter { !it.optBoolean("draft") }.mapNotNull { r ->
             val asset = r.optJSONArray("assets")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.firstOrNull { it.optString("name").endsWith(".apk") } } ?: return@mapNotNull null
             val body = r.optString("body")
             Info(r.optString("tag_name"), Instant.parse(r.optString("published_at")).toEpochMilli(),
