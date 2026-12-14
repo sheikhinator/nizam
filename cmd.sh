@@ -65,12 +65,14 @@ PY
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
 allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; done; }
-ask2() { front; tapcomposer; txt "$1"; tapx "Send"; key back; pause "${2:-15}"; ui "$3"; shot "$3"; echo "asked: $1"; }
-update; launch 8; allow
-ask2 "open the doorway" 8 m01-doorway
+hidekb() { adb shell dumpsys input_method | grep -q "mInputShown=true" && key back; true; }
+ask2() { front; tapcomposer; txt "$1"; tapx "Send"; hidekb; pause "${2:-15}"; ui "$3"; shot "$3"; echo "asked: $1"; }
+launch 8; allow; hidekb
+ask2 "open the doorway" 12 m01-doorway
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
 ADDR=$(grep -o 'https://atlas-relay[^ "&]*/door/' /tmp/u.xml | tail -1)
-PW=$(grep -o 'Password: [a-z0-9]*' /tmp/u.xml | tail -1 | cut -d' ' -f2)
+PW=$(grep -o 'Password: [*]*[a-z0-9]*' /tmp/u.xml | tail -1 | sed 's/.*: [*]*//')
+grep -o 'text="[^"]*doorway[^"]*"' /tmp/u.xml | sed 's#[0-9a-f]\{48\}#KEY#g' | cut -c1-200
 echo "addr=${ADDR:0:60}... pw_len=${#PW}"
 J=/tmp/jar; rm -f $J
 echo "--- login page"; curl -s -c $J -b $J "$ADDR" | head -c 400; echo
@@ -82,10 +84,8 @@ echo "--- send from browser"; curl -s -c $J -b $J -H 'Content-Type: application/
 pause 20
 echo "--- messages"; curl -s -c $J -b $J "${ADDR}api/msgs?after=0" | python3 -c "import sys,json; d=json.load(sys.stdin); [print(('ME ' if m['me'] else 'AT ')+m['text'][:120].replace(chr(10),' ')) for m in d['msgs'][-6:]]"
 echo "--- no cookie"; curl -s -o /dev/null -w "%{http_code}\n" "${ADDR}home"
-key back; ui m02; shot m02-after-web
+front; hidekb; ui m02; shot m02-after-web
 said m02 | tail -12
 ask2 "close the doorway" 4 m03-closed
 echo "--- after close"; curl -s -o /dev/null -w "%{http_code}\n" "$ADDR"
-ask2 "show me your wonders" 5 m04-wonders
-ask2 "give you a body" 5 m05-car
 crashes
