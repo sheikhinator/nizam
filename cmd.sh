@@ -65,20 +65,10 @@ PY
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
 allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; done; }
-ask2() { front; tapcomposer; txt "$1"; tapx "Send"; key back; pause "${2:-15}"; ui "$3"; shot "$3"; echo "asked: $1"; }
 key back
-ui j00; shot j00-council
-ask2 "raise a child" 25 j01-child
-ask2 "talk to your child: what do you like?" 25 j02-child-talk
-ask2 "visit your town" 30 j03-town
-ask2 "invent something" 25 j04-invent
-ask2 "build a prototype" 45 j05-prototype
-ask2 "travel to Kyoto" 60 j06-travel
-ask2 "run an experiment" 40 j07-lab
-ask2 "make an episode" 45 j08-episode
-ask2 "paint your dream" 30 j09-dream
-ask2 "company: three cheap ways to learn Mandarin in Lahore" 4 j10-company-job
-ask2 "company work now" 120 j11-company-work
-ask2 "rewire" 40 j12-rewire
-for f in j00 j01-child j02-child-talk j03-town j04-invent j05-prototype j06-travel j07-lab j08-episode j09-dream j10-company-job j11-company-work j12-rewire; do echo "== $f"; said $f | tail -10; done
-crashes; logs 600
+pause 420
+front; key back
+ui k00; shot k00
+for n in 1 2 3 4 5 6 7 8 9 10 11 12; do swipe 270 300 270 850 500; pause 1; ui k$n; shot k$n; done
+for n in 0 1 2 3 4 5 6 7 8 9 10 11 12; do echo "== k$n"; said k$n; done
+crashes
