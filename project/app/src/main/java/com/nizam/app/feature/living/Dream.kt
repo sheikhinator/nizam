@@ -28,6 +28,7 @@ object LivingLife {
         wm.enqueueUniquePeriodicWork("living-watch", ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<WatchWorker>(1, TimeUnit.HOURS).setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build())
         com.nizam.app.feature.sentience.Inner.schedule(c)
+        com.nizam.app.feature.wonders.WonderWorker.schedule(c)
     }
 
     fun container(c: Context): AppContainer? = runCatching { (c.applicationContext as NizamApplication).container }.getOrNull()

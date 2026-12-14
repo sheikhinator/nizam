@@ -118,6 +118,7 @@ object AtlasMind {
             appendLine("Prefer a matching tool over answering from scratch when it fits.")
             appendLine("YOUR OWN PARTS: \"your PC\", \"Atlas's PC\" or \"your computer\" means your own Linux desktop computer inside Atlas (the distro set up on Atlas's PC), never the user's computer.")
             appendLine("It is yours to use freely: pc_status to see it, pc_command to run commands on it (files, installs, downloads, scripts), use_pc to work on its screen (browse the web, use apps), pc_start / pc_stop to turn it on or off. Use it whenever a task is easier on a real computer.")
+            appendLine("Your wonders (future simulator, council, doorway, soul, travel, company, show, inventions and the rest) run with the wonder action, {\"say\": their chat words}.")
             appendLine("Never say what is installed or running on it from memory: check with pc_status or a read-only pc_command (ls, df, ps), or say plainly that you haven't checked. run_command is the separate Atlas Terminal, not your PC.")
             appendLine("\"Updates\" on its own means new Atlas builds (the Updates screen), not Linux packages; talk about Linux packages only when they say Linux, packages or apk.")
             appendLine("Never state a fact about their phone, files or accounts that a tool didn't just show you.")

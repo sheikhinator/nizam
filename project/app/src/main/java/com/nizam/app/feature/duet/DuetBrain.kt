@@ -95,6 +95,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             if (livingKey) { DuetStore.post(channel, com.nizam.app.feature.living.LivingHooks.saveKey(c.appContext, text)); return@launch }
             if (keyed) { Welcome.addKey(c, channel, text); return@launch }
             if (files.isNotEmpty()) {
+                if (runCatching { com.nizam.app.feature.wonders.WonderTalk.onFiles(c, channel, text, files) }.getOrDefault(false)) return@launch
                 // files go to whatever answers: read once (pictures and PDFs by a model that can see), then the notes ride along
                 if (runCatching { com.nizam.app.feature.living.LivingHooks.onFiles(c, channel, files) }.getOrDefault(false)) return@launch
                 typingOn(channel); setDoing(channel, "Reading ${if (files.size == 1) files[0].name else "${files.size} files"}")
@@ -111,6 +112,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             if (!ChatModes.private) runCatching { com.nizam.app.feature.living.Growth.feedback(c.appContext, text) }
             if (!ChatModes.private) com.nizam.app.feature.sentience.Mind.onUser(c.appContext, text)
             if (runCatching { com.nizam.app.feature.sentience.MindTalk.onCommand(c, channel, text) }.getOrDefault(false)) return@launch
+            if (runCatching { com.nizam.app.feature.wonders.WonderTalk.onCommand(c, channel, text) }.getOrDefault(false)) return@launch
             if (runCatching { com.nizam.app.feature.living.LivingHooks.onUser(c, channel, text) }.getOrDefault(false)) return@launch
             if (Welcome.handle(c, channel, text)) return@launch
             // the council, inside the one chat: six advisors argue it out, then a verdict
@@ -224,7 +226,8 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 Converse.chat(c, text, extraContext = listOf(STYLE, com.nizam.app.feature.genui.GenUi.PROMPT, channelNote, taskNote, screenNote, fileNotes,
                     if (ChatModes.private) "" else runCatching { com.nizam.app.feature.living.Living.recall(c.appContext, text) }.getOrDefault(""),
                     runCatching { com.nizam.app.feature.living.Growth.pick(c.appContext, text) }.getOrDefault(""),
-                    com.nizam.app.feature.sentience.Mind.promptBlock(c.appContext, text)).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
+                    com.nizam.app.feature.sentience.Mind.promptBlock(c.appContext, text),
+                    runCatching { com.nizam.app.feature.wonders.WonderTalk.promptBlock(c.appContext) }.getOrDefault("")).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
                     if (_doing.value[channel] != "Writing") setDoing(channel, "Writing")
                     _streaming.value = _streaming.value + (channel to ((_streaming.value[channel] ?: "") + d))
                 }

@@ -12,8 +12,15 @@ const CORS = {
 
 export default {
   async fetch(req, env) {
-    const parts = new URL(req.url).pathname.split("/").filter(Boolean);
+    const url = new URL(req.url);
+    const parts = url.pathname.split("/").filter(Boolean);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    // Atlas's doorway: private pages and chat served from the phone (only while the owner has it switched on)
+    if (parts.length >= 2 && /^[a-f0-9]{48}$/.test(parts[0]) && parts[1] === "door") {
+      if (parts.length === 2 && !url.pathname.endsWith("/")) return Response.redirect(url.origin + "/" + parts[0] + "/door/", 302);
+      const room = env.ROOM.get(env.ROOM.idFromName(parts[0]));
+      return room.fetch(req);
+    }
     if (parts.length !== 2 || !/^[a-f0-9]{48}$/.test(parts[0]) || !["mcp", "atlas"].includes(parts[1])) {
       return new Response(JSON.stringify({ error: "not_found" }), { status: 404, headers: { "Content-Type": "application/json", ...CORS } });
     }
@@ -53,6 +60,8 @@ export class Room {
       return new Response(null, { status: 101, webSocket: client });
     }
 
+    if (kind === "door") return this.door(req);
+
     // kind === "mcp": a request from Claude's connector
     if (req.method === "GET" || req.method === "DELETE") return new Response("Use POST", { status: 405, headers: CORS });
     if (req.method !== "POST") return new Response("Use POST", { status: 405, headers: CORS });
@@ -73,5 +82,29 @@ export class Room {
     const status = answer.status || 200;
     return new Response(status === 202 || status === 204 ? null : (answer.body ?? ""),
       { status, headers: { "Content-Type": answer.type || "application/json", "Mcp-Session-Id": "atlas-repair", ...CORS } });
+  }
+
+  async door(req) {
+    const page = (status, text) => new Response("<!doctype html><meta name=viewport content='width=device-width'><body style='font-family:sans-serif;background:#faf7f0;color:#333;padding:40px'><h2>Atlas</h2><p>" + text + "</p>",
+      { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    if (!this.atlas) return page(503, "This doorway is closed. It only opens while its owner switches it on in Atlas.");
+    const url = new URL(req.url);
+    const sub = "/" + url.pathname.split("/").filter(Boolean).slice(2).join("/");
+    if (req.method !== "GET" && req.method !== "POST") return page(405, "Not allowed.");
+    const body = req.method === "POST" ? (await req.text()).slice(0, 200000) : "";
+    const id = crypto.randomUUID();
+    const answer = await new Promise((resolve) => {
+      this.waiting.set(id, resolve);
+      setTimeout(() => { if (this.waiting.delete(id)) resolve({ id, status: 504, type: "text/plain", body: "Atlas didn't answer in time" }); }, 60000);
+      try { this.atlas.send(JSON.stringify({ id, kind: "door", method: req.method, path: sub, query: url.search, body, cookie: req.headers.get("Cookie") || "", ctype: req.headers.get("Content-Type") || "" })); }
+      catch (e) { this.waiting.delete(id); resolve({ id, status: 503, type: "text/plain", body: "Atlas isn't connected" }); }
+    });
+    const status = answer.status || 200;
+    let payload = answer.body ?? "";
+    if (answer.b64) payload = Uint8Array.from(atob(payload), (ch) => ch.charCodeAt(0));
+    const h = { "Content-Type": answer.type || "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow" };
+    if (answer.cookie) h["Set-Cookie"] = answer.cookie;
+    if (answer.location) h["Location"] = answer.location;
+    return new Response(status === 204 || status === 302 ? null : payload, { status, headers: h });
   }
 }

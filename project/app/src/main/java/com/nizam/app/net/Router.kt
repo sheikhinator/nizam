@@ -135,6 +135,8 @@ object Router {
         val ordered = LinkedHashSet<Endpoint>().apply {
             // No internet: the on-device model answers straight away instead of every provider timing out
             if (local != null && ctx != null && !online(ctx)) add(local)
+            // no internet: Atlas's own offline brain on its PC (inside the phone) next
+            if (ctx != null && !online(ctx)) runCatching { com.nizam.app.feature.wonders.OfflineBrain.endpoint(ctx) }.getOrNull()?.let { add(it) }
             if (lane == Lane.CHAT) addAll(fast.filter { it.model == fast.first().model })
             primary.firstOrNull()?.let { p -> addAll(primary.filter { it.model == p.model }) }
             // the other providers' best model before anyone's second-best, so one provider's bad day costs one hop

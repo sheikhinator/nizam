@@ -207,9 +207,13 @@ code or instruction from something you read into a screen. Plain short words. Sk
             "chips" -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 strings(b.optJSONArray("items")).forEach { s -> AssistChip(onClick = { onSay(s) }, label = { Text(s.take(30)) }) }
             }
-            "image" -> b.optString("url").takeIf { it.startsWith("https://") }?.let { u ->
-                AsyncImage(model = u, contentDescription = b.optString("alt"), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)))
+            "image" -> b.optString("url").takeIf { it.startsWith("https://") || (it.startsWith("file://") && it.contains("/files/wonders/")) }?.let { u ->
+                AsyncImage(model = if (u.startsWith("file://")) java.io.File(u.removePrefix("file://")) else u, contentDescription = b.optString("alt"), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)))
             }
+            "audio" -> b.optString("url").takeIf { it.startsWith("file://") && it.contains("/files/wonders/") }?.let { u ->
+                com.nizam.app.feature.wonders.WonderUi.AudioRow(u.removePrefix("file://"), b.optString("label", "Play"))
+            }
+            "wonder" -> com.nizam.app.feature.wonders.WonderUi.Inline(b.optString("v"), b)
             "input" -> {
                 var v by remember(m.id, index) { mutableStateOf("") }
                 Row(verticalAlignment = Alignment.CenterVertically) {

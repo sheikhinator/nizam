@@ -213,6 +213,7 @@ object Actions {
         kept_quiet         {}   nudges Atlas held back because they could wait
         always_tell        {words}   from now on, anything about these words always comes through
         use_pc             {task}        Atlas does a task on its OWN Linux desktop PC by looking at the screen and clicking/typing (websites, apps); runs in the background, result comes back to this chat
+        wonder             {say}                runs one of Atlas's wonders by its chat words, e.g. "simulate: quitting my job", "council: …", "travel to Kyoto", "pack your soul", "make me an app that …"
         pc_command         {command, timeout}   runs a shell command on Atlas's OWN PC (its desktop distro, as root) and returns the output; for files, installs, downloads, scripts, checking what's there
         pc_status          {}            Atlas's own PCs: distro, desktop, ready or not, running or not, browser, disk, and what Atlas is doing on it now
         pc_start {}   pc_stop {}         turns Atlas's own PC desktop on or off
@@ -968,6 +969,11 @@ object Actions {
                 if (com.nizam.app.feature.pc.PcAgent.running) return Result(false, "I'm still busy on my PC with: ${com.nizam.app.feature.pc.PcAgent.task}. It finishes first; say stop to end it.")
                 com.nizam.app.feature.pc.PcAgent.start(container, pc.optString("id"), t)
                 return Result(true, "Started on my PC (${pc.optString("name")}): $t. I'll post the result here when it's done. Watch it live: [open:${com.nizam.app.feature.nx.Nx.route("pc")}]")
+            }
+            "wonder" -> {
+                val say = args.optString("say").ifBlank { args.optString("text") }
+                val ok = com.nizam.app.feature.wonders.WonderTalk.onCommand(container, com.nizam.app.feature.duet.DuetStore.MAIN, say)
+                return Result(ok, if (ok) "Done; it's shown in the chat." else "No wonder answers to \"$say\". Say \"show me your wonders\" for the list.")
             }
             "pc_command" -> {
                 val cmd = args.optString("command").ifBlank { args.optString("cmd") }
