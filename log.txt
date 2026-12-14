@@ -1,0 +1,1 @@
+/tmp/c/cmd.sh: line 71: QUIT: command not found
