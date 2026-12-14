@@ -65,7 +65,8 @@ PY
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
 allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; done; }
-adb shell run-as com.nizam.app cat shared_prefs/wonders_door.xml
-adb shell run-as com.nizam.app ls -la files/wonders files/wonders/songs files/wonders/soul 2>&1
-ui g00; shot g00
-said g00 | tail -25
+key back
+ask "the doorway" 4 h01
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
+grep -o 'https://atlas-relay[^ "&]*' /tmp/u.xml | sort -u
+said h01 | tail -12
