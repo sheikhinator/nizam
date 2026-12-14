@@ -68,10 +68,9 @@ allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; 
 hidekb() { adb shell dumpsys input_method | grep -q "mInputShown=true" && key back; true; }
 bottom() { for i in 1 2 3 4 5 6; do adb shell input swipe 540 1500 540 400 150; sleep 0.4; done; sleep 1; }
 ask2() { front; tapcomposer; txt "$1"; tapx "Send"; hidekb; pause "${2:-15}"; bottom; ui "$3"; shot "$3"; echo "asked: $1"; }
-front; hidekb; tapx "Skip for now" 2; tapx "Skip" 2
-tapcomposer; txt "Sheikh"; tapx "Send"; pause 6; hidekb; bottom; shot 11-named
-ask "Atlas, status" 25 12-status
-hidekb; bottom; shot 13-status-bottom
-ask "what can you do" 25 14-help
-hidekb; bottom; shot 15-help-bottom
+update; launch 8; hidekb
+tapcomposer; txt "Atlas, status"; tapx "Send"; pause 2; shot 21-thinking
+pause 20; hidekb; bottom; shot 22-answer
+tapx "Connected apps" 3; shot 23-plugins; key back; pause 1
+tapx "Menu" 2; shot 24-menu; key back
 crashes
