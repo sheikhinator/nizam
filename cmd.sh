@@ -68,12 +68,13 @@ allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; 
 hidekb() { adb shell dumpsys input_method | grep -q "mInputShown=true" && key back; true; }
 bottom() { for i in 1 2 3 4 5 6; do adb shell input swipe 540 1500 540 400 150; sleep 0.4; done; sleep 1; }
 ask2() { front; tapcomposer; txt "$1"; tapx "Send"; hidekb; pause "${2:-15}"; bottom; ui "$3"; shot "$3"; echo "asked: $1"; }
-front; hidekb
-ask "company work now" 240 41-company
-hidekb; bottom; shot 42-bottom; ui 42-bottom
-swipe 270 700 270 300; shot 43-scrolled-up
-bottom; tapx "Open" 4; shot 45-open; ui 45-open
-swipe 270 800 270 300; shot 46-open-scrolled
-key back; pause 2; shot 47-after-back
-tapx "Open" 4; tapx "Close" 2; shot 48-after-close
+launch 4; front; hidekb
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do bottom; ui chk; grep -q "'Open'" chk.txt && break; pause 25; done
+shot 51-card; ui 51-card
+swipe 270 650 270 300; shot 52-scroll-over-card
+swipe 270 300 270 750; shot 53-scroll-back
+bottom; tapx "Open" 4; shot 54-open
+swipe 270 800 270 300; shot 55-open-scrolled
+key back; pause 2; shot 56-after-back
+tapx "Open" 4; tapx "Close" 2; shot 57-after-close
 crashes
