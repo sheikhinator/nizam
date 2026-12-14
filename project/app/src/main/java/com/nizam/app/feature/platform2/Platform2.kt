@@ -103,8 +103,55 @@ object Updater {
     fun installedAt(c: Context): Long = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).lastUpdateTime }.getOrDefault(0L)
     val myBuild: Int get() = com.nizam.app.BuildConfig.BUILD_NUMBER
 
-    /** The newest builds with an APK, newest first. */
+    /** Why the last check went the way it did, in plain words (shown on the Updates screen). */
+    @Volatile var lastProblem: String = ""
+
+    /**
+     * The newest builds with an APK, newest first. GitHub's API allows only 60 checks an hour per network without a
+     * token, and phone networks share one address between many people, so when the API says no this falls back to
+     * the public release page, which has no such limit.
+     */
     suspend fun recent(c: Context): List<Info> = withContext(Dispatchers.IO) {
+        lastProblem = ""
+        val api = runCatching { fromApi(c) }
+        api.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return@withContext it }
+        val why = api.exceptionOrNull()?.message.orEmpty()
+        lastProblem = when {
+            why.contains("403") || why.contains("429") || why.contains("rate limit", true) -> "GitHub's check limit for your network was used up, so I read the release page instead."
+            why.contains("401") -> "The GitHub token saved in Atlas was refused, so I read the public release page instead."
+            why.isNotBlank() -> "GitHub's API didn't answer (${why.take(80)}), so I read the release page instead."
+            else -> ""
+        }
+        val page = runCatching { fromPage() }
+        page.getOrNull()?.let { return@withContext listOf(it) }
+        lastProblem = "Couldn't reach GitHub: " + (page.exceptionOrNull()?.message ?: why).take(120)
+        throw IllegalStateException(lastProblem)
+    }
+
+    /** No API: github.com/…/releases/latest redirects to the newest build's page; its APK has a fixed download address. */
+    private fun fromPage(): Info {
+        val base = "https://github.com/sheikhinator/nizam/releases"
+        val conn = (URL("$base/latest").openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false; connectTimeout = 15_000; readTimeout = 30_000; setRequestProperty("User-Agent", "Atlas/1.0") }
+        val code = conn.responseCode
+        val loc = conn.getHeaderField("Location").orEmpty()
+        conn.disconnect()
+        val tag = loc.substringAfter("/releases/tag/", "").substringBefore('?').trim()
+        if (tag.isBlank()) throw IllegalStateException("GitHub $code: no newest build found")
+        val apk = "$base/download/$tag/Atlas.apk"
+        // size and publish time, best effort
+        val size = runCatching { (URL(apk).openConnection() as HttpURLConnection).run {
+            requestMethod = "HEAD"; instanceFollowRedirects = true; connectTimeout = 15_000; readTimeout = 30_000; setRequestProperty("User-Agent", "Atlas/1.0")
+            contentLengthLong.also { disconnect() } } }.getOrDefault(-1L)
+        val html = runCatching { (URL("$base/tag/$tag").openConnection() as HttpURLConnection).run {
+            connectTimeout = 15_000; readTimeout = 30_000; setRequestProperty("User-Agent", "Atlas/1.0"); inputStream.bufferedReader().use { it.readText() } } }.getOrDefault("")
+        val published = Regex("datetime=\"(\\d{4}-\\d\\d-\\d\\dT[0-9:]+Z)\"").find(html)?.groupValues?.get(1)
+            ?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: System.currentTimeMillis()
+        return Info(tag, published, apk, "", size, tag.substringAfter("build-", "").toIntOrNull() ?: 0,
+            Regex("at ([0-9a-f]{7})").find(html)?.groupValues?.get(1).orEmpty(), Regex("Built from ([^ <]+) at").find(html)?.groupValues?.get(1).orEmpty())
+    }
+
+    private suspend fun fromApi(c: Context): List<Info> {
         val token = com.nizam.app.feature.chief.ChiefStore.githubToken(c)
         val arr = JSONArray(com.nizam.app.net.Http.getJson(API, mapOf("Accept" to "application/vnd.github+json") + (if (token.isBlank()) emptyMap() else mapOf("Authorization" to "Bearer $token"))))
         (0 until arr.length()).map { arr.getJSONObject(it) }.filter { !it.optBoolean("draft") }.mapNotNull { r ->
@@ -218,7 +265,8 @@ private fun UpdatesScreen() {
         builds = r.getOrDefault(emptyList())
         status = r.fold({ l -> val top = l.firstOrNull()
             when { top == null -> "No builds published yet."; Updater.newer(c, top) -> "New build ready"; else -> "You're up to date" } },
-            { "Couldn't reach GitHub" + (if (com.nizam.app.feature.chief.ChiefStore.githubToken(c).isBlank()) ". If the repo is private, add a token below." else ".") })
+            { e -> (e.message ?: "Couldn't reach GitHub.").ifBlank { "Couldn't reach GitHub." } + " Check your internet and tap Check again." })
+        if (r.isSuccess && Updater.lastProblem.isNotBlank()) error = Updater.lastProblem
     }
     fun update(i: Updater.Info) = scope.launch {
         busy = true; error = ""; pct = 0
