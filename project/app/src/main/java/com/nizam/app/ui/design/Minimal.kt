@@ -22,8 +22,9 @@ object Minimal {
     suspend fun applyOnce(c: Context, setPalette: suspend (String) -> Unit) {
         val p = c.getSharedPreferences("look", 0)
         // duet_v1: the charcoal and cream look of the new icons, once more for everyone
-        if (p.getBoolean("cream_v1", false) && p.getBoolean("duet_v1", false)) return
-        p.edit().putBoolean("cream_v1", true).putBoolean("duet_v1", true).apply()
+        // preview_v1: the look from the Dec 14 preview screens, made the default once for everyone
+        if (p.getBoolean("cream_v1", false) && p.getBoolean("duet_v1", false) && p.getBoolean("preview_v1", false)) return
+        p.edit().putBoolean("cream_v1", true).putBoolean("duet_v1", true).putBoolean("preview_v1", true).apply()
         Style.load(c)
         Style.set(c, STYLE)
         AmbienceEngine.setOn(c, false)

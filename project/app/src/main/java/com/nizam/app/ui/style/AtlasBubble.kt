@@ -191,7 +191,7 @@ fun AtlasBubbleWithStatus(state: MarkState, status: String?, size: Dp, onClick: 
         // the mood ring: Atlas's mood colours a thin ring around the mark, and its energy sets how strongly it shows
         val mood by com.nizam.app.feature.sentience.Mind.look.collectAsState()
         val ring by androidx.compose.animation.animateColorAsState(Color(mood.color), androidx.compose.animation.core.tween(1600), label = "mood")
-        Box(Modifier.size(size).border(2.dp, ring.copy(alpha = 0.35f + 0.5f * mood.energy.coerceIn(0f, 1f)), CircleShape).clip(CircleShape).clickable(onClick = onClick)) { AtlasBubble(state, size) }
+        Box(Modifier.size(size).border(1.5.dp, ring.copy(alpha = 0.10f + 0.30f * mood.energy.coerceIn(0f, 1f)), CircleShape).clip(CircleShape).clickable(onClick = onClick)) { AtlasBubble(state, size) }
         AnimatedVisibility(!status.isNullOrBlank(),
             enter = if (still) fadeIn(tween(0)) else slideInVertically(spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow)) { -it } + fadeIn() +
                 expandHorizontally(spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow), expandFrom = Alignment.CenterHorizontally),
@@ -199,7 +199,8 @@ fun AtlasBubbleWithStatus(state: MarkState, status: String?, size: Dp, onClick: 
                 shrinkHorizontally(shrinkTowards = Alignment.CenterHorizontally)) {
             var last by remember { mutableStateOf(status.orEmpty()) }
             if (!status.isNullOrBlank()) last = status
-            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp,
+            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 0.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.padding(top = 6.dp)) {
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (state == MarkState.WORKING || state == MarkState.THINKING) {

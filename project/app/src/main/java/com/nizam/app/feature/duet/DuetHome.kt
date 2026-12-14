@@ -398,7 +398,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
                 FloatButton(Icons.Outlined.Menu, "Menu", Modifier.align(Alignment.TopStart).padding(top = 4.dp)) { drawer = true }
                 com.nizam.app.ui.style.AtlasBubbleWithStatus(markState, status, 56.dp, onClick = { calling = true }, modifier = Modifier.align(Alignment.TopCenter))
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 4.dp,
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 0.dp,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp)) {
                     Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { DuetScreens.show(channel, "duet/plugins") }, contentAlignment = Alignment.Center) {
@@ -636,7 +637,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
 /** A round floating button, the kind that sits over the chat in the header. */
 @Composable
 internal fun FloatButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, tint: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified, onClick: () -> Unit) {
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 4.dp,
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)) {
         Box(contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(22.dp), tint = if (tint == androidx.compose.ui.graphics.Color.Unspecified) androidx.compose.material3.LocalContentColor.current else tint) }
     }

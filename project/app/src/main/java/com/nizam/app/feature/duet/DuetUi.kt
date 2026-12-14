@@ -197,10 +197,12 @@ fun TypingBubble() {
 /** One of Atlas's own cards: a header, a few lines, facts in a grid, and buttons. */
 @Composable
 fun CardView(card: DCard, modifier: Modifier = Modifier, onButton: (DButton) -> Unit) {
-    Surface(shape = RoundedCornerShape(24.dp), color = atlasBubbleColor(),
-        modifier = modifier.widthIn(max = 340.dp).fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(card.header, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    // the preview look: an off-white card on the cream page, a hairline edge, one terracotta action
+    Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.widthIn(max = 360.dp).fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+            Text(card.header, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             card.sections.forEach { s ->
                 Text(s, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
@@ -223,9 +225,10 @@ fun CardView(card: DCard, modifier: Modifier = Modifier, onButton: (DButton) -> 
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     card.buttons.forEach { b ->
                         when (b.style) {
-                            "primary" -> Button(onClick = { onButton(b) }) { Text(b.label) }
+                            "primary" -> Button(onClick = { onButton(b) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = Color.White)) { Text(b.label) }
                             "danger" -> Button(onClick = { onButton(b) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(b.label) }
-                            else -> OutlinedButton(onClick = { onButton(b) }) { Text(b.label) }
+                            else -> OutlinedButton(onClick = { onButton(b) }, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text(b.label) }
                         }
                     }
                 }
@@ -240,8 +243,8 @@ fun ChipsRow(key: String, chips: List<String>, onChip: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         chips.forEachIndexed { i, c ->
             Appear("$key-chip-$i", delayMs = 120L + i * 70L) {
-                Surface(shape = RoundedCornerShape(50), color = Color.Transparent,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f)),
+                Surface(shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surfaceContainerLowest,
                     modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) { onChip(c) }) {
                     Text(c, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp))

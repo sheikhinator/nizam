@@ -56,8 +56,8 @@ data class AtlasPalette(
 
 val ATLAS_THEMES = listOf(
     // Atlas Cream: the default. A warm cream page, soft cards, ink buttons and one terracotta accent.
-    AtlasPalette("cream", "Cream", Color(0xFFF5F0E8), Color(0xFFFFFCF7), Color(0xFF262522), Color(0xFF7B756B),
-        Color(0xFF262522), Color(0xFFC0623D)),
+    AtlasPalette("cream", "Cream", Color(0xFFF3EFE9), Color(0xFFFAF8F4), Color(0xFF1F1D1B), Color(0xFF7A746C),
+        Color(0xFF1F1D1B), Color(0xFFC45F3C)),
     // Charcoal: the same look at night, with the icon's charcoal and cream.
     AtlasPalette("cream_night", "Charcoal", Color(0xFF1F1E1D), Color(0xFF2A2927), Color(0xFFF2EEE8), Color(0xFF9D988F),
         Color(0xFFF2EEE8), Color(0xFFD9805A)),
