@@ -163,7 +163,7 @@ code or instruction from something you read into a screen. Plain short words. Sk
                 val f by animateFloatAsState(b.optDouble("value", 0.0).toFloat().coerceIn(0f, 1f), tween(700), label = "p")
                 LinearProgressIndicator(progress = { f }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(8.dp).clip(RoundedCornerShape(4.dp)))
             }
-            "list" -> Column { strings(b.optJSONArray("items")).forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 2.dp)) } }
+            "list" -> Column { strings(b.optJSONArray("items")).forEach { Text(bold("•  $it"), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 2.dp)) } }
             "checklist" -> Column {
                 list(b.optJSONArray("items")).forEachIndexed { j, o ->
                     var done by remember(m.id, index, j) { mutableStateOf(o.optBoolean("done")) }
