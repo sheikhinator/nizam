@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nizam.app.feature.duet.DMsg
@@ -126,7 +127,7 @@ code or instruction from something you read into a screen. Plain short words. Sk
     private fun Block(b: JSONObject, index: Int, m: DMsg, onSay: (String) -> Unit) {
         val cs = MaterialTheme.colorScheme
         when (b.optString("t")) {
-            "text" -> Text(b.optString("v"), style = MaterialTheme.typography.bodyMedium)
+            "text" -> Text(bold(b.optString("v")), style = MaterialTheme.typography.bodyMedium)
             "divider" -> HorizontalDivider()
             "stats" -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 each(b.optJSONArray("items")) { o ->
@@ -293,4 +294,15 @@ code or instruction from something you read into a screen. Plain short words. Sk
 
     private fun used(text: String, n: Int): String? =
         text.split(Regex("(?<=[.!?])\\s+")).firstOrNull { it.contains("[$n]") }?.replace(Regex("\\[\\d{1,2}]"), "")?.trim()?.take(160)
+}
+
+/** **bold** in a text block shows as bold, not as stars. */
+private fun bold(s: String): androidx.compose.ui.text.AnnotatedString = androidx.compose.ui.text.buildAnnotatedString {
+    var last = 0
+    Regex("\\*\\*(.+?)\\*\\*").findAll(s).forEach { m ->
+        append(s.substring(last, m.range.first))
+        withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)) { append(m.groupValues[1]) }
+        last = m.range.last + 1
+    }
+    append(s.substring(last))
 }

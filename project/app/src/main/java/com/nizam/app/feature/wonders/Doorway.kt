@@ -42,7 +42,7 @@ object Doorway {
     fun site(c: Context) = WonderStore.sub(c, "site")
 
     fun start(c: Context): String {
-        if (on) return "The doorway is already open at ${address(c)} (password: $password)."
+        if (on) return "The doorway is already open at `${address(c)}` (password: **$password**)."
         app = c.applicationContext
         password = rnd(8, "abcdefghjkmnpqrstuvwxyz23456789")
         sessions.clear(); failures = 0
@@ -50,7 +50,7 @@ object Doorway {
         on = true
         main.removeCallbacks(offTimer); main.postDelayed(offTimer, HOURS * 3_600_000L)
         WonderStore.log(c, "door", "Doorway opened by him")
-        return "The doorway is open for $HOURS hours. On any computer, TV or phone, open:\n${address(c)}\n\nPassword: **$password**\n\n" +
+        return "The doorway is open for $HOURS hours. On any computer, TV or phone, open:\n`${address(c)}`\n\nPassword: **$password**\n\n" +
             "It shows my chat (talk to me from that screen) and your pages. Nobody gets in without the password, and it closes by itself. Say \"close the doorway\" to shut it now."
     }
 
@@ -192,5 +192,13 @@ await fetch('api/send',{method:'POST',headers:{'Content-Type':'application/json'
 poll();
 </script></body></html>"""
 
-    fun status(c: Context) = if (on) "The doorway is open at ${address(c)} (password: $password)." else "The doorway is closed. Say \"open the doorway\" to reach me and your pages from any screen."
+    fun share(c: Context): String {
+        if (!on) return "The doorway is closed. Say \"open the doorway\" first."
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, address(c))
+        runCatching { c.startActivity(android.content.Intent.createChooser(send, "Send the doorway address").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { return "I couldn't open the share sheet. The address is `${address(c)}`." }
+        return "Pick where to send it. The password stays here: **$password**."
+    }
+
+    fun status(c: Context) = if (on) "The doorway is open at `${address(c)}` (password: **$password**). Say \"share the doorway\" to send the address to your laptop or TV." else "The doorway is closed. Say \"open the doorway\" to reach me and your pages from any screen."
 }

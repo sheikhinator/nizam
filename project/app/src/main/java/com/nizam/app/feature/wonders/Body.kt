@@ -130,7 +130,7 @@ void loop(){
         WonderStore.card("Give me a body",
             WonderStore.text("**Parts (about Rs 4,000 to 6,000):** a 2-wheel or 4-wheel robot car kit, an Arduino Uno, an L298N motor driver, an HC-05 Bluetooth module, a battery pack. An old phone on top with an IP camera app becomes my eyes."),
             WonderStore.text("**Wiring:** HC-05 TX to pin 10, RX to pin 11 (through a small resistor divider), L298N IN1 to IN4 to pins 5 to 8. Upload the sketch below with the Arduino app, pair the HC-05 (PIN 1234), then say \"connect the car\"."),
-            WonderStore.text("```\n$SKETCH\n```"),
+            WonderStore.text(SKETCH),
             WonderStore.text("The car stops by itself if I go quiet for three seconds. I saved the sketch as ${f.name}."),
             WonderStore.chips("connect the car", "car explore", "stop"))
     }

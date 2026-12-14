@@ -64,6 +64,7 @@ object WonderTalk {
         if (r("^(council|ask the council|convene the council)[: ]").containsMatchIn(low)) { busy(channel, "The council is arguing") { Futures.council(container, t.substringAfter(":", t.substringAfter("council")).trim()) }; return true }
         // ── 7 + 20. phone as server, Atlas on any screen
         if (r("^(open|start|turn on) (the |your )?(doorway|server)|^atlas on (any|another|the big|my tv|my laptop) screen|^(phone|your phone) as (a )?server").containsMatchIn(low)) { DuetStore.post(channel, Doorway.start(c)); return true }
+        if (r("^(share|send) (the |your )?doorway").containsMatchIn(low)) { DuetStore.post(channel, Doorway.share(c)); return true }
         if (r("^(close|stop|turn off) (the |your )?(doorway|server)").containsMatchIn(low)) { DuetStore.post(channel, Doorway.stop(c)); return true }
         if (r("^(new|change the) doorway address").containsMatchIn(low)) { DuetStore.post(channel, Doorway.newAddress(c)); return true }
         if (r("^(the |your )?doorway\\??$|^hosted pages$").matches(low)) { DuetStore.post(channel, Doorway.status(c) + Doorway.pages(c).let { if (it.isEmpty()) "" else "\n\nPages: " + it.joinToString(", ") }); return true }
