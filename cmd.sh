@@ -68,19 +68,23 @@ allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; 
 clearlogs
 launch 8; allow; pause 3; allow
 ui f00; shot 00-open
-said f00 | tail -15
-ask "Atlas, status" 6 01-status
-ask "humour to 70%" 5 02-humour-dial
-ask "honesty to 50%" 5 03-honesty-is-fixed
-ask "are you human?" 5 04-are-you-human
-ask "mission: find the best free AI models that run on phones" 5 05-mission
-ask "thanks yaar, that's perfect" 40 06-thanks
-ask "I have an interview tomorrow" 40 07-interview
-ask "your memories" 5 08-memories-with-feeling
-ask "you can use the battery sense" 5 09-senses
-ask "show your mind log" 6 10-mind-log
-ask "Atlas, status" 6 11-status-after
-for f in f00 01-status 02-humour-dial 03-honesty-is-fixed 04-are-you-human 05-mission 06-thanks 07-interview 08-memories-with-feeling 09-senses 10-mind-log 11-status-after; do echo "== $f"; said $f | tail -8; done
-crashes; logs 400
-QUIT() { :; }
-QUIT
+ask "show me your wonders" 6 01-wonders
+swipe 270 700 270 300; shot 01b-wonders-more
+ask "walk inside your mind" 6 02-mind
+swipe 200 500 380 520; shot 02b-mind-turned
+ask "living being" 6 03-being
+ask "interpreter" 5 04-interpreter
+ask "give you a body" 5 05-car-kit
+ask "car remote" 5 06-car-pad
+ask "pack your soul" 12 07-soul
+ask "legacy" 5 08-legacy
+ask "my day as a song" 25 09-song
+ask "company report" 5 10-company
+ask "our language" 5 11-language
+ask "play the show" 5 12-show
+ask "simulate: quitting my job to start a business" 20 13-simulate
+ask "council: should I learn Chinese" 20 14-council
+ask "upgrade yourself" 6 15-upgrade
+ask "open the doorway" 8 16-doorway
+for f in 01-wonders 02-mind 03-being 04-interpreter 05-car-kit 06-car-pad 07-soul 08-legacy 09-song 10-company 11-language 12-show 13-simulate 14-council 15-upgrade 16-doorway; do echo "== $f"; said $f | tail -10; done
+crashes; logs 500
