@@ -65,5 +65,10 @@ PY
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
 allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; done; }
+clearlogs
+tapt "atlas-relay" 1 6
+adb logcat -d | grep -o 'dat=[^ }]*' | head
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
 grep -o 'atlas-relay[^ "&]*' /tmp/u.xml | sort -u
+shot i01
+key back; key back
