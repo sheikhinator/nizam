@@ -65,8 +65,5 @@ PY
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
 allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; done; }
-key back
-ask "the doorway" 4 h01
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
-grep -o 'https://atlas-relay[^ "&]*' /tmp/u.xml | sort -u
-said h01 | tail -12
+grep -o 'atlas-relay[^ "&]*' /tmp/u.xml | sort -u
