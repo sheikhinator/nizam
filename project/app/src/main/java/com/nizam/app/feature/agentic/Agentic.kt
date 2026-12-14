@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -129,16 +130,17 @@ fun HaloHost(modifier: Modifier = Modifier) {
     val pulse = rememberInfiniteTransition(label = "halo").animateFloat(0.35f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "dot")
     AnimatedVisibility(show, modifier.statusBarsPadding().padding(top = 6.dp),
         enter = fadeIn() + slideInVertically { -it }, exit = fadeOut() + slideOutVertically { -it }) {
-        Column(Modifier.clip(com.nizam.app.ui.design.labShape(22.dp)).background(Color(0xEE0F1419)).clickable { expanded = !expanded }
+        Column(Modifier.clip(com.nizam.app.ui.design.labShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, com.nizam.app.ui.design.labShape(22.dp)).clickable { expanded = !expanded }
             .padding(horizontal = 14.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).alpha(pulse.value).clip(CircleShape).background(Color(0xFF4CC9F0)))
+                Box(Modifier.size(8.dp).alpha(pulse.value).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
                 Spacer(Modifier.width(8.dp))
-                Text(st.label.ifBlank { "Atlas is working" }, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                Text(st.label.ifBlank { "Atlas is working" }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 Spacer(Modifier.width(14.dp))
-                Text("Stop", color = Color(0xFFFF6B6B), style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable { AgentHalo.stop() })
+                Text("Stop", color = MaterialTheme.colorScheme.tertiary, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable { AgentHalo.stop() })
             }
-            if (expanded) st.steps.forEach { Text("• $it", color = Color(0xFFB8C2CC), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 3.dp)) }
+            if (expanded) st.steps.forEach { Text("• $it", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 3.dp)) }
         }
     }
 }
