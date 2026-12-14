@@ -68,4 +68,15 @@ allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; 
 hidekb() { adb shell dumpsys input_method | grep -q "mInputShown=true" && key back; true; }
 bottom() { for i in 1 2 3 4 5 6; do adb shell input swipe 540 1500 540 400 150; sleep 0.4; done; sleep 1; }
 ask2() { front; tapcomposer; txt "$1"; tapx "Send"; hidekb; pause "${2:-15}"; bottom; ui "$3"; shot "$3"; echo "asked: $1"; }
-QUIT
+adb shell cmd uimode night no
+launch 8; allow; hidekb
+tapx "Skip" 2; pause 2
+ask "company work now" 240 31-company
+hidekb; bottom; shot 32-bottom; ui 32-bottom
+swipe 270 700 270 300; shot 33-scrolled-up
+swipe 270 300 270 800; shot 34-scrolled-down
+bottom; tapx "Open" 4; shot 35-open; ui 35-open
+swipe 270 800 270 300; shot 36-open-scrolled
+key back; pause 2; shot 37-after-back
+tapx "Open" 4; tapx "Close" 2; shot 38-after-close
+crashes; logs 400
