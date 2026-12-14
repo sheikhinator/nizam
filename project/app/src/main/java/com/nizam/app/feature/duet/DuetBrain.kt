@@ -223,16 +223,23 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             val lane = Router.classify(text, false, fileNotes.isNotBlank(), servers)
             setDoing(channel, laneWords(lane.name))
             val chat: String? = if (lane != Router.Lane.CHAT) null else runCatching {
-                Converse.chat(c, text, extraContext = listOf(STYLE, com.nizam.app.feature.genui.GenUi.PROMPT, channelNote, taskNote, screenNote, fileNotes,
-                    if (ChatModes.private) "" else runCatching { com.nizam.app.feature.living.Living.recall(c.appContext, text) }.getOrDefault(""),
-                    runCatching { com.nizam.app.feature.living.Growth.pick(c.appContext, text) }.getOrDefault(""),
-                    com.nizam.app.feature.sentience.Mind.promptBlock(c.appContext, text),
-                    runCatching { com.nizam.app.feature.wonders.WonderTalk.promptBlock(c.appContext) }.getOrDefault("")).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
+                // Atlas's core voice comes from its core prompt; only what this message needs rides along with it
+                val screens = CorePrompt.wantsScreen(text)
+                val wonders = runCatching { com.nizam.app.feature.wonders.WonderTalk.promptBlock(c.appContext) }.getOrDefault("")
+                    .let { w -> if (CorePrompt.mentionsWonder(text)) w else w.substringBefore("You also have wonders").trim() }
+                Converse.chat(c, text, extraContext = listOf(if (screens) com.nizam.app.feature.genui.GenUi.PROMPT else "", channelNote, taskNote,
+                    if (screens) screenNote else "", fileNotes,
+                    if (ChatModes.private || CorePrompt.isLight(text)) "" else runCatching { com.nizam.app.feature.living.Living.recall(c.appContext, text) }.getOrDefault(""),
+                    wonders).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
                     if (_doing.value[channel] != "Writing") setDoing(channel, "Writing")
                     _streaming.value = _streaming.value + (channel to ((_streaming.value[channel] ?: "") + d))
                 }
             }.getOrNull()
             _streaming.value = _streaming.value - channel
+            if (chat != null) runCatching {
+                com.nizam.app.feature.sentience.MindStore.log(c.appContext, "reply",
+                    "Answered with ${com.nizam.app.net.Streaming.lastRoute}; first word after ${com.nizam.app.net.Streaming.lastFirstWordMs} ms")
+            }
             val outcome = if (chat != null) AgentLoop.Outcome(chat, emptyList()) else
                 runCatching { c.agentLoop.run(listOf(text, fileNotes, channelNote.ifBlank { "" }.let { if (it.isBlank()) "" else "($it)" }).filter { it.isNotBlank() }.joinToString("\n\n"), false, false) }
                     .getOrElse { e ->
@@ -246,9 +253,12 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             parts.forEachIndexed { i, p ->
                 if (i > 0) delay(520L + minOf(900L, p.length * 6L))
                 val last = i == parts.lastIndex
+                // buttons only when the reply asks something or offers choices: never on a goodnight, a thanks or a plain answer
+                val wantsButtons = last && outcome.pendingApproval.isEmpty() && screen == null && !CorePrompt.isLight(text)
+                val asks = replyText.trimEnd('*', ' ', ')').endsWith("?") || options(replyText).size >= 2
                 val posted = DuetStore.post(channel, p, payload = if (last) sources else "",
-                    chips = if (last && outcome.pendingApproval.isEmpty() && screen == null) chipsFor(replyText) else emptyList())
-                if (last && outcome.pendingApproval.isEmpty() && screen == null) smartChips(c, posted.id, text, replyText)
+                    chips = if (wantsButtons) chipsFor(replyText) else emptyList())
+                if (wantsButtons && asks) smartChips(c, posted.id, text, replyText)
             }
             if (screen != null) { delay(260); DuetStore.post(channel, runCatching { org.json.JSONObject(screen).optString("title") }.getOrDefault(""), kind = "genui", payload = screen) }
             // a step the reply already says in words needs no card of its own
@@ -267,7 +277,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             }
             if (outcome.pendingApproval.isNotEmpty()) postApproval(channel, outcome.pendingApproval, null)
             if (!ChatModes.private) com.nizam.app.feature.sentience.Mind.onReply(c.appContext, text, replyText, outcome.steps.count { !it.ok }, outcome.steps.count { it.ok })
-            if (channel == DuetStore.MAIN && outcome.pendingApproval.isEmpty()) com.nizam.app.feature.sentience.MindTalk.aside(c.appContext, text)?.let { delay(1400); DuetStore.post(channel, it) }
+            if (channel == DuetStore.MAIN && outcome.pendingApproval.isEmpty() && !CorePrompt.isLight(text)) com.nizam.app.feature.sentience.MindTalk.aside(c.appContext, text)?.let { delay(1400); DuetStore.post(channel, it) }
             if (!ChatModes.private) runCatching { c.agentMemory.addTurn(false, replyText) }
             if (!ChatModes.private) runCatching { Learner.learn(c, text, replyText) }
             if (!ChatModes.private) runCatching {
@@ -365,7 +375,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                     "- If the message lists options or asks which one, give the option names, as the user would pick them (for example \"Log a prayer\").\n" +
                     "- Give Yes and No (or \"Yes\" and \"Not yet\") only when it asks a real yes-or-no question.\n" +
                     "- If it asks for something only the user can type, like a name, an amount, a date or a time, give [] unless a few common answers fit.\n" +
-                    "- If it states a result or finishes a job, give one to three useful next steps the user might want, or [] if none.\n" +
+                    "- If it doesn't ask anything or offer options, give [].\n" +
                     "- Every reply must make sense as an answer to the message. Never repeat the message. No emoji.\n" +
                     "Return only the JSON array.",
                     system = "[[group]] You choose quick-reply buttons for a chat app. Answer with a JSON array only.", maxOutputTokens = 120)
@@ -569,7 +579,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 "Write the report the user reads on their phone. The first sentence says what the task was and what came of it. " +
                 "Then only what they'd act on, in at most two short paragraphs or a short list. Under 90 words unless it's a list they asked for. " +
                 "End with one question that starts with \"Should I\" only if there's a clear next step you could take for them.",
-            system = STYLE, maxOutputTokens = 700) }.getOrElse { findings.take(600) }.trim()
+            system = CorePrompt.system(c.appContext, ""), maxOutputTokens = 700) }.getOrElse { findings.take(600) }.trim()
         DuetStore.editTask(id) { it.copy(state = "review", outcome = report.lines().first().take(200), question = "", options = emptyList()) }
         DuetStore.note(id, "Report ready")
         DuetStore.post("task:$id", report)
@@ -663,7 +673,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             val raw = Ai.generate(c.settingsRepository,
                 prompt = context(c) + "\n\nWrite their morning brief. Reply as JSON only: {\"brief\": the message, " +
                     "\"suggest\": up to 3 tasks you could finish for them today, each {\"title\": a few words, \"why\": one short sentence}}",
-                system = STYLE + "\n\nThe brief's first sentence stands alone and says what matters most today. Then a short numbered list of what " +
+                system = CorePrompt.system(c.appContext, "") + "\n\nThe brief's first sentence stands alone and says what matters most today. Then a short numbered list of what " +
                     "needs them, nearest deadline first (name, what to do, by when), then one line on anything that's going fine. Under 120 words. " +
                     "Only use facts from the data you were given; never invent appointments or numbers. Output only JSON.",
                 maxOutputTokens = 900)
@@ -696,7 +706,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 prompt = context(c) + "\n\nWhat was already said today in the chat:\n$talked\n\n" +
                     "Is there anything that needs the user in the next few hours that they haven't already heard about? " +
                     "If yes, write the check-in message. If nothing needs them, reply with exactly: NOTHING",
-                system = STYLE + "\n\nA check-in's first sentence stands alone and says what needs them. Under 70 words. Never repeat what the chat already covered.",
+                system = CorePrompt.system(c.appContext, "") + "\n\nA check-in's first sentence stands alone and says what needs them. Under 70 words. Never repeat what the chat already covered.",
                 maxOutputTokens = 500).trim()
             if (raw.isBlank() || raw.uppercase().startsWith("NOTHING")) {
                 if (force) DuetStore.post(DuetStore.MAIN, "Nothing needs you right now.", kind = "checkin")

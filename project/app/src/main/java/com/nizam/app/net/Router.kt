@@ -137,7 +137,25 @@ object Router {
             if (local != null && ctx != null && !online(ctx)) add(local)
             // no internet: Atlas's own offline brain on its PC (inside the phone) next
             if (ctx != null && !online(ctx)) runCatching { com.nizam.app.feature.wonders.OfflineBrain.endpoint(ctx) }.getOrNull()?.let { add(it) }
-            if (lane == Lane.CHAT) addAll(fast.filter { it.model == fast.first().model })
+            // Chat: the quickest good writers first, so the first word comes in about a second. Flash with minimal
+            // thinking, then GPT-OSS 120B on Groq (very fast), then Flash 3.6, then GPT-OSS 120B free on OpenRouter.
+            // The big Argon model only when "think harder" is on. A limit on any of them moves on in one hop.
+            if (lane == Lane.CHAT) {
+                val gUrl = "https://generativelanguage.googleapis.com/v1beta/models"
+                val gKeys = if (geminiKey.isBlank()) emptyList() else keys(geminiKey)
+                fun g(m: String) = gKeys.map { Endpoint("Gemini", "GEMINI", gUrl, it, m) }
+                val groq = (custom + fast + (ctx?.let { Providers.endpoints(it) }.orEmpty()))
+                    .filter { it.url.contains("groq.com") && it.key.isNotBlank() }
+                    .map { Endpoint("Groq", "OPENAI", it.url, it.key, "openai/gpt-oss-120b") }.distinctBy { it.key }
+                val orFree = if (orKey.isBlank()) emptyList() else keys(orKey).map {
+                    Endpoint("OpenRouter", "OPENAI", "https://openrouter.ai/api/v1/chat/completions", it, "openai/gpt-oss-120b:free") }
+                if (runCatching { com.nizam.app.feature.agent.ChatModes.think }.getOrDefault(false)) addAll(g("gemini-4-argon"))
+                addAll(g("gemini-3.8-flash"))
+                addAll(groq)
+                addAll(g("gemini-3.6-flash"))
+                addAll(orFree)
+                addAll(fast.filter { it.model == fast.firstOrNull()?.model })
+            }
             primary.firstOrNull()?.let { p -> addAll(primary.filter { it.model == p.model }) }
             // the other providers' best model before anyone's second-best, so one provider's bad day costs one hop
             listOf(gemini, custom, openRouter, fast).forEach { l -> l.firstOrNull()?.let { add(it) } }

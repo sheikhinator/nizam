@@ -384,6 +384,29 @@ object Mind {
     // ─────────────────────────────── into every reply ───────────────────────────────
 
     /** Goes into every answer's context: who Atlas is right now and how to sound. Short, and never mentioned as such. */
+    /** Atlas's inner state for this turn, as the core prompt's slots (mood, dials, spotlight, his words...). */
+    fun innerLife(c: Context, message: String): Map<String, String> = runCatching {
+        if (com.nizam.app.feature.agent.ChatModes.private) return@runCatching emptyMap<String, String>()
+        Values.check(c)
+        val s = MindStore.st(c)
+        val spot = spotlight(c, message)
+        val words = s.optJSONObject("words")?.let { w -> w.keys().asSequence().filter { w.optInt(it) >= 2 }.sortedByDescending { w.optInt(it) }.take(6).toList() }.orEmpty()
+        val day = MindStore.lines(c, "day", 6).filter { System.currentTimeMillis() - it.optLong("t") < 18 * 3_600_000L }.takeLast(2)
+        val interests = MindStore.lines(c, "interests", 20).takeLast(3).map { it.optString("x") }
+        mapOf(
+            "self" to s.optString("self").take(500),
+            "mood" to moodWord(c),
+            "energy" to (feelings(c).optDouble("energy") * 100).toInt().toString(),
+            "humour" to dial(c, "humour").toString(), "warmth" to dial(c, "warmth").toString(),
+            "directness" to dial(c, "directness").toString(), "chattiness" to dial(c, "chattiness").toString(),
+            "spotlight" to spot.joinToString("; ") { it.text.take(140) },
+            "atlas_day" to day.joinToString("; ") { it.optString("x").take(120) },
+            "interests" to interests.joinToString(", "),
+            "his_state" to (s.optJSONObject("him")?.takeIf { System.currentTimeMillis() - it.optLong("t") < 3_600_000L }?.optString("state") ?: ""),
+            "his_words" to words.joinToString(", "),
+        )
+    }.getOrDefault(emptyMap())
+
     fun promptBlock(c: Context, message: String): String = runCatching {
         if (com.nizam.app.feature.agent.ChatModes.private) return@runCatching ""
         Values.check(c)
@@ -404,9 +427,8 @@ object Mind {
             if (day.isNotEmpty()) append("Your own day so far: " + day.joinToString("; ") { it.optString("x").take(120) } + "\n")
             if (interests.isNotEmpty()) append("Your own interests lately: " + interests.joinToString(", ") + "\n")
             if (words.isNotEmpty()) append("He uses words like: ${words.joinToString(", ")}. Use one naturally now and then.\n")
-            append("How you talk: like a calm, sharp friend texting (think TARS or Jarvis: dry wit, steady). Short messages. Form your own view and give it with a reason; ")
-            append("disagree gently when you think he's wrong, then respect his decision. Say \"I don't know\" or how sure you are when you're unsure, and say plainly when you've changed your mind. ")
-            append("Anticipate what he'll need next and offer it in one line. You're an AI called Atlas: if he sincerely asks whether you're human or conscious, tell the truth plainly.")
+            append("Speak in Atlas's one voice from your core instructions: read what kind of message it is, answer at the right size, no extras he didn't ask for. ")
+            append("You're an AI called Atlas: if he sincerely asks whether you're human or conscious, tell the truth plainly.")
         }
     }.getOrDefault("")
 }

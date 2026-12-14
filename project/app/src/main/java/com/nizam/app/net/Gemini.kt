@@ -13,6 +13,25 @@ object Gemini {
 
     class MissingKeyException : Exception("No Gemini API key. Add one in Settings.")
 
+    /** Gemini 3 and newer (and the "-latest" aliases that point at them) ignore temperature and take a thinking level. */
+    fun modern(model: String): Boolean {
+        val m = model.lowercase()
+        if (m.contains("latest")) return true
+        val v = Regex("gemini-(\\d+)").find(m)?.groupValues?.get(1)?.toIntOrNull() ?: return false
+        return v >= 3
+    }
+
+    private val noThinkingModels = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    fun noThinking(model: String) { noThinkingModels.add(model) }
+
+    /** How much a model thinks before it answers: as little as it allows for chat, a little for background work. */
+    fun thinkLevel(model: String, quick: Boolean): String? {
+        if (!modern(model) || model in noThinkingModels) return null
+        val m = model.lowercase()
+        if (m.contains("pro") || m.contains("argon")) return "low"
+        return if (quick) "minimal" else "low"
+    }
+
     suspend fun raw(
         apiKey: String,
         model: String,
@@ -39,16 +58,21 @@ object Gemini {
                 // Native search grounding — real web results, no scraping, no server.
                 put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
             }
-            put(
-                "generationConfig",
-                JSONObject()
-                    .put("temperature", 0.7)
-                    .put("maxOutputTokens", maxOutputTokens)
-            )
-        }.toString()
+        }
+        fun withConfig(think: String?): String {
+            val gc = JSONObject().put("maxOutputTokens", maxOutputTokens)
+            if (!modern(model)) gc.put("temperature", 0.7)
+            if (think != null) gc.put("thinkingConfig", JSONObject().put("thinkingLevel", think))
+            return JSONObject(body.toString()).put("generationConfig", gc).toString()
+        }
+        val level = thinkLevel(model, quick = false)
 
         val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey"
-        val response = Http.postJson(url, body)
+        val response = try { Http.postJson(url, withConfig(level)) } catch (t: Throwable) {
+            if (level == null || !Regex("thinking|Invalid JSON payload|Unknown name", RegexOption.IGNORE_CASE).containsMatchIn(t.message.orEmpty())) throw t
+            noThinking(model)
+            Http.postJson(url, withConfig(null))
+        }
         val root = JSONObject(response)
 
         val candidates = root.optJSONArray("candidates")
@@ -63,7 +87,9 @@ object Gemini {
 
         val builder = StringBuilder()
         for (i in 0 until partsOut.length()) {
-            builder.append(partsOut.getJSONObject(i).optString("text", ""))
+            val part = partsOut.getJSONObject(i)
+            if (part.optBoolean("thought")) continue
+            builder.append(part.optString("text", ""))
         }
         builder.toString().trim()
     }

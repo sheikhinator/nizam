@@ -63,6 +63,8 @@ word ACT and nothing else. Never pretend you did an action."""
             }
             appendLine()
             append("Them: ").append(message.ifBlank { "Look at what I attached and help me with it." })
+            appendLine(); appendLine()
+            append(com.nizam.app.feature.duet.CorePrompt.ANCHOR)
         }
         if (contextParts != null) ContextReceipts.recordParts(c.appContext, message, contextParts)
         else ContextReceipts.record(c.appContext, message, prompt)
@@ -70,8 +72,9 @@ word ACT and nothing else. Never pretend you did an action."""
         val held = StringBuilder()
         var released = false
         val full = Streaming.reply(
-            c.settingsRepository, prompt, SYSTEM + ChatModes.personaPrompt(),
-            maxTokens = if (ChatModes.think) 3000 else if (attachments.isEmpty()) 2000 else 2400,
+            c.settingsRepository, prompt,
+            com.nizam.app.feature.duet.CorePrompt.system(c.appContext, message) + "\n\n" + com.nizam.app.feature.duet.CorePrompt.HANDOFF + ChatModes.personaPrompt(),
+            maxTokens = if (ChatModes.think) 3000 else if (attachments.isEmpty()) 1200 else 2400,
             attachments = attachments, context = c.appContext, lane = Router.Lane.CHAT
         ) { piece ->
             if (released) onDelta(piece)

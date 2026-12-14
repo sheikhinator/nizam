@@ -23,6 +23,10 @@ import java.net.URL
  */
 object Streaming {
 
+    /** Which model answered the last reply, and how long its first word took (shown in the mind log). */
+    @Volatile var lastRoute: String = ""
+    @Volatile var lastFirstWordMs: Long = -1
+
     suspend fun reply(
         settings: SettingsRepository,
         prompt: String,
@@ -38,7 +42,8 @@ object Streaming {
         onRouted: (Router.Endpoint) -> Unit = {},
         onDelta: (String) -> Unit
     ): String = withContext(Dispatchers.IO) {
-        val system = listOf(system, if (system.contains("JSON")) "" else com.nizam.app.ui.components.RichFormat.GUIDE,
+        // Atlas's core voice brings its own rules on lists, screens and buttons: the rich-format guide (with its "next steps" block) only adds padding there
+        val system = listOf(system, if (system.contains("JSON") || system.contains("<who_you_are>")) "" else com.nizam.app.ui.components.RichFormat.GUIDE,
             com.nizam.app.feature.future.Lang.instruction()).filter { it.isNotBlank() }.joinToString("\n\n")
         val configured = Router.endpoints(settings, context, lane).filter {
             (allowFolax || it.kind != "FOLAX") &&
@@ -70,11 +75,13 @@ object Streaming {
                     if (attachments.isEmpty()) "Your chat" else "Your chat with ${attachments.size} ${if (attachments.size == 1) "file" else "files"}") }
                 val shield = e.kind != "LOCAL" && e.kind != "FOLAX" && com.nizam.app.feature.future.Privacy.on()
                 val m = com.nizam.app.feature.future.Privacy.Map()
-                val restorer = com.nizam.app.feature.future.Privacy.Restorer(m) { piece -> produced = true; onDelta(piece) }
-                val answer = if (!shield) stream(e, prompt, system, maxTokens, attachments) { piece -> produced = true; onDelta(piece) }
+                val firstWord = { if (!produced) lastFirstWordMs = System.currentTimeMillis() - t0 }
+                val restorer = com.nizam.app.feature.future.Privacy.Restorer(m) { piece -> firstWord(); produced = true; onDelta(piece) }
+                val answer = if (!shield) stream(e, prompt, system, maxTokens, attachments, lane) { piece -> firstWord(); produced = true; onDelta(piece) }
                     else stream(e, com.nizam.app.feature.future.Privacy.redact(prompt, m)!!, com.nizam.app.feature.future.Privacy.redact(system, m)!!,
-                        maxTokens, attachments) { piece -> restorer.push(piece) }.also { restorer.flush() }
+                        maxTokens, attachments, lane) { piece -> restorer.push(piece) }.also { restorer.flush() }
                 Health.ok(e, System.currentTimeMillis() - t0)
+                lastRoute = "${e.name} ${e.model}"
                 runCatching { com.nizam.app.feature.expertise.EngineLog.record(e.name, e.model, true, System.currentTimeMillis() - t0, null) }
                 return@withContext if (shield) com.nizam.app.feature.future.Privacy.restore(answer, m) else answer
             } catch (t: Throwable) {
@@ -94,9 +101,9 @@ object Streaming {
 
     private fun stream(
         e: Router.Endpoint, prompt: String, system: String, maxTokens: Int,
-        attachments: List<Attachment>, onDelta: (String) -> Unit
+        attachments: List<Attachment>, lane: Router.Lane = Router.Lane.ACT, onDelta: (String) -> Unit
     ): String = when (e.kind) {
-        "GEMINI" -> gemini(e, prompt, system, maxTokens, attachments, onDelta)
+        "GEMINI" -> gemini(e, prompt, system, maxTokens, attachments, lane == Router.Lane.CHAT, onDelta)
         // on-device: no streaming API needed — a small model answers in one go
         "LOCAL" -> LocalModel.generate(Router.appContext ?: throw IllegalStateException("Offline model not ready"),
             Attachments.promptWithText(prompt, attachments), system, maxTokens, onDelta)
@@ -136,32 +143,52 @@ object Streaming {
 
     private fun gemini(
         e: Router.Endpoint, prompt: String, system: String, maxTokens: Int,
-        attachments: List<Attachment>, onDelta: (String) -> Unit
+        attachments: List<Attachment>, quick: Boolean, onDelta: (String) -> Unit
     ): String {
         val url = "${e.url}/${e.model}:streamGenerateContent?alt=sse&key=${e.key}"
-        val body = JSONObject()
-            .put("contents", JSONArray().put(JSONObject().put("role", "user")
-                .put("parts", if (attachments.isEmpty()) JSONArray().put(JSONObject().put("text", prompt))
-                    else Attachments.geminiParts(prompt, attachments))))
-            .put("generationConfig", JSONObject().put("maxOutputTokens", maxTokens).put("temperature", 0.7))
-        if (system.isNotBlank()) body.put("systemInstruction",
-            JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+        // Gemini 3+ ignores temperature (Google plans to reject it), and thinks before answering: a chat reply asks for the
+        // least thinking so the first word comes fast. A model that refuses the setting is asked again without it.
+        fun body(think: String?): String {
+            val gc = JSONObject().put("maxOutputTokens", maxTokens)
+            if (!Gemini.modern(e.model)) gc.put("temperature", 0.7)
+            if (think != null) gc.put("thinkingConfig", JSONObject().put("thinkingLevel", think))
+            val b = JSONObject()
+                .put("contents", JSONArray().put(JSONObject().put("role", "user")
+                    .put("parts", if (attachments.isEmpty()) JSONArray().put(JSONObject().put("text", prompt))
+                        else Attachments.geminiParts(prompt, attachments))))
+                .put("generationConfig", gc)
+            if (system.isNotBlank()) b.put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+            return b.toString()
+        }
+        val level = Gemini.thinkLevel(e.model, quick)
         val full = StringBuilder()
-        sse(url, body.toString(), emptyMap()) { data ->
+        val payload = body(level)
+        try { sseGemini(url, payload, full, onDelta) }
+        catch (t: Throwable) {
+            if (level == null || full.isNotEmpty() || !Regex("thinking|Invalid JSON payload|Unknown name", RegexOption.IGNORE_CASE).containsMatchIn(t.message.orEmpty())) throw t
+            Gemini.noThinking(e.model)
+            sseGemini(url, body(null), full, onDelta)
+        }
+        val answer = Compat.clean(full.toString())
+        if (answer.isBlank()) throw IllegalStateException("${e.name} returned an empty answer.")
+        return answer
+    }
+
+    private fun sseGemini(url: String, payload: String, full: StringBuilder, onDelta: (String) -> Unit) {
+        sse(url, payload, emptyMap()) { data ->
             runCatching {
                 val o = JSONObject(data)
                 o.optJSONObject("error")?.let { err -> throw IllegalStateException(err.optString("message", "Gemini error")) }
                 val parts = o.optJSONArray("candidates")?.optJSONObject(0)
                     ?.optJSONObject("content")?.optJSONArray("parts") ?: return@runCatching
                 for (i in 0 until parts.length()) {
-                    val piece = parts.getJSONObject(i).optString("text")
+                    val part = parts.getJSONObject(i)
+                    if (part.optBoolean("thought")) continue
+                    val piece = part.optString("text")
                     if (piece.isNotEmpty()) { full.append(piece); onDelta(piece) }
                 }
             }.onFailure { if (it is IllegalStateException) throw it }
         }
-        val answer = Compat.clean(full.toString())
-        if (answer.isBlank()) throw IllegalStateException("${e.name} returned an empty answer.")
-        return answer
     }
 
     /** A canned refusal ("I'm sorry, but I can't assist with that.") that a free, keyless service gives to a long prompt. */
