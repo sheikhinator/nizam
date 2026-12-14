@@ -1,0 +1,24 @@
+name: Speed test
+
+# Time to first word for each reply model, with Atlas's core prompt and the keys saved as secrets. Keys are never printed.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["tools/speed_test.py", ".github/workflows/speed-test.yml", "project/app/src/main/assets/atlas/core_prompt.txt"]
+
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Measure
+        env:
+          GEMINI: ${{ secrets.ATLAS_KEY_GEMINI }}
+          OPENROUTER: ${{ secrets.ATLAS_KEY_OPENROUTER }}
+          CUSTOM: ${{ secrets.ATLAS_KEY_CUSTOM }}
+          CUSTOM_URL: ${{ secrets.ATLAS_KEY_CUSTOM_URL }}
+          CUSTOM_MODEL: ${{ secrets.ATLAS_KEY_CUSTOM_MODEL }}
+          FAST: ${{ secrets.ATLAS_KEY_FAST }}
+          FAST_URL: ${{ secrets.ATLAS_KEY_FAST_URL }}
+          FAST_MODEL: ${{ secrets.ATLAS_KEY_FAST_MODEL }}
+        run: python3 -I tools/speed_test.py
