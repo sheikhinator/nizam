@@ -1,0 +1,3 @@
+Animated emoji in assets/emoji come from Google's Noto Animated Emoji
+(https://googlefonts.github.io/noto-emoji-animation/), licensed CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Resized to 144 px and re-encoded; no other changes.

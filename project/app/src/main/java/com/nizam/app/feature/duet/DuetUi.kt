@@ -71,6 +71,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import com.nizam.app.ui.style.springClick
+import com.nizam.app.ui.style.springPress
+import com.nizam.app.ui.style.AnimatedEmoji
+import com.nizam.app.ui.style.Alive
 
 object DuetUi {
     /** Things that have already arrived on screen don't animate in again when you scroll back. */
@@ -162,7 +167,18 @@ fun MsgBubble(m: DMsg, tail: Boolean, onLong: () -> Unit, onLink: ((String) -> U
                 })
             ) {
                 Box(Modifier.padding(horizontal = 18.dp, vertical = 11.dp)) {
+                    // Atlas's emoji move: a message that is only emoji shows them big, and one emoji at the end of a
+                    // short reply sits under the words, larger, playing once and then resting
+                    val solo = if (user) null else remember(m.text) { Alive.only(m.text) }
+                    val tail = if (user || solo != null || m.text.length > 400) null else remember(m.text) { Alive.trailing(m.text) }
+                    // play once, the first time it lands; scrolling back shows it resting
+                    val fresh = remember(m.id) { DuetUi.seen.add("emoji-${m.id}") }
                     if (user) Text(m.text, style = MaterialTheme.typography.bodyLarge)
+                    else if (solo != null) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { solo.forEach { AnimatedEmoji(it, 56.dp, play = fresh) } }
+                    else if (tail != null && tail.first.isNotBlank()) Column {
+                        com.nizam.app.ui.components.RichText(tail.first, onUrl = onLink)
+                        AnimatedEmoji(tail.second, 44.dp, Modifier.padding(top = 6.dp), play = fresh)
+                    }
                     else com.nizam.app.ui.components.RichText(m.text, onUrl = onLink)
                 }
             }
@@ -172,7 +188,7 @@ fun MsgBubble(m: DMsg, tail: Boolean, onLong: () -> Unit, onLink: ((String) -> U
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest, shadowElevation = 2.dp,
                     modifier = Modifier.align(if (user) Alignment.BottomStart else Alignment.BottomEnd).offset(x = if (user) (-6).dp else 6.dp, y = 12.dp)
                         .graphicsLayer { scaleX = pop.value; scaleY = pop.value }) {
-                    Text(r, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.bodyMedium)
+                    AnimatedEmoji(r, 22.dp, Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
                 }
             }
         }
@@ -181,14 +197,18 @@ fun MsgBubble(m: DMsg, tail: Boolean, onLong: () -> Unit, onLink: ((String) -> U
 
 @Composable
 fun TypingBubble() {
+    // three small dots in the cream look's colours, hopping one after another; brief, since replies come fast
     val t = rememberInfiniteTransition(label = "typing")
+    val still = com.nizam.app.ui.design.Motion.still
+    val cols = listOf(Color(0xFFC45F3C), Color(0xFFB8862F), Color(0xFF5E8C5A))
     Row(Modifier.padding(vertical = 2.dp)) {
         Row(Modifier.clip(RoundedCornerShape(24.dp)).background(atlasBubbleColor())
-            .padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            .padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(3) { i ->
-                val a by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(480), RepeatMode.Reverse, StartOffset(i * 160)), label = "d$i")
-                Box(Modifier.size(8.dp).graphicsLayer { alpha = a; translationY = (1f - a) * 3.dp.toPx() }.clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant))
+                val h by t.animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = androidx.compose.animation.core.LinearEasing), RepeatMode.Restart, StartOffset(i * 150)), label = "d$i")
+                // a hop in the first third of each beat, then rest
+                val up = if (still) 0f else if (h < 0.33f) kotlin.math.sin(h / 0.33f * Math.PI.toFloat()) else 0f
+                Box(Modifier.size(8.dp).graphicsLayer { translationY = -up * 6.dp.toPx() }.clip(CircleShape).background(cols[i]))
             }
         }
     }
@@ -245,7 +265,7 @@ fun ChipsRow(key: String, chips: List<String>, onChip: (String) -> Unit) {
             Appear("$key-chip-$i", delayMs = 120L + i * 70L) {
                 Surface(shape = RoundedCornerShape(50),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) { onChip(c) }) {
+                    modifier = Modifier.clip(RoundedCornerShape(50)).springClick { onChip(c) }) {
                     Text(c, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp))
                 }
@@ -256,7 +276,7 @@ fun ChipsRow(key: String, chips: List<String>, onChip: (String) -> Unit) {
 
 @Composable
 fun DuetComposer(draft: String, onDraft: (String) -> Unit, placeholder: String, onSend: () -> Unit, onMic: () -> Unit, onPlus: (() -> Unit)?,
-                 onVoice: (() -> Unit)? = null, hasFiles: Boolean = false) {
+                 onVoice: (() -> Unit)? = null, hasFiles: Boolean = false, listening: Boolean = false) {
     // One pill, the way Duet's input looks: + on the left, the words, a mic, then the round voice button (send once you've typed)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val pill = if (dark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLowest
@@ -264,7 +284,7 @@ fun DuetComposer(draft: String, onDraft: (String) -> Unit, placeholder: String, 
         border = if (dark) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onPlus != null) IconButton(onClick = onPlus, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Add, contentDescription = "More", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (onPlus != null) Box(Modifier.size(40.dp).clip(CircleShape).springClick(onClick = onPlus), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Add, contentDescription = "More", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             else Spacer(Modifier.width(10.dp))
             Box(Modifier.weight(1f).padding(vertical = 8.dp, horizontal = 4.dp)) {
                 if (draft.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -272,17 +292,40 @@ fun DuetComposer(draft: String, onDraft: (String) -> Unit, placeholder: String, 
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.tertiary), modifier = Modifier.fillMaxWidth())
             }
-            if (draft.isBlank() && !hasFiles) IconButton(onClick = onMic, modifier = Modifier.size(40.dp)) { Icon(Icons.Outlined.Mic, contentDescription = "Speak", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (draft.isBlank() && !hasFiles) Box(Modifier.size(40.dp).clip(CircleShape).springClick(onClick = onMic), contentAlignment = Alignment.Center) {
+                // while Atlas listens, two soft rings pulse out from the mic
+                if (listening && !com.nizam.app.ui.design.Motion.still) {
+                    val lt = rememberInfiniteTransition(label = "listen")
+                    repeat(2) { i ->
+                        val p by lt.animateFloat(0f, 1f, infiniteRepeatable(tween(1200), RepeatMode.Restart, StartOffset(i * 600)), label = "w$i")
+                        val ringCol = MaterialTheme.colorScheme.tertiary
+                        androidx.compose.foundation.Canvas(Modifier.size(40.dp)) {
+                            drawCircle(ringCol.copy(alpha = (1f - p) * 0.5f), radius = size.minDimension / 2f * (0.45f + 0.55f * p), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                        }
+                    }
+                }
+                Icon(Icons.Outlined.Mic, contentDescription = "Speak", tint = if (listening) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             AnimatedContent(targetState = draft.isBlank() && !hasFiles, transitionSpec = {
                 (scaleIn(initialScale = 0.6f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.6f) + fadeOut())
             }, label = "sendvoice") { empty ->
                 val face = if (dark) Color(0xFFF6EEE3) else Color(0xFF262522)
                 val ink = if (dark) Color(0xFF262522) else Color(0xFFF6EEE3)
+                // the send arrow lifts off when you send, then drops back in
+                val lift = remember { Animatable(0f) }
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
                 Surface(shape = CircleShape, color = if (empty) face else MaterialTheme.colorScheme.tertiary,
                     contentColor = if (empty) ink else Color.White,
-                    modifier = Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button) { if (empty) (onVoice ?: onMic)() else onSend() }) {
+                    modifier = Modifier.size(44.dp).clip(CircleShape).springClick {
+                        if (empty) (onVoice ?: onMic)() else {
+                            if (!com.nizam.app.ui.design.Motion.still) scope.launch { lift.snapTo(0f); lift.animateTo(1f, tween(320)); lift.snapTo(-1f); lift.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 500f)) }
+                            onSend()
+                        }
+                    }) {
                     Box(contentAlignment = Alignment.Center) {
-                        if (empty) Icon(Icons.Outlined.GraphicEq, contentDescription = "Talk with Atlas") else Icon(Icons.Filled.ArrowUpward, contentDescription = "Send")
+                        if (empty) Icon(Icons.Outlined.GraphicEq, contentDescription = "Talk with Atlas")
+                        else Icon(Icons.Filled.ArrowUpward, contentDescription = "Send", modifier = Modifier.graphicsLayer {
+                            translationY = -lift.value * 22.dp.toPx(); alpha = 1f - kotlin.math.abs(lift.value) * 0.9f })
                     }
                 }
             }

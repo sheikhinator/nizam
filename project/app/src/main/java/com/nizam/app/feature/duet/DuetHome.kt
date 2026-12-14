@@ -346,6 +346,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         }
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
+        // ── the living page: soft colour that drifts slowly, tinted by the time of day ──
+        if (com.nizam.app.ui.design.Minimal.on()) com.nizam.app.ui.style.AliveSky()
         // ── the conversation ──
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp + with(density) { headerH.toDp() }, bottom = 8.dp)) {
             items(rows, key = { it.key }) { row ->
@@ -402,12 +404,12 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp)) {
                     Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { DuetScreens.show(channel, "duet/plugins") }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(40.dp).clip(CircleShape).let { with(com.nizam.app.ui.style.AliveMods) { it.spring { DuetScreens.show(channel, "duet/plugins") } } }, contentAlignment = Alignment.Center) {
                             Icon(Icons.Outlined.Power, "Connected apps", Modifier.size(20.dp))
                         }
                         val who by container.settingsRepository.displayName.collectAsState(initial = "")
                         val initial = who.trim().firstOrNull()?.uppercase() ?: "A"
-                        Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(role = Role.Button) { profile = true },
+                        Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).let { with(com.nizam.app.ui.style.AliveMods) { it.spring { profile = true } } },
                             contentAlignment = Alignment.Center) { Text(initial, style = MaterialTheme.typography.titleSmall) }
                     }
                 }
@@ -430,7 +432,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         }
         DuetComposer(draft, { draft = it }, if (attached.isNotEmpty()) "Ask about ${if (attached.size == 1) "this file" else "these files"}" else if (hearing) "Listening…" else if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
             onSend = { send(draft) }, onMic = { listen() }, onPlus = { showSpaces = true },
-            onVoice = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) { { calling = true } } else null, hasFiles = attached.isNotEmpty())
+            onVoice = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) { { calling = true } } else null, hasFiles = attached.isNotEmpty(), listening = hearing)
     }
 
     // ── the menu: slides in from the left, the way Duet's does ──
@@ -522,8 +524,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                 DuetUi.reactions.forEachIndexed { i, r ->
                     Appear("react-${m.id}-$i-${System.identityHashCode(m)}", delayMs = i * 40L) {
                         Surface(shape = CircleShape, color = if (m.reaction == r) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { DuetBrain.react(m.id, r); menuFor = null }) {
-                            Box(contentAlignment = Alignment.Center) { Text(r, style = MaterialTheme.typography.titleLarge) }
+                            modifier = Modifier.size(52.dp).clip(CircleShape).let { with(com.nizam.app.ui.style.AliveMods) { it.spring { DuetBrain.react(m.id, r); menuFor = null } } }) {
+                            Box(contentAlignment = Alignment.Center) { com.nizam.app.ui.style.AnimatedEmoji(r, 34.dp, loop = true) }
                         }
                     }
                 }
@@ -639,7 +641,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
 internal fun FloatButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, tint: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified, onClick: () -> Unit) {
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 0.dp,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)) {
+        modifier = modifier.size(48.dp).clip(CircleShape).let { with(com.nizam.app.ui.style.AliveMods) { it.spring(onClick) } }) {
         Box(contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(22.dp), tint = if (tint == androidx.compose.ui.graphics.Color.Unspecified) androidx.compose.material3.LocalContentColor.current else tint) }
     }
 }
@@ -682,7 +684,7 @@ private fun AtlasDrawer(open: Boolean, onClose: () -> Unit, content: @Composable
 
 @Composable
 private fun DrawerRow(icon: ImageVector, label: String, detail: String? = null, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 13.dp),
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).let { with(com.nizam.app.ui.style.AliveMods) { it.spring(onClick) } }.padding(horizontal = 12.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(22.dp))
         Spacer(Modifier.width(14.dp))
