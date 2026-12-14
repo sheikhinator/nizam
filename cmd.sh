@@ -65,26 +65,7 @@ PY
   [ -n "$c" ] && adb shell input tap $c && sleep 0.7
 }
 allow() { for w in "Allow" "While using the app" "Don't allow"; do tapx "$w" 1; done; }
-clearlogs
-launch 8; allow; pause 3; allow
-ui f00; shot 00-open
-ask "show me your wonders" 6 01-wonders
-swipe 270 700 270 300; shot 01b-wonders-more
-ask "walk inside your mind" 6 02-mind
-swipe 200 500 380 520; shot 02b-mind-turned
-ask "living being" 6 03-being
-ask "interpreter" 5 04-interpreter
-ask "give you a body" 5 05-car-kit
-ask "car remote" 5 06-car-pad
-ask "pack your soul" 12 07-soul
-ask "legacy" 5 08-legacy
-ask "my day as a song" 25 09-song
-ask "company report" 5 10-company
-ask "our language" 5 11-language
-ask "play the show" 5 12-show
-ask "simulate: quitting my job to start a business" 20 13-simulate
-ask "council: should I learn Chinese" 20 14-council
-ask "upgrade yourself" 6 15-upgrade
-ask "open the doorway" 8 16-doorway
-for f in 01-wonders 02-mind 03-being 04-interpreter 05-car-kit 06-car-pad 07-soul 08-legacy 09-song 10-company 11-language 12-show 13-simulate 14-council 15-upgrade 16-doorway; do echo "== $f"; said $f | tail -10; done
-crashes; logs 500
+adb shell run-as com.nizam.app cat shared_prefs/wonders_door.xml
+adb shell run-as com.nizam.app ls -la files/wonders files/wonders/songs files/wonders/soul 2>&1
+ui g00; shot g00
+said g00 | tail -25
