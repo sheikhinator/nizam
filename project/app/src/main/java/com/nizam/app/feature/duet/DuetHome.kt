@@ -419,9 +419,9 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     }
                 }
             }
-            // the calm list home (his pick, Dec 15): only on a quiet chat. Anything posted in the last six hours,
-            // a screen he opened included, clears it. Home3D is kept, just not shown.
-            if (msgs.none { System.currentTimeMillis() - it.at < 6 * 3_600_000L } && woken.isEmpty() && !isTyping && partial.isBlank())
+            // the calm list home (his pick, Dec 15): only on a quiet chat. Anything he wrote in the last six hours,
+            // or any screen opened in that time, clears it; Atlas's own hello doesn't. Home3D is kept, just not shown.
+            if (msgs.none { (it.fromUser || it.kind == "screen") && System.currentTimeMillis() - it.at < 6 * 3_600_000L } && woken.isEmpty() && !isTyping && partial.isBlank())
                 item(key = "home") {
                     val me by container.settingsRepository.displayName.collectAsState(initial = "")
                     com.nizam.app.ui.harmony.HomeList(me.trim().substringBefore(' ')) { q -> DuetBrain.send(container, channel, q) } }
