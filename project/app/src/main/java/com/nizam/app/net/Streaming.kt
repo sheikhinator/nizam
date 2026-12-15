@@ -5,6 +5,7 @@ import com.nizam.app.data.prefs.SettingsRepository
 import com.nizam.app.feature.attach.Attachment
 import com.nizam.app.feature.attach.Attachments
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -29,7 +30,8 @@ object Streaming {
 
     // A chat reply that hasn't started within a few seconds moves to the next model instead of waiting. Some free services
     // queue a request for minutes while sending keep-alive pings, so the connection never times out by itself.
-    private const val FIRST_WORD_MS = 6000L
+    private const val FIRST_WORD_MS = 5000L
+    private class RaceLost : Exception("another model answered first")
     private val firstWordDeadline = ThreadLocal<Long>()
     private val firstWordSeen = ThreadLocal<java.util.concurrent.atomic.AtomicBoolean?>()
     private val watchdog = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "first-word").apply { isDaemon = true } }
@@ -69,42 +71,92 @@ object Streaming {
         // resting keys and models (just rate-limited, rejected or missing) are skipped while a ready one exists
         val ready = all.filter { Health.resting(it) == 0L }
         val endpoints = if (ready.isNotEmpty()) ready + all.filter { it !in ready }.take(1) else all.take(3)
+        // Everything already on screen, so a backup model can carry on the same reply instead of starting over.
+        val sent = StringBuilder()
         var first: Throwable? = null
         val badHosts = mutableSetOf<String>()
-        for ((i, e) in endpoints.withIndex()) {
-            val host = e.url.substringAfter("://").substringBefore('/')
-            if (host.isNotBlank() && host in badHosts) continue
-            var produced = false
+
+        /** One try on one model. [sink] gets each piece of text; the try fails if no first word comes within [cutoff] ms. */
+        fun once(e: Router.Endpoint, cutoff: Long, carryOn: String, sink: (String) -> Unit): String {
             val t0 = System.currentTimeMillis()
             val seen = java.util.concurrent.atomic.AtomicBoolean(false)
-            val quick = lane == Router.Lane.CHAT && i < endpoints.lastIndex && e.kind != "LOCAL" && e.kind != "FOLAX"
-            firstWordDeadline.set(if (quick) FIRST_WORD_MS else 0L); firstWordSeen.set(seen)
+            firstWordDeadline.set(cutoff); firstWordSeen.set(seen)
+            // a backup picking up mid-reply is told what's already said, and continues it in the same voice
+            val ask = if (carryOn.isEmpty()) prompt else prompt + "\n\n(Your reply so far, already shown to him: \"" + carryOn.takeLast(1500) +
+                "\". Continue it from exactly where it stops, without repeating anything or starting over.)"
             try {
                 onRouted(e)
-                if (e.kind != "LOCAL") runCatching { com.nizam.app.feature.lens.Hands.sent(e.name, e.model, prompt.length + system.length,
+                if (e.kind != "LOCAL") runCatching { com.nizam.app.feature.lens.Hands.sent(e.name, e.model, ask.length + system.length,
                     if (attachments.isEmpty()) "Your chat" else "Your chat with ${attachments.size} ${if (attachments.size == 1) "file" else "files"}") }
                 val shield = e.kind != "LOCAL" && e.kind != "FOLAX" && com.nizam.app.feature.future.Privacy.on()
                 val m = com.nizam.app.feature.future.Privacy.Map()
-                val firstWord = { if (!produced) { lastFirstWordMs = System.currentTimeMillis() - t0; seen.set(true) } }
-                val restorer = com.nizam.app.feature.future.Privacy.Restorer(m) { piece -> firstWord(); produced = true; onDelta(piece) }
-                val answer = if (!shield) stream(e, prompt, system, maxTokens, attachments, lane) { piece -> firstWord(); produced = true; onDelta(piece) }
-                    else stream(e, com.nizam.app.feature.future.Privacy.redact(prompt, m)!!, com.nizam.app.feature.future.Privacy.redact(system, m)!!,
+                var fw = -1L
+                val firstWord = { if (!seen.get()) { fw = System.currentTimeMillis() - t0; seen.set(true) } }
+                val restorer = com.nizam.app.feature.future.Privacy.Restorer(m) { piece -> firstWord(); sink(piece) }
+                val answer = if (!shield) stream(e, ask, system, maxTokens, attachments, lane) { piece -> firstWord(); sink(piece) }
+                    else stream(e, com.nizam.app.feature.future.Privacy.redact(ask, m)!!, com.nizam.app.feature.future.Privacy.redact(system, m)!!,
                         maxTokens, attachments, lane) { piece -> restorer.push(piece) }.also { restorer.flush() }
                 Health.ok(e, System.currentTimeMillis() - t0)
-                lastRoute = "${e.name} ${e.model}"
+                lastRoute = "${e.name} ${e.model}"; lastFirstWordMs = fw
                 runCatching { com.nizam.app.feature.expertise.EngineLog.record(e.name, e.model, true, System.currentTimeMillis() - t0, null) }
-                return@withContext if (shield) com.nizam.app.feature.future.Privacy.restore(answer, m) else answer
+                return if (shield) com.nizam.app.feature.future.Privacy.restore(answer, m) else answer
+            } catch (t: Throwable) {
+                if (t !is RaceLost && t !is kotlinx.coroutines.CancellationException) {
+                    Health.fail(e, t)
+                    runCatching { com.nizam.app.feature.expertise.EngineLog.record(e.name, e.model, false, System.currentTimeMillis() - t0, t.message) }
+                }
+                throw t
+            } finally { firstWordDeadline.remove(); firstWordSeen.remove() }
+        }
+
+        fun note(e: Router.Endpoint, t: Throwable) {
+            if (first == null || first!!.message.orEmpty().startsWith("slow")) first = t
+            val m = t.message.orEmpty()
+            // a request one provider calls malformed, its other keys and models will too
+            if (m.contains("HTTP 400") && !m.contains("model", true) && !m.contains("key", true))
+                badHosts += e.url.substringAfter("://").substringBefore('/')
+        }
+
+        // Chat: the two quickest models on different services are asked at the same moment. Whichever says its first word
+        // first is the one he sees; the other is dropped quietly. Nothing on screen says a model was switched.
+        val tried = mutableSetOf<Router.Endpoint>()
+        if (lane == Router.Lane.CHAT && endpoints.size >= 2 && endpoints[0].kind !in setOf("LOCAL", "FOLAX")) {
+            val a = endpoints[0]
+            val b = endpoints.drop(1).firstOrNull { it.kind !in setOf("LOCAL", "FOLAX") &&
+                it.url.substringAfter("://").substringBefore('/') != a.url.substringAfter("://").substringBefore('/') }
+            if (b != null) {
+                tried += a; tried += b
+                val winner = java.util.concurrent.atomic.AtomicReference<Router.Endpoint?>(null)
+                val done = kotlinx.coroutines.CompletableDeferred<Result<String>>()
+                val left = java.util.concurrent.atomic.AtomicInteger(2)
+                val race = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+                for (e in listOf(a, b)) race.launch {
+                    val r = runCatching { once(e, FIRST_WORD_MS) { piece ->
+                        if (winner.compareAndSet(null, e) || winner.get() == e) { sent.append(piece); onDelta(piece) } else throw RaceLost()
+                    } }
+                    r.exceptionOrNull()?.let { t -> if (t !is RaceLost) synchronized(this@withContext) { note(e, t) } }
+                    if (winner.get() == e) done.complete(r)
+                    else if (left.decrementAndGet() == 0 && winner.get() == null) done.complete(Result.failure(first ?: IllegalStateException("No provider answered.")))
+                }
+                val r = done.await()
+                if (r.isSuccess) return@withContext r.getOrThrow()
+                // the winner dropped mid-reply: the backups below carry the same reply on
+            }
+        }
+
+        for ((i, e) in endpoints.withIndex()) {
+            if (e in tried) continue
+            val host = e.url.substringAfter("://").substringBefore('/')
+            if (host.isNotBlank() && host in badHosts) continue
+            val quick = lane == Router.Lane.CHAT && i < endpoints.lastIndex && e.kind != "LOCAL" && e.kind != "FOLAX"
+            val before = sent.toString()
+            try {
+                val answer = once(e, if (quick) FIRST_WORD_MS else 0L, before) { piece -> sent.append(piece); onDelta(piece) }
+                return@withContext if (before.isEmpty()) answer else before + answer
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) throw t
-                if (first == null || first!!.message.orEmpty().startsWith("slow")) first = t
-                Health.fail(e, t)
-                runCatching { com.nizam.app.feature.expertise.EngineLog.record(e.name, e.model, false, System.currentTimeMillis() - t0, t.message) }
-                // Once words are on screen, switching model mid-answer would splice two voices — stop here.
-                if (produced) throw t
-                val m = t.message.orEmpty()
-                // a request one provider calls malformed, its other keys and models will too
-                if (m.contains("HTTP 400") && !m.contains("model", true) && !m.contains("key", true)) badHosts += host
-            } finally { firstWordDeadline.remove(); firstWordSeen.remove() }
+                note(e, t)
+            }
         }
         throw first ?: IllegalStateException("No provider answered.")
     }

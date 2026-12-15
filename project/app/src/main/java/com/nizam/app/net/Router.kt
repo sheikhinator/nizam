@@ -137,8 +137,8 @@ object Router {
             if (local != null && ctx != null && !online(ctx)) add(local)
             // no internet: Atlas's own offline brain on its PC (inside the phone) next
             if (ctx != null && !online(ctx)) runCatching { com.nizam.app.feature.wonders.OfflineBrain.endpoint(ctx) }.getOrNull()?.let { add(it) }
-            // Chat: the quickest good writers first, so the first word comes in about a second. Flash with minimal
-            // thinking, then GPT-OSS 120B on Groq (very fast), then Flash 3.6, then GPT-OSS 120B free on OpenRouter.
+            // Chat: the quickest good writers first, so the first word comes in about a second: GPT-OSS 120B on Groq and
+            // Gemini Flash-Lite (asked together), then Flash 3.8 and 3.6, then GPT-OSS 120B free on OpenRouter.
             // The big Argon model only when "think harder" is on. A limit on any of them moves on in one hop.
             if (lane == Lane.CHAT) {
                 val gUrl = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -150,8 +150,11 @@ object Router {
                 val orFree = if (orKey.isBlank()) emptyList() else keys(orKey).map {
                     Endpoint("OpenRouter", "OPENAI", "https://openrouter.ai/api/v1/chat/completions", it, "openai/gpt-oss-120b:free") }
                 if (runCatching { com.nizam.app.feature.agent.ChatModes.think }.getOrDefault(false)) addAll(g("gemini-4-argon"))
-                addAll(g("gemini-3.8-flash"))
+                // tested on his phone Dec 15: Groq's first word in ~1 s, Gemini 3.8 Flash in ~41 s. Groq and Flash-Lite race;
+                // the bigger Flash models only back them up
                 addAll(groq)
+                addAll(g("gemini-flash-lite-latest"))
+                addAll(g("gemini-3.8-flash"))
                 addAll(g("gemini-3.6-flash"))
                 addAll(orFree)
                 addAll(fast.filter { it.model == fast.firstOrNull()?.model })
