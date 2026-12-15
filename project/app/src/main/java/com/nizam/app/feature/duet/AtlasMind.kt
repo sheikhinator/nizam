@@ -33,7 +33,8 @@ object AtlasMind {
         val out = LinkedHashMap<String, Tool>()
         runCatching {
             com.nizam.app.feature.omni.Kernel.functions.filter { it.kind == "action" }.forEach { f ->
-                if (f.name !in out) out[f.name] = Tool(f.name, "action", f.name.replace('_', ' '), f.desc,
+                // its arguments ride along, so an action found with find_tool can be called right away
+                if (f.name !in out) out[f.name] = Tool(f.name, "action", f.name.replace('_', ' '), "{" + f.params.joinToString(", ") + "} " + f.desc,
                     (f.name.replace('_', ' ') + " " + f.desc).lowercase())
             }
         }
@@ -106,7 +107,7 @@ object AtlasMind {
     }
 
     private fun line(t: Tool) =
-        (if (t.kind == "action") "action ${t.id}: ${t.desc}" else "${t.id} (${t.kind}) ${t.title}: ${t.desc}").take(170)
+        (if (t.kind == "action") "action ${t.id} ${t.desc}" else "${t.id} (${t.kind}) ${t.title}: ${t.desc}").take(220)
 
     /** Goes into the agent's prompt: the tools that fit this message, and how to reach the rest. */
     fun promptBlock(message: String): String {

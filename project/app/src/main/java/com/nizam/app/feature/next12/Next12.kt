@@ -242,8 +242,12 @@ object Purpose {
     /** Null when it fits; otherwise the plain reason to ask first. */
     fun check(asked: String, action: String): String? {
         val a = action.lowercase(); val q = asked.lowercase()
+        // connected tools and Atlas's own PC have their own read/write checks: "mcp_call" is not a phone call
+        if (a in setOf("mcp_call", "api_call", "send_to_pc", "mcp_tools", "mcp_schema")) return null
+        // whole parts of the action's name only: "call" in call / call_for_me, never inside another word
+        val parts = a.split('_').toSet()
         for ((kind, words) in VERB) {
-            if (!a.contains(kind) && !(kind == "send" && (a.contains("sms") || a.contains("whatsapp") || a.contains("email")))) continue
+            if (kind !in parts && !(kind == "send" && ("sms" in parts || "whatsapp" in parts || "email" in parts))) continue
             if (words.none { q.contains(it) }) return "You didn't ask me to $kind anything, so I'm checking first."
         }
         return null

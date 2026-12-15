@@ -63,5 +63,15 @@ object Tiers {
     fun order(list: List<Router.Endpoint>, heavy: Boolean): List<Router.Endpoint> =
         // Groq caps request size and rate hard, so its big models are never moved ahead: a long Atlas prompt
         // there fails with 413/429 and only adds delay. Strong Gemini/OpenRouter models move up; health decides the rest.
-        if (!heavy) list else list.sortedByDescending { if (it.kind == "LOCAL" || it.kind == "FOLAX" || it.isGroq) 0 else strength(it.model) }
+        if (!heavy) list else list.sortedByDescending {
+            when {
+                it.kind == "LOCAL" || it.kind == "FOLAX" || it.isGroq -> 0
+                // models that think for half a minute before the first word don't lead while he waits, unless he asked to think harder
+                slow(it.model) && !com.nizam.app.net.Engine.isBackground() && !runCatching { com.nizam.app.feature.agent.ChatModes.think }.getOrDefault(false) -> 1
+                else -> strength(it.model)
+            }
+        }
+
+    /** Measured on his phone Dec 15: 3.8 Flash took 41 s to its first word. Pro and Argon models think the same way. */
+    fun slow(model: String): Boolean = Regex("flash-latest|3\\.8-flash|argon|-pro\\b|pro-|thinking|\\br1\\b").containsMatchIn(model.lowercase())
 }

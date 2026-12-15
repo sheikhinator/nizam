@@ -98,6 +98,19 @@ object ArgFix {
             }
             "add_diary" -> a.put("mood", mood(raw.opt("mood") ?: raw.opt("feeling")))
             "add_task" -> {
+                // a due time written as words ("tomorrow 11am", "in 20 minutes", "2026-12-16 17:30") or in seconds becomes epoch ms;
+                // before Dec 15 anything but a millisecond number was dropped, so the task had no reminder at all
+                val d = raw.opt("due") ?: raw.opt("when") ?: raw.opt("time") ?: raw.opt("date") ?: raw.opt("at")
+                val due: Long? = when (d) {
+                    is Number -> d.toLong().let { if (it in 1..99_999_999_999L) it * 1000 else it }.takeIf { it > 0 }
+                    is String -> d.trim().takeIf { it.isNotBlank() }?.let { w ->
+                        w.toLongOrNull()?.let { n -> if (n in 1..99_999_999_999L) n * 1000 else n }
+                            ?: isoDue(w)
+                            ?: LocalCommands.dueFrom("x $w").second
+                            ?: runCatching { com.nizam.app.feature.next12.FeatureActions.parseWhen(w) }.getOrNull()?.takeIf { it > 0 } }
+                    else -> null
+                }
+                if (due != null) a.put("due", due) else a.remove("due")
                 val p = raw.opt("priority")
                 a.put("priority", when (p) { is Number -> p.toInt().coerceIn(0, 3); is String -> when (p.trim().lowercase()) {
                     "high", "urgent", "important", "p1" -> 3; "medium", "normal", "p2" -> 2; "low", "p3" -> 1; else -> number(p)?.toInt()?.coerceIn(0, 3) ?: 1 }; else -> 1 })
@@ -150,6 +163,15 @@ object ArgFix {
     }
 
     /** "~280", "280 kcal", "Rs 1,200", "2.5k", "1.5 lakh", "250-300" (the middle), "two" → numbers. */
+    /** "2026-12-16T17:30", "2026-12-16 17:30" or "2026-12-16 5:30 pm" as epoch ms; null when it doesn't start with a date. */
+    fun isoDue(w: String): Long? {
+        val m = Regex("""^(\d{4}-\d{2}-\d{2})(?:[ T]+(.*))?$""").find(w.trim()) ?: return null
+        val day = runCatching { LocalDate.parse(m.groupValues[1]) }.getOrNull() ?: return null
+        val rest = m.groupValues[2].trim().substringBefore('+').removeSuffix("Z").trim()
+        val t = if (rest.isBlank()) LocalTime.of(9, 0) else time(rest) ?: runCatching { LocalTime.parse(rest) }.getOrNull() ?: LocalTime.of(9, 0)
+        return day.atTime(t).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
+
     fun number(s: String?): Double? {
         if (s.isNullOrBlank()) return null
         val t = s.trim().lowercase().replace(",", "").replace("~", "").replace("≈", "").replace("about", "").replace("around", "")

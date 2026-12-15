@@ -100,7 +100,7 @@ object Actions {
         add_entry          {moduleKey, title, values:{fieldKey: value}}
         disable_module     {moduleKey}
         enable_module      {moduleKey}
-        add_task           {title, priority}
+        add_task           {title, due?, priority}   due in his words ("tomorrow 11am", "in 20 minutes", "friday evening"); a due time makes it a reminder that rings
         complete_task      {title}
         add_habit          {name, targetPerWeek}
         log_expense        {amount, category, note}
@@ -219,7 +219,56 @@ object Actions {
         pc_start {}   pc_stop {}         turns Atlas's own PC desktop on or off
         run_command        {command, cwd, timeout}   runs in Atlas Terminal's Linux (user approves first); files in /root/projects
         read_notifications {limit}       reply_notification {match, message}
+        read_screen {}   type_text {text}   scroll {direction}   phone_nav {action}   screen control inside other apps: read, type, scroll up/down, back/home/recents
+        cinema_search {query}   cinema_details {id}   cinema_discover {genre, from_year, to_year, min_rating, language}   cinema_free {query}   cinema_watchlist_add {id}   films: find, details and where to watch, free films, watchlist
+        run_skill_from {name, from}   carry on a saved skill from step number "from"
     """.trimIndent()
+
+    /** The catalogue split into its entries: an entry is a line that starts with an action name, and the lines under it. */
+    private val entries: List<Pair<List<String>, String>> by lazy {
+        val out = mutableListOf<Pair<List<String>, String>>()
+        val name = Regex("\\b([a-z][a-z_0-9]+)\\s+\\{")
+        var names = emptyList<String>(); val cur = StringBuilder()
+        CATALOGUE.lines().forEach { l ->
+            if (l.isBlank()) return@forEach
+            if (l.first().isLetter()) {
+                if (cur.isNotEmpty()) out += names to cur.toString()
+                cur.setLength(0); cur.append(l); names = name.findAll(l).map { it.groupValues[1] }.toList()
+            } else cur.append('\n').append(l)
+        }
+        if (cur.isNotEmpty()) out += names to cur.toString()
+        out
+    }
+
+    /** What most messages need, always in full. */
+    private val CORE = setOf("calculate", "add_task", "complete_task", "list_tasks", "log_expense", "log_income", "log_water", "log_prayer",
+        "log_food", "add_note", "set_alarm", "set_timer", "add_calendar_event", "read_calendar", "call", "send_sms", "whatsapp", "open_app",
+        "open_url", "navigate", "open_screen", "search_web", "summarise_link", "find_tool", "use_tool", "wonder", "pc_status", "pc_command",
+        "recall", "remember_place", "where_is", "read_finance", "list_transactions", "plan_day", "briefing", "create_module", "add_entry", "media")
+
+    private val STOP = setOf("the", "and", "for", "with", "that", "this", "you", "your", "can", "please", "what", "how", "want", "need",
+        "give", "tell", "about", "from", "into", "have", "are", "was", "will", "just", "like", "some", "atlas", "my", "me", "its", "it's")
+
+    /**
+     * The catalogue for one message: the everyday actions and the ones that fit what he said in full, the rest by name
+     * (find_tool gives any of them in full). The whole list is 17k characters; sent every turn it made each agent step
+     * slow and pushed the fast models out of reach.
+     */
+    fun catalogueFor(message: String, extra: String = ""): String {
+        val words = (message + " " + extra).lowercase().split(Regex("[^a-z0-9]+")).filter { it.length >= 3 && it !in STOP }
+            .map { it.removeSuffix("s") }.toSet()
+        val scored = entries.map { e ->
+            val hay = e.second.lowercase()
+            val hits = words.count { w -> Regex("\\b" + Regex.escape(w)).containsMatchIn(hay) }
+            val named = words.count { w -> e.first.any { n -> n.split('_').any { it.removeSuffix("s") == w } } }
+            e to hits + named * 3
+        }
+        val full = scored.filter { (e, _) -> e.first.any { it in CORE } }.map { it.first }.toMutableList()
+        scored.filter { (e, sc) -> sc > 0 && e !in full }.sortedByDescending { it.second }.take(18).forEach { full += it.first }
+        val others = entries.filter { it !in full }.flatMap { it.first }
+        return entries.filter { it in full }.joinToString("\n") { it.second } +
+            (if (others.isEmpty()) "" else "\nMore actions (call find_tool {query} to see what one takes, then use it): " + others.joinToString(", "))
+    }
 
     suspend fun run(container: AppContainer, action: String, given: JSONObject): Result {
         // what the model wrote, mapped onto exactly what each action expects (names, numbers, enums, dates, module keys)

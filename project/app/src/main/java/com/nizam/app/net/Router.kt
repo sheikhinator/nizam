@@ -45,27 +45,59 @@ object Router {
         }
     }
 
-    private val ACTION = Regex(
-        "\\b(open|launch|call|ring|text|sms|message|whatsapp|email|send|reply|set|add|log|record|create|make|build|" +
-            "delete|remove|clear|remind|schedule|book|order|pay|play|pause|stop|start|turn|switch|enable|disable|" +
-            "navigate|directions|track|mark|complete|finish|rename|change|update|edit|move|install|generate|" +
-            "search|find|look up|google|download|share|save|note|alarm|timer|volume|flashlight|torch|dnd|" +
-            "theme|icon|palette|module|mission|goal|task|budget|expense|spent|paid|workout|meal|prayed|" +
-            "whenever|every time|autopilot|replay|timeline|yesterday|last (?:heard|talked|spoke|messaged|texted)|what happened|" +
-            "brief me|briefing|subscriptions?|bills?|zakat|open loops|anything open|family|" +
-            "repos?|github|take in|forget|recall|do you remember|did i (?:ever|say|tell)|twin|values|what matters|hidden hands|kept quiet|lessons|" +
-            "when i (?:open|mention|see)|next time)\\b",
+    // What needs DOING, wherever it sits in the message: a reminder, a log line, a link, fresh facts from the web, his
+    // own mail or PC, Atlas's memory of past days. Everything else is talk, which gets Atlas's own voice on the fast lane.
+    // (Before Dec 15 a single word like "make", "find", "family" or "goal" anywhere sent the message to the agent, so
+    // "what should I make for dinner" got the stiff agent script instead of Atlas.)
+    private val STRONG = Regex(
+        "\\b(remind me|reminder|wake me|alarm|timer|" +
+            "(?:add|put) .{1,60}? (?:to|on|in|into) (?:my |the )?(?:tasks?|list|calendar|to-?dos?|notes?|shopping|diary|journal)|" +
+            "i (?:just |have |also )?(?:spent|paid|bought|drank|ate|prayed|offered|walked|ran|slept|took|gave|got paid|earned|received)|" +
+            "spent \\d|\\d+\\s*(?:rs|pkr|rupees)|(?:rs|pkr)\\.?\\s*\\d|" +
+            "https?://|www\\.|search (?:the web|online|for|google)|look (?:it |this |that )?up|google|on the (?:web|internet)|online|" +
+            "(?:the |today'?s |latest |any |local |world )news|news (?:today|about|on|from)|headlines|weather|forecast|temperature|raining|rain today|cricket|score|exchange rate|dollar rate|petrol price|gold rate|stock price|" +
+            "my (?:email|emails|inbox|gmail|mail|calendar|drive|notifications|messages|whatsapp|contacts|files|downloads|battery|screen time)|" +
+            "(?:your|atlas'?s?|my|the) (?:pc|computer|linux|desktop|terminal)|on (?:the |your |my )?pc|" +
+            "what (?:happened|did i do) (?:today|yesterday|this|last|on|at)|replay|timeline|do you remember|did i (?:ever|say|tell|mention)|forget (?:that|what|this|about|it)|recall|" +
+            "brief me|briefing|open loops|anything open|subscriptions?|bills? (?:due|to pay|this month)|zakat|" +
+            "when i (?:open|mention|see|get|arrive|leave|reach)|next time i|whenever|every time|" +
+            "hidden hands|kept quiet|values check|github|repos?|api keys?|wonders|council|simulate)\\b",
         RegexOption.IGNORE_CASE
     )
 
+    /** "how do I set an alarm on my phone" is a question about doing, not a request: talk, unless it's about his own things. */
+    private val HOW_TO = Regex("^(?:how (?:do|can|should|would|could) (?:i|you|we|one)|how to|is there a way to|what(?:'s| is) the (?:best |easiest )?way to)\\b", RegexOption.IGNORE_CASE)
+    private val HIS_OWN = Regex("\\bmy (?:email|emails|inbox|gmail|mail|calendar|drive|notifications|messages|pc|computer|tasks?|expenses?|money|budget)\\b", RegexOption.IGNORE_CASE)
+
+    /** An instruction: an action verb first, after any "atlas,", "please", "can you"... */
+    private val IMPERATIVE = Regex(
+        "^(?:(?:hey|hi|ok|okay|yo)\\s+)?(?:atlas[,!:]?\\s+)?(?:(?:please|pls|plz|kindly|just|now|also|and|then|so)\\s+)*" +
+            "(?:(?:can|could|would|will) (?:you|u)\\s+(?:please\\s+)?|go ahead and\\s+|i need you to\\s+|i want you to\\s+)?(?:please\\s+)?" +
+            "(open|launch|call|ring|dial|text|sms|message|whatsapp|email|mail|send|reply|set|add|log|record|note|save|create|make|build|generate|" +
+            "delete|remove|clear|cancel|remind|schedule|book|order|pay|play|pause|stop|start|resume|turn|switch|enable|disable|navigate|track|" +
+            "mark|complete|finish|rename|change|update|edit|move|install|uninstall|search|find|look|google|download|share|copy|forget|pin|unpin|" +
+            "show|take|run|check|scan|read|buy|tick|undo|mute|unmute|block|unblock|import|export|backup|restore|sync|connect|disconnect|put|" +
+            "draw|split|transfer|convert|lock|unlock|close|restart|reboot|shut|use|wake|tell (?:ammi|abbu|amma|abba|mom|dad|my))\\b",
+        RegexOption.IGNORE_CASE
+    )
+
+    /** A refinement of the last reply ("make it shorter"), or "tell me about…": talk, even though it starts with a verb. */
+    private val REFINE = Regex("^(?:make|write|put|turn) (?:it|that|this|them)\\b|^(?:tell|show) me (?:a |an |about |how |why |what |more|something)|^(?:tell|show) me$", RegexOption.IGNORE_CASE)
+
+    /** Going ahead with something Atlas just offered. */
+    private val GO_AHEAD = Regex("^(?:yes|yeah|yep|yup|sure|ok do it|do it|go ahead|go for it|haan|han|ji|ji haan|kar do|karo|send it|proceed|confirm|approved?)\\b(?:[ .!,]+\\w{1,12}){0,2}[ .!]*$", RegexOption.IGNORE_CASE)
+
     /** Cheap, on-device routing — no model call to decide which model to call. */
     fun classify(text: String, useWeb: Boolean, hasAttachments: Boolean, mcpServers: List<String>): Lane {
-        val t = text.lowercase()
+        val t = text.trim().lowercase()
         if (useWeb) return Lane.ACT
         if (mcpServers.any { it.isNotBlank() && t.contains(it.lowercase()) }) return Lane.ACT
-        if (ACTION.containsMatchIn(t)) return Lane.ACT
-        // "can you …" / "please …" requests read as instructions even without a known verb
-        if (Regex("^(can you|could you|please|go ahead|do it|yes|yeah|ok do)\\b").containsMatchIn(t.trim())) return Lane.ACT
+        if (HOW_TO.containsMatchIn(t) && !HIS_OWN.containsMatchIn(t)) return Lane.CHAT
+        if (STRONG.containsMatchIn(t)) return Lane.ACT
+        if (REFINE.containsMatchIn(t)) return Lane.CHAT
+        if (IMPERATIVE.containsMatchIn(t)) return Lane.ACT
+        if (t.split(Regex("\\s+")).size <= 4 && GO_AHEAD.matches(t)) return Lane.ACT
+        // talk: the fast lane answers in Atlas's voice, and hands real work back to the agent with the word ACT
         return Lane.CHAT
     }
 
@@ -140,16 +172,24 @@ object Router {
             // Chat: the quickest good writers first, so the first word comes in about a second: GPT-OSS 120B on Groq and
             // Gemini Flash-Lite (asked together), then Flash 3.8 and 3.6, then GPT-OSS 120B free on OpenRouter.
             // The big Argon model only when "think harder" is on. A limit on any of them moves on in one hop.
+            val gUrl = "https://generativelanguage.googleapis.com/v1beta/models"
+            val gKeys = if (geminiKey.isBlank()) emptyList() else keys(geminiKey)
+            fun g(m: String) = gKeys.map { Endpoint("Gemini", "GEMINI", gUrl, it, m) }
+            val groq = (custom + fast + (ctx?.let { Providers.endpoints(it) }.orEmpty()))
+                .filter { it.url.contains("groq.com") && it.key.isNotBlank() }
+                .map { Endpoint("Groq", "OPENAI", it.url, it.key, "openai/gpt-oss-120b") }.distinctBy { it.key }
+            val thinkHard = runCatching { com.nizam.app.feature.agent.ChatModes.think }.getOrDefault(false)
+            // something he's waiting on (the agent's turn, a tool, a calculator): the quick capable models first, his chosen
+            // model right after. Before Dec 15 the chosen model led here, so with a thinking model like 3.8 Flash every agent
+            // step took tens of seconds. Groq's per-minute size limit still moves it back for long prompts (Tiers.fitToSize).
+            if (lane == Lane.ACT && quiet.get() != true && !thinkHard) {
+                addAll(g("gemini-flash-lite-latest"))
+                addAll(groq)
+            }
             if (lane == Lane.CHAT) {
-                val gUrl = "https://generativelanguage.googleapis.com/v1beta/models"
-                val gKeys = if (geminiKey.isBlank()) emptyList() else keys(geminiKey)
-                fun g(m: String) = gKeys.map { Endpoint("Gemini", "GEMINI", gUrl, it, m) }
-                val groq = (custom + fast + (ctx?.let { Providers.endpoints(it) }.orEmpty()))
-                    .filter { it.url.contains("groq.com") && it.key.isNotBlank() }
-                    .map { Endpoint("Groq", "OPENAI", it.url, it.key, "openai/gpt-oss-120b") }.distinctBy { it.key }
                 val orFree = if (orKey.isBlank()) emptyList() else keys(orKey).map {
                     Endpoint("OpenRouter", "OPENAI", "https://openrouter.ai/api/v1/chat/completions", it, "openai/gpt-oss-120b:free") }
-                if (runCatching { com.nizam.app.feature.agent.ChatModes.think }.getOrDefault(false)) addAll(g("gemini-4-argon"))
+                if (thinkHard) addAll(g("gemini-4-argon"))
                 // tested on his phone Dec 15: Groq's first word in ~1 s, Gemini 3.8 Flash in ~41 s. Groq and Flash-Lite race;
                 // the bigger Flash models only back them up
                 addAll(groq)

@@ -141,7 +141,8 @@ class AgentLoop(private val container: () -> AppContainer) {
                         (if (knowledgeSources.isBlank()) "" else "\n\nRelevant saved records and documents:\n$knowledgeSources") +
                         "\n\nConnected tools:\n" + extraBlock + mcpBlock +
                         "\n\nYou have the user's connected tools as functions. Call them directly; never describe " +
-                        "calling one. Chain calls when a task needs several. Answer in plain language when done.",
+                        "calling one. Chain calls when a task needs several. Answer in plain language when done." +
+                        VOICE_HEAD + runCatching { com.nizam.app.feature.duet.CorePrompt.voice(c.appContext, userMessage) }.getOrDefault(""),
                     userMessage = runMessage,
                     functions = fns,
                     maxRounds = 4
@@ -161,6 +162,8 @@ class AgentLoop(private val container: () -> AppContainer) {
 
         val steps = mutableListOf<Step>()
         val pending = mutableListOf<Pair<String, JSONObject>>()
+        // the "reply" field is Atlas talking, so it gets Atlas's own voice, the same one the fast lane uses
+        val voice = VOICE_HEAD + runCatching { com.nizam.app.feature.duet.CorePrompt.voice(c.appContext, userMessage) }.getOrDefault("")
         var reply = ""
         var observations = ""
         val checkpointInstruction = if (AssumptionCheckpoint.enabled(c.appContext)) {
@@ -198,15 +201,16 @@ class AgentLoop(private val container: () -> AppContainer) {
                 },
                 system = SYSTEM + (if (resumeCheckpoint) "\n\n$runScopeInstruction" else "") + checkpointInstruction +
                     (if (!toolsAllowed) "\n\nConnected-tool calls were removed from this run by the user. Do not call MCP or connector tools." else "") +
-                    "\n\nAvailable actions:\n" + Actions.CATALOGUE + mcpBlock + extraBlock,
+                    "\n\nAvailable actions:\n" + Actions.catalogueFor(runMessage, observations) + mcpBlock + extraBlock + voice,
                 maxOutputTokens = 2048,   // agent replies are short JSON; asking for more only slows the first token
                 useWeb = useWeb
             )
 
             val parsed = runCatching { JSONObject(Ai.cleanJson(raw)) }.getOrNull()
             if (parsed == null) {
-                reply = raw
-                return Outcome(reply, steps)
+                // never show broken JSON in the chat: keep the words of its "reply", or the plain text around it
+                reply = salvage(raw).ifBlank { if (steps.isEmpty()) "Sorry, that came out garbled on my side. Say it once more?" else reply }
+                return Outcome(honest(reply, steps), steps, pending)
             }
 
             reply = parsed.optString("reply", reply)
@@ -300,7 +304,19 @@ class AgentLoop(private val container: () -> AppContainer) {
         return "I couldn't do that yet: $why"
     }
 
+    /** The words a model meant to say when its JSON came back broken or cut short. */
+    private fun salvage(raw: String): String {
+        val m = Regex("\"reply\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)").find(raw)
+        if (m != null) return runCatching { JSONObject("{\"r\":\"" + m.groupValues[1] + "\"}").optString("r") }.getOrDefault(m.groupValues[1]).trim()
+        val t = com.nizam.app.net.Compat.clean(raw).replace(Regex("```[a-zA-Z]*"), "").trim()
+        return if (t.startsWith("{") || t.startsWith("[")) "" else t
+    }
+
     companion object {
+        private const val VOICE_HEAD = "\n\nHOW YOUR \"reply\" SOUNDS. The JSON is for the app; the reply text is you, Atlas, talking to him, " +
+            "and this voice outranks any tone above. One to three sentences unless he asked for more. Say what you did in a line, " +
+            "never offer screens, tools or next steps he didn't ask for, and never claim an action the actions array doesn't do.\n\n"
+
         const val SYSTEM = """You are Atlas — the user's personal agent, living inside their own
 life app on their phone. You can see their data and you can change the app by returning actions.
 

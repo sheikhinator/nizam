@@ -39,6 +39,18 @@ object CorePrompt {
         return out
     }
 
+    /**
+     * The part of the core prompt that sets how Atlas sounds, for prompts that have their own job to do (the agent's JSON
+     * turn, task reports). Before Dec 15 the agent wrote its "reply" with none of this, so anything that needed a tool
+     * came back in a stiff, generic voice: that was most of what felt robotic.
+     */
+    fun voice(c: Context, message: String): String {
+        val full = runCatching { system(c, message) }.getOrDefault(FALLBACK)
+        fun part(tag: String) = Regex("<$tag>([\\s\\S]*?)</$tag>").find(full)?.groupValues?.get(1)?.trim().orEmpty()
+        val out = listOf("who_you_are", "how_you_talk", "only_what_earns_its_place").map(::part).filter { it.isNotBlank() }
+        return if (out.isEmpty()) FALLBACK else out.joinToString("\n\n")
+    }
+
     private fun norm(t: String) = t.trim().lowercase().replace(Regex("[^a-z0-9' ]"), " ").replace(Regex("\\s+"), " ").trim()
 
     private val LIGHT = Regex("^(no[, ]*)?(that'?s all|thats it|that's it|nothing else|all good|bas|bas yaar|theek hai|thik hai|ok(ay)?|k|kk|cool|nice|great|perfect|" +
