@@ -302,8 +302,13 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
      * Buttons a model wrote as bare JSON (a [{"label":…,"kind":…,"detail":…}] list at the end of its reply) become real
      * buttons; anything that isn't a valid list is dropped. Raw JSON never shows in the chat.
      */
-    fun buttonsOut(reply: String): String {
-        val m = Regex("(?:^|\\n)\\s*(\\[\\s*\\{[\\s\\S]*\"label\"[\\s\\S]*}\\s*])\\s*$").find(reply) ?: return reply
+    private val BUTTON_JSON = Regex("(?:^|\\n)\\s*(\\[\\s*\\{[\\s\\S]*\"label\"[\\s\\S]*\\}\\s*\\])\\s*$")
+
+    fun buttonsOut(reply: String): String = runCatching { buttonsOut0(reply) }.getOrDefault(reply)
+
+    private fun buttonsOut0(reply: String): String {
+        // Android's regex engine needs } and ] escaped, unlike desktop Java
+        val m = runCatching { BUTTON_JSON.find(reply) }.getOrNull() ?: return reply
         val json = m.groupValues[1].trim()
         val head = reply.substring(0, m.range.first).trimEnd()
         // already inside a ```next fence: leave it to the button renderer
