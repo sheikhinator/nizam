@@ -369,7 +369,9 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                 }
             }
             if ((msgs.isEmpty() || System.currentTimeMillis() - msgs.last().at > 6 * 3_600_000L) && !isTyping && partial.isBlank())
-                item(key = "home3d") { Home3D("") { q -> DuetBrain.send(container, channel, q) } }
+                item(key = "home3d") {
+                    val me by container.settingsRepository.displayName.collectAsState(initial = "")
+                    Home3D(me.trim().substringBefore(' ')) { q -> DuetBrain.send(container, channel, q) } }
             if (partial.isNotBlank()) item(key = "streaming") {
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                     Surface(shape = RoundedCornerShape(24.dp), color = atlasBubbleColor(),
