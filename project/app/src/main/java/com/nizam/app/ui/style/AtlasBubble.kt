@@ -209,8 +209,8 @@ fun AtlasBubbleWithStatus(state: MarkState, status: String?, size: Dp, onClick: 
                 Row(Modifier.drawBehind {
                     if (progress != null) {
                         val h = 2.dp.toPx()
-                        drawRect(Color(AtlasGlyphs.TERRACOTTA).copy(alpha = 0.55f), topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h),
-                            size = androidx.compose.ui.geometry.Size(size.width * progress.coerceIn(0f, 1f), h))
+                        drawRect(Color(AtlasGlyphs.TERRACOTTA).copy(alpha = 0.55f), topLeft = androidx.compose.ui.geometry.Offset(0f, this.size.height - h),
+                            size = androidx.compose.ui.geometry.Size(this.size.width * progress.coerceIn(0f, 1f), h))
                     }
                 }.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (state == MarkState.WORKING || state == MarkState.THINKING) {

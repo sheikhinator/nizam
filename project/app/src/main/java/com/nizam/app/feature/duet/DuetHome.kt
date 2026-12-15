@@ -1,5 +1,7 @@
 package com.nizam.app.feature.duet
 
+import com.nizam.app.ui.harmony.TimeMap
+import com.nizam.app.ui.harmony.RightPanel
 import com.nizam.app.ui.harmony.jelly
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -484,8 +486,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             Spacer(Modifier.height(12.dp))
         }
         com.nizam.app.ui.harmony.EdgeGlow(busy)
-        com.nizam.app.ui.harmony.TimeMap(channel)
-        com.nizam.app.ui.harmony.RightPanel(channel, glance)
+        TimeMap(channel)
+        RightPanel(channel, glance)
         }
 
         if (attached.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),

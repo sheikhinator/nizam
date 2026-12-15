@@ -1,5 +1,6 @@
 package com.nizam.app.feature.duet
 
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import com.nizam.app.ui.harmony.crumbly
 import com.nizam.app.ui.harmony.foilOnce
 import com.nizam.app.ui.harmony.swipeToAnswer
@@ -225,7 +226,7 @@ fun MsgBubble(m: DMsg, tail: Boolean, onLong: () -> Unit, onLink: ((String) -> U
                             translationY = -peel.value; alpha = 1f - (peel.value / 90f).coerceIn(0f, 1f)
                         }
                         .pointerInput(m.id, r) {
-                            androidx.compose.foundation.gestures.detectVerticalDragGestures(onDragEnd = {
+                            detectVerticalDragGestures(onDragEnd = {
                                 if (peel.value > 40f) DuetStore.update(m.id) { it.copy(reaction = null) }
                                 peelScope.launch { peel.animateTo(0f) }
                             }) { ch, d -> ch.consume(); peelScope.launch { peel.snapTo((peel.value - d).coerceIn(0f, 120f)) } }
