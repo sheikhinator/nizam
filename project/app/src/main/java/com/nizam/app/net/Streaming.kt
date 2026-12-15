@@ -70,7 +70,10 @@ object Streaming {
             com.nizam.app.feature.expertise.Tiers.estimateTokens(prompt, system, maxTokens))
         // resting keys and models (just rate-limited, rejected or missing) are skipped while a ready one exists
         val ready = all.filter { Health.resting(it) == 0L }
-        val endpoints = if (ready.isNotEmpty()) ready + all.filter { it !in ready }.take(1) else all.take(3)
+        val endpoints0 = if (ready.isNotEmpty()) ready + all.filter { it !in ready }.take(1) else all.take(3)
+        // brain sized to the question: a quick question tries the quickest models first, a big one the strongest first
+        val endpoints = if (com.nizam.app.ui.harmony.BrainSize.lastAsk.isBlank()) endpoints0
+            else com.nizam.app.ui.harmony.BrainSize.order(endpoints0) { it.model }
         // Everything already on screen, so a backup model can carry on the same reply instead of starting over.
         val sent = StringBuilder()
         var first: Throwable? = null

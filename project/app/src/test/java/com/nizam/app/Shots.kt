@@ -39,10 +39,10 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "chat:home3d,chat:g-calc,chat:g-plan,chat:g-spend,chat:g-flow,chat:g-day,chat:g-steps,look,chat:genui,chat:repos,chat:atlas/moments,chat:atlas/hands,chat:atlas/twins,chat:atlas/values,chat:appearance,chat:nx/moneydesk,chat:nx/command,marks,task,tasksheet,chat:duet/plugins,chat:duet/make,chat:duet/computers,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "chat:home3d,chat:h-answers,chat:h-panel,chat:h-time,chat:h-think,chat:h-geist,chat:h-ink,chat:g-calc,chat:g-plan,chat:g-spend,chat:g-flow,chat:g-day,chat:g-steps,look,chat:genui,chat:repos,chat:atlas/moments,chat:atlas/hands,chat:atlas/twins,chat:atlas/values,chat:appearance,chat:nx/moneydesk,chat:nx/command,marks,task,tasksheet,chat:duet/plugins,chat:duet/make,chat:duet/computers,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
-            val darkOnes = listOf("chat:home3d", "chat:g-spend", "chat:g-day", "look", "marks", "task", "tasksheet", "chat:duet/plugins", "chat:mockup", "chat:icons", "duet", "chat:finance", "chat:nx/being")
+            val darkOnes = listOf("chat:h-answers", "chat:h-ink", "chat:h-panel", "chat:home3d", "chat:g-spend", "chat:g-day", "look", "marks", "task", "tasksheet", "chat:duet/plugins", "chat:mockup", "chat:icons", "duet", "chat:finance", "chat:nx/being")
             return routes.map { arrayOf<Any>(it, false) } + darkOnes.filter { it in routes }.map { arrayOf<Any>(it, true) }
         }
     }
@@ -143,6 +143,54 @@ class Shots(private val route: String, private val dark: Boolean) {
                         D.post(D.MAIN, "", kind = "card", card = com.nizam.app.feature.duet.DCard("What I did", sections = listOf("✓ Sorted 214 files into 6 folders", "✓ Backed up 1,320 photos", "✕ Couldn't open two broken zips", "◐ Showed a plan to delete 3 GB of old videos", "? Deleting them asks you first", "↶ Folder moves can be undone")))
                         com.nizam.app.feature.duet.DuetBrain.preview(D.MAIN, "Checking the backup") }
                 }
+            } else if (r.startsWith("h-")) {
+                // the harmony build: every look and feature together, on the one chat screen
+                val D = com.nizam.app.feature.duet.DuetStore
+                val H = com.nizam.app.ui.harmony.Harmony
+                H.rightPanel = false; H.timeMap = false; H.replyTo = null
+                app.getSharedPreferences("ambience", 0).edit().putString("w", "clear").putInt("t", 24).apply()
+                val now = System.currentTimeMillis()
+                fun old(t: String, user: Boolean, ago: Long) = D.add(com.nizam.app.feature.duet.DMsg(now - ago, D.MAIN, user, t, at = now - ago))
+                D.putTask(com.nizam.app.feature.duet.DTask("h-ready", "Reply to the landlord about the boiler", state = "review"))
+                when (r) {
+                    "h-answers" -> {
+                        old("What was the plan for the Lahore trip?", true, 3 * 86_400_000L)
+                        old("Leave Friday at 7, back Sunday night. Hotel near Liberty.", false, 3 * 86_400_000L - 60_000L)
+                        D.post(D.MAIN, "How much did I spend on fuel this month?", fromUser = true)
+                        D.post(D.MAIN, "Rs 9,800")
+                        D.post(D.MAIN, "Log 2 litres of water", fromUser = true)
+                        val rec = D.post(D.MAIN, "Logged 2 litres of water for today. That's your goal met.")
+                        D.update(rec.id) { it }
+                        D.post(D.MAIN, "Will it rain in Islamabad on Saturday?", fromUser = true)
+                        val a = D.post(D.MAIN, "Probably not. The forecast shows clear skies most of the day, though there might be a light shower around 6 pm.")
+                        D.update(a.id) { it.copy(reaction = "❤️") }
+                        D.post(D.MAIN, "Fuel by week", kind = "genui", payload = """{"title":"Fuel by week","blocks":[{"t":"pencil","title":"Fuel by week","kind":"bars","labels":["W1","W2","W3","W4"],"values":[2100,3400,1900,2400]}]}""")
+                    }
+                    "h-panel" -> {
+                        D.post(D.MAIN, "Save this for later https://developer.android.com/compose", fromUser = true)
+                        D.post(D.MAIN, "Saved. The dinner bill was Rs 4,200, split three ways.")
+                        D.post(D.MAIN, "Call the bank tomorrow at 11 am", fromUser = true)
+                        D.post(D.MAIN, "Done. I'll remind you tomorrow at 11 am.")
+                        H.rightPanel = true
+                    }
+                    "h-time" -> {
+                        for (d in 1..5) { old("Morning check for day $d", true, d * 86_400_000L); old("Here's your day $d.", false, d * 86_400_000L - 30_000L) }
+                        H.timeMap = true
+                    }
+                    "h-think" -> {
+                        D.post(D.MAIN, "Plan my week around the dashboards", fromUser = true)
+                        D.putTask(com.nizam.app.feature.duet.DTask("h-work", "Plan the week", state = "working", steps = listOf(
+                            com.nizam.app.feature.duet.DStep("Read the calendar", "done"), com.nizam.app.feature.duet.DStep("Find free mornings", "done"),
+                            com.nizam.app.feature.duet.DStep("Place the dashboards", "doing"), com.nizam.app.feature.duet.DStep("Send the plan"))))
+                        com.nizam.app.feature.duet.DuetBrain.preview(D.MAIN, "Reading your calendar")
+                        H.replyTo = "Leave Friday at 7, back Sunday night."
+                    }
+                    else -> {
+                        D.post(D.MAIN, "kal ka plan kya hai yaar", fromUser = true)
+                        D.post(D.MAIN, "Kal subah 10 baje sales planning call hai, phir 2 baje weekly dashboard. Shaam ko walk.")
+                        D.post(D.MAIN, "## This week\nThree dashboards are due, and the **sales call** moved to Thursday.")
+                    }
+                }
             } else if (r == "genui") {
                 // a reply with sources it cited and a screen made for that answer
                 val D = com.nizam.app.feature.duet.DuetStore
@@ -211,6 +259,9 @@ class Shots(private val route: String, private val dark: Boolean) {
             com.nizam.app.feature.duet.DuetBrain.setDoing("task:shot1", "Running a command")
         }
         if (!styled) { com.nizam.app.ui.design.Style.set(app, com.nizam.app.ui.design.Minimal.STYLE); com.nizam.app.ui.design.AmbienceEngine.setOn(app, false) }
+        if (route == "chat:h-geist") com.nizam.app.ui.design.Style.update(app) { it.copy(font = "Geist") }
+        com.nizam.app.ui.design.AtlasTone.load(app)
+        com.nizam.app.ui.design.AtlasTone.setDark(app, if (route == "chat:h-ink") "cream_ink" else "cream_night")
         rule.mainClock.autoAdvance = false
         rule.setContent {
             NizamTheme(darkTheme = dark) {

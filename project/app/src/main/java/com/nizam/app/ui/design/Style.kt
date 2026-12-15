@@ -122,7 +122,7 @@ object Style {
     val CORNERS = listOf("Squircle", "Round", "Sharp")
     val CARDS = listOf("Glass", "Solid", "Outline", "Tonal", "Glow", "Clay", "Elevated")
     val BACKGROUNDS = listOf("Aurora", "Mesh", "Gradient", "Stars", "Waves", "Plain")
-    val FONTS = listOf("System", "Serif", "Mono", "Condensed")
+    val FONTS = listOf("System", "Geist", "Serif", "Mono", "Condensed")
     val DENSITIES = listOf("Compact", "Comfortable", "Airy")
     val MOTIONS = listOf("Full", "Calm", "Off")
     val NAVS = listOf("Glass", "Solid", "Minimal")

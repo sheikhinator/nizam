@@ -83,7 +83,7 @@ import java.util.Locale
  */
 object GenUiPlus {
     /** Block types this file draws. */
-    val TYPES = setOf("calc", "plan", "bars3d", "donut3d", "flow3d", "timeline3d")
+    val TYPES = setOf("calc", "plan", "bars3d", "donut3d", "flow3d", "timeline3d", "pencil")
 
     const val PROMPT = """Live and 3D blocks (prefer these when they fit; the screen should feel like a small tool, not a report):
 {"t":"calc","inputs":[{"key":"save","label":"Save a month","min":0,"max":100000,"step":1000,"value":40000,"unit":"Rs"},{"key":"months","label":"Months","min":1,"max":12,"step":1,"value":4}],
@@ -93,7 +93,8 @@ object GenUiPlus {
 {"t":"bars3d","unit":"Rs","items":[{"label":"Food","value":12400}]} = spending or amounts as 3D bars (2 to 7 items, biggest is lit).
 {"t":"donut3d","centre":"Rs 41k","items":[{"label":"Food","value":12400}]} = shares of a whole as a 3D ring with a legend.
 {"t":"flow3d","steps":["You pay","Card network","Bank","Shop"],"notes":["one short line per step"]} = how something works, 2 to 5 steps.
-{"t":"timeline3d","items":[{"time":"9:00","text":"Deep work","length":"90 min","big":true}]} = a day or schedule as a 3D path; big marks the main events."""
+{"t":"timeline3d","items":[{"time":"9:00","text":"Deep work","length":"90 min","big":true}]} = a day or schedule as a 3D path; big marks the main events.
+{"t":"pencil","title":"Spend by week","kind":"line|bars","labels":["W1","W2"],"values":[120,95]} = a small hand-drawn chart in pencil for a few numbers; use it for casual trends and comparisons."""
 
     private val nf: NumberFormat = NumberFormat.getIntegerInstance(Locale.US)
     fun money(v: Double, unit: String): String {
@@ -110,6 +111,7 @@ object GenUiPlus {
     fun Block(b: JSONObject, index: Int, m: DMsg, onSay: (String) -> Unit) {
         when (b.optString("t")) {
             "calc" -> Calc(b, m.id, index)
+            "pencil" -> com.nizam.app.ui.harmony.PencilChart(b)
             "plan" -> Plan(b, m, index, onSay)
             "bars3d" -> {
                 val items = pairs(b.optJSONArray("items"))

@@ -204,7 +204,7 @@ fun RichText(text: String, modifier: Modifier = Modifier, onUrl: ((String) -> Un
                 is Block.Heading -> {
                     val style = when (b.level) { 1 -> MaterialTheme.typography.headlineSmall; 2 -> MaterialTheme.typography.titleLarge; 3 -> MaterialTheme.typography.titleMedium; else -> MaterialTheme.typography.titleSmall }
                     Column(Modifier.padding(top = if (b.level <= 2) 8.dp else 4.dp)) {
-                        Text(inline(b.text, codeBg, cs.primary), style = style.copy(fontWeight = FontWeight.Bold))
+                        Text(inline(b.text, codeBg, cs.primary), style = com.nizam.app.ui.harmony.letterpress(style.copy(fontWeight = FontWeight.Bold)))
                         if (b.level <= 2) Box(Modifier.padding(top = 4.dp).width(36.dp).height(3.dp).clip(CircleShape).background(cs.primary.copy(alpha = 0.7f)))
                     }
                 }
@@ -222,7 +222,7 @@ fun RichText(text: String, modifier: Modifier = Modifier, onUrl: ((String) -> Un
                 is Block.Quote -> Callout(b.kind, inline(b.text, codeBg, cs.primary))
                 is Block.Table -> TableView(b, codeBg)
                 is Block.Image -> coil.compose.AsyncImage(b.url, b.alt, Modifier.fillMaxWidth().heightIn(max = 280.dp).clip(com.nizam.app.ui.design.labShape(16.dp)).clickable { open(b.url) },
-                    contentScale = ContentScale.Fit)
+                    contentScale = ContentScale.Fit, colorFilter = com.nizam.app.ui.harmony.duotone())
                 Block.Rule -> Box(Modifier.fillMaxWidth().padding(vertical = 6.dp).height(1.dp).background(cs.outlineVariant))
                 is Block.Fence -> if (!NextSteps.isNextFence(b.lang)) Fence(b, codeBg)
             }
@@ -233,10 +233,19 @@ fun RichText(text: String, modifier: Modifier = Modifier, onUrl: ((String) -> Un
 }
 
 @Composable
-private fun Linked(a: AnnotatedString, style: TextStyle, open: (String) -> Unit) {
+private fun Linked(a0: AnnotatedString, style: TextStyle, open: (String) -> Unit) {
     val cs = MaterialTheme.colorScheme
-    if (a.getStringAnnotations("url", 0, a.length).isEmpty()) Text(a, style = style.copy(color = cs.onSurface))
-    else ClickableText(a, style = style.copy(color = cs.onSurface)) { pos -> a.getStringAnnotations("url", pos, pos).firstOrNull()?.let { open(it.item) } }
+    // honest type: where Atlas hedges, those words sit a shade lighter
+    val a = if (com.nizam.app.ui.harmony.LocalHonest.current && com.nizam.app.ui.harmony.Harmony.honest)
+        com.nizam.app.ui.harmony.Honest.mark(a0, cs.onSurface.copy(alpha = 0.55f)) else a0
+    val wordTap = com.nizam.app.ui.harmony.LocalWordTap.current
+    val noLinks = a.getStringAnnotations("url", 0, a.length).isEmpty()
+    if (noLinks && wordTap == null) Text(a, style = style.copy(color = cs.onSurface))
+    else ClickableText(a, style = style.copy(color = cs.onSurface)) { pos ->
+        val link = a.getStringAnnotations("url", pos, pos).firstOrNull()
+        if (link != null) open(link.item)
+        else if (wordTap != null) com.nizam.app.ui.harmony.wordAt(a.text, pos)?.let(wordTap)
+    }
 }
 
 @Composable

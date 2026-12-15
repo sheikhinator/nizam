@@ -23,6 +23,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -185,7 +186,8 @@ fun AtlasMarkIcon(shape: String, size: Dp, modifier: Modifier = Modifier) {
  * away a moment after Atlas is done.
  */
 @Composable
-fun AtlasBubbleWithStatus(state: MarkState, status: String?, size: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun AtlasBubbleWithStatus(state: MarkState, status: String?, size: Dp, onClick: () -> Unit, modifier: Modifier = Modifier,
+    onPill: (() -> Unit)? = null, progress: Float? = null) {
     val still = stillMotion()
     androidx.compose.foundation.layout.Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         // the mood ring: Atlas's mood colours a thin ring around the mark, and its energy sets how strongly it shows
@@ -201,8 +203,16 @@ fun AtlasBubbleWithStatus(state: MarkState, status: String?, size: Dp, onClick: 
             if (!status.isNullOrBlank()) last = status
             Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 0.dp,
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.padding(top = 6.dp)) {
-                Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(50)).let { m -> if (onPill != null) m.clickable(onClick = onPill) else m }) {
+                // the one top strip: Atlas's status, or the glance, with a thin line for how far a task has got
+                Box {
+                Row(Modifier.drawBehind {
+                    if (progress != null) {
+                        val h = 2.dp.toPx()
+                        drawRect(Color(AtlasGlyphs.TERRACOTTA).copy(alpha = 0.55f), topLeft = androidx.compose.ui.geometry.Offset(0f, this.size.height - h),
+                            size = androidx.compose.ui.geometry.Size(this.size.width * progress.coerceIn(0f, 1f), h))
+                    }
+                }.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (state == MarkState.WORKING || state == MarkState.THINKING) {
                         val t = rememberInfiniteTransition(label = "dot")
                         val a by t.animateFloat(0.3f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "a")
@@ -217,6 +227,7 @@ fun AtlasBubbleWithStatus(state: MarkState, status: String?, size: Dp, onClick: 
                     }, label = "status") { s ->
                         Text(s, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
+                }
                 }
             }
         }
