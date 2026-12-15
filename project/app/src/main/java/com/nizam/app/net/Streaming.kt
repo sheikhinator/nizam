@@ -131,7 +131,7 @@ object Streaming {
                 val left = java.util.concurrent.atomic.AtomicInteger(2)
                 val race = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
                 for (e in listOf(a, b)) race.launch {
-                    val r = runCatching { once(e, FIRST_WORD_MS) { piece ->
+                    val r = runCatching { once(e, FIRST_WORD_MS, "") { piece ->
                         if (winner.compareAndSet(null, e) || winner.get() == e) { sent.append(piece); onDelta(piece) } else throw RaceLost()
                     } }
                     r.exceptionOrNull()?.let { t -> if (t !is RaceLost) synchronized(this@withContext) { note(e, t) } }
