@@ -62,7 +62,7 @@ fun PaperBackdrop(modifier: Modifier = Modifier) {
             center = Offset(w * (0.25f + 0.12f * p), h * (0.36f + 0.06f * p)), radius = w * 0.9f))
         drawRect(Brush.radialGradient(listOf(b.copy(alpha = strength), b.copy(alpha = 0f)),
             center = Offset(w * (0.8f - 0.1f * p), h * (0.66f - 0.08f * p)), radius = w * 1.0f))
-        drawRect(brush, alpha = if (dark) 0.05f else 0.07f)
+        drawRect(brush, alpha = if (dark) 0.22f else 0.38f)
     }
 }
 
@@ -73,7 +73,7 @@ private fun grainTile(dark: Boolean): ImageBitmap {
     val r = java.util.Random(7)
     for (y in 0 until n) for (x in 0 until n) {
         val v = r.nextInt(100)
-        val a = when { v < 6 -> 90; v < 22 -> 40; else -> 0 }
+        val a = when { v < 4 -> 110; v < 20 -> 48; else -> 0 }
         val c = if (dark) 255 else if (r.nextBoolean()) 60 else 120
         bmp.setPixel(x, y, android.graphics.Color.argb(a, c, c - 10, c - 20))
     }
