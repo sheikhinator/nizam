@@ -223,7 +223,7 @@ fun androidx.compose.material3.Typography.bolder(): androidx.compose.material3.T
 /** The chosen typeface everywhere, and heavier, tighter display type when "expressive" is on. */
 fun androidx.compose.material3.Typography.styled(font: String, expressive: Boolean): androidx.compose.material3.Typography {
     val fam = when (font) { "Serif" -> androidx.compose.ui.text.font.FontFamily.Serif; "Mono" -> androidx.compose.ui.text.font.FontFamily.Monospace
-        "Condensed" -> androidx.compose.ui.text.font.FontFamily.SansSerif; else -> null }
+        "Condensed" -> androidx.compose.ui.text.font.FontFamily.SansSerif; "Geist" -> com.nizam.app.ui.harmony.GeistFamily; else -> null }
     fun androidx.compose.ui.text.TextStyle.f(bold: Boolean = false): androidx.compose.ui.text.TextStyle {
         var t = if (fam != null) copy(fontFamily = fam) else this
         if (font == "Condensed") t = t.copy(letterSpacing = (-0.3).sp)

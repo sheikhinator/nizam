@@ -260,6 +260,9 @@ fun DuetCall(container: AppContainer, channel: String, onClose: () -> Unit) {
                         else -> PulseState.IDLE
                     }, diameter = 200.dp)
                 }
+                // two-way wave: your voice below the line in ink, Atlas's above it in terracotta; talk over it any time
+                com.nizam.app.ui.harmony.TwoWayWave(you = if (phase == "listening") level else 0f, atlas = if (phase == "speaking") 0.6f else if (phase == "thinking") 0.15f else 0f,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
                 Spacer(Modifier.height(10.dp))
                 Text(latency?.let { "Started speaking in ${"%.1f".format(it / 1000f)} s" } ?: " ", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)

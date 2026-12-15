@@ -1,5 +1,8 @@
 package com.nizam.app.feature.duet
 
+import com.nizam.app.ui.harmony.crumbly
+import com.nizam.app.ui.harmony.foilOnce
+import com.nizam.app.ui.harmony.swipeToAnswer
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
@@ -74,6 +77,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.drawWithContent
 import com.nizam.app.ui.style.springClick
 import com.nizam.app.ui.style.springPress
 import com.nizam.app.ui.style.AnimatedEmoji
@@ -87,14 +92,20 @@ object DuetUi {
 
 /** Soft arrival: a fade, a small rise and a settle, like a text landing. */
 @Composable
-fun Appear(key: String, delayMs: Long = 0L, content: @Composable () -> Unit) {
+fun Appear(key: String, delayMs: Long = 0L, fold: Boolean = false, content: @Composable () -> Unit) {
     val already = remember(key) { DuetUi.seen.contains(key) || com.nizam.app.ui.design.Motion.still }
     val a = remember(key) { Animatable(if (already) 1f else 0f) }
     LaunchedEffect(key) {
         DuetUi.seen.add(key)
-        if (a.value < 1f) { if (delayMs > 0) delay(delayMs); a.animateTo(1f, spring(dampingRatio = 0.78f, stiffness = 320f)) }
+        // springy physics, matched to his pace: quick tapping makes it snappier
+        if (a.value < 1f) { if (delayMs > 0) delay(delayMs); a.animateTo(1f, spring(dampingRatio = 0.78f, stiffness = com.nizam.app.ui.harmony.Pace.stiffness(320f))) }
     }
-    Box(Modifier.graphicsLayer {
+    // origami: an Atlas answer unfolds from its top edge; the words are already there as it opens
+    Box((if (fold) Modifier.then(Modifier.graphicsLayer {
+        rotationX = -58f * (1f - a.value)
+        cameraDistance = 14f * density
+        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
+    }) else Modifier).graphicsLayer {
         alpha = a.value
         translationY = (1f - a.value) * 18.dp.toPx()
         val s = 0.94f + 0.06f * a.value
@@ -158,7 +169,18 @@ fun MsgBubble(m: DMsg, tail: Boolean, onLong: () -> Unit, onLink: ((String) -> U
     // Duet's way: round bubbles on both sides, yours a terracotta pill on the right, Atlas's grey on the left
     val shape = RoundedCornerShape(24.dp)
     val minimal = false
-    Row(Modifier.fillMaxWidth().padding(vertical = if (minimal && !user) 4.dp else 2.dp), horizontalArrangement = if (user) Arrangement.End else Arrangement.Start) {
+    // every answer picks its shape: a short answer with a number is a poster, a done note is a tear-off receipt
+    if (!user && m.reaction == null && remember(m.text) { com.nizam.app.ui.harmony.Shapes.poster(m.text) }) {
+        Box(Modifier.fillMaxWidth().crumbleIt(m.id)) { com.nizam.app.ui.harmony.PosterAnswer(m.text) }; return
+    }
+    if (!user && m.reaction == null && remember(m.text) { com.nizam.app.ui.harmony.Shapes.receipt(m.text) }) {
+        val win = remember(m.id) { DuetUi.seen.add("foil-${m.id}") }
+        Box(Modifier.fillMaxWidth().crumbleIt(m.id).foilIt(win, m.id)) { com.nizam.app.ui.harmony.ReceiptCard(m.id, m.text, m.at, onLong) }; return
+    }
+    val faded = com.nizam.app.ui.harmony.Harmony.readFade && System.currentTimeMillis() - m.at > 24 * 3_600_000L
+    Row(Modifier.fillMaxWidth().crumbleIt(m.id).graphicsLayer { alpha = if (faded) 0.72f else 1f }
+        .swipeIt(m.text, user)
+        .padding(vertical = if (minimal && !user) 4.dp else 2.dp), horizontalArrangement = if (user) Arrangement.End else Arrangement.Start) {
         Box(Modifier.widthIn(max = if (user) 300.dp else 340.dp).padding(bottom = if (m.reaction != null) 12.dp else 0.dp)) {
             Surface(
                 shape = shape,
@@ -177,19 +199,43 @@ fun MsgBubble(m: DMsg, tail: Boolean, onLong: () -> Unit, onLink: ((String) -> U
                     val fresh = remember(m.id) { DuetUi.seen.add("emoji-${m.id}") }
                     if (user) Text(m.text, style = MaterialTheme.typography.bodyLarge)
                     else if (solo != null) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { solo.forEach { AnimatedEmoji(it, 56.dp, play = fresh) } }
-                    else if (tail != null && tail.first.isNotBlank()) Column {
-                        com.nizam.app.ui.components.RichText(tail.first, onUrl = onLink)
-                        AnimatedEmoji(tail.second, 44.dp, Modifier.padding(top = 6.dp), play = fresh)
+                    else androidx.compose.runtime.CompositionLocalProvider(
+                        com.nizam.app.ui.harmony.LocalHonest provides true,
+                        com.nizam.app.ui.harmony.LocalWordTap provides { w -> com.nizam.app.ui.harmony.Harmony.word = w to m.text }) {
+                        if (tail != null && tail.first.isNotBlank()) Column {
+                            com.nizam.app.ui.components.RichText(tail.first, onUrl = onLink)
+                            AnimatedEmoji(tail.second, 44.dp, Modifier.padding(top = 6.dp), play = fresh)
+                        }
+                        else com.nizam.app.ui.components.RichText(m.text, onUrl = onLink)
                     }
-                    else com.nizam.app.ui.components.RichText(m.text, onUrl = onLink)
                 }
             }
             m.reaction?.let { r ->
                 val pop = remember(r) { Animatable(if (com.nizam.app.ui.design.Motion.still) 1f else 0.3f) }
                 LaunchedEffect(r) { pop.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 400f)) }
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest, shadowElevation = 2.dp,
+                // a peel-off sticker: a white edge, a slight tilt, a curled corner; pull it off to take the reaction away
+                val peel = remember(r) { Animatable(0f) }
+                val peelScope = androidx.compose.runtime.rememberCoroutineScope()
+                Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 1.dp,
+                    border = BorderStroke(2.dp, Color.White.copy(alpha = 0.9f)),
                     modifier = Modifier.align(if (user) Alignment.BottomStart else Alignment.BottomEnd).offset(x = if (user) (-6).dp else 6.dp, y = 12.dp)
-                        .graphicsLayer { scaleX = pop.value; scaleY = pop.value }) {
+                        .graphicsLayer {
+                            scaleX = pop.value; scaleY = pop.value
+                            rotationZ = (if (user) -7f else 7f) + peel.value * 0.4f
+                            translationY = -peel.value; alpha = 1f - (peel.value / 90f).coerceIn(0f, 1f)
+                        }
+                        .pointerInput(m.id, r) {
+                            androidx.compose.foundation.gestures.detectVerticalDragGestures(onDragEnd = {
+                                if (peel.value > 40f) DuetStore.update(m.id) { it.copy(reaction = null) }
+                                peelScope.launch { peel.animateTo(0f) }
+                            }) { ch, d -> ch.consume(); peelScope.launch { peel.snapTo((peel.value - d).coerceIn(0f, 120f)) } }
+                        }
+                        .drawWithContent {
+                            drawContent()
+                            val c = 7.dp.toPx()
+                            val p = androidx.compose.ui.graphics.Path().apply { moveTo(size.width - c, size.height); lineTo(size.width, size.height - c); lineTo(size.width - c, size.height - c); close() }
+                            drawPath(p, Color(0x22000000))
+                        }) {
                     AnimatedEmoji(r, 22.dp, Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
                 }
             }
@@ -206,12 +252,9 @@ fun TypingBubble() {
     Row(Modifier.padding(vertical = 2.dp)) {
         Row(Modifier.clip(RoundedCornerShape(24.dp)).background(atlasBubbleColor())
             .padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            repeat(3) { i ->
-                val h by t.animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = androidx.compose.animation.core.LinearEasing), RepeatMode.Restart, StartOffset(i * 150)), label = "d$i")
-                // a hop in the first third of each beat, then rest
-                val up = if (still) 0f else if (h < 0.33f) kotlin.math.sin(h / 0.33f * Math.PI.toFloat()) else 0f
-                Box(Modifier.size(8.dp).graphicsLayer { translationY = -up * 6.dp.toPx() }.clip(CircleShape).background(cols[i]))
-            }
+            // the one thinking animation: drops of terracotta that run apart and back together
+            if (still || cols.isEmpty()) repeat(3) { i -> Box(Modifier.size(8.dp).clip(CircleShape).background(cols[i])) }
+            else com.nizam.app.ui.harmony.GooeyDots(size = 40.dp)
         }
     }
 }
@@ -220,9 +263,11 @@ fun TypingBubble() {
 @Composable
 fun CardView(card: DCard, modifier: Modifier = Modifier, onButton: (DButton) -> Unit) {
     // the preview look: an off-white card on the cream page, a hairline edge, one terracotta action
+    com.nizam.app.ui.harmony.FlipCard(card.header + (if (card.fields.isNotEmpty()) "\n\n" + card.fields.joinToString("\n") { "${it.first}: ${it.second}" }.take(300) else "") + "\n\nFrom Atlas, " +
+        java.text.SimpleDateFormat("EEE d MMM, h:mm a", java.util.Locale.getDefault()).format(java.util.Date()), modifier.widthIn(max = 360.dp)) {
     Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier.widthIn(max = 360.dp).fillMaxWidth()) {
+        modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Text(card.header, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             val marked = card.sections.mapNotNull { Marks.of(it) }
@@ -268,6 +313,7 @@ fun CardView(card: DCard, modifier: Modifier = Modifier, onButton: (DButton) -> 
             }
         }
     }
+}
 }
 
 /** One-tap replies under the newest message. */
@@ -431,3 +477,11 @@ fun LiveStepLine(what: String) {
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
+
+
+/** A deleted message crumbles away before it leaves the chat. */
+private fun Modifier.crumbleIt(id: Long): Modifier = this.then(Modifier.crumbly(id) { DuetStore.remove(id) })
+/** A win (a done note) gets one sheen of foil the first time it lands. */
+private fun Modifier.foilIt(on: Boolean, id: Long): Modifier = this.then(Modifier.foilOnce(on, id))
+/** Swipe a bubble sideways to answer it. */
+private fun Modifier.swipeIt(text: String, user: Boolean): Modifier = this.then(Modifier.swipeToAnswer(text, fromRight = user))

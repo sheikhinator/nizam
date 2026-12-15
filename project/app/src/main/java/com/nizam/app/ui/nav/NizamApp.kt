@@ -1,5 +1,6 @@
 package com.nizam.app.ui.nav
 
+import com.nizam.app.ui.harmony.summonGesture
 import androidx.compose.foundation.background
 
 import androidx.compose.foundation.layout.width
@@ -493,8 +494,11 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
     androidx.compose.runtime.SideEffect { if (com.nizam.app.feature.being.BP.light != lightLook) com.nizam.app.feature.being.BP.light = lightLook }
     val backdrop = com.nizam.app.ui.design.rememberBackdrop()
     androidx.compose.runtime.CompositionLocalProvider(com.nizam.app.ui.design.LocalBackdrop provides backdrop) {
+    // two fingers swiped down anywhere in Atlas: a small box slides down to ask Atlas from where you are
+    com.nizam.app.ui.harmony.QuickAsk(container)
     Scaffold(
-        modifier = Modifier.padding(top = if (com.nizam.app.ui.design.Feel.oneHand) (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.38f).dp else 0.dp),
+        modifier = Modifier.padding(top = if (com.nizam.app.ui.design.Feel.oneHand) (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.38f).dp else 0.dp)
+            .then(Modifier.summonGesture()),
         snackbarHost = {
             // a frosted pill instead of a flat bar; actions (Undo) sit on the right in the accent colour
             androidx.compose.material3.SnackbarHost(snackbarHost) { data ->

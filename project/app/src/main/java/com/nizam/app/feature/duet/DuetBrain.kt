@@ -234,7 +234,11 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 }.getOrDefault("")
                 val wonders = runCatching { com.nizam.app.feature.wonders.WonderTalk.promptBlock(c.appContext) }.getOrDefault("")
                     .let { w -> if (CorePrompt.mentionsWonder(text)) w else w.substringBefore("You also have wonders").trim() }
-                Converse.chat(c, text, extraContext = listOf(newsNote, if (screens) com.nizam.app.feature.genui.GenUi.PROMPT else "", channelNote, taskNote,
+                // Roman Urdu mirror: when he writes in Roman Urdu, Atlas answers in it too
+                val romanNote = if (com.nizam.app.ui.harmony.Harmony.romanMirror && runCatching { com.nizam.app.feature.future.Lang.mode() }.getOrDefault("en") == "en" &&
+                    com.nizam.app.ui.harmony.RomanUrdu.looks(text)) com.nizam.app.ui.harmony.RomanUrdu.NOTE else ""
+                com.nizam.app.ui.harmony.BrainSize.lastAsk = text
+                Converse.chat(c, text, extraContext = listOf(romanNote, newsNote, if (screens) com.nizam.app.feature.genui.GenUi.PROMPT else "", channelNote, taskNote,
                     if (screens) screenNote else "", fileNotes,
                     if (ChatModes.private || CorePrompt.isLight(text)) "" else runCatching { com.nizam.app.feature.living.Living.recall(c.appContext, text) }.getOrDefault(""),
                     wonders).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
@@ -242,6 +246,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                     _streaming.value = _streaming.value + (channel to ((_streaming.value[channel] ?: "") + d))
                 }
             }.getOrNull()
+            com.nizam.app.ui.harmony.BrainSize.lastAsk = ""
             _streaming.value = _streaming.value - channel
             if (chat != null) runCatching {
                 com.nizam.app.feature.sentience.MindStore.log(c.appContext, "reply",

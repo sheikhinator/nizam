@@ -70,6 +70,8 @@ val ATLAS_THEMES = listOf(
     // Midnight: a deep blue night with a soft coral.
     AtlasPalette("cream_midnight", "Midnight", Color(0xFF1C2233), Color(0xFF283045), Color(0xFFEEF0F6), Color(0xFFA7AFC2),
         Color(0xFFEEF0F6), Color(0xFFE08A62)),
+    // ink-night: warm cream ink on deep ink paper, the cream look turned over for the night
+    AtlasPalette("cream_ink", "Ink", Color(0xFF14171F), Color(0xFF1E222C), Color(0xFFF1EBDD), Color(0xFFA9A396), Color(0xFFF1EBDD), Color(0xFFD9805A)),
     AtlasPalette(
         "void", "Void",
         Color(0xFF0B0F1A), Color(0xFF141A28), Color(0xFFEDEFF5), Color(0xFF8C96AC),

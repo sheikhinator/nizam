@@ -86,7 +86,7 @@ object AtlasTone {
     }
 
     val LIGHTS = listOf("cream", "cream_cloud")
-    val DARKS = listOf("cream_night", "cream_forest", "cream_midnight")
+    val DARKS = listOf("cream_night", "cream_forest", "cream_midnight", "cream_ink")
 }
 
 /** "Look and colours": the rulebook, and the day and night tones, in one sheet. */
@@ -113,6 +113,7 @@ fun LookBody(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             AtlasTone.DARKS.forEach { k -> ToneTile(paletteFor(k), AtlasTone.dark == k, Modifier.weight(1f)) { AtlasTone.setDark(c, k) } }
         }
+        com.nizam.app.ui.harmony.FontRow()
         Spacer(Modifier.height(4.dp))
         Text("How Atlas draws things", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         AtlasRules.RULES.forEachIndexed { i, r ->

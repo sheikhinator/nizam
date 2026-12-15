@@ -1,5 +1,6 @@
 package com.nizam.app.feature.duet
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -170,7 +171,15 @@ object DuetScreens {
             }
         }
         if (full) Dialog(onDismissRequest = { full = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-            Surface(Modifier.fillMaxSize(), color = c.background) {
+            // shared motion: the card grows into the full page from where it sat, instead of jumping
+            val grow = remember { androidx.compose.animation.core.Animatable(if (com.nizam.app.ui.design.Motion.still) 1f else 0f) }
+            androidx.compose.runtime.LaunchedEffect(Unit) { grow.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.86f,
+                stiffness = com.nizam.app.ui.harmony.Pace.stiffness(420f))) }
+            Surface(Modifier.fillMaxSize().graphicsLayer {
+                val k = grow.value
+                scaleX = 0.92f + 0.08f * k; scaleY = 0.80f + 0.20f * k; alpha = 0.4f + 0.6f * k
+                shape = RoundedCornerShape((28f * (1f - k)).dp); clip = k < 1f
+            }, color = c.background) {
                 Column(Modifier.statusBarsPadding()) {
                     var fullBack by remember { mutableStateOf(false) }
                     val fullNav = rememberNavController()

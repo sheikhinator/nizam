@@ -1,5 +1,14 @@
 package com.nizam.app.feature.duet
 
+import com.nizam.app.ui.harmony.jelly
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.draw.blur
 import androidx.compose.foundation.background
 import androidx.compose.material3.InputChip
 import androidx.compose.material.icons.outlined.Palette
@@ -211,7 +220,12 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     val camOk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) snap.launch(null) else com.nizam.app.ui.components.Feedback.show("Atlas needs the camera to take a photo") }
     fun openCamera() { if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) snap.launch(null) else camOk.launch(android.Manifest.permission.CAMERA) }
 
-    fun send(t: String) { if (t.isNotBlank() || attached.isNotEmpty()) { DuetBrain.send(container, channel, t, attached); draft = ""; attached = emptyList() } }
+    fun send(t0: String) {
+        val q = com.nizam.app.ui.harmony.Harmony.replyTo
+        val t = if (q != null && t0.isNotBlank()) "> ${q.replace("\n", " ")}\n\n$t0" else t0
+        com.nizam.app.ui.harmony.Pace.touch()
+        if (t.isNotBlank() || attached.isNotEmpty()) { DuetBrain.send(container, channel, t, attached); draft = ""; attached = emptyList(); com.nizam.app.ui.harmony.Harmony.replyTo = null }
+    }
 
     // the live bar: one loop for the app's life; the status-bar copy shows only while Atlas is in the background
     var floatAsk by remember { mutableStateOf(false) }
@@ -293,6 +307,35 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         justDone -> "Done"; else -> null }
     var drawer by remember { mutableStateOf(false) }
     var profile by remember { mutableStateOf(false) }
+    // ── harmony: the glance in the top strip, threads of thought, jumps from the time map and collections ──
+    remember { com.nizam.app.ui.harmony.Harmony.load(ctx); 0 }
+    val nextDue = remember(timed) {
+        timed.filter { it.due != null && it.completedAt == null && it.deletedAt == null }.minByOrNull { it.due!! }?.let { t ->
+            val d = java.time.Instant.ofEpochMilli(t.due!!).atZone(java.time.ZoneId.systemDefault())
+            val today = java.time.LocalDate.now()
+            val day = when (d.toLocalDate()) { today -> ""; today.plusDays(1) -> "tomorrow "; else -> d.format(java.time.format.DateTimeFormatter.ofPattern("EEE ")) }
+            "${t.title.take(22)} $day${d.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a"))}".trim()
+        }
+    }
+    val glance = remember(ready, nextDue) { com.nizam.app.ui.harmony.Glance.line(ready, nextDue, com.nizam.app.ui.harmony.Glance.temp(ctx)) }
+    val workTask = tasks.firstOrNull { it.state == "working" && it.steps.isNotEmpty() }
+    val progress = workTask?.let { t -> t.steps.count { it.status == "done" }.toFloat() / t.steps.size }
+    val stepLog = remember(channel) { androidx.compose.runtime.mutableStateListOf<String>() }
+    LaunchedEffect(doing[channel]) { doing[channel]?.let { if (stepLog.lastOrNull() != it) stepLog.add(it) } }
+    val newestAtlas = msgs.lastOrNull { !it.fromUser && it.text.isNotBlank() }?.id
+    LaunchedEffect(newestAtlas) {
+        if (newestAtlas != null && stepLog.isNotEmpty()) { com.nizam.app.ui.harmony.Harmony.thoughts[newestAtlas] = stepLog.toList(); stepLog.clear() }
+    }
+    LaunchedEffect(com.nizam.app.ui.harmony.Harmony.jumpTo) {
+        val id = com.nizam.app.ui.harmony.Harmony.jumpTo ?: return@LaunchedEffect
+        val i = rows.indexOfFirst { it is HomeRow.M && it.m.id == id }
+        if (i >= 0) runCatching { listState.animateScrollToItem(i) }
+        com.nizam.app.ui.harmony.Harmony.jumpTo = null
+    }
+    val jelly = com.nizam.app.ui.harmony.rememberJelly()
+    val sheetUp = drawer || profile || menuFor != null || lookSheet || com.nizam.app.ui.harmony.Harmony.rightPanel || com.nizam.app.ui.harmony.Harmony.timeMap
+    val focus by androidx.compose.animation.core.animateDpAsState(if (sheetUp && !com.nizam.app.ui.design.Motion.still) 6.dp else 0.dp, label = "focus")
+    val ghost = remember(draft.length / 4, msgs.size) { if (draft.length < 12) null else com.nizam.app.ui.harmony.Ghost.find(draft, msgs) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
         if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) {
@@ -350,21 +393,27 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
         // ── the living page: soft colour that drifts slowly, tinted by the time of day ──
-        if (com.nizam.app.ui.design.Minimal.on()) com.nizam.app.ui.style.AliveSky()
+        if (com.nizam.app.ui.design.Minimal.on()) com.nizam.app.ui.harmony.PaperBackdrop()
         // ── the conversation ──
-        LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp + with(density) { headerH.toDp() }, bottom = 8.dp)) {
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize()
+            .then(if (focus > 0.dp && android.os.Build.VERSION.SDK_INT >= 31) Modifier.blur(focus) else Modifier)
+            .nestedScroll(jelly).then(Modifier.jellyOf(jelly)).pinchToTime(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp + with(density) { headerH.toDp() }, bottom = 8.dp)) {
             items(rows, key = { it.key }) { row ->
                 Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
                     when (row) {
                         is HomeRow.Day -> DaySeparator(row.label)
-                        is HomeRow.M -> Appear(row.key) {
+                        is HomeRow.M -> Appear(row.key, fold = !row.m.fromUser) { Column {
                             MessageRow(row.m, row.tail, tasks, onLong = { menuFor = row.m }, open = open,
                                 onButton = { b ->
                                     if (b.id.startsWith("open:")) {
                                         if (com.nizam.app.ui.nav.OneAtlas.SINGLE) DuetScreens.show(channel, b.id.removePrefix("open:")) else open(b.id.removePrefix("open:"))
                                     } else DuetBrain.press(container, row.m.id, b)
                                 }, live = row.m.id in liveScreens, onWake = { woken.add(row.m.id) })
-                        }
+                            if (row.m.id == newestAtlas && !isTyping) {
+                                com.nizam.app.ui.harmony.Harmony.thoughts[row.m.id]?.let { com.nizam.app.ui.harmony.ThoughtLine(it) }
+                                remember(row.m.text) { com.nizam.app.ui.harmony.Margin.note(row.m.text) }?.let { com.nizam.app.ui.harmony.HandNote(it) }
+                            }
+                        } }
                     }
                 }
             }
@@ -376,7 +425,10 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                     Surface(shape = RoundedCornerShape(24.dp), color = atlasBubbleColor(),
                         modifier = Modifier.fillMaxWidth(0.86f)) {
-                        Box(Modifier.padding(horizontal = 18.dp, vertical = 11.dp)) { com.nizam.app.ui.components.RichText(partial) }
+                        Box(Modifier.padding(horizontal = 18.dp, vertical = 11.dp)) {
+                            if (partial.none { it == '#' || it == '*' || it == '|' || it == '`' || it == '[' }) com.nizam.app.ui.harmony.InkBloom(partial)
+                            else com.nizam.app.ui.components.RichText(partial)
+                        }
                     }
                 }
             } else if (isTyping) item(key = "typing") { Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) { Appear("typing-${rows.size}") {
@@ -407,7 +459,11 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
             .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to MaterialTheme.colorScheme.background, 0.86f to MaterialTheme.colorScheme.background, 1f to MaterialTheme.colorScheme.background.copy(alpha = 0f)))) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
                 FloatButton(Icons.Outlined.Menu, "Menu", Modifier.align(Alignment.TopStart).padding(top = 4.dp)) { drawer = true }
-                com.nizam.app.ui.style.AtlasBubbleWithStatus(markState, status, 56.dp, onClick = { calling = true }, modifier = Modifier.align(Alignment.TopCenter))
+                Box(Modifier.align(Alignment.TopCenter).headerGestures(onLeft = { com.nizam.app.ui.harmony.Harmony.rightPanel = true }, onRight = { drawer = true })) {
+                    com.nizam.app.ui.harmony.MoonOrbit(working, ready, Modifier.align(Alignment.TopCenter).padding(top = 8.dp).size(104.dp, 40.dp))
+                    com.nizam.app.ui.style.AtlasBubbleWithStatus(markState, status ?: glance, 56.dp, onClick = { calling = true },
+                        onPill = { com.nizam.app.ui.harmony.Harmony.rightPanel = true }, progress = if (working > 0) progress else null)
+                }
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 0.dp,
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp)) {
@@ -422,11 +478,14 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     }
                 }
             }
-            if (status == null) Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.Center) { LivePill(channel) }
+            if (status == null && glance == null) Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.Center) { LivePill(channel) }
             PinnedBar(ctx)
             // a short fade under the pill, so messages slide under a solid header instead of showing through it
             Spacer(Modifier.height(12.dp))
         }
+        com.nizam.app.ui.harmony.EdgeGlow(busy)
+        com.nizam.app.ui.harmony.TimeMap(channel)
+        com.nizam.app.ui.harmony.RightPanel(channel, glance)
         }
 
         if (attached.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -438,6 +497,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = "Remove ${a.name}", modifier = Modifier.size(16.dp)) })
             }
         }
+        com.nizam.app.ui.harmony.ReplyQuote()
+        if (ghost != null) com.nizam.app.ui.harmony.GhostLine(ghost)
         DuetComposer(draft, { draft = it }, if (attached.isNotEmpty()) "Ask about ${if (attached.size == 1) "this file" else "these files"}" else if (hearing) "Listening…" else if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
             onSend = { send(draft) }, onMic = { listen() }, onPlus = { showSpaces = true },
             onVoice = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) { { calling = true } } else null, hasFiles = attached.isNotEmpty(), listening = hearing)
@@ -554,7 +615,10 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     com.nizam.app.ui.components.Feedback.show("Got it, I'll remember that"); menuFor = null
                 })
             ListItem(headlineContent = { Text("Delete") }, leadingContent = { Icon(Icons.Outlined.Delete, null) }, colors = itemColors,
-                modifier = Modifier.clickable { DuetStore.remove(m.id); menuFor = null })
+                modifier = Modifier.clickable {
+                    if (m.kind != "card" && m.kind != "screen" && m.kind != "genui" && m.text.isNotBlank()) com.nizam.app.ui.harmony.Harmony.crumbling.add(m.id)
+                    else DuetStore.remove(m.id)
+                    menuFor = null })
             Spacer(Modifier.navigationBarsPadding().height(12.dp))
         }
     }
@@ -759,3 +823,46 @@ fun MessageRow(m: DMsg, tail: Boolean, tasks: List<DTask>, onLong: () -> Unit, o
 @Composable
 private fun Hidden(v: Boolean, content: @Composable () -> Unit) =
     AnimatedVisibility(v, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) { content() }
+
+
+// ── harmony gestures on the one chat screen ──
+
+/** Jelly edges: the chat stretches a little past its ends and springs back. */
+private fun Modifier.jellyOf(j: com.nizam.app.ui.harmony.JellyEdge): Modifier = this.then(Modifier.jelly(j))
+
+/** Pinch the chat in with two fingers: zoom out to every day at once. */
+private fun Modifier.pinchToTime(): Modifier = this.pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var start = 0f
+        while (true) {
+            val e = awaitPointerEvent(PointerEventPass.Initial)
+            val pts = e.changes.filter { it.pressed }
+            if (pts.isEmpty()) break
+            if (pts.size == 2) {
+                val d = (pts[0].position - pts[1].position).getDistance()
+                if (start == 0f) start = d
+                else if (start > 0f && d < start * 0.6f) { com.nizam.app.ui.harmony.Harmony.timeMap = true; start = -1f }
+            }
+        }
+    }
+}
+
+/**
+ * The Atlas mark: hold it and drag down to scrub back through the days; swipe it left for the right
+ * panel (the glance and collections), right for the menu.
+ */
+private fun Modifier.headerGestures(onLeft: () -> Unit, onRight: () -> Unit): Modifier = this
+    .pointerInput("scrub") {
+        var dy = 0f
+        detectDragGesturesAfterLongPress(onDragStart = { dy = 0f }) { ch, d ->
+            dy += d.y
+            if (dy > 40.dp.toPx() && !com.nizam.app.ui.harmony.Harmony.timeMap) { com.nizam.app.ui.harmony.Harmony.timeMap = true; ch.consume() }
+        }
+    }
+    .pointerInput("swipe") {
+        var dx = 0f
+        detectHorizontalDragGestures(onDragStart = { dx = 0f }, onDragEnd = {
+            if (dx < -56.dp.toPx()) onLeft() else if (dx > 56.dp.toPx()) onRight()
+        }) { ch, d -> dx += d; ch.consume() }
+    }
