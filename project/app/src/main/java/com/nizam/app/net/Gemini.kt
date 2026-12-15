@@ -28,6 +28,8 @@ object Gemini {
     fun thinkLevel(model: String, quick: Boolean): String? {
         if (!modern(model) || model in noThinkingModels) return null
         val m = model.lowercase()
+        // Flash-Lite already thinks very little by default: asking it for a level only adds time
+        if (m.contains("lite")) return null
         if (m.contains("pro") || m.contains("argon")) return "low"
         return if (quick) "minimal" else "low"
     }

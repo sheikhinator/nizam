@@ -97,6 +97,8 @@ object Health {
                     if (daily) "daily limit reached" else "rate limited", persist = daily)
             }
             t is java.net.UnknownHostException || "unable to resolve" in m -> rest("h|${host(e)}", 15_000L, "unreachable")
+            // too slow to start a chat reply: skip it for a while so the next message goes straight to a quick one
+            m.startsWith("slow") -> rest(endId(e), 10 * 60_000L, "slow to answer")
             else -> rest(endId(e), 20_000L, "busy")
         }
     }

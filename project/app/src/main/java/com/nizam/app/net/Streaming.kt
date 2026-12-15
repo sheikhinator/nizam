@@ -27,6 +27,13 @@ object Streaming {
     @Volatile var lastRoute: String = ""
     @Volatile var lastFirstWordMs: Long = -1
 
+    // A chat reply that hasn't started within a few seconds moves to the next model instead of waiting. Some free services
+    // queue a request for minutes while sending keep-alive pings, so the connection never times out by itself.
+    private const val FIRST_WORD_MS = 6000L
+    private val firstWordDeadline = ThreadLocal<Long>()
+    private val firstWordSeen = ThreadLocal<java.util.concurrent.atomic.AtomicBoolean?>()
+    private val watchdog = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "first-word").apply { isDaemon = true } }
+
     suspend fun reply(
         settings: SettingsRepository,
         prompt: String,
@@ -64,18 +71,21 @@ object Streaming {
         val endpoints = if (ready.isNotEmpty()) ready + all.filter { it !in ready }.take(1) else all.take(3)
         var first: Throwable? = null
         val badHosts = mutableSetOf<String>()
-        for (e in endpoints) {
+        for ((i, e) in endpoints.withIndex()) {
             val host = e.url.substringAfter("://").substringBefore('/')
             if (host.isNotBlank() && host in badHosts) continue
             var produced = false
             val t0 = System.currentTimeMillis()
+            val seen = java.util.concurrent.atomic.AtomicBoolean(false)
+            val quick = lane == Router.Lane.CHAT && i < endpoints.lastIndex && e.kind != "LOCAL" && e.kind != "FOLAX"
+            firstWordDeadline.set(if (quick) FIRST_WORD_MS else 0L); firstWordSeen.set(seen)
             try {
                 onRouted(e)
                 if (e.kind != "LOCAL") runCatching { com.nizam.app.feature.lens.Hands.sent(e.name, e.model, prompt.length + system.length,
                     if (attachments.isEmpty()) "Your chat" else "Your chat with ${attachments.size} ${if (attachments.size == 1) "file" else "files"}") }
                 val shield = e.kind != "LOCAL" && e.kind != "FOLAX" && com.nizam.app.feature.future.Privacy.on()
                 val m = com.nizam.app.feature.future.Privacy.Map()
-                val firstWord = { if (!produced) lastFirstWordMs = System.currentTimeMillis() - t0 }
+                val firstWord = { if (!produced) { lastFirstWordMs = System.currentTimeMillis() - t0; seen.set(true) } }
                 val restorer = com.nizam.app.feature.future.Privacy.Restorer(m) { piece -> firstWord(); produced = true; onDelta(piece) }
                 val answer = if (!shield) stream(e, prompt, system, maxTokens, attachments, lane) { piece -> firstWord(); produced = true; onDelta(piece) }
                     else stream(e, com.nizam.app.feature.future.Privacy.redact(prompt, m)!!, com.nizam.app.feature.future.Privacy.redact(system, m)!!,
@@ -86,7 +96,7 @@ object Streaming {
                 return@withContext if (shield) com.nizam.app.feature.future.Privacy.restore(answer, m) else answer
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) throw t
-                if (first == null) first = t
+                if (first == null || first!!.message.orEmpty().startsWith("slow")) first = t
                 Health.fail(e, t)
                 runCatching { com.nizam.app.feature.expertise.EngineLog.record(e.name, e.model, false, System.currentTimeMillis() - t0, t.message) }
                 // Once words are on screen, switching model mid-answer would splice two voices — stop here.
@@ -94,7 +104,7 @@ object Streaming {
                 val m = t.message.orEmpty()
                 // a request one provider calls malformed, its other keys and models will too
                 if (m.contains("HTTP 400") && !m.contains("model", true) && !m.contains("key", true)) badHosts += host
-            }
+            } finally { firstWordDeadline.remove(); firstWordSeen.remove() }
         }
         throw first ?: IllegalStateException("No provider answered.")
     }
@@ -123,6 +133,11 @@ object Streaming {
             setRequestProperty("Accept", "text/event-stream")
             headers.forEach { (k, v) -> setRequestProperty(k, v) }
         }
+        val deadline = firstWordDeadline.get() ?: 0L
+        val seen = firstWordSeen.get()
+        val cut = java.util.concurrent.atomic.AtomicBoolean(false)
+        val guard = if (deadline > 0 && seen != null) watchdog.schedule({ if (!seen.get()) { cut.set(true); runCatching { conn.disconnect() } } },
+            deadline, java.util.concurrent.TimeUnit.MILLISECONDS) else null
         try {
             conn.outputStream.use { it.write(body.toByteArray()) }
             if (conn.responseCode !in 200..299) {
@@ -136,8 +151,11 @@ object Streaming {
                 }
             }
         } catch (t: Throwable) {
-            conn.disconnect(); throw t
-        }
+            conn.disconnect()
+            if (cut.get()) throw IllegalStateException("slow: no first word in ${deadline / 1000} s")
+            throw t
+        } finally { guard?.cancel(false) }
+        if (cut.get()) throw IllegalStateException("slow: no first word in ${deadline / 1000} s")
         // no disconnect() on success: the socket goes back to the pool, so the next request skips the TLS handshake
     }
 
