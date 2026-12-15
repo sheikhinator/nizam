@@ -58,8 +58,11 @@ object WebAnswer {
         Regex("<item>(.*?)</item>", DOT).findAll(xml).mapNotNull { m ->
             val body = m.groupValues[1]
             fun tag(name: String) = Regex("<$name[^>]*>(.*?)</$name>", DOT).find(body)?.groupValues?.get(1)?.let(::text).orEmpty()
-            val source = tag("source")
-            val title = tag("title").let { t -> if (source.isNotBlank() && t.endsWith(" - $source")) t.removeSuffix(" - $source") else t }.trim()
+            val raw = tag("title")
+            // Google News puts the outlet after " - "; an item without <source> still carries it there.
+            val tail = Regex("\\s+-\\s+([^-]{2,40})$").find(raw)?.groupValues?.get(1)?.trim().orEmpty()
+            val source = tag("source").ifBlank { tail }
+            val title = raw.let { t -> if (source.isNotBlank() && t.endsWith(" - $source")) t.removeSuffix(" - $source") else t }.trim()
             val link = tag("link").ifBlank { Regex("<link\\s*/?>\\s*(\\S+)", DOT).find(body)?.groupValues?.get(1).orEmpty() }.trim()
             if (title.isBlank() || !link.startsWith("http")) return@mapNotNull null
             val time = runCatching { java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", java.util.Locale.ENGLISH).parse(tag("pubDate"))!!.time }.getOrDefault(0L)
@@ -68,7 +71,7 @@ object WebAnswer {
                 ?: Regex("<img[^>]*src=\"([^\"]+)\"").find(text(body))?.groupValues?.get(1)
                 ?: host(srcUrl.ifBlank { link }).let { h -> if (h.isBlank() || h == "news.google.com") "" else "https://www.google.com/s2/favicons?domain=$h&sz=128" }
             Item(title, source.ifBlank { host(link) }, link, time, img)
-        }.distinctBy { it.title.lowercase() }.take(limit).toList()
+        }.distinctBy { it.title.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim() }.take(limit).toList()
 
     private fun host(url: String) = runCatching { java.net.URI(url).host.orEmpty().removePrefix("www.") }.getOrDefault("")
     private fun text(s: String) = s.replace("<![CDATA[", "").replace("]]>", "").replace("&amp;", "&").replace("&quot;", "\"")
