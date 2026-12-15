@@ -212,12 +212,13 @@ fun Bars3D(items: List<Pair<String, Double>>, modifier: Modifier = Modifier, uni
     val nameStyle = ty.labelSmall.copy(color = k.sub)
     val top = items.maxOf { it.second }.coerceAtLeast(1.0)
     val n = items.size.coerceAtMost(7)
-    Canvas(modifier.fillMaxWidth().height(300.dp).semantics { contentDescription = items.joinToString { "${it.first} ${short(it.second)}" } }) {
-        val gap = 1.55f; val bw = 1f
+    Canvas(modifier.fillMaxWidth().height(340.dp).semantics { contentDescription = items.joinToString { "${it.first} ${short(it.second)}" } }) {
+        val gap = 1.45f; val bw = 1f
         val span = (n - 1) * gap + bw
-        val s = size.width * 0.78f / ((span + bw) * 0.8660254f)
         val plate = 0.35f
-        val o = Offset(size.width * 0.11f + (bw + plate * 2) * 0.8660254f * s, size.height - (span + bw + plate * 2) * 0.5f * s - 46.dp.toPx())
+        // as wide as fits, but never so deep that the bars have no room to stand up
+        val s = min(size.width * 0.78f / ((span + bw) * 0.8660254f), size.height * 0.4f / ((span + bw + plate * 2) * 0.5f))
+        val o = Offset((size.width - (span + bw + plate * 2) * 0.8660254f * s) / 2f + (bw + plate * 2) * 0.8660254f * s, size.height - (span + bw + plate * 2) * 0.5f * s - 46.dp.toPx())
         val maxH = (o.y - 54.dp.toPx()) / s
         with(Iso) {
             block(o, -plate, -plate, span + plate * 2, bw + plate * 2, 0.08f, Iso.Faces(k.ground, lerp(k.ground, Color.Black, 0.05f), lerp(k.ground, Color.Black, 0.09f), lerp(k.ground, Color.Black, 0.12f)), s, shadow = true)
@@ -278,18 +279,18 @@ fun Flow3D(steps: List<String>, selected: Int, modifier: Modifier = Modifier, on
     // the slots on the plate, walked in order: back left, back right, front right, front left, middle
     val slots = listOf(0.1f to 0.1f, 0.78f to 0.1f, 0.78f to 0.78f, 0.1f to 0.78f, 0.44f to 0.44f)
     val heights = listOf(1.0f, 0.75f, 0.62f, 0.5f, 0.7f)
-    Canvas(modifier.fillMaxWidth().height(320.dp).semantics { contentDescription = st.mapIndexed { i, s -> "${i + 1}. $s" }.joinToString(". ") }
+    Canvas(modifier.fillMaxWidth().height(300.dp).semantics { contentDescription = st.mapIndexed { i, s -> "${i + 1}. $s" }.joinToString(". ") }
         .pointerInput(st.size) {
             detectTapGestures { p ->
                 val w = size.width.toFloat(); val s = w * 0.86f / (2f * 0.8660254f)
-                val o = Offset(w / 2, size.height * 0.2f)
+                val o = Offset(w / 2, size.height * 0.24f)
                 var best = 0; var dist = Float.MAX_VALUE
                 st.indices.forEach { i -> val (x, y) = slots[i]; val c = Iso.iso(x + 0.06f, y + 0.06f, 0.1f, o, s); val dd = (c - p).getDistance(); if (dd < dist) { dist = dd; best = i } }
                 onPick(best)
             }
         }) {
         val w = size.width; val s = w * 0.86f / (2f * 0.8660254f)
-        val o = Offset(w / 2, size.height * 0.2f)
+        val o = Offset(w / 2, size.height * 0.24f)
         with(Iso) {
             block(o, -0.06f, -0.06f, 1.12f, 1.12f, 0.03f, Iso.Faces(k.ground, lerp(k.ground, Color.Black, 0.05f), lerp(k.ground, Color.Black, 0.09f), lerp(k.ground, Color.Black, 0.12f)), s)
             // the road between the steps, in order
@@ -301,11 +302,11 @@ fun Flow3D(steps: List<String>, selected: Int, modifier: Modifier = Modifier, on
             st.indices.sortedBy { slots[it].first + slots[it].second }.forEach { i ->
                 val (x, y) = slots[i]
                 val f = if (i == selected) k.accent else if (i == st.lastIndex) k.gold else k.cream
-                block(o, x - 0.06f, y - 0.06f, 0.24f, 0.24f, 0.2f * heights[i], f, s, z0 = 0.03f)
+                block(o, x - 0.08f, y - 0.08f, 0.28f, 0.28f, 0.3f * heights[i], f, s, z0 = 0.03f)
             }
             st.indices.forEach { i ->
                 val (x, y) = slots[i]
-                val tip = iso(x + 0.06f, y + 0.06f, 0.2f * heights[i] + 0.03f, o, s)
+                val tip = iso(x + 0.06f, y + 0.06f, 0.3f * heights[i] + 0.03f, o, s)
                 val at = Offset(tip.x, tip.y - 24.dp.toPx())
                 drawLine(k.sub.copy(alpha = 0.35f), tip, Offset(at.x, at.y + 10.dp.toPx()), 1.dp.toPx())
                 val txt = st[i].take(20)
@@ -349,9 +350,11 @@ fun Timeline3D(stops: List<DayStop>, now: Int, modifier: Modifier = Modifier) {
             moveTo(centres[0].x, centres[0].y)
             for (i in 1 until centres.size) { val a = centres[i - 1]; val b = centres[i]; cubicTo(a.x, a.y + step * 0.5f, b.x, b.y - step * 0.5f, b.x, b.y) }
         }
-        translate(0f, 7.dp.toPx()) { drawPath(path, k.cream.right, style = Stroke(26.dp.toPx(), cap = StrokeCap.Round)) }
-        drawPath(path, k.cream.top, style = Stroke(26.dp.toPx(), cap = StrokeCap.Round))
-        val tileW = min(w * 0.17f, 74.dp.toPx())
+        translate(0f, 6.dp.toPx()) { drawPath(path, k.cream.edge.copy(alpha = 0.6f), style = Stroke(22.dp.toPx(), cap = StrokeCap.Round)) }
+        drawPath(path, k.cream.left, style = Stroke(22.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(path, Color.White.copy(alpha = if (k.dark) 0.18f else 0.7f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round,
+            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 10f))))
+        val tileW = min(w * 0.15f, 62.dp.toPx())
         with(Iso) {
             list.forEachIndexed { i, st ->
                 val c = centres[i]
