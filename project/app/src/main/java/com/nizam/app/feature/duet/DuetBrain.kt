@@ -225,9 +225,16 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             val chat: String? = if (lane != Router.Lane.CHAT) null else runCatching {
                 // Atlas's core voice comes from its core prompt; only what this message needs rides along with it
                 val screens = CorePrompt.wantsScreen(text)
+                // "what's new?" is answered from Atlas's own build notes, never from a guess
+                val newsNote = if (!WHATS_NEW_ASK.containsMatchIn(text.lowercase())) "" else runCatching {
+                    val log = com.nizam.app.feature.platform2.Changelog.read(c.appContext).take(10)
+                    if (log.isEmpty()) "Atlas has no build notes on this phone. If he asks what's new, say you don't have the list here and offer the What's new screen [open:nx/whatsnew]."
+                    else "Atlas's real recent changes, newest first, from its own build notes. If he asks what's new, answer only from these, in plain words, " +
+                        "and never mention a change that isn't here:\n" + log.joinToString("\n") { "- " + it.text.replace(Regex("\\s*\\[(release|shots)]"), "").take(220) }
+                }.getOrDefault("")
                 val wonders = runCatching { com.nizam.app.feature.wonders.WonderTalk.promptBlock(c.appContext) }.getOrDefault("")
                     .let { w -> if (CorePrompt.mentionsWonder(text)) w else w.substringBefore("You also have wonders").trim() }
-                Converse.chat(c, text, extraContext = listOf(if (screens) com.nizam.app.feature.genui.GenUi.PROMPT else "", channelNote, taskNote,
+                Converse.chat(c, text, extraContext = listOf(newsNote, if (screens) com.nizam.app.feature.genui.GenUi.PROMPT else "", channelNote, taskNote,
                     if (screens) screenNote else "", fileNotes,
                     if (ChatModes.private || CorePrompt.isLight(text)) "" else runCatching { com.nizam.app.feature.living.Living.recall(c.appContext, text) }.getOrDefault(""),
                     wonders).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
@@ -247,14 +254,15 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                         else AgentLoop.Outcome("I couldn't do that just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList())
                     }
             val (saidText, screen) = com.nizam.app.feature.genui.GenUi.extract(AtlasMind.clean(outcome.reply))
-            val replyText = saidText.ifBlank { if (screen != null) "Here it is." else "Done." }
+            val replyText = buttonsOut(saidText).ifBlank { if (screen != null) "Here it is." else "Done." }
+            val hasButtons = replyText.contains("```next")
             val sources = runCatching { com.nizam.app.feature.next12.Sources.forReply(replyText) }.getOrDefault("")
             val parts = if (DuetPrefs.splitBubbles(c.appContext) && sources.isEmpty()) bubbles(replyText) else listOf(replyText)
             parts.forEachIndexed { i, p ->
                 if (i > 0) delay(520L + minOf(900L, p.length * 6L))
                 val last = i == parts.lastIndex
                 // buttons only when the reply asks something or offers choices: never on a goodnight, a thanks or a plain answer
-                val wantsButtons = last && outcome.pendingApproval.isEmpty() && screen == null && !CorePrompt.isLight(text)
+                val wantsButtons = last && outcome.pendingApproval.isEmpty() && screen == null && !CorePrompt.isLight(text) && !hasButtons
                 val asks = replyText.trimEnd('*', ' ', ')').endsWith("?") || options(replyText).size >= 2
                 val posted = DuetStore.post(channel, p, payload = if (last) sources else "",
                     chips = if (wantsButtons) chipsFor(replyText) else emptyList())
@@ -286,6 +294,22 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 com.nizam.app.feature.living.Growth.distil(c.appContext, text, replyText)
             }
         } finally { typingOff(channel) }
+    }
+
+    private val WHATS_NEW_ASK = Regex("what'?s new|whats new|what is new|what changed|what'?s changed|latest update|new update|new build|this build|release notes|changelog|kya naya")
+
+    /**
+     * Buttons a model wrote as bare JSON (a [{"label":…,"kind":…,"detail":…}] list at the end of its reply) become real
+     * buttons; anything that isn't a valid list is dropped. Raw JSON never shows in the chat.
+     */
+    fun buttonsOut(reply: String): String {
+        val m = Regex("(?:^|\\n)\\s*(\\[\\s*\\{[\\s\\S]*\"label\"[\\s\\S]*}\\s*])\\s*$").find(reply) ?: return reply
+        val json = m.groupValues[1].trim()
+        val head = reply.substring(0, m.range.first).trimEnd()
+        // already inside a ```next fence: leave it to the button renderer
+        if (head.trimEnd().endsWith("```next") || head.contains(Regex("```\\w*\\s*$"))) return reply
+        val ok = runCatching { com.nizam.app.ui.components.NextSteps.fromFence(json) }.getOrNull().orEmpty().isNotEmpty()
+        return if (ok) head + "\n\n```next\n" + json + "\n```" else head
     }
 
     /** The status pill's words for the kind of work a message needs. */
