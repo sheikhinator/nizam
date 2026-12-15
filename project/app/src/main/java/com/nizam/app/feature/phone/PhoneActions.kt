@@ -321,8 +321,12 @@ object PhoneActions {
         }
         return runCatching {
             val max = audio.getStreamMaxVolume(type)
-            audio.setStreamVolume(type, (max * percent.coerceIn(0, 100) / 100), 0)
-            Outcome(true, "${stream.ifBlank { "Media" }} volume at $percent%")
+            val want = (max * percent.coerceIn(0, 100) / 100)
+            audio.setStreamVolume(type, want, 0)
+            // read it back: Do Not Disturb, a fixed-volume phone or a headset limit can refuse it quietly
+            val now = audio.getStreamVolume(type)
+            if (now == want) Outcome(true, "${stream.ifBlank { "Media" }} volume at $percent%")
+            else Outcome(false, "Asked for ${stream.ifBlank { "media" }} volume at $percent%, but the phone kept it at ${now * 100 / max.coerceAtLeast(1)}%")
         }.getOrElse { Outcome(false, "Couldn't change volume — Do Not Disturb may be blocking it.") }
     }
 
@@ -335,7 +339,10 @@ object PhoneActions {
         nm.setInterruptionFilter(
             if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL
         )
-        return Outcome(true, "Do Not Disturb ${if (on) "on" else "off"}")
+        val now = nm.currentInterruptionFilter
+        val isOn = now != NotificationManager.INTERRUPTION_FILTER_ALL && now != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+        return if (isOn == on) Outcome(true, "Do Not Disturb ${if (on) "on" else "off"}")
+        else Outcome(false, "Asked the phone to turn Do Not Disturb ${if (on) "on" else "off"}, but it's still ${if (isOn) "on" else "off"}")
     }
 
     fun brightness(context: Context, percent: Int): Outcome {
@@ -349,7 +356,9 @@ object PhoneActions {
                 Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
             Settings.System.putInt(context.contentResolver,
                 Settings.System.SCREEN_BRIGHTNESS, (255 * percent.coerceIn(1, 100) / 100))
-            Outcome(true, "Brightness at $percent%")
+            val now = Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, -1)
+            if (now == 255 * percent.coerceIn(1, 100) / 100) Outcome(true, "Brightness at $percent%")
+            else Outcome(false, "Asked for brightness at $percent%, but the phone kept it where it was")
         }.getOrElse { Outcome(false, "Couldn't change brightness.") }
     }
 

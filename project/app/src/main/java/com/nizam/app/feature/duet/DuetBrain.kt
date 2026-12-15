@@ -242,7 +242,8 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                     com.nizam.app.ui.harmony.RomanUrdu.looks(text)) com.nizam.app.ui.harmony.RomanUrdu.NOTE else ""
                 com.nizam.app.ui.harmony.BrainSize.lastAsk = text
                 Converse.chat(c, text, extraContext = listOf(romanNote, newsNote,
-                    if (visualHint.isBlank()) "" else com.nizam.app.feature.agent.Visuals.GUIDE + "\n" + visualHint,
+                    if (visualHint.isBlank() && !com.nizam.app.feature.agent.Visuals.substantive(text)) "" else com.nizam.app.feature.agent.Visuals.GUIDE + "\n" + visualHint,
+                    com.nizam.app.net.Router.today(),
                     if (screens) com.nizam.app.feature.genui.GenUi.PROMPT else "", channelNote, taskNote,
                     if (screens) screenNote else "", fileNotes,
                     if (ChatModes.private || CorePrompt.isLight(text)) "" else runCatching { com.nizam.app.feature.living.Living.recall(c.appContext, text) }.getOrDefault(""),
@@ -258,7 +259,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                     "Answered with ${com.nizam.app.net.Streaming.lastRoute}; first word after ${com.nizam.app.net.Streaming.lastFirstWordMs} ms")
             }
             val outcome = if (chat != null) AgentLoop.Outcome(chat, emptyList()) else
-                runCatching { c.agentLoop.run(listOf(text, fileNotes, channelNote.ifBlank { "" }.let { if (it.isBlank()) "" else "($it)" }).filter { it.isNotBlank() }.joinToString("\n\n"), false, false) }
+                runCatching { c.agentLoop.run(listOf(text, fileNotes, channelNote.ifBlank { "" }.let { if (it.isBlank()) "" else "($it)" }).filter { it.isNotBlank() }.joinToString("\n\n"), Router.fresh(text), false) }
                     .getOrElse { e ->
                         if (e is com.nizam.app.net.Ai.MissingKeyException) AgentLoop.Outcome("I need an AI key before I can think. Add one here and send your message again. [open:${com.nizam.app.ui.nav.Routes.KEYS}]", emptyList())
                         else AgentLoop.Outcome("I couldn't do that just now: ${com.nizam.app.ui.components.Feedback.friendly(e)}", emptyList())
@@ -290,7 +291,9 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             if (com.nizam.app.ui.nav.OneAtlas.SINGLE) {
                 // one screen: what the reply shows, it shows live in the chat. A screen a step only mentions shows when they asked to see it
                 val said = AtlasMind.opens(outcome.reply)
-                val stepped = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.filter { DuetScreens.asked(text) || it == com.nizam.app.ui.nav.Routes.KEYS || it.startsWith("repos/") || it.startsWith("atlas/") || it.startsWith("genui:") }
+                val stepped = outcome.steps.flatMap { AtlasMind.opens(it.summary) }.filter { DuetScreens.asked(text) || it == com.nizam.app.ui.nav.Routes.KEYS || it.startsWith("repos/") || it.startsWith("atlas/") || it.startsWith("genui:") } +
+                    // a tool the AI chose to show ("News is shown in the chat") really shows; before, it said so and nothing appeared
+                    outcome.steps.filter { it.ok && it.action in setOf("use_tool", "open_screen", "browser_open") }.flatMap { AtlasMind.opens(it.summary) }
                 (said + stepped).distinct().take(2).forEach { DuetScreens.show(channel, it) }
             }
             if (outcome.pendingApproval.isNotEmpty()) postApproval(channel, outcome.pendingApproval, null)

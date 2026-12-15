@@ -73,3 +73,12 @@ Atlas answers like an instrument: exact numbers, the working shown, and a visual
 Why it never showed visuals before: the chat lane's prompt said no lists or headings and dropped the format guide,
 screens were allowed only when a few words matched, and the agent was told "one to three sentences".
 Tests: `VisualTest.kt` (report `app/build/audit/visuals.txt`).
+
+## 5. Doing what it's told, saying only what happened (build 681, Dec 15)
+
+- **Play:** `feature/media/MediaPlay.kt`. "play X" (also "X chalao", "on spotify") is caught before the model. "Latest" is looked up on the web first, the video is found on YouTube's results page, and a ```player fence draws an in-chat player (`ui/components/PlayerCard.kt`, YouTube embed in a WebView, with YouTube Music and YouTube buttons). The agent's `play` action does the same; a `media` play key with a named song is turned into `play`. The play/pause/next keys (`mediaKey`) report done only when the music really changed.
+- **Honest replies:** `feature/agent/Honest.kt` holds the model's reply against what the actions reported: all failed → says so; a claim (playing, sent, calling, alarm set, paused, DND, volume, brightness) with no successful action backing it → replaced with what happened; a quiet failure → added. Volume, brightness and Do Not Disturb read their setting back.
+- **Web:** `feature/web/WebAnswer.kt`. News questions get real Google News headlines as ```news cards (`ui/components/WebCards.kt`). `Router.fresh()` sends current facts (products, prices, specs, scores, rates, people in office) to the agent with the web on; the agent reads the top pages first (`WebSearch.gather`, with Atlas's Gecko browser reading pages a plain download can't) and shows ```sources chips. Taps open pages in Atlas's own Firefox-engine browser (Gecko), or a reader where Gecko can't run. `Router.today()` tells every model today's date.
+- **Screens a tool shows:** a `use_tool`/`open_screen`/`browser_open` step that says "shown in the chat" now really shows the screen.
+- **Tables and charts:** a Markdown table inside a code fence renders as a table; tables with up to 4 columns fit the screen width; a chart mixing units (or far-apart scales) is drawn as one chart per metric (`ChartScale`).
+- Tests: `HonestTest` (play, honest replies, news, sources) and `VisualTest` additions; both print in the `[intent]` CI step.

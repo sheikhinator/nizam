@@ -152,11 +152,13 @@ jobs:
         continue-on-error: true
         working-directory: ${{ steps.proj.outputs.dir }}
         run: |
-          gradle testDebugUnitTest --tests 'com.nizam.app.IntentTest' --tests 'com.nizam.app.VisualTest' --tests 'com.nizam.app.MappingTest' --tests 'com.nizam.app.ChipsTest' --no-daemon --continue 2>&1 | tail -n 25
+          gradle testDebugUnitTest --tests 'com.nizam.app.IntentTest' --tests 'com.nizam.app.VisualTest' --tests 'com.nizam.app.HonestTest' --tests 'com.nizam.app.MappingTest' --tests 'com.nizam.app.ChipsTest' --no-daemon --continue 2>&1 | tail -n 25
           echo "=================== INTENT ==================="
           cat app/build/audit/intent.txt 2>/dev/null || echo "no intent report"
           echo "=================== VISUALS ==================="
           cat app/build/audit/visuals.txt 2>/dev/null || echo "no visuals report"
+          echo "=================== HONEST ==================="
+          cat app/build/audit/honest.txt 2>/dev/null || echo "no honest report"
           echo "=================== MAPPING ==================="
           grep FAIL app/build/audit/mapping.txt 2>/dev/null || echo "mapping: no failures"
           grep -h -A4 "<failure\|<error" app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -n 60 || true

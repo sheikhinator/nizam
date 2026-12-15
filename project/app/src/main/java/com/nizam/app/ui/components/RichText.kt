@@ -100,6 +100,18 @@ private sealed class Block {
 
 private fun cells(line: String): List<String> = line.trim().trim('|').split('|').map { it.trim() }
 
+private val TABLE_LANGS = setOf("", "markdown", "md", "table", "text", "txt", "plaintext", "plain", "code")
+private val TABLE_RULE = Regex("^\\|?\\s*:?-{2,}:?\\s*(\\|\\s*:?-{2,}:?\\s*)*\\|?$")
+
+/** True when a block of text is a Markdown table: a header row, a |---| rule, and every line a row. */
+internal fun looksLikeTable(text: String): Boolean {
+    val ls = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+    return ls.size >= 2 && ls[0].startsWith("|") && TABLE_RULE.matches(ls[1]) && ls.all { it.startsWith("|") }
+}
+
+/** How many tables and code boxes a reply draws as (for tests). */
+internal fun drawnAs(src: String): Pair<Int, Int> = parse(src).let { b -> b.count { it is Block.Table } to b.count { it is Block.Fence } }
+
 private fun parse(src: String): List<Block> {
     val out = mutableListOf<Block>()
     val para = StringBuilder()
@@ -115,7 +127,10 @@ private fun parse(src: String): List<Block> {
                 val body = StringBuilder(); i++
                 var closed = false
                 while (i < lines.size) { if (lines[i].trim().startsWith("```")) { closed = true; break }; body.appendLine(lines[i]); i++ }
-                out += Block.Fence(lang, body.toString().trimEnd(), closed)
+                val inner = body.toString().trimEnd()
+                // a Markdown table wrapped in a code fence is still a table: draw it as one, never as raw pipes
+                if (closed && lang in TABLE_LANGS && looksLikeTable(inner)) out += parse(inner).ifEmpty { listOf(Block.Fence(lang, inner, closed)) }
+                else out += Block.Fence(lang, inner, closed)
             }
             t.isEmpty() -> flush()
             Regex("^(-{3,}|\\*{3,}|_{3,})$").matches(t) -> { flush(); out += Block.Rule }
@@ -276,20 +291,23 @@ private fun TableView(t: Block.Table, codeBg: Color) {
         val longest = (listOf(t.head.getOrNull(c).orEmpty()) + t.rows.map { it.getOrNull(c).orEmpty() }).maxOf { it.length }
         (longest * 7.5f + 28f).coerceIn(64f, 220f).dp
     }
+    // up to 4 columns fit the bubble: each column takes its share of the width and long cells wrap; wider tables scroll
+    val fit = cols <= 4
+    val shares = widths.map { it.value }
     Box(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(14.dp)).border(1.dp, cs.outlineVariant, com.nizam.app.ui.design.labShape(14.dp))) {
-        Column(Modifier.horizontalScroll(rememberScrollState())) {
-            Row(Modifier.background(cs.primary.copy(alpha = 0.12f))) {
+        Column(if (fit) Modifier.fillMaxWidth() else Modifier.horizontalScroll(rememberScrollState())) {
+            Row(Modifier.then(if (fit) Modifier.fillMaxWidth() else Modifier).background(cs.primary.copy(alpha = 0.12f))) {
                 (0 until cols).forEach { c ->
-                    Text(inline(t.head.getOrNull(c).orEmpty(), codeBg, cs.primary), Modifier.width(widths[c]).padding(10.dp),
+                    Text(inline(t.head.getOrNull(c).orEmpty(), codeBg, cs.primary), (if (fit) Modifier.weight(shares[c]) else Modifier.width(widths[c])).padding(if (fit) 8.dp else 10.dp),
                         style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, textAlign = align(t.align.getOrNull(c)))
                 }
             }
             t.rows.forEachIndexed { r, row ->
-                Row(Modifier.background(if (r % 2 == 1) cs.onSurface.copy(alpha = 0.035f) else Color.Transparent)) {
+                Row(Modifier.then(if (fit) Modifier.fillMaxWidth() else Modifier).background(if (r % 2 == 1) cs.onSurface.copy(alpha = 0.035f) else Color.Transparent)) {
                     (0 until cols).forEach { c ->
                         val v = row.getOrNull(c).orEmpty()
                         val numeric = Regex("^[~≈]?\\s*(rs\\.?|pkr|\\$|€|£)?\\s*[-+]?[\\d,.]+\\s*(%|k|m|kg|g|km|min|h)?$", RegexOption.IGNORE_CASE).matches(v)
-                        Text(inline(v, codeBg, cs.primary), Modifier.width(widths[c]).padding(10.dp), style = MaterialTheme.typography.bodyMedium,
+                        Text(inline(v, codeBg, cs.primary), (if (fit) Modifier.weight(shares[c]) else Modifier.width(widths[c])).padding(if (fit) 8.dp else 10.dp), style = MaterialTheme.typography.bodyMedium,
                             textAlign = if (t.align.getOrNull(c) == 'l' && numeric) TextAlign.End else align(t.align.getOrNull(c)),
                             fontWeight = if (r == t.rows.lastIndex && row.firstOrNull()?.contains("total", true) == true) FontWeight.Bold else null)
                     }
@@ -330,6 +348,9 @@ private fun chartData(o: JSONObject): ChartData? {
 
 @Composable
 private fun Fence(f: Block.Fence, codeBg: Color) {
+    if (f.lang == "player" && f.closed) { PlayerCard(f.body, codeBg); return }
+    if (f.lang == "news" && f.closed) { NewsCards(f.body, codeBg); return }
+    if (f.lang == "sources" && f.closed) { SourceChips(f.body, codeBg); return }
     @Suppress("UNCHECKED_CAST")
     when (val v = remember(f) { visual(f) }) {
         is ChartData -> ChartBlock(v)
@@ -344,7 +365,7 @@ private fun Fence(f: Block.Fence, codeBg: Color) {
 }
 
 @Composable
-private fun CodeBox(lang: String, body: String, bg: Color) {
+internal fun CodeBox(lang: String, body: String, bg: Color) {
     val clipboard = LocalClipboardManager.current
     Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(12.dp)).background(bg)) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 12.dp)) {

@@ -86,7 +86,11 @@ object WebSearch {
                 async(Dispatchers.IO) {
                     val body = runCatching { withTimeout(12_000) { com.nizam.app.feature.memory.Readable.fetch(h.url).second } }
                         .getOrDefault("")
-                    h to body
+                    // pages built by scripts come back empty to a plain download: Atlas's own Firefox-engine browser reads them instead
+                    val ctx = Router.appContext
+                    val full = if (body.length >= 200 || ctx == null || !com.nizam.app.feature.living.Gecko.supported()) body
+                        else runCatching { withTimeout(12_000) { com.nizam.app.feature.living.Gecko.read(ctx, h.url, "read${hits.indexOf(h)}") } }.getOrNull().orEmpty().ifBlank { body }
+                    h to full
                 }
             }.awaitAll()
         }

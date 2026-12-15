@@ -82,6 +82,19 @@ class AgentLoop(private val container: () -> AppContainer) {
             }
         }
 
+        // "play <song>": found and played in the chat at once, no model in between (and never a bare play key)
+        if (!resumeCheckpoint) com.nizam.app.feature.media.MediaPlay.ask(userMessage)?.let { ask ->
+            val played = com.nizam.app.feature.media.MediaPlay.play(c.appContext, ask, c.settingsRepository)
+            return Outcome(played.say + (played.block?.let { "\n\n" + it } ?: ""), listOf(Step("play", played.summary, played.ok)))
+        }
+
+        // news: the real headlines, read from Google News just now and drawn as cards (never "here are the headlines" with none)
+        if (!resumeCheckpoint && com.nizam.app.feature.web.WebAnswer.isNews(userMessage)) {
+            com.nizam.app.feature.web.WebAnswer.newsReply(userMessage)?.let { (text, n) ->
+                return Outcome(text, listOf(Step("search_web", "Read $n headlines from Google News just now", true)))
+            }
+        }
+
         val selectedParts = contextParts?.filter { it.included }
         val runContext = if (contextParts == null) Snapshot.of(c) else
             selectedParts.orEmpty().filter { it.id.startsWith("snapshot_") }.joinToString("\n") { it.content }
@@ -166,7 +179,11 @@ class AgentLoop(private val container: () -> AppContainer) {
         val voice = VOICE_HEAD + runCatching { com.nizam.app.feature.duet.CorePrompt.voice(c.appContext, userMessage) }.getOrDefault("")
         // the visual this answer needs (a table, chart, timeline, flow…), decided on the phone so the model is told exactly what to show
         val visualHint = Visuals.hint(userMessage, conversation.takeLast(1500))
-        val visualBlock = if (visualHint.isBlank()) "" else "\n\n" + Visuals.GUIDE + Visuals.AGENT_FIELD + "\n" + visualHint
+        val visualBlock = (if (visualHint.isBlank() && !Visuals.substantive(userMessage)) "" else "\n\n" + Visuals.GUIDE + Visuals.AGENT_FIELD + "\n" + visualHint) +
+            "\n\n" + com.nizam.app.net.Router.today()
+        // anything current (prices, products, specs, scores, people in office): today's web is read first, whatever the model
+        val web = if (useWeb && !resumeCheckpoint) com.nizam.app.feature.web.WebAnswer.read(userMessage) else null
+        com.nizam.app.feature.web.WebAnswer.hold(web?.second?.takeIf { it.isNotEmpty() }?.let { com.nizam.app.feature.web.WebAnswer.sourcesFence(it) })
         var askedAgain = false
         var reply = ""
         var observations = ""
@@ -199,6 +216,11 @@ class AgentLoop(private val container: () -> AppContainer) {
                         appendLine(observations)
                         appendLine("Decide whether anything else is needed. If the task is finished, " +
                             "return an empty actions array and a final reply.")
+                    }
+                    if (web != null) {
+                        appendLine()
+                        appendLine("Web pages Atlas read just now for this (today's facts; answer from them, cite as [1], [2], and say if they don't cover it):")
+                        appendLine(web.first.take(5000))
                     }
                     appendLine()
                     appendLine("User's latest message: $runMessage")
@@ -291,7 +313,11 @@ class AgentLoop(private val container: () -> AppContainer) {
                     continue
                 }
 
-                val result = Actions.run(c, name, args)
+                // a named song is never a bare play key: "play the weeknd" through the media key played nothing and said done
+                val playAsk = if (name == "media" && args.optString("command", "toggle").lowercase() in setOf("play", "toggle", "resume", ""))
+                    com.nizam.app.feature.media.MediaPlay.ask(userMessage) else null
+                val result = if (playAsk != null) Actions.run(c, "play", JSONObject().put("query", playAsk.query + if (playAsk.latest) " latest" else "").put("service", playAsk.service))
+                    else Actions.run(c, name, args)
                 val target = when (name) {
                     "api_call" -> args.optString("service")
                     "mcp_call" -> args.optString("tool")
@@ -320,11 +346,13 @@ class AgentLoop(private val container: () -> AppContainer) {
         return Outcome(honest(reply, steps), steps, pending)
     }
 
-    /** Never claim what didn't happen: when every action failed, the reply says so instead of the model's optimistic text. */
+    /** Never claim what didn't happen (see [Honest]); a song found by the play action rides along as its in-chat player. */
     private fun honest(reply: String, steps: List<Step>): String {
-        if (steps.isEmpty() || steps.any { it.ok }) return reply
-        val why = steps.last().summary.substringAfter("failed: ").take(160)
-        return "I couldn't do that yet: $why"
+        val said = Honest.reply(reply, steps.map { Triple(it.action, it.summary, it.ok) })
+        val player = com.nizam.app.feature.media.MediaPlay.take()
+        val sources = com.nizam.app.feature.web.WebAnswer.take()
+        return listOfNotNull(said.trimEnd(), player?.takeIf { !said.contains(it) }, sources?.takeIf { !said.contains("```sources") })
+            .filter { it.isNotBlank() }.joinToString("\n\n")
     }
 
     /** The words a model meant to say when its JSON came back broken or cut short. */
@@ -338,7 +366,11 @@ class AgentLoop(private val container: () -> AppContainer) {
     companion object {
         private const val VOICE_HEAD = "\n\nHOW YOUR \"reply\" SOUNDS. The JSON is for the app; the reply text is you, Atlas, talking to him, " +
             "and this voice outranks any tone above. One to three sentences unless he asked for more, plus the visual named below when there is one. Say what you did in a line, " +
-            "never offer screens, tools or next steps he didn't ask for, and never claim an action the actions array doesn't do.\n\n"
+            "never offer screens, tools or next steps he didn't ask for, and never claim an action the actions array doesn't do.\n" +
+            "GOLD STANDARD. Use every action the job needs, chained in order (look up, then act, then check), and set continue when a result decides the next step. " +
+            "Until a result comes back, word what you're doing as starting (\"Finding it\", \"Opening\"), never as done; the app checks every claim against the results. " +
+            "Facts that change (news, prices, products, scores, people in office) come from the web pages read for you or from search_web, with their sources; " +
+            "a named song or video uses play, never media; showing a website uses browser_open (Atlas's own Firefox-engine browser), and web_agent does multi-step web jobs.\n\n"
 
         const val SYSTEM = """You are Atlas — the user's personal agent, living inside their own
 life app on their phone. You can see their data and you can change the app by returning actions.

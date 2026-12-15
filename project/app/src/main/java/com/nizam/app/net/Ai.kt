@@ -78,7 +78,9 @@ object Ai {
                     com.nizam.app.feature.agentic.Hybrid.mode(Router.appContext, tag)))
                 if (list.isEmpty()) throw MissingKeyException("No AI provider set up. Add a key in Settings › API keys.")
                 // too big for Groq's per-minute token limit? go straight to the long-context providers
-                val sized = com.nizam.app.feature.expertise.Tiers.fitToSize(list, com.nizam.app.feature.expertise.Tiers.estimateTokens(prompt, system, maxOutputTokens))
+                val fitted = com.nizam.app.feature.expertise.Tiers.fitToSize(list, com.nizam.app.feature.expertise.Tiers.estimateTokens(prompt, system, maxOutputTokens))
+                // fresh facts (products, prices, news): Gemini searches Google itself, so it goes first
+                val sized = if (useWeb) fitted.sortedBy { if (it.kind == "GEMINI") 0 else 1 } else fitted
                 try {
                     Engine.run(sized) { e ->
                         // online sources get placeholders instead of numbers, IDs and emails; the phone's own model sees everything

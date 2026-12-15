@@ -47,7 +47,7 @@ object Visuals {
             has(t, "\\b(split|divide|distribut|allocat|spread|clear (these|them|it|my)|pay (off|back)|repay|per month|each month|every month|monthly|installments?)") && (money || numbers >= 2) -> Kind.SPLIT
             showIt && has(p, "\\d[\\d,]{2,}") && has(p, "\\b(month|week|split|pay|debt|loan|budget|plan|save)") -> Kind.SPLIT
             has(t, "\\b(breakdown|break down|share|portion|percentage|percent|where (does|did) my money go|what('s| is) .* made of)\\b") -> Kind.BREAKDOWN
-            has(t, "\\b(compare|comparison|vs\\.?|versus|difference between|better|which (one|is|should)|pros and cons)\\b") -> Kind.COMPARE
+            has(t, "\\b(compar\\w*|vs\\.?|versus|differen\\w* between|better|which (one|is|should)|pros and cons|side by side)\\b") -> Kind.COMPARE
             has(t, "\\b(trend|over time|over the (last|past)|history|growth|grow|growing|progress over|month by month|year by year|forecast|projection|project)\\b") -> Kind.TREND
             has(t, "\\b(progress|how far|on track|target|goal)\\b") && has(t, "\\b(my|our|towards?|reach|hit)\\b") -> Kind.PROGRESS
             has(t, "\\b(plan|schedule|routine|itinerary|timetable|roadmap|my day|my week|weekly|daily)\\b") -> Kind.PLAN
@@ -78,7 +78,16 @@ object Visuals {
         "\"labels\":[\"Dec\",\"Jan\"],\"series\":[{\"name\":\"Card\",\"values\":[145000,0]}]} ```; ```stats [{\"label\":\"…\",\"value\":\"…\",\"note\":\"…\"}] ```; " +
         "```timeline [{\"when\":\"…\",\"title\":\"…\",\"detail\":\"…\"}] ```; ```progress [{\"label\":\"…\",\"value\":40,\"max\":100}] ```; " +
         "```mermaid flowchart TD A[Start] --> B[Next] ```. Each fence on its own lines, valid JSON inside. Do the arithmetic carefully and check that " +
-        "rows add up to the totals. Never promise a table, chart or breakdown you don't include. No visual for small talk, thanks or a one-line answer."
+        "rows add up to the totals. Never put a table inside a ``` fence: write the | rows as plain Markdown. A chart compares ONE unit on one " +
+        "scale: never put nits, mAh, grams and prices in one chart; use one chart per metric, or a table. Name the unit in each series " +
+        "(\"Battery (mAh)\"), with real units (mAh, not Ah). Show the visual in the FIRST answer; don't wait to be asked twice. " +
+        "Never promise a table, chart or breakdown you don't include. No visual for small talk, thanks or a one-line answer."
+
+    /** Whether a message is more than small talk, so the visual guide rides along with it. */
+    fun substantive(message: String): Boolean {
+        val t = message.trim().lowercase()
+        return t.isNotBlank() && !LIGHT.containsMatchIn(t) && t.split(Regex("\\s+")).size >= 3
+    }
 
     /** For the agent's JSON: the visual can ride in its own field, so it never has to be escaped inside "reply". */
     const val AGENT_FIELD = "\n\nVISUALS IN THE JSON. Put the visual inside \"reply\" as Markdown (a table, or a ``` fence), with \\n for each " +

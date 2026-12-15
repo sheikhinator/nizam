@@ -125,7 +125,21 @@ internal fun ChartBlock(d: ChartData) {
         else -> null
     }
     val icon = when (type) { "pie", "donut", "doughnut" -> "🍩"; "line", "area" -> "📈"; else -> "📊" }
-    VisualCard(d.title.ifBlank { null }, icon, headline) {
+    val mixed = remember(d) { ChartScale.mixed(d.series) }
+    VisualCard(d.title.ifBlank { null }, icon, if (mixed) null else headline) {
+        // different units or sizes (nits next to mAh) never share one scale: each metric gets its own small chart
+        if (mixed && type !in setOf("pie", "donut", "doughnut")) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                d.series.forEach { s ->
+                    val one = ChartData(type, s.first, ChartScale.unitOf(s.first) ?: d.unit, d.labels, listOf(s))
+                    Text(ChartScale.nameOnly(s.first), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    when (type) {
+                        "line", "area" -> Lines(one)
+                        else -> if (one.series.first().second.size <= 7 && one.labels.all { it.length <= 9 }) Columns(one) else Bars(one)
+                    }
+                }
+            }
+        } else {
         when (type) {
             "pie", "donut", "doughnut" -> Donut(d, hole = type != "pie")
             "line", "area" -> Lines(d)
@@ -140,6 +154,27 @@ internal fun ChartBlock(d: ChartData) {
                 }
             }
         }
+        }
+    }
+}
+
+/**
+ * When a chart's series can't share one scale. On Dec 15 a phone comparison put brightness (2,000 nits) and battery
+ * (5 thousand mAh written as "5") on one scale, so the battery bars were empty slivers.
+ */
+internal object ChartScale {
+    private val UNIT = Regex("\\(([^)]{1,12})\\)\\s*$")
+    fun unitOf(name: String): String? = UNIT.find(name.trim())?.groupValues?.get(1)?.trim()?.takeIf { it.isNotBlank() }
+    fun nameOnly(name: String): String = name.replace(UNIT, "").trim().ifBlank { name }
+    fun mixed(series: List<Pair<String, List<Double>>>): Boolean {
+        if (series.size < 2) return false
+        val units = series.mapNotNull { unitOf(it.first)?.lowercase() }.distinct()
+        if (units.size >= 2) return true
+        if (units.isNotEmpty()) return false
+        // no units named: only scales far apart (nits next to battery, say) are drawn apart
+        val tops = series.map { s -> s.second.maxOfOrNull { kotlin.math.abs(it) } ?: 0.0 }.filter { it > 0 }
+        if (tops.size < 2) return false
+        return tops.max() / tops.min() > 100.0
     }
 }
 

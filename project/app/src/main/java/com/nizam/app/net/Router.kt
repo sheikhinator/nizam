@@ -87,10 +87,33 @@ object Router {
     /** Going ahead with something Atlas just offered. */
     private val GO_AHEAD = Regex("^(?:yes|yeah|yep|yup|sure|ok do it|do it|go ahead|go for it|haan|han|ji|ji haan|kar do|karo|send it|proceed|confirm|approved?)\\b(?:[ .!,]+\\w{1,12}){0,2}[ .!]*$", RegexOption.IGNORE_CASE)
 
+    /** Things that change after any model's training: new products, prices, specs, releases, news, scores, people in office. */
+    private val FRESH = Regex("\\b(latest|newest|new (?:one|model|phone|version|release|launch)|this year'?s|" +
+        "prices?|cost of|how much (?:is|does|are)|specs?|specifications|release date|releas(?:e|ed|ing)|launch(?:ed|es|ing)?|announced|rumou?rs?|" +
+        "i ?phones?|ipads?|macbooks?|galaxy|samsung|pixel|oneplus|xiaomi|huawei|tecno|infinix|vivo|oppo|ps5|ps6|playstation|xbox|nintendo|switch 2|" +
+        "tesla|gpu|rtx|nvidia|snapdragon|exchange rate|dollar rate|gold rate|petrol price|bitcoin|crypto|stock price|share price|" +
+        "news|headlines|score|who won|won the|election|ceo of|president of|prime minister|weather in|forecast)\\b", RegexOption.IGNORE_CASE)
+
+    /** True when the answer depends on facts newer than the model: look them up on the web first. */
+    fun fresh(text: String): Boolean {
+        val t = text.trim().lowercase()
+        if (t.split(Regex("\\s+")).size < 2 || HIS_OWN.containsMatchIn(t)) return false
+        if (Regex("^(?:please )?(?:remind|log|add|note|save|set|track|create|make|schedule|spent|paid)\\b|\\b(remind|log|add|note|save|set|track) (me|a|an|my|it|this)\\b").containsMatchIn(t)) return false
+        if (Regex("\\bmy (?:\\w+ )?(score|price|prices|news|launch|release|specs)\\b").containsMatchIn(t)) return false
+        if (Regex("\\b(?:good|bad|great|happy|sad|some) news\\b|\\bnews ?letter|\\bnews app\\b").containsMatchIn(t)) return false
+        return FRESH.containsMatchIn(t)
+    }
+
+    /** Today's date for the model, whose own knowledge stops earlier. */
+    fun today(now: java.util.Date = java.util.Date()): String =
+        "Today is " + java.text.SimpleDateFormat("EEEE d MMMM yyyy", java.util.Locale.ENGLISH).format(now) + ". Your training is older than today. " +
+        "For products, models, prices, specs, releases, news, scores, rates or people in office, use the web results or search_web and answer " +
+        "from them; never say a product or event doesn't exist from memory alone. If you couldn't check, say what you know and that it may be out of date."
+
     /** Cheap, on-device routing — no model call to decide which model to call. */
     fun classify(text: String, useWeb: Boolean, hasAttachments: Boolean, mcpServers: List<String>): Lane {
         val t = text.trim().lowercase()
-        if (useWeb) return Lane.ACT
+        if (useWeb || fresh(t)) return Lane.ACT
         if (mcpServers.any { it.isNotBlank() && t.contains(it.lowercase()) }) return Lane.ACT
         if (HOW_TO.containsMatchIn(t) && !HIS_OWN.containsMatchIn(t)) return Lane.CHAT
         if (STRONG.containsMatchIn(t)) return Lane.ACT

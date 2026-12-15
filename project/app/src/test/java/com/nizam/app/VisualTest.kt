@@ -4,6 +4,9 @@ import android.app.Application
 import com.nizam.app.feature.agent.Visuals
 import com.nizam.app.feature.agent.Visuals.Kind
 import com.nizam.app.feature.genui.GenUi
+import com.nizam.app.net.Router
+import com.nizam.app.ui.components.ChartScale
+import com.nizam.app.ui.components.drawnAs
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -90,6 +93,38 @@ class VisualTest {
         check("got paid 150k is not planning", false, Visuals.planning("i got paid 150k today"))
 
         val dir = File(System.getProperty("user.dir"), "build/audit").apply { mkdirs() }
+        // build 680 (Dec 15): "show me comparisom of ihpone 18 and samsung galaxy new one" came back as text, then a fenced
+        // table drawn as raw pipes, a chart with nits and battery on one scale, and "there is no iPhone 18"
+        val phones = "show me comparisom of ihpone 18 and samsung galaxy new one"
+        check("typo'd comparison is a comparison", Kind.COMPARE, Visuals.pick(phones))
+        check("compare iphone 18 and galaxy", Kind.COMPARE, Visuals.pick("compare iPhone 18 and the new Samsung Galaxy"))
+        check("comparing two laptops", Kind.COMPARE, Visuals.pick("comparing the macbook air and dell xps for coding"))
+        check("guide rides on every real question", true, Visuals.substantive("what is the boiling point of water at altitude"))
+        check("guide stays off small talk", false, Visuals.substantive("thanks"))
+        check("guide tells it never to fence a table", true, Visuals.GUIDE.contains("Never put a table inside"))
+        check("guide keeps one unit per chart", true, Visuals.GUIDE.contains("ONE unit"))
+        listOf(phones, "compare iPhone 18 and the new Samsung Galaxy", "price of iphone 18 in pakistan", "latest news on the AI race",
+            "what are the specs of the pixel 11", "who won the match yesterday", "dollar rate today").forEach {
+            check("fresh: '$it'", true, Router.fresh(it))
+            check("fresh goes to the agent: '$it'", Router.Lane.ACT, Router.classify(it, false, false, emptyList()))
+        }
+        listOf("thanks", "what should i make for dinner", "how are you", "remind me to buy milk at 5", "what's my sleep score",
+            "explain how photosynthesis works", "log 500 for food").forEach { check("not fresh: '$it'", false, Router.fresh(it)) }
+        check("today's date is told", true, Router.today(java.util.GregorianCalendar(2026, 11, 15).time).startsWith("Today is Tuesday 15 December 2026"))
+        // tables: in or out of a fence, they are drawn as tables
+        val table = "| Spec | iPhone 18 | Galaxy S26 |\n|---|---|---|\n| Battery | 4,900 mAh | 5,000 mAh |"
+        check("plain table is a table", 1 to 0, drawnAs(table))
+        check("fenced table is a table", 1 to 0, drawnAs("Here:\n```\n$table\n```"))
+        check("markdown-fenced table is a table", 1 to 0, drawnAs("```markdown\n$table\n```"))
+        check("real code stays code", 0 to 1, drawnAs("```kotlin\nval a = 1\n```"))
+        check("pipes in code stay code", 0 to 1, drawnAs("```\necho a | grep b\n```"))
+        // charts: one unit to a scale
+        check("nits and mAh are mixed", true, ChartScale.mixed(listOf("Peak brightness (nits)" to listOf(2000.0, 2600.0), "Battery (mAh)" to listOf(4.9, 5.0))))
+        check("no units, far apart scales are mixed", true, ChartScale.mixed(listOf("Brightness" to listOf(2000.0, 2600.0), "Battery" to listOf(4.9, 5.0))))
+        check("same unit is one scale", false, ChartScale.mixed(listOf("Income (Rs)" to listOf(150000.0, 150000.0), "Spent (Rs)" to listOf(12000.0, 9000.0))))
+        check("similar series are one scale", false, ChartScale.mixed(listOf("Card" to listOf(145000.0, 0.0), "Mother" to listOf(45000.0, 45000.0))))
+        check("unit read from the name", "mAh", ChartScale.unitOf("Battery Capacity (mAh)"))
+        check("name without the unit", "Battery Capacity", ChartScale.nameOnly("Battery Capacity (mAh)"))
         File(dir, "visuals.txt").writeText(log.toString())
         val fails = log.lines().filter { it.startsWith("FAIL") }
         assertEquals("Visual failures:\n" + fails.joinToString("\n"), 0, fails.size)

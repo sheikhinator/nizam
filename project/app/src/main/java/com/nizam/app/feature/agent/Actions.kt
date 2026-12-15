@@ -184,7 +184,8 @@ object Actions {
         flashlight         {on}          do_not_disturb {on}
         set_volume         {stream, percent}   stream: media | ring | alarm
         set_brightness     {percent}     open_settings {page}   e.g. wifi, bluetooth, battery, display
-        media              {command}     play | pause | toggle | next | previous
+        play               {query, service?}   plays a song or video by name IN THE CHAT ("latest" is looked up first); service: spotify to use Spotify
+        media              {command}     play | pause | toggle | next | previous of whatever is already playing (never for a named song: use play)
         screen_time        {days}        battery {}   open_camera {}
         open_in            {service, query}   e.g. youtube, spotify, maps, daraz, foodpanda
         plan_day           {note}        builds today's plan around prayers and tasks
@@ -244,7 +245,7 @@ object Actions {
     private val CORE = setOf("calculate", "add_task", "complete_task", "list_tasks", "log_expense", "log_income", "log_water", "log_prayer",
         "log_food", "add_note", "set_alarm", "set_timer", "add_calendar_event", "read_calendar", "call", "send_sms", "whatsapp", "open_app",
         "open_url", "navigate", "open_screen", "search_web", "summarise_link", "find_tool", "use_tool", "wonder", "pc_status", "pc_command",
-        "recall", "remember_place", "where_is", "read_finance", "list_transactions", "plan_day", "briefing", "create_module", "add_entry", "media")
+        "recall", "remember_place", "where_is", "read_finance", "list_transactions", "plan_day", "briefing", "create_module", "add_entry", "media", "play")
 
     private val STOP = setOf("the", "and", "for", "with", "that", "this", "you", "your", "can", "please", "what", "how", "want", "need",
         "give", "tell", "about", "from", "into", "have", "are", "was", "will", "just", "like", "some", "atlas", "my", "me", "its", "it's")
@@ -873,7 +874,16 @@ object Actions {
             "open_settings" -> phone { PhoneActions.openSettings(ctx, args.optString("page")) }
 
             "screen_time" -> phone { PhoneActions2.screenTime(ctx, args.optInt("days", 1)) }
-            "media" -> phone { PhoneActions2.media(ctx, args.optString("command", "toggle")) }
+            "media" -> com.nizam.app.feature.media.MediaPlay.mediaKey(ctx, args.optString("command", "toggle"))
+            "play" -> {
+                val q = args.optString("query").ifBlank { args.optString("song") }.ifBlank { return Result(false, "No song named") }
+                val ask = com.nizam.app.feature.media.MediaPlay.ask("play $q")
+                    ?: com.nizam.app.feature.media.MediaPlay.Ask(q, Regex("\\b(latest|newest|recent)\\b", RegexOption.IGNORE_CASE).containsMatchIn(q), "")
+                val asked = if (args.optString("service").isNotBlank()) ask.copy(service = args.optString("service").lowercase()) else ask
+                val played = com.nizam.app.feature.media.MediaPlay.play(ctx, asked, container.settingsRepository)
+                com.nizam.app.feature.media.MediaPlay.hold(played.block)
+                Result(played.ok, played.summary)
+            }
             "copy_text" -> phone { PhoneActions2.copy(ctx, args.optString("text")) }
             "read_clipboard" -> phone { PhoneActions2.paste(ctx) }
             "battery" -> phone { PhoneActions2.battery(ctx) }
