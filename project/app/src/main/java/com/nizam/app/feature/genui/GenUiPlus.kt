@@ -64,7 +64,7 @@ import com.nizam.app.feature.duet.DMsg
 import com.nizam.app.feature.duet.DuetStore
 import com.nizam.app.ui.design.Bars3D
 import com.nizam.app.ui.design.DayStop
-import com.nizam.app.ui.design.Depth
+import com.nizam.app.ui.design.Iso
 import com.nizam.app.ui.design.Donut3D
 import com.nizam.app.ui.design.Flow3D
 import com.nizam.app.ui.design.Timeline3D
@@ -238,8 +238,8 @@ object GenUiPlus {
         val items = pairs(b.optJSONArray("items")).take(6)
         if (items.isEmpty()) return
         val total = items.sumOf { it.second }.coerceAtLeast(0.0001)
-        val k = Depth.set()
-        val colours = Depth.slices(k).map { it.top }
+        val k = Iso.set()
+        val colours = Iso.slices(k).map { it.top }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Donut3D(items, b.optString("centre"), Modifier)
         }

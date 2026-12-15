@@ -57,7 +57,7 @@ import kotlin.math.sin
  * Every colour comes from the theme, so the same shapes read as cream by day and charcoal, forest or midnight at night.
  * Answers use these for spending, how-things-work diagrams and the day's plan; the home uses them for its mark and tiles.
  */
-object Depth {
+object Iso {
     /** The three lit faces of a block: top (brightest), the left front and the right front (darkest). */
     data class Faces(val top: Color, val left: Color, val right: Color, val edge: Color)
 
@@ -84,7 +84,7 @@ object Depth {
 
     fun iso(x: Float, y: Float, z: Float, o: Offset, s: Float) = Offset(o.x + (x - y) * C30 * s, o.y + (x + y) * 0.5f * s - z * s)
 
-    private fun poly(vararg p: Offset) = Path().apply { moveTo(p[0].x, p[0].y); for (i in 1 until p.size) lineTo(p[i].x, p[i].y); close() }
+    private fun poly(a: Offset, b: Offset, c: Offset, d: Offset) = Path().apply { moveTo(a.x, a.y); lineTo(b.x, b.y); lineTo(c.x, c.y); lineTo(d.x, d.y); close() }
 
     /** A soft shadow pooled on the ground. */
     fun DrawScope.pool(c: Offset, rx: Float, ry: Float, strength: Float = 0.22f) {
@@ -139,14 +139,14 @@ private fun short(v: Double): String = when {
 /** The Atlas mark as a lit cream sphere, slowly breathing. */
 @Composable
 fun Sphere3DMark(modifier: Modifier = Modifier, diameter: Dp = 200.dp) {
-    val k = Depth.set()
+    val k = Iso.set()
     val t = rememberInfiniteTransition(label = "sphere")
     val bob by t.animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Reverse), label = "bob")
     Canvas(modifier.size(diameter, diameter * 1.25f).semantics { contentDescription = "Atlas" }) {
         val r = size.width * 0.42f
         val c = Offset(size.width / 2, r + size.width * 0.06f - bob * 4.dp.toPx())
         drawCircle(Brush.radialGradient(listOf(k.accentColor.copy(alpha = 0.18f), Color.Transparent), c, r * 1.45f), r * 1.45f, c)
-        with(Depth) { sphere(c, r, if (k.dark) k.cream.top else Color(0xFFF6EEE3), k.dark) }
+        with(Iso) { sphere(c, r, if (k.dark) k.cream.top else Color(0xFFF6EEE3), k.dark) }
         // the A, drawn as two strokes and a terracotta stem, set into the sphere
         val sw = r * 0.085f
         val a = Path().apply {
@@ -161,12 +161,12 @@ fun Sphere3DMark(modifier: Modifier = Modifier, diameter: Dp = 200.dp) {
 /** Small spheres that float slowly around the home. */
 @Composable
 fun FloatingPebbles(modifier: Modifier) {
-    val k = Depth.set()
+    val k = Iso.set()
     val t = rememberInfiniteTransition(label = "pebbles")
     val f by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Reverse), label = "f")
     Canvas(modifier) {
         val w = size.width; val h = size.height; val d = 6.dp.toPx()
-        with(Depth) {
+        with(Iso) {
             sphere(Offset(w * 0.14f, h * 0.22f - f * d), 18.dp.toPx(), if (k.dark) k.cream.top else Color(0xFFF6EEE3), k.dark)
             sphere(Offset(w * 0.86f, h * 0.14f + f * d), 12.dp.toPx(), k.accentColor, k.dark)
             sphere(Offset(w * 0.9f, h * 0.66f - f * d), 22.dp.toPx(), if (k.dark) k.cream.top else Color(0xFFF6EEE3), k.dark)
@@ -178,7 +178,7 @@ fun FloatingPebbles(modifier: Modifier) {
 /** A raised tile that sinks when pressed: the home's quick actions. */
 @Composable
 fun Slab3D(text: String, accent: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val k = Depth.set()
+    val k = Iso.set()
     val tm = rememberTextMeasurer()
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
@@ -191,7 +191,7 @@ fun Slab3D(text: String, accent: Boolean, modifier: Modifier = Modifier, onClick
         val w = min(wAll / 1.342f, (size.height - hMax - 6.dp.toPx()) / 0.775f); val d = w * 0.55f
         val s = 1f
         val o = Offset((wAll - 1.342f * w) / 2f + d * 0.8660254f, (size.height - (w + d) * 0.5f - hMax) / 2f + hMax)
-        with(Depth) {
+        with(Iso) {
             block(o, 0f, 0f, w, d, h, if (accent) k.accent else k.cream, s)
             val top = iso(w / 2, d / 2, h, o, s)
             label(tm, text, top, style)
@@ -203,7 +203,7 @@ fun Slab3D(text: String, accent: Boolean, modifier: Modifier = Modifier, onClick
 @Composable
 fun Bars3D(items: List<Pair<String, Double>>, modifier: Modifier = Modifier, unit: String = "") {
     if (items.isEmpty()) return
-    val k = Depth.set()
+    val k = Iso.set()
     val tm = rememberTextMeasurer()
     val grow = remember { Animatable(0f) }
     LaunchedEffect(items) { grow.snapTo(0f); grow.animateTo(1f, tween(900)) }
@@ -219,8 +219,8 @@ fun Bars3D(items: List<Pair<String, Double>>, modifier: Modifier = Modifier, uni
         val plate = 0.35f
         val o = Offset(size.width * 0.11f + (bw + plate * 2) * 0.8660254f * s, size.height - (span + bw + plate * 2) * 0.5f * s - 46.dp.toPx())
         val maxH = (o.y - 54.dp.toPx()) / s
-        with(Depth) {
-            block(o, -plate, -plate, span + plate * 2, bw + plate * 2, 0.08f, Depth.Faces(k.ground, lerp(k.ground, Color.Black, 0.05f), lerp(k.ground, Color.Black, 0.09f), lerp(k.ground, Color.Black, 0.12f)), s, shadow = true)
+        with(Iso) {
+            block(o, -plate, -plate, span + plate * 2, bw + plate * 2, 0.08f, Iso.Faces(k.ground, lerp(k.ground, Color.Black, 0.05f), lerp(k.ground, Color.Black, 0.09f), lerp(k.ground, Color.Black, 0.12f)), s, shadow = true)
             items.take(n).forEachIndexed { i, (name, v) ->
                 val x = i * gap
                 val h = ((v / top).toFloat() * maxH * grow.value).coerceAtLeast(0.12f)
@@ -240,10 +240,10 @@ fun Bars3D(items: List<Pair<String, Double>>, modifier: Modifier = Modifier, uni
 @Composable
 fun Donut3D(items: List<Pair<String, Double>>, centre: String, modifier: Modifier = Modifier) {
     if (items.isEmpty()) return
-    val k = Depth.set()
+    val k = Iso.set()
     val tm = rememberTextMeasurer()
     val total = items.sumOf { it.second }.coerceAtLeast(0.0001)
-    val palette = Depth.slices(k)
+    val palette = Iso.slices(k)
     val centreStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, color = k.ink)
     Canvas(modifier.size(220.dp, 170.dp).semantics { contentDescription = items.joinToString { "${it.first} ${(it.second / total * 100).toInt()}%" } }) {
         val cx = size.width / 2; val rx = size.width * 0.46f; val ry = rx * 0.56f; val cy = ry + 6.dp.toPx()
@@ -253,14 +253,14 @@ fun Donut3D(items: List<Pair<String, Double>>, centre: String, modifier: Modifie
             val inn = Rect(cx - rx * inner, cy - ry * inner + dy, cx + rx * inner, cy + ry * inner + dy)
             arcTo(out, a0, sweep, true); arcTo(inn, a0 + sweep, -sweep, false); close()
         }
-        val angles = ArrayList<Triple<Float, Float, Depth.Faces>>()
+        val angles = ArrayList<Triple<Float, Float, Iso.Faces>>()
         var a = -90f
         items.forEachIndexed { i, (_, v) -> val sw = (v / total * 360.0).toFloat(); angles.add(Triple(a, sw, palette[i % palette.size])); a += sw }
-        with(Depth) { pool(Offset(cx, cy + thick + ry * 0.55f), rx * 1.05f, ry * 0.5f, 0.18f) }
+        with(Iso) { pool(Offset(cx, cy + thick + ry * 0.55f), rx * 1.05f, ry * 0.5f, 0.18f) }
         var dy = thick
         while (dy > 0f) { angles.forEach { (s0, sw, f) -> drawPath(slice(s0, sw, dy), f.right) }; dy -= 1.5f }
         angles.forEach { (s0, sw, f) -> drawPath(slice(s0 + 0.6f, (sw - 1.2f).coerceAtLeast(0.5f), 0f), f.top) }
-        with(Depth) { label(tm, centre, Offset(cx, cy), centreStyle) }
+        with(Iso) { label(tm, centre, Offset(cx, cy), centreStyle) }
     }
 }
 
@@ -270,7 +270,7 @@ fun Donut3D(items: List<Pair<String, Double>>, centre: String, modifier: Modifie
 @Composable
 fun Flow3D(steps: List<String>, selected: Int, modifier: Modifier = Modifier, onPick: (Int) -> Unit) {
     if (steps.isEmpty()) return
-    val k = Depth.set()
+    val k = Iso.set()
     val tm = rememberTextMeasurer()
     val st = steps.take(5)
     val numStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, color = Color.White)
@@ -284,14 +284,14 @@ fun Flow3D(steps: List<String>, selected: Int, modifier: Modifier = Modifier, on
                 val w = size.width.toFloat(); val s = w * 0.86f / (2f * 0.8660254f)
                 val o = Offset(w / 2, size.height * 0.2f)
                 var best = 0; var dist = Float.MAX_VALUE
-                st.indices.forEach { i -> val (x, y) = slots[i]; val c = Depth.iso(x + 0.06f, y + 0.06f, 0.1f, o, s); val dd = (c - p).getDistance(); if (dd < dist) { dist = dd; best = i } }
+                st.indices.forEach { i -> val (x, y) = slots[i]; val c = Iso.iso(x + 0.06f, y + 0.06f, 0.1f, o, s); val dd = (c - p).getDistance(); if (dd < dist) { dist = dd; best = i } }
                 onPick(best)
             }
         }) {
         val w = size.width; val s = w * 0.86f / (2f * 0.8660254f)
         val o = Offset(w / 2, size.height * 0.2f)
-        with(Depth) {
-            block(o, -0.06f, -0.06f, 1.12f, 1.12f, 0.03f, Depth.Faces(k.ground, lerp(k.ground, Color.Black, 0.05f), lerp(k.ground, Color.Black, 0.09f), lerp(k.ground, Color.Black, 0.12f)), s)
+        with(Iso) {
+            block(o, -0.06f, -0.06f, 1.12f, 1.12f, 0.03f, Iso.Faces(k.ground, lerp(k.ground, Color.Black, 0.05f), lerp(k.ground, Color.Black, 0.09f), lerp(k.ground, Color.Black, 0.12f)), s)
             // the road between the steps, in order
             val road = Path()
             st.indices.forEach { i -> val (x, y) = slots[i]; val c = iso(x + 0.06f, y + 0.06f, 0.03f, o, s); if (i == 0) road.moveTo(c.x, c.y) else road.lineTo(c.x, c.y) }
@@ -331,7 +331,7 @@ data class DayStop(val time: String, val text: String, val length: String = "", 
 @Composable
 fun Timeline3D(stops: List<DayStop>, now: Int, modifier: Modifier = Modifier) {
     if (stops.isEmpty()) return
-    val k = Depth.set()
+    val k = Iso.set()
     val tm = rememberTextMeasurer()
     val ty = MaterialTheme.typography
     val timeStyle = ty.labelSmall.copy(color = k.sub, fontWeight = FontWeight.Medium)
@@ -352,7 +352,7 @@ fun Timeline3D(stops: List<DayStop>, now: Int, modifier: Modifier = Modifier) {
         translate(0f, 7.dp.toPx()) { drawPath(path, k.cream.right, style = Stroke(26.dp.toPx(), cap = StrokeCap.Round)) }
         drawPath(path, k.cream.top, style = Stroke(26.dp.toPx(), cap = StrokeCap.Round))
         val tileW = min(w * 0.17f, 74.dp.toPx())
-        with(Depth) {
+        with(Iso) {
             list.forEachIndexed { i, st ->
                 val c = centres[i]
                 val h = (if (st.big) 34.dp else 14.dp).toPx()

@@ -218,7 +218,7 @@ fun TypingBubble() {
 
 /** One of Atlas's own cards: a header, a few lines, facts in a grid, and buttons. */
 @Composable
-fun CardView(card: DCard, modifier: Modifier = Modifier, ask: Boolean = true, onButton: (DButton) -> Unit) {
+fun CardView(card: DCard, modifier: Modifier = Modifier, onButton: (DButton) -> Unit) {
     // the preview look: an off-white card on the cream page, a hairline edge, one terracotta action
     Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -259,7 +259,7 @@ fun CardView(card: DCard, modifier: Modifier = Modifier, ask: Boolean = true, on
                     }
                 }
             }
-            if (ask && (card.sections.size + card.fields.size) >= 2) {
+            if ((card.sections.size + card.fields.size) >= 2) {
                 var asking by remember(card.header) { mutableStateOf(false) }
                 Spacer(Modifier.height(10.dp))
                 if (!asking) Text("Ask about this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary,
