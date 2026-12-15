@@ -429,7 +429,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
     private fun postApproval(channel: String, pending: List<Pair<String, JSONObject>>, taskId: String?) {
         DuetStore.post(channel, "", kind = "card", taskId = taskId, payload = pendingJson(pending), card = DCard(
             if (pending.size == 1) "Should I go ahead with this?" else "Should I go ahead with these ${pending.size} steps?",
-            sections = pending.map { (n, a) -> readable(n, a) },
+            sections = pending.map { (n, a) -> "? " + readable(n, a) },
             buttons = listOf(DButton("approve", "Go ahead", "primary"), DButton("decline", "Not now"))))
     }
 

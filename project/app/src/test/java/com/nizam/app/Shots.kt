@@ -39,10 +39,10 @@ class Shots(private val route: String, private val dark: Boolean) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
         fun params(): List<Array<Any>> {
-            val routes = (System.getenv("SHOT_ROUTES") ?: "chat:genui,chat:repos,chat:atlas/moments,chat:atlas/hands,chat:atlas/twins,chat:atlas/values,chat:appearance,chat:nx/moneydesk,chat:nx/command,marks,task,tasksheet,chat:duet/plugins,chat:duet/make,chat:duet/computers,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
+            val routes = (System.getenv("SHOT_ROUTES") ?: "chat:home3d,chat:g-calc,chat:g-plan,chat:g-spend,chat:g-flow,chat:g-day,chat:g-steps,look,chat:genui,chat:repos,chat:atlas/moments,chat:atlas/hands,chat:atlas/twins,chat:atlas/values,chat:appearance,chat:nx/moneydesk,chat:nx/command,marks,task,tasksheet,chat:duet/plugins,chat:duet/make,chat:duet/computers,chat:mockup,chat:icons,duet,chat:welcome,chat:welcome2,chat:pin,chat:live,chat:map,chat:say,chat:next,chat:finance,chat:today,chat:duet/tasks,chat:nx/being,chat:keys,chat:habits,chat:settings")
                 .split(',').map { it.trim() }.filter { it.isNotEmpty() }
             // the cream look is the default now, so most screens are shot in light; a few in dark to check the night palette
-            val darkOnes = listOf("marks", "task", "tasksheet", "chat:duet/plugins", "chat:mockup", "chat:icons", "duet", "chat:finance", "chat:nx/being")
+            val darkOnes = listOf("chat:home3d", "chat:g-spend", "chat:g-day", "look", "marks", "task", "tasksheet", "chat:duet/plugins", "chat:mockup", "chat:icons", "duet", "chat:finance", "chat:nx/being")
             return routes.map { arrayOf<Any>(it, false) } + darkOnes.filter { it in routes }.map { arrayOf<Any>(it, true) }
         }
     }
@@ -118,6 +118,31 @@ class Shots(private val route: String, private val dark: Boolean) {
             } else if (r == "next") {
                 com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "hi", fromUser = true)
                 com.nizam.app.feature.duet.DuetStore.post(com.nizam.app.feature.duet.DuetStore.MAIN, "Hey! What's on your agenda for today?\n\n```next block:\n[{\"label\": \"Check today's tasks\", \"kind\": \"open\", \"detail\": \"Tasks\"}, {\"label\": \"Plan my day\", \"kind\": \"ask\", \"detail\": \"Plan my day\"}]\n```")
+            } else if (r.startsWith("g-") || r == "home3d") {
+                // the new answers: live tools, a plan to change, 3D pictures, control marks, and the fresh home
+                val D = com.nizam.app.feature.duet.DuetStore
+                fun ask(q: String) = D.post(D.MAIN, q, fromUser = true)
+                when (r) {
+                    "home3d" -> com.nizam.app.feature.genui.KeptTools.add(app, "Laptop savings", org.json.JSONObject("""{"t":"calc","inputs":[{"key":"save","label":"Save a month","min":0,"max":100000,"step":5000,"value":40000,"unit":"Rs"},{"key":"months","label":"Months","min":1,"max":12,"step":1,"value":4}],"result":{"label":"You'd have","expr":"save*months","unit":"Rs","goal":180000,"goal_label":"Laptop"}}"""))
+                    "g-calc" -> { ask("Can I afford the Rs 180k laptop by April?")
+                        D.post(D.MAIN, "Close. Saving Rs 40,000 a month gets you there in 5 months. Move the sliders to try other plans.")
+                        D.post(D.MAIN, "Laptop plan", kind = "genui", payload = """{"title":"Can I afford the laptop?","blocks":[{"t":"calc","inputs":[{"key":"save","label":"Save a month","min":0,"max":100000,"step":5000,"value":40000,"unit":"Rs"},{"key":"months","label":"Months","min":1,"max":12,"step":1,"value":4}],"result":{"label":"You'd have","expr":"save*months","unit":"Rs","goal":180000,"goal_label":"Laptop"}}]}""") }
+                    "g-plan" -> { ask("Plan my Saturday")
+                        D.post(D.MAIN, "Here's a calm Saturday. Tick, move or drop anything, then add it to Today.")
+                        D.post(D.MAIN, "Saturday", kind = "genui", payload = """{"title":"Your Saturday","blocks":[{"t":"plan","items":[{"time":"9:00","text":"Gym","length":"1 h"},{"time":"11:00","text":"Groceries at Imtiaz","length":"45 min"},{"time":"14:00","text":"Atlas build review","length":"90 min"},{"time":"18:00","text":"Dinner with family","length":"2 h"}],"say":"Add these to my Today: {}"}]}""") }
+                    "g-spend" -> { ask("Where did my money go this month?")
+                        D.post(D.MAIN, "Rs 41,000 this month. Food was the biggest share, then fuel.")
+                        D.post(D.MAIN, "Spending", kind = "genui", payload = """{"title":"December spending","blocks":[{"t":"bars3d","unit":"Rs","items":[{"label":"Food","value":14200},{"label":"Fuel","value":9800},{"label":"Bills","value":7600},{"label":"Shopping","value":5400},{"label":"Other","value":4000}]},{"t":"donut3d","centre":"Rs 41k","items":[{"label":"Food","value":14200},{"label":"Fuel","value":9800},{"label":"Bills","value":7600},{"label":"Shopping","value":5400},{"label":"Other","value":4000}]}]}""") }
+                    "g-flow" -> { ask("How does a card payment work?")
+                        D.post(D.MAIN, "Four hops, in about two seconds. Tap a block to see each one.")
+                        D.post(D.MAIN, "Card payment", kind = "genui", payload = """{"title":"How a card payment works","blocks":[{"t":"flow3d","steps":["You tap your card","Card network","Your bank","Shop gets paid"],"notes":["The terminal reads your card and sends the amount.","Visa or Mastercard passes it to your bank.","Your bank checks the balance and says yes.","The money reaches the shop in a day or two."]}]}""") }
+                    "g-day" -> { ask("What does my day look like?")
+                        D.post(D.MAIN, "Five things today. The review at 2 is the big one.")
+                        D.post(D.MAIN, "Today", kind = "genui", payload = """{"title":"Your day","blocks":[{"t":"timeline3d","items":[{"time":"8:30","text":"Breakfast and news","length":"30 min"},{"time":"10:00","text":"Sales planning call","length":"1 h","big":true},{"time":"13:00","text":"Lunch","length":"45 min"},{"time":"14:00","text":"Weekly dashboard","length":"2 h","big":true},{"time":"18:30","text":"Walk","length":"40 min"}]}]}""") }
+                    "g-steps" -> { ask("Clean up my downloads and back up the photos")
+                        D.post(D.MAIN, "", kind = "card", card = com.nizam.app.feature.duet.DCard("What I did", sections = listOf("✓ Sorted 214 files into 6 folders", "✓ Backed up 1,320 photos", "✕ Couldn't open two broken zips", "◐ Showed a plan to delete 3 GB of old videos", "? Deleting them asks you first", "↶ Folder moves can be undone")))
+                        com.nizam.app.feature.duet.DuetBrain.preview(D.MAIN, "Checking the backup") }
+                }
             } else if (r == "genui") {
                 // a reply with sources it cited and a screen made for that answer
                 val D = com.nizam.app.feature.duet.DuetStore
@@ -201,7 +226,8 @@ class Shots(private val route: String, private val dark: Boolean) {
                         androidx.compose.foundation.layout.Row { faces.take(7).forEach { f -> com.nizam.app.feature.being.Robot(looks[0], com.nizam.app.feature.being.Pose.IDLE, f, Modifier.padding(2.dp).size(54.dp, 76.dp)) } }
                         androidx.compose.foundation.layout.Row { faces.drop(7).forEach { f -> com.nizam.app.feature.being.Robot(looks[1], com.nizam.app.feature.being.Pose.IDLE, f, Modifier.padding(2.dp).size(54.dp, 76.dp)) } }
                         com.nizam.app.feature.being.Robot(looks[2], com.nizam.app.feature.being.Pose.WAVE, com.nizam.app.feature.being.Face.HAPPY, Modifier.size(140.dp, 196.dp))
-                    } else if (route == "marks") androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    } else if (route == "look") com.nizam.app.ui.design.LookBody(Modifier.fillMaxSize())
+                    else if (route == "marks") androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(16.dp)) {
                         // every mark in every state: idle, thinking, working, done
                         androidx.compose.material3.Text("Idle · Thinking · Working · Done", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         com.nizam.app.feature.icon.AtlasGlyphs.ALL.forEach { g ->

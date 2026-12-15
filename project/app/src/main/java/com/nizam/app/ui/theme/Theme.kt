@@ -109,7 +109,8 @@ fun NizamTheme(
         paletteKey == "custom" -> customPaletteFrom(customPaletteJson) ?: paletteFor("void")
         else -> paletteFor(paletteKey)
     }
-    var scheme = schemeFor(palette)
+    com.nizam.app.ui.design.AtlasTone.load(ctx)
+    var scheme = schemeFor(com.nizam.app.ui.design.AtlasTone.adjust(palette))
     // Material You: colours drawn from your wallpaper (Android 12 and later)
     if (comfort.wallpaperColours && android.os.Build.VERSION.SDK_INT >= 31) {
         val dark = palette.surface.luminance() < 0.5f

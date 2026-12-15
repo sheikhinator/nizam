@@ -48,7 +48,7 @@ object CorePrompt {
     /** A closing, a thanks or a laugh: gets a few words back, and no buttons, screens or asides. */
     fun isLight(text: String): Boolean = norm(text).let { it.isEmpty() || LIGHT.matches(it) }
 
-    private val SHOW = Regex("\\b(show|see|view|open|display|chart|graph|compare|comparison|plan|schedule|timeline|table|checklist|track|progress|budget|breakdown|dikhao|dikha)\\b")
+    private val SHOW = Regex("\\b(show|see|view|open|display|chart|graph|compare|comparison|plan|schedule|timeline|table|checklist|track|progress|budget|breakdown|dikhao|dikha|afford|calculate|calculator|how much|spend|spent|spending|money|expenses?|save|saving|savings|how does|how do|how it works|explain|steps|process|my day|tomorrow|today|weekdays?|routine)\\b")
 
     /** Asked to see, compare, plan or change something: only then may a screen or a built screen go with the reply. */
     fun wantsScreen(text: String): Boolean = SHOW.containsMatchIn(text.lowercase())

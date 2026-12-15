@@ -61,6 +61,15 @@ val ATLAS_THEMES = listOf(
     // Charcoal: the same look at night, with the icon's charcoal and cream.
     AtlasPalette("cream_night", "Charcoal", Color(0xFF1F1E1D), Color(0xFF2A2927), Color(0xFFF2EEE8), Color(0xFF9D988F),
         Color(0xFFF2EEE8), Color(0xFFD9805A)),
+    // Cloud Dancer: a softer, airier off-white for the day, same ink and terracotta.
+    AtlasPalette("cream_cloud", "Cloud", Color(0xFFF0EEE9), Color(0xFFFBFAF7), Color(0xFF1F1D1B), Color(0xFF76716A),
+        Color(0xFF1F1D1B), Color(0xFFC45F3C)),
+    // Forest: a deep green night with warm gold.
+    AtlasPalette("cream_forest", "Forest", Color(0xFF1F2B24), Color(0xFF2B3A31), Color(0xFFEEF2EA), Color(0xFFA9B8AA),
+        Color(0xFFEEF2EA), Color(0xFFD9A35B)),
+    // Midnight: a deep blue night with a soft coral.
+    AtlasPalette("cream_midnight", "Midnight", Color(0xFF1C2233), Color(0xFF283045), Color(0xFFEEF0F6), Color(0xFFA7AFC2),
+        Color(0xFFEEF0F6), Color(0xFFE08A62)),
     AtlasPalette(
         "void", "Void",
         Color(0xFF0B0F1A), Color(0xFF141A28), Color(0xFFEDEFF5), Color(0xFF8C96AC),

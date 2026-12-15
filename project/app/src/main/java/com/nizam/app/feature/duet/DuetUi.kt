@@ -58,6 +58,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -216,16 +218,20 @@ fun TypingBubble() {
 
 /** One of Atlas's own cards: a header, a few lines, facts in a grid, and buttons. */
 @Composable
-fun CardView(card: DCard, modifier: Modifier = Modifier, onButton: (DButton) -> Unit) {
+fun CardView(card: DCard, modifier: Modifier = Modifier, ask: Boolean = true, onButton: (DButton) -> Unit) {
     // the preview look: an off-white card on the cream page, a hairline edge, one terracotta action
     Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier.widthIn(max = 360.dp).fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Text(card.header, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            val marked = card.sections.mapNotNull { Marks.of(it) }
             card.sections.forEach { s ->
-                Text(s, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                val mk = Marks.of(s)
+                if (mk == null) Text(s, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                else MarkRow(mk, s.drop(2).trim())
             }
+            if (marked.isNotEmpty()) MarkLegend(marked.map { it }.distinct())
             if (card.fields.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 card.fields.chunked(2).forEach { row ->
@@ -252,6 +258,13 @@ fun CardView(card: DCard, modifier: Modifier = Modifier, onButton: (DButton) -> 
                         }
                     }
                 }
+            }
+            if (ask && (card.sections.size + card.fields.size) >= 2) {
+                var asking by remember(card.header) { mutableStateOf(false) }
+                Spacer(Modifier.height(10.dp))
+                if (!asking) Text("Ask about this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable { asking = true }.padding(vertical = 4.dp))
+                else com.nizam.app.feature.genui.AskLine(about = (listOf(card.header) + card.sections + card.fields.map { "${it.first}: ${it.second}" }).joinToString("\n"))
             }
         }
     }
@@ -353,3 +366,68 @@ fun dayLabel(at: Long): String {
 
 fun timeLabel(at: Long): String = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
     .format(java.time.format.DateTimeFormatter.ofPattern("h:mm a"))
+
+
+/** Control marks: one small sign in front of each step, so it's clear at a glance what happened and what waits. */
+object Marks {
+    enum class Mark(val sign: String, val word: String) { DONE("✓", "done"), FAILED("✕", "didn't work"), PREVIEW("◐", "preview only"), ASKS("?", "asks you first"), UNDO("↶", "can be undone") }
+    fun of(s: String): Mark? = Mark.entries.firstOrNull { s.startsWith(it.sign + " ") }
+}
+
+@Composable
+private fun markColour(m: Marks.Mark): Pair<Color, Color> {
+    val cs = MaterialTheme.colorScheme
+    return when (m) {
+        Marks.Mark.DONE -> Color(0xFF5E8C5A) to Color.White
+        Marks.Mark.FAILED -> cs.error to cs.onError
+        Marks.Mark.PREVIEW -> cs.surfaceContainerHighest to cs.onSurface
+        Marks.Mark.ASKS -> cs.tertiary to cs.onTertiary
+        Marks.Mark.UNDO -> cs.secondaryContainer to cs.onSecondaryContainer
+    }
+}
+
+@Composable
+private fun MarkDot(m: Marks.Mark, size: androidx.compose.ui.unit.Dp = 20.dp) {
+    val (bg, fg) = markColour(m)
+    Box(Modifier.size(size).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+        Text(m.sign, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = fg)
+    }
+}
+
+@Composable
+private fun MarkRow(m: Marks.Mark, text: String) {
+    Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        MarkDot(m)
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f).padding(top = 1.dp))
+    }
+}
+
+@Composable
+private fun MarkLegend(marks: List<Marks.Mark>) {
+    Row(Modifier.padding(top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        marks.forEach { m ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MarkDot(m, 14.dp)
+                Spacer(Modifier.width(4.dp))
+                Text(m.word, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** What Atlas is doing right now, live, above the typing dots. */
+@Composable
+fun LiveStepLine(what: String) {
+    val t = rememberInfiniteTransition(label = "now")
+    val a by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "a")
+    val cs = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)) {
+        Box(Modifier.size(8.dp).graphicsLayer { alpha = a }.clip(CircleShape).background(cs.tertiary))
+        Spacer(Modifier.width(8.dp))
+        Text("Now", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = cs.tertiary)
+        Spacer(Modifier.width(6.dp))
+        Text(what.take(60), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+}

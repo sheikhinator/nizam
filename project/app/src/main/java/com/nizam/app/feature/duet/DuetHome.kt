@@ -2,6 +2,7 @@ package com.nizam.app.feature.duet
 
 import androidx.compose.foundation.background
 import androidx.compose.material3.InputChip
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -188,6 +189,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     var atlasMenu by remember { mutableStateOf(false) }
     var finding by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
+    var lookSheet by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val uiScope = com.nizam.app.ui.design.rememberSafeScope()
     val clipboard = LocalClipboardManager.current
@@ -322,6 +324,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                 DropdownMenu(expanded = atlasMenu, onDismissRequest = { atlasMenu = false }) {
                 DropdownMenuItem(text = { Text(if (floating) "Turn off the live pill over other apps" else "Live pill over other apps") },
                     leadingIcon = { Icon(Icons.Outlined.NotificationsActive, null) }, onClick = { atlasMenu = false; toggleFloating() })
+                DropdownMenuItem(text = { Text("Look and colours") }, leadingIcon = { Icon(Icons.Outlined.Palette, null) }, onClick = { atlasMenu = false; lookSheet = true })
                 DropdownMenuItem(text = { Text("Clear chat") }, leadingIcon = { Icon(Icons.Outlined.Delete, null) }, onClick = { atlasMenu = false; confirmClear = true })
                 }
             }
@@ -365,6 +368,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     }
                 }
             }
+            if ((msgs.isEmpty() || System.currentTimeMillis() - msgs.last().at > 6 * 3_600_000L) && !isTyping && partial.isBlank())
+                item(key = "home3d") { Home3D("") { q -> DuetBrain.send(container, channel, q) } }
             if (partial.isNotBlank()) item(key = "streaming") {
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                     Surface(shape = RoundedCornerShape(24.dp), color = atlasBubbleColor(),
@@ -372,7 +377,8 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                         Box(Modifier.padding(horizontal = 18.dp, vertical = 11.dp)) { com.nizam.app.ui.components.RichText(partial) }
                     }
                 }
-            } else if (isTyping) item(key = "typing") { Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) { Appear("typing-${rows.size}") { TypingBubble() } } }
+            } else if (isTyping) item(key = "typing") { Box(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) { Appear("typing-${rows.size}") {
+                Column { doing[channel]?.let { LiveStepLine(it) }; TypingBubble() } } } }
             // the chips of Atlas's newest answer, even when a screen card it showed came after the words
             val last = msgs.takeLastWhile { !it.fromUser }.lastOrNull { it.chips.isNotEmpty() }
             if (last != null && !isTyping && partial.isBlank()) item(key = "chips-${last.id}") {
@@ -447,6 +453,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         DrawerRow(Icons.Outlined.WbSunny, "Brief and check-ins") { drawer = false; DuetScreens.show(channel, "duet/settings") }
         DrawerRow(Icons.Outlined.NotificationsActive, if (floating) "Turn off the live pill over other apps" else "Live pill over other apps") { drawer = false; toggleFloating() }
         Spacer(Modifier.weight(1f))
+        DrawerRow(Icons.Outlined.Palette, "Look and colours") { drawer = false; lookSheet = true }
         DrawerRow(Icons.Outlined.Settings, "Settings") { drawer = false; profile = true }
     }
 
@@ -552,6 +559,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
 
     // ── channels: separate chats per subject ──
     if (calling) DuetCall(container, channel) { calling = false }
+    if (lookSheet) com.nizam.app.ui.design.LookSheet { lookSheet = false }
 
     if (showChannels) ModalBottomSheet(onDismissRequest = { showChannels = false }) {
         var name by remember { mutableStateOf("") }
