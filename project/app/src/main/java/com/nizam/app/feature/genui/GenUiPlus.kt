@@ -172,7 +172,7 @@ object GenUiPlus {
                     }
                     val steps = if (step > 0f) (((max - min) / step).toInt() - 1).coerceIn(0, 200) else 0
                     Slider(v, { nv -> values[k] = (if (step > 0f) (Math.round((nv - min) / step) * step + min) else nv).toDouble() },
-                        valueRange = min..max, steps = if (steps <= 60) steps else 0,
+                        valueRange = min..max, steps = 0,
                         colors = SliderDefaults.colors(thumbColor = cs.tertiary, activeTrackColor = cs.tertiary))
                 }
             }

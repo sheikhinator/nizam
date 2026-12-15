@@ -403,9 +403,10 @@ private fun MarkRow(m: Marks.Mark, text: String) {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun MarkLegend(marks: List<Marks.Mark>) {
-    Row(Modifier.padding(top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         marks.forEach { m ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MarkDot(m, 14.dp)

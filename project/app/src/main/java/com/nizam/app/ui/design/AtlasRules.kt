@@ -104,7 +104,7 @@ fun LookBody(modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     AtlasTone.load(c)
     Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Look and colours", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text("Look and colours", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
         Text("Day", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             AtlasTone.LIGHTS.forEach { k -> ToneTile(paletteFor(k), AtlasTone.light == k, Modifier.weight(1f)) { AtlasTone.setLight(c, k) } }
@@ -114,7 +114,7 @@ fun LookBody(modifier: Modifier = Modifier) {
             AtlasTone.DARKS.forEach { k -> ToneTile(paletteFor(k), AtlasTone.dark == k, Modifier.weight(1f)) { AtlasTone.setDark(c, k) } }
         }
         Spacer(Modifier.height(4.dp))
-        Text("How Atlas draws things", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("How Atlas draws things", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
         AtlasRules.RULES.forEachIndexed { i, r ->
             Row(verticalAlignment = Alignment.Top) {
                 Box(Modifier.size(26.dp).clip(CircleShape).background(cs.tertiaryContainer), contentAlignment = Alignment.Center) {
@@ -122,7 +122,7 @@ fun LookBody(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(r.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    Text(r.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
                     Text(r.text, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                 }
             }
