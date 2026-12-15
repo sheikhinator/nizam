@@ -54,3 +54,22 @@ How one message becomes an answer or an action, and what was fixed on Dec 15.
 `project/app/src/test/java/com/nizam/app/IntentTest.kt` — 42 real messages with the lane they must take, two dozen shortcut
 cases (including every "opposite" case above), 11 reminder times against a fixed clock, and the approval rule.
 Report: `app/build/audit/intent.txt`. Runs in CI when a commit message has `[intent]` (it's also in `[audit]`).
+
+## 4. Visual answers (Dec 15, second pass)
+
+Atlas answers like an instrument: exact numbers, the working shown, and a visual whenever it's clearer than words.
+
+- `feature/agent/Visuals.kt` picks the visual on the phone from his words and the last few chat lines:
+  split (table + bar chart), breakdown (donut + table), calculation (key figures + working), comparison (table),
+  trend (line chart), progress, plan (timeline or live plan screen), steps (numbered), how it works (flow diagram),
+  figures, and "show me" after an answer (the visual of what was just said). Small talk gets none.
+- The pick goes into both lanes as one exact instruction, with a short guide to the formats the chat draws
+  (`RichText`: Markdown tables, ```chart, ```stats, ```timeline, ```progress, ```mermaid; `GenUi`: atlas-ui screens).
+- The core prompt no longer forbids structure: numbers, plans, comparisons and processes are shown, not described.
+- The agent may put a visual in a `visual` field; it's added under its words. If a reply says "here is the breakdown"
+  with nothing under it, the agent gets one more round to deliver it.
+- Numbers he's planning with ("I will get 150,000 a month, do the math") are never logged as if they happened.
+
+Why it never showed visuals before: the chat lane's prompt said no lists or headings and dropped the format guide,
+screens were allowed only when a few words matched, and the agent was told "one to three sentences".
+Tests: `VisualTest.kt` (report `app/build/audit/visuals.txt`).

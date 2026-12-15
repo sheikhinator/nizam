@@ -164,6 +164,10 @@ class AgentLoop(private val container: () -> AppContainer) {
         val pending = mutableListOf<Pair<String, JSONObject>>()
         // the "reply" field is Atlas talking, so it gets Atlas's own voice, the same one the fast lane uses
         val voice = VOICE_HEAD + runCatching { com.nizam.app.feature.duet.CorePrompt.voice(c.appContext, userMessage) }.getOrDefault("")
+        // the visual this answer needs (a table, chart, timeline, flow…), decided on the phone so the model is told exactly what to show
+        val visualHint = Visuals.hint(userMessage, conversation.takeLast(1500))
+        val visualBlock = if (visualHint.isBlank()) "" else "\n\n" + Visuals.GUIDE + Visuals.AGENT_FIELD + "\n" + visualHint
+        var askedAgain = false
         var reply = ""
         var observations = ""
         val checkpointInstruction = if (AssumptionCheckpoint.enabled(c.appContext)) {
@@ -201,7 +205,7 @@ class AgentLoop(private val container: () -> AppContainer) {
                 },
                 system = SYSTEM + (if (resumeCheckpoint) "\n\n$runScopeInstruction" else "") + checkpointInstruction +
                     (if (!toolsAllowed) "\n\nConnected-tool calls were removed from this run by the user. Do not call MCP or connector tools." else "") +
-                    "\n\nAvailable actions:\n" + Actions.catalogueFor(runMessage, observations) + mcpBlock + extraBlock + voice,
+                    "\n\nAvailable actions:\n" + Actions.catalogueFor(runMessage, observations) + mcpBlock + extraBlock + voice + visualBlock,
                 maxOutputTokens = 2048,   // agent replies are short JSON; asking for more only slows the first token
                 useWeb = useWeb
             )
@@ -213,7 +217,7 @@ class AgentLoop(private val container: () -> AppContainer) {
                 return Outcome(honest(reply, steps), steps, pending)
             }
 
-            reply = parsed.optString("reply", reply)
+            reply = Visuals.merge(parsed.optString("reply", reply), parsed.opt("visual"))
 
             // Anything worth carrying between sessions
             if (allowMemoryWrite) {
@@ -225,7 +229,16 @@ class AgentLoop(private val container: () -> AppContainer) {
             }
 
             val actions = parsed.optJSONArray("actions")
-            if (actions == null || actions.length() == 0) return Outcome(honest(reply, steps), steps, pending)
+            if (actions == null || actions.length() == 0) {
+                // "Here is the exact monthly breakdown…" with nothing under it: one more round to deliver what it promised
+                if (!askedAgain && iteration < MAX_ITERATIONS - 1 && Visuals.promisesMissing(reply)) {
+                    askedAgain = true
+                    observations = "Your last reply was: \"" + reply.take(300) + "\". It promised something it didn't include. " +
+                        "Send the complete answer now, with every number and the visual itself (a Markdown table or a ``` fence) inside the reply."
+                    return@repeat
+                }
+                return Outcome(honest(reply, steps), steps, pending)
+            }
             val assumptions = parsed.optJSONArray("assumptions")?.let { a ->
                 (0 until a.length()).map { a.optString(it).trim() }.filter { it.isNotBlank() }.distinct()
             }.orEmpty()
@@ -262,6 +275,13 @@ class AgentLoop(private val container: () -> AppContainer) {
                     continue
                 }
 
+                // numbers he's planning with ("I will get 150,000 a month, do the math") are never logged as if they happened
+                if (name.startsWith("log_") && Visuals.planning(userMessage)) {
+                    results.appendLine("$name: NOT DONE. He is planning with these numbers, not telling you they happened, so nothing was logged. " +
+                        "Don't log it and don't say you did; answer what he asked.")
+                    continue
+                }
+
                 // purpose check: an act that doesn't follow from what was asked waits for a yes
                 val purposeWhy = if (autoApprove) null else com.nizam.app.feature.next12.Purpose.check(userMessage, name)
                 if (purposeWhy != null) {
@@ -282,6 +302,9 @@ class AgentLoop(private val container: () -> AppContainer) {
                 results.appendLine("$name: ${if (result.ok) "OK" else "FAILED"} — ${com.nizam.app.feature.brain2.Injection.guard(result.summary)}")
             }
             observations = results.toString()
+
+            // a log that was held back: the reply written with it may say "logged", so the model answers again
+            if (steps.isEmpty() && pending.isEmpty() && observations.contains("NOT DONE. He is planning") && iteration < MAX_ITERATIONS - 1) return@repeat
 
             // Nothing left to react to
             if (pending.isNotEmpty() && steps.isEmpty()) return Outcome(honest(reply, steps), steps, pending)
@@ -314,7 +337,7 @@ class AgentLoop(private val container: () -> AppContainer) {
 
     companion object {
         private const val VOICE_HEAD = "\n\nHOW YOUR \"reply\" SOUNDS. The JSON is for the app; the reply text is you, Atlas, talking to him, " +
-            "and this voice outranks any tone above. One to three sentences unless he asked for more. Say what you did in a line, " +
+            "and this voice outranks any tone above. One to three sentences unless he asked for more, plus the visual named below when there is one. Say what you did in a line, " +
             "never offer screens, tools or next steps he didn't ask for, and never claim an action the actions array doesn't do.\n\n"
 
         const val SYSTEM = """You are Atlas — the user's personal agent, living inside their own

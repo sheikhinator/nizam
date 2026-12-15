@@ -224,6 +224,9 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             setDoing(channel, laneWords(lane.name))
             val chat: String? = if (lane != Router.Lane.CHAT) null else runCatching {
                 // Atlas's core voice comes from its core prompt; only what this message needs rides along with it
+                // the visual this answer needs, picked on the phone from his words and the last few lines (a split, a plan, a flow…)
+                val previous = runCatching { DuetStore.inChannel(channel).takeLast(4).joinToString("\n") { it.text.take(600) } }.getOrDefault("")
+                val visualHint = com.nizam.app.feature.agent.Visuals.hint(text, previous)
                 val screens = CorePrompt.wantsScreen(text)
                 // "what's new?" is answered from Atlas's own build notes, never from a guess
                 val newsNote = if (!WHATS_NEW_ASK.containsMatchIn(text.lowercase())) "" else runCatching {
@@ -238,7 +241,9 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 val romanNote = if (com.nizam.app.ui.harmony.Harmony.romanMirror && runCatching { com.nizam.app.feature.future.Lang.mode() }.getOrDefault("en") == "en" &&
                     com.nizam.app.ui.harmony.RomanUrdu.looks(text)) com.nizam.app.ui.harmony.RomanUrdu.NOTE else ""
                 com.nizam.app.ui.harmony.BrainSize.lastAsk = text
-                Converse.chat(c, text, extraContext = listOf(romanNote, newsNote, if (screens) com.nizam.app.feature.genui.GenUi.PROMPT else "", channelNote, taskNote,
+                Converse.chat(c, text, extraContext = listOf(romanNote, newsNote,
+                    if (visualHint.isBlank()) "" else com.nizam.app.feature.agent.Visuals.GUIDE + "\n" + visualHint,
+                    if (screens) com.nizam.app.feature.genui.GenUi.PROMPT else "", channelNote, taskNote,
                     if (screens) screenNote else "", fileNotes,
                     if (ChatModes.private || CorePrompt.isLight(text)) "" else runCatching { com.nizam.app.feature.living.Living.recall(c.appContext, text) }.getOrDefault(""),
                     wonders).filter { it.isNotBlank() }.joinToString("\n\n")) { d ->
