@@ -1,0 +1,84 @@
+name: Build PSP 2.0 APK
+
+on:
+  push:
+    branches: [psp2]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: psp2-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Get PSP 2.0 code
+        uses: actions/checkout@v4
+
+      - name: Get the PSP engine (PPSSPP, pinned)
+        run: |
+          COMMIT=$(cat PPSSPP_COMMIT)
+          git init -q engine
+          cd engine
+          git remote add origin https://github.com/hrydgard/ppsspp.git
+          git fetch -q --depth 1 origin "$COMMIT"
+          git checkout -q FETCH_HEAD
+          git submodule update --init --recursive --depth 1 --jobs 8
+
+      - name: Apply PSP 2.0 overlay
+        run: python3 overlay/apply.py engine
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Compiler cache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: psp2-arm64
+          max-size: 2G
+
+      - name: Build APK
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          CCACHE_COMPILERCHECK: content
+          CCACHE_SLOPPINESS: clang_index_store,include_file_ctime,include_file_mtime,system_headers,time_macros
+        run: |
+          cd engine
+          ./gradlew --no-daemon assembleNormalRelease \
+            -PANDROID_VERSION_CODE=${{ github.run_number }} \
+            -PANDROID_VERSION_NAME="2.0.${{ github.run_number }}" \
+            -PRELEASE_STORE_FILE="$GITHUB_WORKSPACE/psp2.keystore" \
+            -PRELEASE_STORE_PASSWORD=psp2-personal \
+            -PRELEASE_KEY_ALIAS=psp2 \
+            -PRELEASE_KEY_PASSWORD=psp2-personal
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp $(find android/build/outputs/apk -name "*.apk" | head -1) "$GITHUB_WORKSPACE/out/PSP-2.0-build-${{ github.run_number }}.apk"
+          ls -la "$GITHUB_WORKSPACE/out"
+
+      - name: Upload APK (Actions artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PSP-2.0-build-${{ github.run_number }}
+          path: out/*.apk
+
+      - name: Publish APK as a release you can download on your phone
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="psp2-build-${{ github.run_number }}"
+          gh release create "$TAG" out/*.apk \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "PSP 2.0 build ${{ github.run_number }}" \
+            --notes "PSP 2.0 for the Infinix GT 50 Pro. Install the APK, then open PSP 2.0 and choose your games folder. Built from PPSSPP $(cat PPSSPP_COMMIT | cut -c1-7) (GPL v2 or later); source is the psp2 branch." \
+            --prerelease
