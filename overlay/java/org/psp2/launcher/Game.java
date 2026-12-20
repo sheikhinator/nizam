@@ -14,6 +14,7 @@ final class Game {
 	String kind = "";      // "PSP game", "PS1 classic", "Homebrew", ...
 	Bitmap icon;           // ICON0 from the game, if it has one
 	boolean metaLoaded;
+	String lastNote = "";  // AI summary of the last save, from the in-game agent
 
 	Game(Uri uri, String fileName, String format, long size) {
 		this.uri = uri;
@@ -24,6 +25,7 @@ final class Game {
 	}
 
 	String meta() {
+		if (lastNote != null && !lastNote.isEmpty()) return "Last time: " + lastNote;
 		StringBuilder sb = new StringBuilder();
 		sb.append(kind.isEmpty() ? "PSP" : kind);
 		sb.append("  ·  ").append(format);

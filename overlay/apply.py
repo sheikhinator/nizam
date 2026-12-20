@@ -48,6 +48,19 @@ patch("android/AndroidManifest.xml",
       """                <action android:name="org.psp2.action.ENGINE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>""")
+# Let the launcher see Vita mode (another app) and the phone's speech recognizer (Android 11+ package visibility).
+patch("android/AndroidManifest.xml",
+      """    <uses-permission android:name="android.permission.INTERNET" />""",
+      """    <uses-permission android:name="android.permission.INTERNET" />
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>""")
 patch("android/AndroidManifest.xml",
       """        <meta-data android:name="isGame" android:value="true" />""",
       """        <meta-data android:name="isGame" android:value="true" />
@@ -191,6 +204,8 @@ static void Psp2SetRes(int res) {
 	System_PostUIMessage(UIMessage::GPU_RENDER_RESIZED);
 }
 
+void Psp2ApplyTitlePreset();  // UI/NativeApp.cpp (PSP 2.0)
+
 static void Psp2AutoResolution(bool running) {
 	const double now = time_now_d();
 	if (!running) {
@@ -214,6 +229,7 @@ static void Psp2AutoResolution(bool running) {
 		Psp2SetRes(res);
 		g_psp2SlowSince = 0.0;
 		g_psp2RunningSince = now;
+		Psp2ApplyTitlePreset();
 		return;
 	}
 	// Give loading screens time to settle, and leave fast-forward and low resolutions alone.
@@ -258,6 +274,109 @@ patch("UI/EmuScreen.cpp", """void EmuScreen::leaveGame() {
 """, """void EmuScreen::leaveGame() {
 	Psp2RestorePreferredResolution();
 """)
+
+# 8. Big, easy-to-hit touch controls, laid out from the top PSP games (analog nub where the left thumb
+#    rests, large face buttons, L and R at the top corners for the shoulder triggers). Every button can
+#    still be moved, resized and hidden in the touch layout editor, per game or for all games.
+patch("UI/GamepadEmu.cpp",
+      """	// Pause button. Has some special handling, it MUST be visible on some platforms.""",
+      """	if (!portrait) {
+		// PSP 2.0 default layout (fractions of the screen; only used for buttons not placed yet).
+		initTouchPos(&config->touchAnalogStick, xres * 0.13f, yres * 0.70f, 1.60f / 1.15f);
+		initTouchPos(&config->touchDpad, xres * 0.09f, yres * 0.34f, 1.20f / 1.15f);
+		initTouchPos(&config->touchActionButtonCenter, xres * 0.86f, yres * 0.62f, 1.60f / 1.15f);
+		initTouchPos(&config->touchLKey, xres * 0.06f, yres * 0.14f, 1.50f / 1.15f);
+		initTouchPos(&config->touchRKey, xres * 0.94f, yres * 0.14f, 1.50f / 1.15f);
+		initTouchPos(&config->touchSelectKey, xres * 0.43f, yres * 0.92f);
+		initTouchPos(&config->touchStartKey, xres * 0.57f, yres * 0.92f);
+		initTouchPos(&config->touchFastForwardKey, xres * 0.30f, yres * 0.92f, 0.9f);
+	}
+
+	// Pause button. Has some special handling, it MUST be visible on some platforms.""")
+# Face buttons and D-pad spread out to match the bigger size.
+patch("Core/Config.cpp",
+      """ConfigSetting("ActionButtonSpacing2", SETTING(g_Config.touchControlsLandscape, fActionButtonSpacing), 1.0f,""",
+      """ConfigSetting("ActionButtonSpacing2", SETTING(g_Config.touchControlsLandscape, fActionButtonSpacing), 1.39f,""")
+patch("Core/Config.cpp",
+      """ConfigSetting("DPadSpacing", SETTING(g_Config.touchControlsLandscape, fDpadSpacing), 1.0f,""",
+      """ConfigSetting("DPadSpacing", SETTING(g_Config.touchControlsLandscape, fDpadSpacing), 1.04f,""")
+patch("Core/Config.cpp",
+      """	reset(&touchActionButtonCenter);
+	fActionButtonSpacing = 1.0f;
+	reset(&touchDpad);
+	fDpadSpacing = 1.0f;""",
+      """	reset(&touchActionButtonCenter);
+	fActionButtonSpacing = 1.39f;
+	reset(&touchDpad);
+	fDpadSpacing = 1.04f;""")
+
+# 9. Commands from the in-game AI helper and the home screen (save, load, screenshot for the AI, resolution,
+#    Remastered look, control presets, the touch layout editor...), and presets for the top PSP games.
+patch("Common/System/System.h",
+      """	GAME_FILE_CHANGED,""",
+      """	GAME_FILE_CHANGED,
+	PSP2_COMMAND,  // PSP 2.0: a command from the AI helper or the home screen. The value is the command.""")
+patch("android/jni/app-android.cpp",
+      """	} else if (msg == "softKeyboardHidden") {""",
+      """	} else if (msg == "psp2") {
+		System_PostUIMessage(UIMessage::PSP2_COMMAND, prm);
+	} else if (msg == "softKeyboardHidden") {""")
+patch("UI/NativeApp.cpp",
+      """bool HandleGlobalMessage(UIMessage message, const std::string &value);""",
+      """bool HandleGlobalMessage(UIMessage message, const std::string &value);
+void Psp2RunCommand(const std::string &command);""")
+patch("UI/NativeApp.cpp",
+      """	} else if (message == UIMessage::SAVESTATE_DISPLAY_SLOT) {""",
+      """	} else if (message == UIMessage::PSP2_COMMAND) {
+		Psp2RunCommand(value);
+		return true;
+	} else if (message == UIMessage::SAVESTATE_DISPLAY_SLOT) {""")
+with open(os.path.join(HERE, "native/psp2_commands.cpp"), encoding="utf-8") as f:
+    native = f.read()
+with open(os.path.join(ROOT, "UI/NativeApp.cpp"), "a", encoding="utf-8") as f:
+    f.write("\n" + native)
+print("appended PSP 2.0 commands")
+# The home screen can open the touch layout editor directly.
+patch("UI/NativeApp.cpp",
+      """		} else if (equals(cmdLineOptions.startScreen.value(), "firmware")) {""",
+      """		} else if (equals(cmdLineOptions.startScreen.value(), "touchlayout")) {
+			g_screenManager->switchScreen(new MainScreen());
+			g_screenManager->push(new TouchControlLayoutScreen(Path()));
+		} else if (startsWith(cmdLineOptions.startScreen.value(), "preset:")) {
+			g_screenManager->switchScreen(new MainScreen());
+			System_PostUIMessage(UIMessage::PSP2_COMMAND, "preset " + cmdLineOptions.startScreen.value().substr(7));
+		} else if (equals(cmdLineOptions.startScreen.value(), "firmware")) {""")
+patch("UI/NativeApp.cpp", '#include "UI/EmuScreen.h"',
+      '#include "UI/EmuScreen.h"\n#include "UI/TouchControlLayoutScreen.h"')
+patch("android/jni/app-android.cpp",
+      """			} else if (screen == "firmware") {""",
+      """			} else if (screen == "touchlayout") {
+				System_PostUIMessage(UIMessage::PSP2_COMMAND, "layout");
+			} else if (screen.rfind("preset:", 0) == 0) {
+				System_PostUIMessage(UIMessage::PSP2_COMMAND, "preset " + screen.substr(7));
+			} else if (screen == "firmware") {""")
+
+# 10. The in-game AI helper rides on top of the engine's screen.
+patch("android/src/org/ppsspp/ppsspp/PpssppActivity.java",
+      """		super.onCreate(savedInstanceState);
+""",
+      """		super.onCreate(savedInstanceState);
+		org.psp2.launcher.Psp2Agent.onCreate(this);
+""")
+patch("android/src/org/ppsspp/ppsspp/PpssppActivity.java",
+      """			setIntent(intent);
+""",
+      """			setIntent(intent);
+			org.psp2.launcher.Psp2Agent.onIntent(this, intent);
+""")
+patch("android/src/org/ppsspp/ppsspp/PpssppActivity.java",
+      """	public boolean dispatchKeyEvent(KeyEvent event) {
+		if (m_hasNoNativeBinary) {""",
+      """	public boolean dispatchKeyEvent(KeyEvent event) {
+		if (org.psp2.launcher.Psp2Agent.wantsKeys()) {
+			return super.dispatchKeyEvent(event);  // Typing in the PSP 2.0 AI panel.
+		}
+		if (m_hasNoNativeBinary) {""")
 
 # 6. PSP 2.0 colour theme for the engine's menus (pause menu, settings).
 with open(os.path.join(HERE, "theme.ini"), encoding="utf-8") as f:

@@ -33,6 +33,8 @@ import java.util.concurrent.Executors;
 /** The PSP 2.0 home screen. Games and system screens open in the PSP engine (PpssppActivity). */
 public class LauncherActivity extends Activity implements XmbView.Host {
 	private static final int REQ_FOLDER = 1;
+	private static final int REQ_MOD = 2;
+	private static final String RELEASES = "https://github.com/sheikhinator/nizam/releases";
 	private static final String PREF_TREE = "games_tree";
 
 	private final List<Category> categories = new ArrayList<>();
@@ -42,6 +44,7 @@ public class LauncherActivity extends Activity implements XmbView.Host {
 	private SecretStore secrets;
 	private XmbView view;
 	private List<Game> games = new ArrayList<>();
+	private List<Game> vitaGames = new ArrayList<>();
 	private boolean scanning;
 	private int battery = -1;
 	private long batteryReadAt;
@@ -67,6 +70,9 @@ public class LauncherActivity extends Activity implements XmbView.Host {
 	protected void onResume() {
 		super.onResume();
 		immersive();
+		// Pick up the AI save notes written during play ("Last time: ...").
+		for (Game g : games) g.lastNote = prefs.getString("summary_" + g.discId, "");
+		if (view != null) view.invalidate();
 	}
 
 	@Override
@@ -128,10 +134,28 @@ public class LauncherActivity extends Activity implements XmbView.Host {
 		settings.items.add(new Item("Memory Stick folder", "Where saves, firmware and settings are kept", Icons.MEMSTICK,
 				() -> openEngine("--start-screen=memstick")));
 		settings.items.add(new Item("Games folder", "", Icons.FOLDER, this::pickFolder));
+		settings.items.add(new Item("Edit touch buttons", "Move, resize and fade every on-screen button", Icons.TOUCH,
+				() -> openEngine("--start-screen=touchlayout")));
+		settings.items.add(new Item("Default control style", "Big buttons tuned for racing, action, shooters and more", Icons.CONTROLS,
+				this::pickDefaultStyle));
 		categories.add(settings);
 
 		Category game = new Category("Game", Icons.GAME);
 		categories.add(game);
+
+		Category vita = new Category("Vita", Icons.VITA);
+		categories.add(vita);
+
+		Category mods = new Category("Mods", Icons.MODS);
+		mods.items.add(new Item("Install a mod or texture pack", "Pick a ZIP: texture packs, patches, saves and plugins", Icons.MODS,
+				this::pickMod));
+		mods.items.add(new Item("Find mods with AI", "Texture packs, patches and cheats for one of your games", Icons.AI,
+				this::findModsWithAi));
+		mods.items.add(new Item("Cheats", "In a game, open the pause menu and choose Cheats", Icons.INFO,
+				() -> info("Cheats", "Start a game, press the pause button and choose Cheats. Turn any cheat on or off there, or ask the AI button in the game to find one.")));
+		mods.items.add(new Item("Texture packs folder", "Memory Stick > PSP > TEXTURES > the game's ID", Icons.MEMSTICK,
+				() -> openEngine("--start-screen=memstick")));
+		categories.add(mods);
 
 		Category network = new Category("Network", Icons.NETWORK);
 		network.items.add(new Item("Online play", "Ad hoc multiplayer over the internet, with server relay", Icons.NETWORK,
@@ -152,7 +176,134 @@ public class LauncherActivity extends Activity implements XmbView.Host {
 		categories.add(system);
 
 		refreshGameItems();
+		refreshVitaItems();
 		refreshFolderItem();
+	}
+
+	// ------------------------------------------------------------------ Vita mode
+
+	private String vitaPackage() {
+		try (java.io.InputStream in = getAssets().open("psp2/vita_package.txt")) {
+			byte[] b = new byte[256];
+			int n = in.read(b);
+			return n > 0 ? new String(b, 0, n, "UTF-8").trim() : null;
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	private Intent vitaLaunchIntent() {
+		String pkg = vitaPackage();
+		if (pkg == null || pkg.isEmpty()) return null;
+		return getPackageManager().getLaunchIntentForPackage(pkg);
+	}
+
+	private void refreshVitaItems() {
+		Category vita = categories.get(2);
+		vita.items.clear();
+		boolean installed = vitaLaunchIntent() != null;
+		if (!installed) {
+			vita.items.add(new Item("Get Vita mode", "Install the Vita engine from the same download page", Icons.VITA,
+					this::getVitaMode));
+		}
+		vita.items.add(new Item("Open Vita mode", installed ? "Vita games, firmware and settings" : "Not installed yet",
+				Icons.VITA, this::openVita));
+		for (Game g : vitaGames) vita.items.add(new Item(g, () -> launchVita(g)));
+		vita.items.add(new Item("First-time setup", "Vita mode downloads the official Vita firmware for you", Icons.FIRMWARE,
+				() -> info("Vita mode setup", "Open Vita mode. On first start it asks for a folder and offers to download the official PS Vita firmware and font package. Then install games from its menu: Install .vpk, or Install firmware/pkg + zRIF for dumped games.")));
+	}
+
+	private void getVitaMode() {
+		info("Get Vita mode", "Vita mode is the free Vita3K engine. Download the file that starts with Vita-mode from the same page as PSP 2.0 and install it. Then come back here.", () -> {
+			try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES))); } catch (Exception ignored) { }
+		});
+	}
+
+	private void openVita() {
+		Intent i = vitaLaunchIntent();
+		if (i == null) { getVitaMode(); return; }
+		startEngine(i);
+	}
+
+	private void launchVita(Game g) {
+		Intent open = vitaLaunchIntent();
+		if (open == null) { getVitaMode(); return; }
+		// Try handing the .vpk straight to Vita mode; if it doesn't take files, open it and say how to install.
+		Intent v = new Intent(Intent.ACTION_VIEW);
+		v.setDataAndType(g.uri, "application/octet-stream");
+		v.setPackage(vitaPackage());
+		v.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+		try {
+			startActivity(v);
+		} catch (Exception e) {
+			Toast.makeText(this, "In Vita mode, choose Install .vpk and pick " + g.fileName, Toast.LENGTH_LONG).show();
+			startEngine(open);
+		}
+	}
+
+	// ------------------------------------------------------------------ mods and controls
+
+	private void pickMod() {
+		Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+		i.addCategory(Intent.CATEGORY_OPENABLE);
+		i.setType("*/*");
+		i.putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "application/zip", "application/x-zip-compressed", "application/x-7z-compressed", "application/octet-stream" });
+		try {
+			startActivityForResult(i, REQ_MOD);
+		} catch (Exception e) {
+			Toast.makeText(this, "This phone has no file picker", Toast.LENGTH_LONG).show();
+		}
+	}
+
+	private void installMod(Uri zip) {
+		// The PSP engine opens its install screen for ZIPs: texture packs, patches, saves and homebrew.
+		Intent i = new Intent(this, PpssppActivity.class);
+		i.setAction(Intent.ACTION_VIEW);
+		i.setData(zip);
+		i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+		i.putExtra(PpssppActivity.ARGS_EXTRA_KEY, "--pause-menu-exit");
+		startEngine(i);
+	}
+
+	private void findModsWithAi() {
+		if (!AiClient.hasKeys(this)) { info("Find mods with AI", "Add a Groq, Gemini or OpenRouter key in AI > AI keys first."); return; }
+		if (games.isEmpty()) { info("Find mods with AI", "Choose your games folder first, so the AI knows which games you have."); return; }
+		String[] names = new String[games.size()];
+		for (int i = 0; i < names.length; i++) names[i] = games.get(i).title;
+		new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+				.setTitle("Which game?")
+				.setItems(names, (d, w) -> {
+					Game g = games.get(w);
+					Toast.makeText(this, "Asking the AI…", Toast.LENGTH_SHORT).show();
+					AiClient.ask(this,
+							"You help someone mod PSP games played in the PPSSPP emulator on Android. Be concrete and short. Plain text, no markdown.",
+							"Game: " + g.title + (g.discId.isEmpty() ? "" : " (" + g.discId + ")")
+									+ ". List the best known HD texture packs, translation or fan patches, widescreen/60fps patches and useful cheats for it, each with where to find it by name (site or community). Say how to install a texture pack in PPSSPP (ZIP into PSP/TEXTURES/<game ID>). If you are not sure something exists, say so.",
+							null, (answer, error) -> info("Mods for " + g.title, answer != null ? answer : "The AI didn't answer: " + error));
+				})
+				.show();
+	}
+
+	private void pickDefaultStyle() {
+		final String[] styles = { "Standard", "Racing", "Shooter", "Action", "Fighting", "RPG", "Sports" };
+		new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+				.setTitle("Default control style")
+				.setItems(styles, (d, w) -> openEngine("--start-screen=preset:" + styles[w].toLowerCase(java.util.Locale.US)))
+				.show();
+	}
+
+	private void info(String title, String text) { info(title, text, null); }
+
+	private void info(String title, String text, Runnable then) {
+		AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+				.setTitle(title).setMessage(text);
+		if (then != null) {
+			b.setPositiveButton("Open download page", (d, w) -> then.run());
+			b.setNegativeButton("Close", null);
+		} else {
+			b.setPositiveButton("OK", null);
+		}
+		b.show();
 	}
 
 	private void refreshGameItems() {
@@ -218,7 +369,9 @@ public class LauncherActivity extends Activity implements XmbView.Host {
 	@Override
 	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
 		super.onActivityResult(requestCode, resultCode, data);
-		if (requestCode != REQ_FOLDER || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+		if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+		if (requestCode == REQ_MOD) { installMod(data.getData()); return; }
+		if (requestCode != REQ_FOLDER) return;
 		Uri tree = data.getData();
 		try {
 			getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -235,17 +388,25 @@ public class LauncherActivity extends Activity implements XmbView.Host {
 		refreshGameItems();
 		final Uri treeUri = Uri.parse(tree);
 		worker.execute(() -> {
-			List<Game> found = GameScanner.scan(getContentResolver(), treeUri);
+			List<Game> all = GameScanner.scan(getContentResolver(), treeUri);
+			List<Game> found = new ArrayList<>(), vpks = new ArrayList<>();
+			for (Game g : all) {
+				g.lastNote = prefs.getString("summary_" + g.discId, "");
+				if ("VPK".equals(g.format)) { g.kind = "Vita game"; vpks.add(g); } else found.add(g);
+			}
 			ui.post(() -> {
 				games = new ArrayList<>(found);
+				vitaGames = vpks;
 				scanning = false;
 				refreshGameItems();
+				refreshVitaItems();
 			});
 			// Titles and icons, one game at a time, so the list fills in as you look at it.
 			int n = 0;
 			for (Game g : found) {
 				if (Thread.currentThread().isInterrupted()) return;
 				GameMeta.load(getContentResolver(), g);
+				g.lastNote = prefs.getString("summary_" + g.discId, "");
 				if (++n % 6 == 0 || n == found.size()) ui.post(this::resortIfIdle);
 			}
 		});
@@ -269,6 +430,9 @@ public class LauncherActivity extends Activity implements XmbView.Host {
 		i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 		// When the game ends, come back here.
 		i.putExtra(PpssppActivity.ARGS_EXTRA_KEY, "--pause-menu-exit");
+		// For the in-game AI: which game this is, and where its save notes live.
+		i.putExtra(Psp2Agent.EXTRA_TITLE, g.title);
+		i.putExtra(Psp2Agent.EXTRA_DISC, g.discId);
 		startEngine(i);
 	}
 

@@ -33,6 +33,25 @@ jobs:
       - name: Apply PSP 2.0 overlay
         run: python3 overlay/apply.py engine
 
+      - name: Get Vita mode (Vita3K for Android, GPL v2)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p vita out
+          if gh release download --repo Vita3K/Vita3K-Android --pattern '*.apk' --dir vita 2>/dev/null \
+             || gh release download continuous --repo Vita3K/Vita3K-Android --pattern '*.apk' --dir vita 2>/dev/null; then
+            APK=$(ls vita/*.apk | head -1)
+            AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+            PKG=$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+            VER=$("$AAPT" dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+            echo "Vita mode package: $PKG ($VER)"
+            mkdir -p engine/assets/psp2
+            printf '%s' "$PKG" > engine/assets/psp2/vita_package.txt
+            cp "$APK" "out/Vita-mode-Vita3K-${VER:-latest}.apk"
+          else
+            echo "::warning::Couldn't download Vita3K for Android; this build ships without the Vita mode APK."
+          fi
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -65,6 +84,29 @@ jobs:
           cp $(find android/build/outputs/apk -name "*.apk" | head -1) "$GITHUB_WORKSPACE/out/PSP-2.0-build-${{ github.run_number }}.apk"
           ls -la "$GITHUB_WORKSPACE/out"
 
+      - name: Check the APK (signature, package, launcher, engine, native code)
+        run: |
+          APK="out/PSP-2.0-build-${{ github.run_number }}.apk"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK" > signer.txt && head -3 signer.txt
+          "$BT/aapt" dump badging "$APK" > badging.txt
+          grep -q "package: name='com.sheikh.psp2'" badging.txt
+          grep -q "launchable-activity: name='org.psp2.launcher.LauncherActivity'" badging.txt
+          grep -q "native-code: 'arm64-v8a'" badging.txt
+          "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml > manifest.txt
+          grep -q "org.psp2.action.ENGINE" manifest.txt
+          unzip -l "$APK" > files.txt
+          grep -q "lib/arm64-v8a/libppsspp_jni.so" files.txt
+          grep -q "assets/psp2/Orbitron-Bold.ttf" files.txt
+          mkdir -p apkx && unzip -q -o "$APK" 'classes*.dex' lib/arm64-v8a/libppsspp_jni.so -d apkx
+          # Every PSP 2.0 class made it into the app.
+          for c in LauncherActivity XmbView GameScanner GameMeta AiRouter AiClient Psp2Agent SecretStore; do
+            grep -aqs "Lorg/psp2/launcher/$c;" apkx/classes*.dex || { echo "missing $c"; exit 1; }
+          done
+          # The native bridge for the AI and the layout editor is in the engine.
+          grep -aq "touchlayout" apkx/lib/arm64-v8a/libppsspp_jni.so
+          echo "APK checks passed"
+
       - name: Upload APK (Actions artifact)
         uses: actions/upload-artifact@v4
         with:
@@ -80,5 +122,5 @@ jobs:
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "PSP 2.0 build ${{ github.run_number }}" \
-            --notes "PSP 2.0 for the Infinix GT 50 Pro. Install the APK, then open PSP 2.0 and choose your games folder. Built from PPSSPP $(cat PPSSPP_COMMIT | cut -c1-7) (GPL v2 or later); source is the psp2 branch." \
-            --prerelease
+            --notes "PSP 2.0 for the Infinix GT 50 Pro. Install PSP-2.0 first, then Vita-mode for Vita games. Open PSP 2.0 and choose your games folder. Built from PPSSPP $(cat PPSSPP_COMMIT | cut -c1-7) (GPL v2 or later); source is the psp2 branch. Vita mode is the unmodified Vita3K Android app (GPL v2), source: https://github.com/Vita3K/Vita3K-Android" \
+            --latest

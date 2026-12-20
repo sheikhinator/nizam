@@ -67,6 +67,7 @@ final class GameScanner {
 			case "elf": return "ELF";
 			case "prx": return n.contains("eboot") ? "PRX" : null;  // Plugins aren't games.
 			case "zip": return "ZIP";
+			case "vpk": return "VPK";   // Vita games, shown under Vita
 			default: return null;
 		}
 	}

@@ -8,7 +8,8 @@ import android.graphics.RectF;
 /** The home screen's line icons, drawn as vectors so they stay sharp at any size. */
 final class Icons {
 	static final int SETTINGS = 0, GAME = 1, NETWORK = 2, SYSTEM = 3, FOLDER = 4, REFRESH = 5, CONTROLS = 6,
-			MEMSTICK = 7, FIRMWARE = 8, INFO = 9, AI = 10, TOUCH = 11;
+			MEMSTICK = 7, FIRMWARE = 8, INFO = 9, AI = 10, TOUCH = 11,
+			VITA = 12, MODS = 13;
 
 	private Icons() {}
 
@@ -100,6 +101,32 @@ final class Icons {
 			case TOUCH: {
 				c.drawCircle(cx, cy, h * 0.25f, p);
 				c.drawCircle(cx, cy, h * 0.6f, p);
+				break;
+			}
+			case VITA: {
+				// Wide handheld with a big screen and two sticks.
+				RectF body = new RectF(cx - h * 0.95f, cy - h * 0.42f, cx + h * 0.95f, cy + h * 0.42f);
+				c.drawRoundRect(body, h * 0.42f, h * 0.42f, p);
+				c.drawRect(cx - h * 0.42f, cy - h * 0.26f, cx + h * 0.42f, cy + h * 0.26f, p);
+				c.drawCircle(cx - h * 0.68f, cy + h * 0.12f, sw * 1.2f, p);
+				c.drawCircle(cx + h * 0.68f, cy + h * 0.12f, sw * 1.2f, p);
+				break;
+			}
+			case MODS: {
+				// A cube with an open lid: add-ons.
+				path.moveTo(cx, cy - h * 0.75f);
+				path.lineTo(cx + h * 0.7f, cy - h * 0.38f);
+				path.lineTo(cx + h * 0.7f, cy + h * 0.42f);
+				path.lineTo(cx, cy + h * 0.8f);
+				path.lineTo(cx - h * 0.7f, cy + h * 0.42f);
+				path.lineTo(cx - h * 0.7f, cy - h * 0.38f);
+				path.close();
+				path.moveTo(cx - h * 0.7f, cy - h * 0.38f);
+				path.lineTo(cx, cy);
+				path.lineTo(cx + h * 0.7f, cy - h * 0.38f);
+				path.moveTo(cx, cy);
+				path.lineTo(cx, cy + h * 0.8f);
+				c.drawPath(path, p);
 				break;
 			}
 			default:
