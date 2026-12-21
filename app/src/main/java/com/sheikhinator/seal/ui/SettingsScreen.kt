@@ -182,6 +182,13 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
                             else -> "All caught up. New videos get described as they come in."
                         }
                     )
+                    if (desc.working && desc.todo > 0) {
+                        androidx.compose.material3.LinearProgressIndicator(
+                            progress = { (desc.done.toFloat() / desc.todo).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                            color = p.text, trackColor = p.surface,
+                        )
+                    }
                 }
                 Divider()
                 SwitchRow("Only while charging", "Waits for a charger before describing", prefs.describeOnCharge) {

@@ -43,12 +43,19 @@ class Describer(private val app: SealApp) {
         )
         val TOTAL_BYTES get() = PARTS.sumOf { it.bytes }
 
-        const val SYSTEM = "You are a helpful image captioner."
-        const val PROMPT = "Write a title of at most 6 words and a description of one or two sentences for this image, " +
-            "then up to 8 short tags. Describe the people, what they are doing, their clothing or nudity, and the setting. " +
-            "Do not mention anyone's age. Reply with exactly three lines and nothing else, like this example:\n" +
-            "Title: Woman relaxing by the pool\nDescription: A woman in a red swimsuit lies on a sun lounger beside a pool on a sunny day.\n" +
-            "Tags: pool, swimsuit, sunbathing, outdoors"
+        /** Decoding as JoyCaption's own demo sets it (top-p 0.9 is built into the engine). */
+        const val TEMP = 0.6f
+        const val MAX_TOKENS = 220
+
+        /** Plain words the model may use, mapped onto Seal's own tag names so filters line up. */
+        private val TAG_SYNONYMS = mapOf(
+            "naked" to "Nude", "nudity" to "Nude", "fully nude" to "Nude", "lady" to "Woman", "female" to "Woman",
+            "females" to "Women", "male" to "Man", "males" to "Men", "guy" to "Man", "bathtub" to "Bathroom",
+            "swimming pool" to "Pool", "sea" to "Beach", "outdoor" to "Outdoors", "outside" to "Outdoors",
+            "indoor" to "Indoors", "inside" to "Indoors", "hotel room" to "Hotel", "sofa" to "Living room",
+            "couch" to "Living room", "nightclub" to "Club", "party" to "Club",
+        )
+        private val DROP_TAGS = setOf("tag", "tags", "photograph", "photo", "image", "picture", "video", "sfw", "grid", "collage")
 
         /** Any of these and the whole answer is thrown away. Seal never labels anyone as young. */
         private val BLOCK = Regex(
@@ -77,6 +84,10 @@ class Describer(private val app: SealApp) {
             if (BLOCK.containsMatchIn(t)) return null
             t = clean(t)
             if (t.length < 2) return null
+            t = t.replace(Regex("^\\d+\\s*"), "")
+            if (t.length < 2 || t in DROP_TAGS) return null
+            TAG_SYNONYMS[t]?.let { return it }
+            TagVocab.groups.forEach { g -> g.tags.forEach { d -> if (d.label.equals(t, true)) return d.label } }
             return t.replaceFirstChar { it.uppercase() }
         }
 
@@ -89,24 +100,27 @@ class Describer(private val app: SealApp) {
             var desc = field("Description")
             val tags = field("Tags")?.split(',')
                 ?.mapNotNull { cleanTag(it.replace('_', ' ')) }
-                ?.filter { it.lowercase() !in setOf("tag", "tags", "photograph", "photo", "image", "picture") }
-                ?.distinctBy { it.lowercase() }?.take(8) ?: emptyList()
+                ?.distinctBy { it.lowercase() }?.take(10) ?: emptyList()
             if (desc == null && title == null) desc = text.lineSequence().firstOrNull { it.isNotBlank() }
             if (title?.trim('.', ' ') == "") title = null
             if (desc?.trim('.', ' ') == "") desc = null
             title = title?.let { t ->
                 clean(t).replace(Regex("[\\\\/:*?\"<>|#]"), "").trim('.', ' ', '\'').take(60).trim()
             }?.takeIf { it.length >= 3 }
-            desc = desc?.let { clean(it).take(400) }?.takeIf { it.length >= 8 }
+            desc = desc?.let { clean(it).take(700) }?.takeIf { it.length >= 8 }
             return Desc(title ?: "", desc ?: "", tags)
         }
     }
 
     private val dir = File(app.filesDir, "describer")
+    private val system by lazy { asset("system") }
+    private val photoPrompt by lazy { asset("photo") }
+    private val videoPrompt by lazy { asset("video") }
+    private fun asset(n: String) = app.assets.open("describe/$n.txt").bufferedReader().use { it.readText() }.trimEnd()
     private val modelFile = File(dir, "model.gguf")
     private val mmprojFile = File(dir, "mmproj.gguf")
 
-    var ready by mutableStateOf(File(dir, "ok").exists() && Vlm.available)
+    var ready by mutableStateOf(runCatching { File(dir, "ok").readText() == SIZE_NAME }.getOrDefault(false) && Vlm.available)
         private set
     var installing by mutableStateOf(false)
         private set
@@ -135,12 +149,12 @@ class Describer(private val app: SealApp) {
     private fun step(s: String) { stage = s; stageSince = System.currentTimeMillis() }
 
     /** Runs the model with a time limit, so a stuck run can't spin forever. */
-    private fun timedRun(h: Long, rgb: ByteArray, w: Int, hh: Int, temp: Float, seed: Int): String {
+    private fun timedRun(h: Long, prompt: String, rgb: ByteArray, w: Int, hh: Int, temp: Float, seed: Int): String {
         timedOut = false
         val dog = Thread {
             try { Thread.sleep(RUN_LIMIT_MS); timedOut = true; Vlm.abort(true) } catch (_: InterruptedException) {}
         }.apply { isDaemon = true; start() }
-        try { return Vlm.run(h, SYSTEM, PROMPT, rgb, w, hh, 160, temp, seed) } finally { dog.interrupt() }
+        try { return Vlm.run(h, system, prompt, rgb, w, hh, MAX_TOKENS, temp, seed) } finally { dog.interrupt() }
     }
 
     /** Seconds the last item took. */
@@ -242,6 +256,8 @@ class Describer(private val app: SealApp) {
                     else "Pick all ${PARTS.size} describer files together. Missing: file ${missing.joinToString { "${it + 1}" }}."
                     return@launch
                 }
+                // An older describer is replaced, so its space counts as free.
+                if (runCatching { File(dir, "ok").readText() }.getOrNull() != SIZE_NAME) dir.deleteRecursively()
                 if (app.filesDir.usableSpace < TOTAL_BYTES + (300L shl 20)) {
                     installMsg = "Not enough space. The describer needs ${"%.1f".format(TOTAL_BYTES / 1e9)} GB free."
                     return@launch
@@ -420,19 +436,21 @@ class Describer(private val app: SealApp) {
                 pausedFor = null
                 val item = list[i]
                 val t0 = System.currentTimeMillis()
-                step("Taking a frame from the video")
-                val frame = runCatching { frameFor(item) }.getOrNull()
-                if (frame == null) {
+                step(if (item.video) "Taking frames from the video" else "Reading the photo")
+                val shot = runCatching { frameFor(item) }.getOrNull()
+                if (shot == null) {
                     data[item.id] = Desc("", "", emptyList())
                 } else {
-                    val (rgb, w, hh) = toRgb(frame)
+                    val (frame, isGrid) = shot
+                    val (rgb, w, hh) = toRgb(frame, if (isGrid) 640 else 512)
                     frame.recycle()
+                    val prompt = if (isGrid) videoPrompt else photoPrompt
                     step("Looking and writing")
-                    var out = timedRun(h, rgb, w, hh, 0f, 7)
+                    var out = timedRun(h, prompt, rgb, w, hh, TEMP, 7)
                     // The small model sometimes just echoes the format; one more go with a little variety fixes most.
                     if (!stopAsked && out.isNotBlank() && parse(out)?.let { it.title.isEmpty() && it.desc.isEmpty() && !it.blocked } == true) {
                         step("Trying once more")
-                        out = timedRun(h, rgb, w, hh, 0.4f, 11)
+                        out = timedRun(h, prompt, rgb, w, hh, TEMP, 11)
                     }
                     if (stopAsked) break
                     if (timedOut) {
@@ -488,16 +506,38 @@ class Describer(private val app: SealApp) {
         app.ai.markTitled(cur.id, title)
     }
 
-    private fun frameFor(item: Item): Bitmap? {
-        if (!item.video) return app.vault.photo(item.id, 768)
+    /** A photo, or for a video four moments in a 2x2 grid (true), so the describer sees what happens. */
+    private fun frameFor(item: Item): Pair<Bitmap, Boolean>? {
+        if (!item.video) return app.vault.photo(item.id, 768)?.let { it to false }
+        if (item.durationMs > 4000) {
+            val shots = listOf(0.2, 0.4, 0.6, 0.8).mapNotNull { f ->
+                runCatching { app.vault.frameAt(item.id, (item.durationMs * f).toLong(), 512, fast = true) }.getOrNull()
+            }
+            if (shots.size == 4) {
+                val a = shots[0].width.toFloat() / shots[0].height.coerceAtLeast(1)
+                // 320 px cells keep the 2x2 grid near 220 image tokens: quick, still sharp enough.
+                val cw = if (a >= 1f) 320 else (320 * a).toInt().coerceAtLeast(96)
+                val ch = if (a >= 1f) (320 / a).toInt().coerceAtLeast(96) else 320
+                val grid = Bitmap.createBitmap(cw * 2, ch * 2, Bitmap.Config.ARGB_8888)
+                val c = android.graphics.Canvas(grid)
+                val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+                shots.forEachIndexed { i, b ->
+                    val x = (i % 2) * cw; val y = (i / 2) * ch
+                    c.drawBitmap(b, null, android.graphics.Rect(x, y, x + cw, y + ch), paint)
+                    b.recycle()
+                }
+                return grid to true
+            }
+            shots.forEach { it.recycle() }
+        }
         val key = app.ai.entry(item.id)?.key ?: -1L
         val at = if (key >= 0) key else if (item.durationMs > 0) item.durationMs * 2 / 5 else 0L
-        return app.vault.frameAt(item.id, at, 768, fast = false) ?: app.vault.thumb(item.id)
+        return (app.vault.frameAt(item.id, at, 768, fast = false) ?: app.vault.thumb(item.id))?.let { it to false }
     }
 
-    private fun toRgb(src: Bitmap): Triple<ByteArray, Int, Int> {
+    private fun toRgb(src: Bitmap, maxSide: Int): Triple<ByteArray, Int, Int> {
         val b0 = if (src.config != Bitmap.Config.ARGB_8888) src.copy(Bitmap.Config.ARGB_8888, false) else src
-        val s = 512f / maxOf(b0.width, b0.height)
+        val s = maxSide.toFloat() / maxOf(b0.width, b0.height)
         val b = if (s < 1f) Bitmap.createScaledBitmap(b0, (b0.width * s).toInt().coerceAtLeast(1), (b0.height * s).toInt().coerceAtLeast(1), true) else b0
         val w = b.width
         val h = b.height
