@@ -59,20 +59,45 @@ class Describer(private val app: SealApp) {
         )
         private val DROP_TAGS = setOf("tag", "tags", "photograph", "photo", "image", "picture", "video", "sfw", "grid", "collage")
 
-        /** Any of these and the whole answer is thrown away. Seal never labels anyone as young. */
+        /** Any of these and the whole answer is thrown away. Seal never labels anyone as young. Whole words only. */
         private val BLOCK = Regex(
-            "(?i)\\b(child|children|childlike|kid|kids|kiddie|minor|minors|underage|under-age|under age|teen|teens|teenage|teenager|teenagers|" +
-                "preteen|pre-teen|tween|tweens|schoolgirl|schoolgirls|schoolboy|schoolboys|school uniform|school|student|students|" +
-                "loli|lolita|shota|baby|babies|infant|infants|toddler|toddlers|juvenile|adolescent|adolescents|youth|jailbait|" +
+            "(?i)\\b(child|children|childlike|kid|kids|kiddie|minors|underage|under-age|under age|teen|teens|teenage|teenager|teenagers|" +
+                "preteen|pre-teen|tween|tweens|schoolgirl|schoolgirls|schoolboy|schoolboys|school uniform|school uniforms|" +
+                "high school|middle school|elementary school|grade school|primary school|student|students|" +
+                "loli|lolita|shota|babies|infant|infants|toddler|toddlers|juvenile|juveniles|adolescent|adolescents|youth|youths|jailbait|" +
                 "little girl|little girls|little boy|little boys|barely legal|young-looking|young looking)\\b"
         )
+        /** Words that are only a problem when they're about a person: "minor details", "baby oil" and "old-school" are fine. */
+        private val SOFT = Regex("(?i)(?<!old[- ])\\b(minor|baby|school)\\b(?:[\\s-]+([a-z]+))?")
+        private val BABY_OK = setOf("oil", "blue", "pink", "doll", "dolls", "powder", "lotion")
+        /** After "minor" or "school", these mean it's about someone, or say nothing about what it is. */
+        private val PERSONISH = setOf(
+            "girl", "girls", "boy", "boys", "woman", "women", "man", "men", "person", "people", "model", "models",
+            "female", "females", "male", "males", "lady", "ladies", "guy", "guys", "couple", "performer", "performers",
+            "actress", "actor", "partner", "partners", "body", "figure", "she", "he", "they", "who", "is", "was", "are",
+            "being", "and", "or", "with", "in", "on", "at", "wearing", "dressed", "posing", "lying", "sitting", "standing",
+        )
+
+        /** True when the text describes someone as young. Then the whole answer is thrown away, never reworded. */
+        fun ageFlag(text: String): Boolean {
+            if (BLOCK.containsMatchIn(text)) return true
+            for (m in SOFT.findAll(text)) {
+                val w = m.groupValues[1].lowercase()
+                val next = m.groupValues[2].lowercase()
+                if (w == "baby") { if (next !in BABY_OK) return true }
+                else if (next.isEmpty() || next in PERSONISH) return true
+            }
+            return false
+        }
         private val SWAPS = listOf(
             Regex("(?i)\\bgirls\\b") to "women", Regex("(?i)\\bgirl\\b") to "woman",
             Regex("(?i)\\bboys\\b") to "men", Regex("(?i)\\bboy\\b") to "man",
             Regex("(?i)\\b(young|younger|youthful)\\s*") to "",
         )
 
-        const val BLOCKED_WHY = "Skipped. The describer's answer used words Seal never uses for people, so it was thrown away."
+        const val BLOCKED_WHY = "Skipped. The describer's answer described someone as young, so Seal threw it away."
+        /** What builds 701 and 702 wrote for a thrown-away answer, before the filter stopped catching words like "old-school". */
+        private const val OLD_BLOCKED_WHY = "Skipped. The describer's answer used words Seal never uses for people, so it was thrown away."
 
         fun clean(s: String): String {
             var t = s
@@ -85,7 +110,7 @@ class Describer(private val app: SealApp) {
             var t = raw.trim().trim('.', ',', ';', ':', '"', '\'', '*', '#', '-', ' ').lowercase()
             t = t.replace(Regex("\\s+"), " ")
             if (t.length < 2 || t.length > 24 || t.split(' ').size > 3) return null
-            if (BLOCK.containsMatchIn(t)) return null
+            if (ageFlag(t)) return null
             t = clean(t)
             if (t.length < 2) return null
             t = t.replace(Regex("^\\d+\\s*"), "")
@@ -98,7 +123,7 @@ class Describer(private val app: SealApp) {
         fun parse(raw: String): Desc? {
             val text = raw.replace("\r", "").trim()
             if (text.length < 8) return null
-            if (BLOCK.containsMatchIn(text)) return Desc("", "", emptyList(), blocked = true, why = BLOCKED_WHY)
+            if (ageFlag(text)) return Desc("", "", emptyList(), blocked = true, why = BLOCKED_WHY)
             val lines = text.lines()
             fun field(name: String): String? {
                 val r = Regex("(?i)^\\s*[*#_ ]*$name[*_ ]*:[*_ ]*(.*)$")
@@ -374,7 +399,9 @@ class Describer(private val app: SealApp) {
         ensureLoaded()
         val items = app.vault.index.value.items
         // Empty results from before reasons were kept (build 701) get one more go.
-        return items.filter { id -> data[id.id].let { it == null || (it.empty && !it.blocked && it.why.isEmpty()) } }
+        // Answers thrown away by the older, broader filter get one more go too: the same picture and settings give
+        // the same answer, so only ones it caught by mistake (like "old-school") come through this time.
+        return items.filter { id -> data[id.id].let { it == null || (it.empty && it.why.isEmpty()) || (it.blocked && it.why == OLD_BLOCKED_WHY) } }
             .sortedWith(compareByDescending<Item> { it.id in forced }.thenByDescending { it.video }.thenByDescending { it.added })
     }
 
