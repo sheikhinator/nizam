@@ -1,0 +1,77 @@
+package com.sheikhinator.seal.data
+
+import android.content.Context
+import android.util.Base64
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.sheikhinator.seal.crypto.Keys
+
+enum class ThemeMode { CREAM, DARK }
+
+/** Small settings store. Compose reads the mutable states directly. */
+class Prefs(ctx: Context) {
+    private val sp = ctx.getSharedPreferences("seal", Context.MODE_PRIVATE)
+
+    var theme by mutableStateOf(if (sp.getString("theme", "cream") == "dark") ThemeMode.DARK else ThemeMode.CREAM)
+        private set
+    var fingerprint by mutableStateOf(sp.getBoolean("fingerprint", false))
+        private set
+    var blockScreenshots by mutableStateOf(sp.getBoolean("block_shots", true))
+        private set
+    var blurThumbs by mutableStateOf(sp.getBoolean("blur", true))
+        private set
+    var disguise by mutableStateOf(sp.getBoolean("disguise", false))
+        private set
+    var deleteOriginals by mutableStateOf(sp.getBoolean("delete_originals", true))
+        private set
+    /** Auto-lock delay in seconds; 0 = instantly. */
+    var autoLock by mutableIntStateOf(sp.getInt("auto_lock", 0))
+        private set
+    var sort by mutableIntStateOf(sp.getInt("sort", 0))
+        private set
+    var lastCollection by mutableStateOf(sp.getString("last_col", null))
+        private set
+
+    fun setTheme(v: ThemeMode) { theme = v; sp.edit().putString("theme", if (v == ThemeMode.DARK) "dark" else "cream").apply() }
+    fun setFingerprint(v: Boolean) { fingerprint = v; sp.edit().putBoolean("fingerprint", v).apply() }
+    fun setBlockScreenshots(v: Boolean) { blockScreenshots = v; sp.edit().putBoolean("block_shots", v).apply() }
+    fun setBlurThumbs(v: Boolean) { blurThumbs = v; sp.edit().putBoolean("blur", v).apply() }
+    fun setDisguise(v: Boolean) { disguise = v; sp.edit().putBoolean("disguise", v).apply() }
+    fun setDeleteOriginals(v: Boolean) { deleteOriginals = v; sp.edit().putBoolean("delete_originals", v).apply() }
+    fun setAutoLock(v: Int) { autoLock = v; sp.edit().putInt("auto_lock", v).apply() }
+    fun setSort(v: Int) { sort = v; sp.edit().putInt("sort", v).apply() }
+    fun setLastCollection(v: String?) { lastCollection = v; sp.edit().putString("last_col", v).apply() }
+
+    // ---- PIN (only a salted PBKDF2 hash is kept) ----
+    val hasPin: Boolean get() = sp.contains("pin_hash")
+    val pinLength: Int get() = sp.getInt("pin_len", 0)
+
+    fun setPin(pin: String) {
+        val salt = Keys.newSalt()
+        val hash = Keys.hashPin(pin, salt)
+        sp.edit()
+            .putString("pin_salt", Base64.encodeToString(salt, Base64.NO_WRAP))
+            .putString("pin_hash", Base64.encodeToString(hash, Base64.NO_WRAP))
+            .putInt("pin_len", pin.length)
+            .putInt("fails", 0)
+            .apply()
+    }
+
+    fun checkPin(pin: String): Boolean {
+        val salt = Base64.decode(sp.getString("pin_salt", "") ?: "", Base64.NO_WRAP)
+        val hash = Base64.decode(sp.getString("pin_hash", "") ?: "", Base64.NO_WRAP)
+        val ok = Keys.same(Keys.hashPin(pin, salt), hash)
+        if (ok) sp.edit().putInt("fails", 0).putLong("locked_until", 0).apply()
+        else {
+            val f = sp.getInt("fails", 0) + 1
+            val wait = if (f >= 5) 30_000L * (1L shl minOf(f - 5, 6)) else 0L
+            sp.edit().putInt("fails", f).putLong("locked_until", System.currentTimeMillis() + wait).apply()
+        }
+        return ok
+    }
+
+    /** Milliseconds left before another PIN try is allowed. */
+    fun waitLeft(): Long = maxOf(0L, sp.getLong("locked_until", 0) - System.currentTimeMillis())
+}
