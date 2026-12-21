@@ -97,7 +97,7 @@ object Chunked {
 
     private fun aad(id: String, i: Long) = "$id:$i".toByteArray()
 
-    fun encrypt(input: InputStream, out: File, key: SecretKey, id: String, onBytes: (Long) -> Unit = {}): Long {
+    fun encrypt(input: InputStream, out: File, key: SecretKey, id: String, onBytes: (Long) -> Unit = {}, digest: MessageDigest? = null): Long {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         val buf = ByteArray(CHUNK)
         val nonce = ByteArray(NONCE)
@@ -114,6 +114,7 @@ object Chunked {
                     n += r
                 }
                 if (n == 0) break
+                digest?.update(buf, 0, n)
                 rnd.nextBytes(nonce)
                 cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, nonce))
                 cipher.updateAAD(aad(id, index))

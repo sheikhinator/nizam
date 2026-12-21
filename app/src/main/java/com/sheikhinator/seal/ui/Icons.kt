@@ -53,5 +53,9 @@ object Ic {
     val Backspace = line("M8.5 6H20v12H8.5L3.5 12z", "M11.5 9.5l5 5M16.5 9.5l-5 5")
     val More = line("M5 12h0.01M12 12h0.01M19 12h0.01")
     val SelectAll = line("M4 4h16v16H4z", "M8 12l3 3 5-6")
+    private const val STAR = "M12 3.8l2.5 5.1 5.6 0.8-4.05 3.95 0.95 5.6L12 16.6l-5 2.65 0.95-5.6L3.9 9.7l5.6-0.8z"
+    val Star = line(STAR)
+    val StarOn = line(STAR, filled = true)
+    val Info = line("M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z", "M12 11v5.5", "M12 7.8v0.01")
     val Video = line("M4 6h11v12H4z", "M15 10l5-3v10l-5-3")
 }

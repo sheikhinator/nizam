@@ -3,7 +3,7 @@ name: Build Seal APK
 on:
   push:
     branches: [seal]
-    paths-ignore: ['tools/model/**', '.github/workflows/build-ai-model.yml', 'tools/describe/**', '.github/workflows/build-describer.yml', 'app/src/main/cpp/**']
+    paths-ignore: ['tools/model/**', '.github/workflows/build-ai-model.yml', 'tools/describe/**', '.github/workflows/build-describer.yml']
   workflow_dispatch:
 
 permissions:

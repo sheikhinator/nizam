@@ -17,6 +17,12 @@ class SealApp : Application() {
         private set
     val vault: Vault by lazy { Vault(this) }
     val importer: Importer by lazy { Importer(this) }
+    val ai: com.sheikhinator.seal.ai.Ai by lazy { com.sheikhinator.seal.ai.Ai(this) }
+    val describer: com.sheikhinator.seal.ai.Describer by lazy { com.sheikhinator.seal.ai.Describer(this) }
+    val userTags: com.sheikhinator.seal.ai.UserTags by lazy { com.sheikhinator.seal.ai.UserTags(this) }
+
+    /** Background work that should outlive a screen (saving progress, covers). */
+    val io = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
 
     /** True until the PIN or fingerprint is given. */
     var locked by mutableStateOf(true)

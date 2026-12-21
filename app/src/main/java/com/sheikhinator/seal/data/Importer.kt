@@ -65,14 +65,16 @@ class Importer(private val app: SealApp) {
         scope.launch {
             val ok = mutableListOf<Source>()
             var failed = 0
+            var dupes = 0
             val allBytes = sources.sumOf { maxOf(it.size, 0L) }.coerceAtLeast(1L)
             var before = 0L
             for (s in sources) {
                 try {
-                    app.vault.import(s, colId) { b ->
+                    val added = app.vault.import(s, colId) { b ->
                         val p = ((before + b).toFloat() / allBytes).coerceIn(0f, 1f)
                         if (p - progress > 0.004f) progress = p
                     }
+                    if (added == null) dupes++
                     ok += s
                 } catch (e: Exception) {
                     failed++
@@ -98,7 +100,8 @@ class Importer(private val app: SealApp) {
                     }
                 }
             }
-            val parts = mutableListOf("${ok.size} added to $colName")
+            val parts = mutableListOf("${ok.size - dupes} added to $colName")
+            if (dupes > 0) parts += "$dupes already in the vault, skipped"
             if (failed > 0) parts += "$failed couldn't be read"
             if (removed > 0) parts += "$removed originals removed"
             message = parts.joinToString(". ") + "."
@@ -108,6 +111,7 @@ class Importer(private val app: SealApp) {
                 }.getOrNull()
             }
             running = false
+            app.ai.kick()
         }
     }
 }

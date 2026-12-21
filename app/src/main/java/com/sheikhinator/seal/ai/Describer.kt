@@ -1,0 +1,415 @@
+package com.sheikhinator.seal.ai
+
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.BatteryManager
+import android.os.PowerManager
+import android.provider.OpenableColumns
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.sheikhinator.seal.SealApp
+import com.sheikhinator.seal.data.Item
+import kotlinx.coroutines.launch
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.File
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * The video describer: writes a title, a short description and tags for each item, on the phone only.
+ * The model comes as a few files you download in the browser and add here; Seal itself never goes online.
+ */
+class Describer(private val app: SealApp) {
+    class Part(val url: String, val bytes: Long, val sha: String)
+
+    /** What the describer wrote for one item. [blocked] means its answer was thrown away. */
+    class Desc(val title: String, val desc: String, val tags: List<String>, val blocked: Boolean = false)
+
+    companion object {
+        const val SIZE_NAME = "IQ2_XXS"
+        const val MMPROJ_BYTES = 0L
+        val PARTS = listOf<Part>()
+        val TOTAL_BYTES get() = PARTS.sumOf { it.bytes }
+
+        const val SYSTEM = "You are a helpful image captioner."
+        const val PROMPT = "Write a title of at most 6 words and a description of one or two sentences for this image, " +
+            "then up to 8 short tags. Describe the people, what they are doing, their clothing or nudity, and the setting. " +
+            "Do not mention anyone's age. Answer exactly in this format:\nTitle: ...\nDescription: ...\nTags: tag, tag, tag"
+
+        /** Any of these and the whole answer is thrown away. Seal never labels anyone as young. */
+        private val BLOCK = Regex(
+            "(?i)\\b(child|children|childlike|kid|kids|kiddie|minor|minors|underage|under-age|under age|teen|teens|teenage|teenager|teenagers|" +
+                "preteen|pre-teen|tween|tweens|schoolgirl|schoolgirls|schoolboy|schoolboys|school uniform|school|student|students|" +
+                "loli|lolita|shota|baby|babies|infant|infants|toddler|toddlers|juvenile|adolescent|adolescents|youth|jailbait|" +
+                "little girl|little girls|little boy|little boys|barely legal|young-looking|young looking)\\b"
+        )
+        private val SWAPS = listOf(
+            Regex("(?i)\\bgirls\\b") to "women", Regex("(?i)\\bgirl\\b") to "woman",
+            Regex("(?i)\\bboys\\b") to "men", Regex("(?i)\\bboy\\b") to "man",
+            Regex("(?i)\\b(young|younger|youthful)\\s*") to "",
+        )
+
+        fun clean(s: String): String {
+            var t = s
+            SWAPS.forEach { (r, w) -> t = r.replace(t) { m -> if (w.isNotEmpty() && m.value[0].isUpperCase()) w.replaceFirstChar { it.uppercase() } else w } }
+            return t.replace(Regex("\\s+"), " ").trim()
+        }
+
+        /** A tag in tidy form, or null if it can't be used. */
+        fun cleanTag(raw: String): String? {
+            var t = raw.trim().trim('.', ',', ';', ':', '"', '\'', '*', '#', '-', ' ').lowercase()
+            t = t.replace(Regex("\\s+"), " ")
+            if (t.length < 2 || t.length > 24 || t.split(' ').size > 3) return null
+            if (BLOCK.containsMatchIn(t)) return null
+            t = clean(t)
+            if (t.length < 2) return null
+            return t.replaceFirstChar { it.uppercase() }
+        }
+
+        fun parse(raw: String): Desc? {
+            val text = raw.replace("\r", "").trim()
+            if (text.length < 8) return null
+            if (BLOCK.containsMatchIn(text)) return Desc("", "", emptyList(), blocked = true)
+            fun field(name: String) = Regex("(?im)^\\s*\\**$name\\**\\s*:\\s*(.+)$").find(text)?.groupValues?.get(1)?.trim()
+            var title = field("Title")
+            var desc = field("Description")
+            val tags = field("Tags")?.split(',')?.mapNotNull { cleanTag(it) }?.distinctBy { it.lowercase() }?.take(8) ?: emptyList()
+            if (desc == null && title == null) desc = text.lineSequence().firstOrNull { it.isNotBlank() }
+            title = title?.let { t ->
+                clean(t).replace(Regex("[\\\\/:*?\"<>|#]"), "").trim('.', ' ', '\'').take(60).trim()
+            }?.takeIf { it.length >= 3 }
+            desc = desc?.let { clean(it).take(400) }?.takeIf { it.length >= 8 }
+            return Desc(title ?: "", desc ?: "", tags)
+        }
+    }
+
+    private val dir = File(app.filesDir, "describer")
+    private val modelFile = File(dir, "model.gguf")
+    private val mmprojFile = File(dir, "mmproj.gguf")
+
+    var ready by mutableStateOf(File(dir, "ok").exists() && Vlm.available)
+        private set
+    var installing by mutableStateOf(false)
+        private set
+    var installMsg by mutableStateOf<String?>(null)
+    var working by mutableStateOf(false)
+        private set
+    var done by mutableIntStateOf(0)
+        private set
+    var todo by mutableIntStateOf(0)
+        private set
+    /** Why it is waiting, if it is. */
+    var pausedFor by mutableStateOf<String?>(null)
+        private set
+    var rev by mutableIntStateOf(0)
+        private set
+    /** Seconds the last item took. */
+    var lastSecs by mutableIntStateOf(0)
+        private set
+
+    private val data = ConcurrentHashMap<String, Desc>()
+    @Volatile private var loaded = false
+    @Volatile private var stopAsked = false
+
+    // ---------------- results (encrypted with the vault key) ----------------
+
+    private fun ensureLoaded() {
+        if (loaded) return
+        synchronized(data) {
+            if (loaded) return
+            runCatching {
+                val b = app.vault.loadSecret("desc") ?: return@runCatching
+                DataInputStream(ByteArrayInputStream(b)).use { d ->
+                    if (d.readInt() != 1) return@runCatching
+                    repeat(d.readInt()) {
+                        val id = d.readUTF()
+                        data[id] = Desc(d.readUTF(), d.readUTF(), List(d.readInt()) { d.readUTF() }, d.readBoolean())
+                    }
+                }
+            }
+            loaded = true
+        }
+    }
+
+    private fun persist() {
+        val bos = ByteArrayOutputStream()
+        DataOutputStream(bos).use { d ->
+            val snap = data.entries.toList()
+            d.writeInt(1)
+            d.writeInt(snap.size)
+            for ((id, e) in snap) {
+                d.writeUTF(id); d.writeUTF(e.title); d.writeUTF(e.desc)
+                d.writeInt(e.tags.size); e.tags.forEach { d.writeUTF(it) }
+                d.writeBoolean(e.blocked)
+            }
+        }
+        app.vault.saveSecret("desc", bos.toByteArray())
+    }
+
+    fun result(id: String): Desc? {
+        ensureLoaded()
+        return data[id]?.takeIf { !it.blocked }
+    }
+
+    // ---------------- adding the model files ----------------
+
+    /** Which part to download next, counting from 0. */
+    var nextPart by mutableIntStateOf(0)
+
+    fun partsReady() = PARTS.isNotEmpty() && MMPROJ_BYTES > 0
+
+    /** Checks each picked file against the known parts and joins them into the model, in one pass. */
+    fun install(uris: List<Uri>) {
+        if (installing || uris.isEmpty()) return
+        if (!partsReady()) { installMsg = "The describer files aren't published yet."; return }
+        installing = true
+        installMsg = "Checking the files…"
+        app.io.launch {
+            val stage = File(app.filesDir, "describer.tmp")
+            try {
+                val metas = uris.map { u ->
+                    var name = ""
+                    var size = -1L
+                    app.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                        if (c.moveToFirst()) {
+                            name = c.getString(0) ?: ""
+                            if (!c.isNull(1)) size = c.getLong(1)
+                        }
+                    }
+                    Triple(u, name, size)
+                }
+                val order = arrayOfNulls<Uri>(PARTS.size)
+                for ((u, name, size) in metas) {
+                    val bySize = PARTS.indices.filter { PARTS[it].bytes == size }
+                    val byName = Regex("part(\\d+)").find(name)?.groupValues?.get(1)?.toIntOrNull()
+                    val i = when {
+                        bySize.size == 1 -> bySize[0]
+                        byName != null && byName in PARTS.indices && (size < 0 || PARTS[byName].bytes == size) -> byName
+                        else -> null
+                    } ?: continue
+                    order[i] = u
+                }
+                val missing = order.indices.filter { order[it] == null }
+                if (missing.isNotEmpty()) {
+                    installMsg = if (PARTS.size == 1) "That isn't the describer file. Download it again."
+                    else "Pick all ${PARTS.size} describer files together. Missing: file ${missing.joinToString { "${it + 1}" }}."
+                    return@launch
+                }
+                if (app.filesDir.usableSpace < TOTAL_BYTES + (300L shl 20)) {
+                    installMsg = "Not enough space. The describer needs ${"%.1f".format(TOTAL_BYTES / 1e9)} GB free."
+                    return@launch
+                }
+                stage.deleteRecursively(); stage.mkdirs()
+                val mm = File(stage, "mmproj.gguf").outputStream().buffered(1 shl 20)
+                val mo = File(stage, "model.gguf").outputStream().buffered(1 shl 20)
+                var written = 0L
+                val buf = ByteArray(1 shl 20)
+                try {
+                    for ((i, u) in order.withIndex()) {
+                        val md = MessageDigest.getInstance("SHA-256")
+                        (app.contentResolver.openInputStream(u!!) ?: error("open")).use { input ->
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                md.update(buf, 0, n)
+                                var off = 0
+                                if (written < MMPROJ_BYTES) {
+                                    val k = minOf(n.toLong(), MMPROJ_BYTES - written).toInt()
+                                    mm.write(buf, 0, k); off = k
+                                }
+                                if (off < n) mo.write(buf, off, n - off)
+                                written += n
+                                if (written % (64L shl 20) < n) installMsg = "Adding the describer, ${written * 100 / TOTAL_BYTES}%"
+                            }
+                        }
+                        val sha = md.digest().joinToString("") { "%02x".format(it) }
+                        if (sha != PARTS[i].sha) {
+                            installMsg = "File ${i + 1} isn't right, maybe a broken download. Download it again."
+                            return@launch
+                        }
+                    }
+                } finally {
+                    runCatching { mm.close() }; runCatching { mo.close() }
+                }
+                synchronized(this@Describer) {
+                    dir.deleteRecursively()
+                    if (!stage.renameTo(dir)) error("rename")
+                    File(dir, "ok").writeText(SIZE_NAME)
+                    ready = Vlm.available
+                }
+                installMsg = if (ready) "Describer added. You can delete the downloaded files." else "The describer engine is missing from this app build."
+                nextPart = 0
+                kick()
+            } catch (e: Exception) {
+                installMsg = "Couldn't add the describer. Try again."
+            } finally {
+                stage.deleteRecursively()
+                installing = false
+            }
+        }
+    }
+
+    fun remove() {
+        stop()
+        synchronized(this) {
+            dir.deleteRecursively()
+            ready = false
+        }
+        rev++
+    }
+
+    // ---------------- going through the vault ----------------
+
+    private fun pending(): List<Item> {
+        ensureLoaded()
+        val items = app.vault.index.value.items
+        return items.filter { !data.containsKey(it.id) }.sortedWith(compareByDescending<Item> { it.video }.thenByDescending { it.added })
+    }
+
+    fun charging(): Boolean {
+        val i = app.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return false
+        return i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+    }
+
+    private fun hot(): Boolean {
+        val pm = app.getSystemService(Context.POWER_SERVICE) as PowerManager
+        return pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
+    }
+
+    /** Starts the background describer if there is anything to describe. Call while Seal is open. */
+    fun kick() {
+        if (!ready || working || app.locked) return
+        app.io.launch {
+            val list = pending()
+            val ids = app.vault.index.value.items.map { it.id }.toSet()
+            val gone = data.keys.filter { it !in ids }
+            if (gone.isNotEmpty()) { gone.forEach { data.remove(it) }; persist() }
+            if (list.isEmpty()) return@launch
+            if (app.prefs.describeOnCharge && !charging()) {
+                pausedFor = "Waiting for a charger"
+                todo = list.size
+                return@launch
+            }
+            runCatching { DescribeService.start(app) }
+        }
+    }
+
+    fun stop() {
+        stopAsked = true
+        Vlm.abort(true)
+    }
+
+    /** The work itself, run by [DescribeService] on its own thread. */
+    fun work() {
+        if (!ready || working) return
+        working = true
+        stopAsked = false
+        pausedFor = null
+        var h = 0L
+        val pm = app.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val heat = PowerManager.OnThermalStatusChangedListener { s -> if (s >= PowerManager.THERMAL_STATUS_MODERATE) Vlm.abort(true) }
+        pm.addThermalStatusListener(heat)
+        try {
+            var list = pending()
+            todo = list.size
+            done = 0
+            if (list.isEmpty()) return
+            h = Vlm.load(modelFile.path, mmprojFile.path, 4, 2048)
+            if (h == 0L) {
+                installMsg = "The describer couldn't start. Remove it and add the files again."
+                return
+            }
+            var i = 0
+            while (i < list.size && !stopAsked && ready) {
+                if (app.prefs.describeOnCharge && !charging()) { pausedFor = "Waiting for a charger"; break }
+                if (hot()) {
+                    pausedFor = "Paused while your phone cools down"
+                    Thread.sleep(60_000)
+                    continue
+                }
+                pausedFor = null
+                val item = list[i]
+                val t0 = System.currentTimeMillis()
+                val frame = runCatching { frameFor(item) }.getOrNull()
+                if (frame == null) {
+                    data[item.id] = Desc("", "", emptyList())
+                } else {
+                    val (rgb, w, hh) = toRgb(frame)
+                    frame.recycle()
+                    val out = Vlm.run(h, SYSTEM, PROMPT, rgb, w, hh, 160)
+                    if (stopAsked) break
+                    if (out.isBlank()) {
+                        // Cut short, usually by heat. Try this one again.
+                        if (hot()) continue
+                        data[item.id] = Desc("", "", emptyList())
+                    } else {
+                        val d = parse(out) ?: Desc("", "", emptyList())
+                        data[item.id] = d
+                        if (!d.blocked && d.title.isNotEmpty()) rename(item, d.title)
+                    }
+                }
+                lastSecs = ((System.currentTimeMillis() - t0) / 1000).toInt()
+                persist()
+                done = i + 1
+                rev++
+                app.ai.touch()
+                i++
+                if (i == list.size) {
+                    // New items may have come in meanwhile.
+                    val more = pending()
+                    if (more.isNotEmpty()) { list = list + more; todo = list.size }
+                }
+            }
+        } catch (_: Throwable) {
+        } finally {
+            pm.removeThermalStatusListener(heat)
+            Vlm.free(h)
+            Vlm.abort(false)
+            if (pausedFor == null) todo = 0
+            working = false
+            rev++
+        }
+    }
+
+    private fun rename(item: Item, title: String) {
+        if (!app.prefs.aiTitles) return
+        val cur = app.vault.index.value.items.firstOrNull { it.id == item.id } ?: return
+        if (!app.ai.isAutoName(cur)) return
+        val ext = cur.name.substringAfterLast('.', "").let { if (it.isNotEmpty() && it.length <= 5 && cur.name.contains('.')) ".$it" else "" }
+        app.vault.renameItem(cur.id, title + ext)
+        app.ai.markTitled(cur.id, title)
+    }
+
+    private fun frameFor(item: Item): Bitmap? {
+        if (!item.video) return app.vault.photo(item.id, 768)
+        val key = app.ai.entry(item.id)?.key ?: -1L
+        val at = if (key >= 0) key else if (item.durationMs > 0) item.durationMs * 2 / 5 else 0L
+        return app.vault.frameAt(item.id, at, 768, fast = false) ?: app.vault.thumb(item.id)
+    }
+
+    private fun toRgb(src: Bitmap): Triple<ByteArray, Int, Int> {
+        val b0 = if (src.config != Bitmap.Config.ARGB_8888) src.copy(Bitmap.Config.ARGB_8888, false) else src
+        val s = 512f / maxOf(b0.width, b0.height)
+        val b = if (s < 1f) Bitmap.createScaledBitmap(b0, (b0.width * s).toInt().coerceAtLeast(1), (b0.height * s).toInt().coerceAtLeast(1), true) else b0
+        val w = b.width
+        val h = b.height
+        val px = IntArray(w * h)
+        b.getPixels(px, 0, w, 0, 0, w, h)
+        val out = ByteArray(w * h * 3)
+        for (i in px.indices) {
+            val c = px[i]
+            out[3 * i] = (c shr 16).toByte(); out[3 * i + 1] = (c shr 8).toByte(); out[3 * i + 2] = c.toByte()
+        }
+        if (b !== src && b !== b0) b.recycle()
+        if (b0 !== src) b0.recycle()
+        return Triple(out, w, h)
+    }
+}

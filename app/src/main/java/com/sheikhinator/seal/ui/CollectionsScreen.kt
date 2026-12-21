@@ -142,6 +142,7 @@ fun CollectionsScreen(nav: Nav) {
                                 onClick = {
                                     scope.launch(Dispatchers.IO) { app.vault.touchCollection(c.id) }
                                     nav.colFilter = 0
+                                    nav.colQuery = ""; nav.colTag = null
                                     nav.openCol = c.id
                                 },
                                 onLongClick = { menuFor = c },

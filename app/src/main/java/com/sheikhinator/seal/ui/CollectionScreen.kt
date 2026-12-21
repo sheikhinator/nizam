@@ -3,6 +3,10 @@
 package com.sheikhinator.seal.ui
 
 import android.widget.Toast
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.produceState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -46,14 +50,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sheikhinator.seal.data.Item
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.foundation.text.BasicTextField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-fun filterItems(all: List<Item>, filter: Int): List<Item> = when (filter) {
-    1 -> all.filter { it.video }
-    2 -> all.filter { !it.video }
-    else -> all
+fun filterItems(all: List<Item>, filter: Int, query: String = ""): List<Item> {
+    val f = when (filter) {
+        1 -> all.filter { it.video }
+        2 -> all.filter { !it.video }
+        3 -> all.filter { it.fav }
+        else -> all
+    }
+    val q = query.trim()
+    return if (q.isEmpty()) f else f.filter { it.name.contains(q, ignoreCase = true) }
 }
 
 @Composable
@@ -69,13 +82,41 @@ fun CollectionScreen(nav: Nav, colId: String) {
         return
     }
     val all = remember(ix, colId) { ix.itemsIn(colId).sortedByDescending { it.added } }
-    val shown = remember(all, nav.colFilter) { filterItems(all, nav.colFilter) }
+    var searching by remember(colId) { mutableStateOf(nav.colQuery.isNotEmpty()) }
+    val ai = app.ai
+    val tagRev = app.userTags.rev + app.describer.rev
+    val tags = remember(all, ai.rev, tagRev, searching) { if (searching) ai.tagsIn(all.map { it.id }) else emptyList() }
+    val aiHits by produceState(emptyMap<String, Float>(), nav.colQuery, all, ai.ready) {
+        val q = nav.colQuery.trim()
+        value = emptyMap()
+        if (q.length >= 3 && ai.ready) {
+            delay(350)
+            value = withContext(Dispatchers.Default) { runCatching { ai.search(q, all.map { it.id }) }.getOrDefault(emptyMap()) }
+        }
+    }
+    val shown = remember(all, nav.colFilter, nav.colQuery, nav.colTag, aiHits, ai.rev, tagRev) {
+        val base = filterItems(all, nav.colFilter, "")
+        val tag = nav.colTag
+        val tagged = if (tag != null) base.filter { tag in ai.tagsOf(it.id) } else base
+        val q = nav.colQuery.trim()
+        if (q.isEmpty()) tagged else {
+            val byName = tagged.filter { it.name.contains(q, true) || ai.matches(it.id, q) }
+            val nameIds = byName.map { it.id }.toSet()
+            byName + tagged.filter { it.id in aiHits && it.id !in nameIds }.sortedByDescending { aiHits[it.id] ?: 0f }
+        }
+    }
     val videos = all.count { it.video }
     var selected by remember(colId) { mutableStateOf(setOf<String>()) }
     var dialog by remember { mutableStateOf("") }
 
     BackHandler(selected.isNotEmpty()) { selected = emptySet() }
-    BackHandler(selected.isEmpty()) { nav.openCol = null }
+    BackHandler(selected.isEmpty()) {
+        if (searching) {
+            searching = false; nav.colQuery = ""; nav.colTag = null
+        } else {
+            nav.openCol = null
+        }
+    }
 
     fun toggle(id: String) {
         selected = if (id in selected) selected - id else selected + id
@@ -90,6 +131,11 @@ fun CollectionScreen(nav: Nav, colId: String) {
                     Heading(col.name, 28.sp)
                     Sub("${all.size} items · $videos videos · ${all.size - videos} photos")
                 }
+                RoundIcon(Ic.Search, {
+                    searching = !searching
+                    if (!searching) nav.colQuery = ""; nav.colTag = null
+                })
+                Spacer(Modifier.width(8.dp))
                 RoundIcon(Ic.Edit, { dialog = "renameCol" })
             } else {
                 RoundIcon(Ic.Close, { selected = emptySet() })
@@ -98,11 +144,61 @@ fun CollectionScreen(nav: Nav, colId: String) {
                 RoundIcon(Ic.SelectAll, { selected = if (selected.size == shown.size) emptySet() else shown.map { it.id }.toSet() })
             }
         }
+        if (searching) {
+            Row(
+                Modifier
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(p.surface)
+                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Ic.Search, null, tint = p.sub, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.weight(1f)) {
+                    if (nav.colQuery.isEmpty()) Text(if (ai.ready) "Search or describe it" else "Search by file name", color = p.sub, fontSize = 15.sp)
+                    BasicTextField(
+                        value = nav.colQuery, onValueChange = { nav.colQuery = it }, singleLine = true,
+                        textStyle = TextStyle(fontFamily = Sans, fontSize = 15.sp, color = p.text),
+                        cursorBrush = SolidColor(p.text), modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+        if (searching && ai.ready) {
+            Sub("Describe what you want, like \"beach at sunset\". AI finds it.", Modifier.padding(start = 22.dp, end = 16.dp, top = 8.dp))
+        }
+        if (searching && tags.isNotEmpty()) {
+            Row(
+                Modifier.padding(top = 10.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                tags.forEach { t ->
+                    val on = nav.colTag == t
+                    Text(
+                        t, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = if (on) p.onAccent else p.text,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(if (on) p.accent else p.sheet)
+                            .border(1.dp, if (on) p.accent else p.line, RoundedCornerShape(16.dp))
+                            .clickable { nav.colTag = if (on) null else t }
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                    )
+                }
+            }
+        }
         Segmented(
-            listOf("All", "Videos", "Photos"), nav.colFilter, { nav.colFilter = it },
+            listOf("All", "Videos", "Photos", "Favorites"), nav.colFilter, { nav.colFilter = it },
             Modifier.padding(horizontal = 16.dp, vertical = 14.dp).fillMaxWidth(),
         )
         Box(Modifier.weight(1f)) {
+            if (all.isNotEmpty() && shown.isEmpty()) {
+                Sub(
+                    if (nav.colQuery.isNotBlank() || nav.colTag != null) "Nothing matches." else if (nav.colFilter == 3) "Tap and hold an item, then the star, to add favorites." else "Nothing here.",
+                    Modifier.align(Alignment.Center).padding(36.dp), size = 14.sp,
+                )
+            }
             if (all.isEmpty()) {
                 Column(
                     Modifier.fillMaxSize().padding(36.dp),
@@ -130,7 +226,7 @@ fun CollectionScreen(nav: Nav, colId: String) {
                                 .combinedClickable(
                                     onClick = {
                                         if (selected.isNotEmpty()) toggle(item.id)
-                                        else nav.viewer = ViewerState(colId, nav.colFilter, item.id)
+                                        else nav.viewer = ViewerState(colId, nav.colFilter, item.id, nav.colQuery, shown.map { it.id })
                                     },
                                     onLongClick = { toggle(item.id) },
                                 )
@@ -146,6 +242,21 @@ fun CollectionScreen(nav: Nav, colId: String) {
                                         .clip(RoundedCornerShape(6.dp))
                                         .background(Color.Black.copy(alpha = 0.55f))
                                         .padding(horizontal = 5.dp, vertical = 1.dp),
+                                )
+                            }
+                            if (item.video && item.pos > 0 && item.durationMs > 0) {
+                                Box(
+                                    Modifier
+                                        .align(Alignment.BottomStart)
+                                        .fillMaxWidth((item.pos.toFloat() / item.durationMs).coerceIn(0.03f, 1f))
+                                        .height(3.dp)
+                                        .background(p.rose)
+                                )
+                            }
+                            if (item.fav) {
+                                Icon(
+                                    Ic.StarOn, "Favorite", tint = Color.White,
+                                    modifier = Modifier.align(Alignment.BottomStart).padding(5.dp).size(14.dp),
                                 )
                             }
                             if (col.coverId == item.id) {
@@ -182,8 +293,15 @@ fun CollectionScreen(nav: Nav, colId: String) {
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
+                val allFav = selected.isNotEmpty() && all.filter { it.id in selected }.all { it.fav }
+                Action(if (allFav) "Unstar" else "Star", if (allFav) Ic.StarOn else Ic.Star) {
+                    val ids = selected
+                    selected = emptySet()
+                    scope.launch(Dispatchers.IO) { app.vault.setFavorite(ids, !allFav) }
+                }
                 Action("Move", Ic.Move) { dialog = "move" }
                 if (selected.size == 1) {
+                    Action("Info", Ic.Info) { dialog = "info" }
                     Action("Rename", Ic.Edit) { dialog = "renameItem" }
                     Action("Cover", Ic.Cover) {
                         val id = selected.first()
@@ -198,6 +316,14 @@ fun CollectionScreen(nav: Nav, colId: String) {
     }
 
     when (dialog) {
+        "info" -> {
+            val item = all.firstOrNull { it.id == selected.firstOrNull() }
+            if (item == null) {
+                dialog = ""
+            } else {
+                InfoDialog(item) { dialog = "" }
+            }
+        }
         "renameCol" -> TextDialog("Rename collection", col.name, "Save", { dialog = "" }) { name ->
             dialog = ""
             scope.launch(Dispatchers.IO) { app.vault.renameCollection(colId, name) }

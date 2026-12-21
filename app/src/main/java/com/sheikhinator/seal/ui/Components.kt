@@ -2,6 +2,12 @@
 
 package com.sheikhinator.seal.ui
 
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.verticalScroll
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -54,6 +60,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -193,8 +200,9 @@ fun SectionLabel(text: String) {
 @Composable
 fun rememberThumb(id: String?): Bitmap? {
     val app = LocalApp.current
-    var bmp by remember(id) { mutableStateOf(id?.let { app.vault.cachedThumb(it) }) }
-    LaunchedEffect(id) {
+    val rev = app.vault.thumbRev
+    var bmp by remember(id, rev) { mutableStateOf(id?.let { app.vault.cachedThumb(it) }) }
+    LaunchedEffect(id, rev) {
         if (id != null && bmp == null) bmp = withContext(Dispatchers.IO) { app.vault.thumb(id) }
     }
     return bmp
@@ -307,4 +315,138 @@ fun formatBytes(b: Long): String = when {
 fun formatDuration(ms: Long): String {
     val s = ms / 1000
     return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
+}
+
+/** Size, length, date and where a video was left off. */
+@Composable
+fun InfoDialog(item: com.sheikhinator.seal.data.Item, onDismiss: () -> Unit) {
+    val app = LocalApp.current
+    val p = LocalPal.current
+    val fmt = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT) }
+    val entry by produceState<com.sheikhinator.seal.ai.Ai.Entry?>(null, item.id, app.ai.rev) {
+        value = withContext(Dispatchers.IO) { app.ai.entry(item.id) }
+    }
+    val frames by produceState<List<Pair<Long, ImageBitmap>>>(emptyList(), item.id, entry) {
+        val hl = entry?.highlights
+        if (item.video && hl != null && hl.isNotEmpty()) {
+            value = withContext(Dispatchers.IO) {
+                hl.mapNotNull { t -> app.vault.frameAt(item.id, t, 480, fast = true)?.let { t to it.asImageBitmap() } }
+            }
+        }
+    }
+    val tagRev = app.userTags.rev + app.describer.rev
+    val tagList by produceState(emptyList<String>(), item.id, app.ai.rev, tagRev) {
+        value = withContext(Dispatchers.IO) { app.ai.tagsOf(item.id) }
+    }
+    val desc by produceState<com.sheikhinator.seal.ai.Describer.Desc?>(null, item.id, tagRev) {
+        value = withContext(Dispatchers.IO) { app.describer.result(item.id) }
+    }
+    var addingTag by remember { mutableStateOf(false) }
+    var cur by remember { mutableIntStateOf(0) }
+    LaunchedEffect(frames.size) {
+        while (frames.size > 1) {
+            delay(1100)
+            cur = (cur + 1) % frames.size
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = p.sheet,
+        title = { Text(item.name, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = p.text) },
+        text = {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+                if (entry?.titled == true) Sub("Title by AI, rename it any time", Modifier.padding(bottom = 8.dp))
+                desc?.desc?.takeIf { it.isNotBlank() }?.let { d ->
+                    Text(d, color = p.text, fontSize = 15.sp, modifier = Modifier.padding(bottom = 12.dp))
+                }
+                if (frames.isNotEmpty()) {
+                    val f = frames[cur.coerceIn(0, frames.size - 1)]
+                    Row(Modifier.fillMaxWidth()) {
+                        Text("Highlights", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(formatDuration(f.first), color = p.sub)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Image(
+                        f.second, null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
+                TagChips(tagList, onRemove = { t -> app.io.launch { app.userTags.remove(item.id, t); app.ai.touch() } }, onAdd = { addingTag = true })
+                Spacer(Modifier.height(12.dp))
+                InfoLine("Type", if (item.video) "Video" else "Photo")
+                InfoLine("Size", formatBytes(item.size))
+                if (item.video && item.durationMs > 0) InfoLine("Length", formatDuration(item.durationMs))
+                InfoLine("Added", fmt.format(java.util.Date(item.added)))
+                if (item.video && item.pos > 0) {
+                    InfoLine("Left off at", formatDuration(item.pos))
+                    Spacer(Modifier.height(10.dp))
+                    PillButton("Start from the beginning", {
+                        app.io.launch { app.vault.setProgress(item.id, 0L) }
+                        onDismiss()
+                    }, primary = false)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close", color = p.text, fontWeight = FontWeight.SemiBold) } },
+    )
+    if (addingTag) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        TextDialog("Add a tag", "", "Add", { addingTag = false }) { t ->
+            addingTag = false
+            app.io.launch {
+                val ok = app.userTags.add(item.id, t)
+                app.ai.touch()
+                if (!ok) withContext(Dispatchers.Main) {
+                    android.widget.Toast.makeText(ctx, "That tag can't be used. Keep it to 1 to 3 words.", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+}
+
+/** An item's tags; tap the x to remove one for good, or add your own. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun TagChips(tags: List<String>, onRemove: (String) -> Unit, onAdd: () -> Unit) {
+    val p = LocalPal.current
+    Text("Tags", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        tags.forEach { t ->
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(p.surface)
+                    .border(1.dp, p.line, RoundedCornerShape(16.dp))
+                    .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(t, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.width(4.dp))
+                Icon(
+                    Ic.Close, "Remove $t", tint = p.sub,
+                    modifier = Modifier.size(18.dp).clip(CircleShape).clickable { onRemove(t) }.padding(2.dp),
+                )
+            }
+        }
+        Text(
+            "+ Add tag", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = p.text,
+            modifier = Modifier
+                .clip(RoundedCornerShape(16.dp))
+                .border(1.dp, p.line, RoundedCornerShape(16.dp))
+                .clickable(onClick = onAdd)
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+        )
+    }
+}
+
+@Composable
+private fun InfoLine(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        Text(label, color = LocalPal.current.sub, modifier = Modifier.width(96.dp))
+        Text(value, fontWeight = FontWeight.Medium)
+    }
 }

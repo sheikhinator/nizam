@@ -13,7 +13,7 @@ Java_com_sheikhinator_seal_ai_Vlm_nativeLoad(JNIEnv * env, jclass, jstring model
     return (jlong) v;
 }
 
-JNIEXPORT jstring JNICALL
+JNIEXPORT jbyteArray JNICALL
 Java_com_sheikhinator_seal_ai_Vlm_nativeRun(JNIEnv * env, jclass, jlong h, jstring system, jstring prompt,
                                             jbyteArray rgb, jint w, jint hh, jint maxTokens, jfloat temp, jint seed) {
     const char * s = env->GetStringUTFChars(system, nullptr);
@@ -32,7 +32,10 @@ Java_com_sheikhinator_seal_ai_Vlm_nativeRun(JNIEnv * env, jclass, jlong h, jstri
         }
     }
     std::string out = vlm_run((Vlm *) h, ss, pp, ip, maxTokens, temp, (uint32_t) seed);
-    return env->NewStringUTF(out.c_str());
+    // Raw UTF-8 bytes; Kotlin decodes them (NewStringUTF can't take every character).
+    jbyteArray res = env->NewByteArray((jsize) out.size());
+    env->SetByteArrayRegion(res, 0, (jsize) out.size(), (const jbyte *) out.data());
+    return res;
 }
 
 JNIEXPORT void JNICALL

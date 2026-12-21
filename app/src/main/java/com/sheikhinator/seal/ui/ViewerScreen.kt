@@ -67,12 +67,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
+import kotlinx.coroutines.launch
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 
 @Composable
 fun ViewerScreen(nav: Nav, v: ViewerState) {
     val app = LocalApp.current
     val ix by app.vault.index.collectAsState()
-    val items = remember(ix, v) { filterItems(ix.itemsIn(v.colId).sortedByDescending { it.added }, v.filter) }
+    val items = remember(ix, v) {
+        val ids = v.ids
+        if (ids != null) {
+            val byId = ix.items.associateBy { it.id }
+            ids.mapNotNull { byId[it] }
+        } else filterItems(ix.itemsIn(v.colId).sortedByDescending { it.added }, v.filter, v.query)
+    }
     BackHandler { nav.viewer = null }
     if (items.isEmpty()) {
         LaunchedEffect(Unit) { nav.viewer = null }
@@ -82,6 +92,23 @@ fun ViewerScreen(nav: Nav, v: ViewerState) {
     val pager = rememberPagerState(initialPage = start) { items.size }
     var chrome by remember { mutableStateOf(true) }
     var zoomed by remember { mutableStateOf(false) }
+    var infoFor by remember { mutableStateOf<Item?>(null) }
+    var coverFor by remember { mutableStateOf<Item?>(null) }
+    val ctx = LocalContext.current
+    val photoPick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        app.holdLock = false
+        val target = pendingCover
+        pendingCover = null
+        if (uri != null && target != null) app.io.launch {
+            val bmp = runCatching {
+                ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { dec, info, _ ->
+                    dec.setTargetSampleSize(maxOf(1, minOf(info.size.width, info.size.height) / 720))
+                    dec.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                }
+            }.getOrNull()
+            if (bmp != null) app.vault.setThumb(target, bmp)
+        }
+    }
     LaunchedEffect(pager.currentPage) { zoomed = false }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -114,9 +141,49 @@ fun ViewerScreen(nav: Nav, v: ViewerState) {
                 Spacer(Modifier.width(8.dp))
                 Text(cur?.name ?: "", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Text("${pager.currentPage + 1} / ${items.size}", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+                if (cur != null) {
+                    Spacer(Modifier.width(6.dp))
+                    BarIcon(if (cur.fav) Ic.StarOn else Ic.Star, "Favorite") {
+                        app.io.launch { app.vault.setFavorite(setOf(cur.id), !cur.fav) }
+                    }
+                    if (cur.video) BarIcon(Ic.Cover, "Cover") { coverFor = cur }
+                    BarIcon(Ic.Info, "Info") { infoFor = cur }
+                }
             }
         }
     }
+    infoFor?.let { InfoDialog(it) { infoFor = null } }
+    coverFor?.let { item ->
+        ChoiceDialog("Video cover", listOf("Use this frame", "Choose a photo"), onDismiss = { coverFor = null }) { i ->
+            coverFor = null
+            if (i == 0) {
+                val at = lastVideoPos
+                app.io.launch {
+                    val bmp = app.vault.frameAt(item.id, at)
+                    if (bmp != null) app.vault.setThumb(item.id, bmp)
+                }
+                Toast.makeText(ctx, "Cover updated", Toast.LENGTH_SHORT).show()
+            } else {
+                pendingCover = item.id
+                app.holdLock = true
+                photoPick.launch(arrayOf("image/*"))
+            }
+        }
+    }
+}
+
+/** Remembers which video a picked photo is meant for while the picker is open. */
+private var pendingCover: String? = null
+
+/** The current video position, shared with the cover picker. */
+private var lastVideoPos: Long = 0L
+
+@Composable
+private fun BarIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(40.dp).clip(CircleShape).pointerInput(icon) { detectTapGestures { onClick() } },
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, label, tint = Color.White, modifier = Modifier.size(21.dp)) }
 }
 
 @Composable
@@ -198,14 +265,33 @@ private fun VideoPage(item: Item, active: Boolean, chrome: Boolean, onTap: () ->
             .build()
             .apply {
                 setMediaItem(MediaItem.fromUri(EncDataSource.uriFor(item.id)))
+                val d = item.durationMs
+                if (item.pos > 0 && (d <= 0 || item.pos < d * 0.97)) seekTo(item.pos)
                 prepare()
                 playWhenReady = true
             }
     }
-    DisposableEffect(player) { onDispose { player.release() } }
+    fun saveSpot() {
+        val d = player.duration
+        val at = player.currentPosition
+        val ended = player.playbackState == Player.STATE_ENDED || (d > 0 && at >= d * 0.97)
+        val spot = if (ended) 0L else at
+        app.io.launch { app.vault.setProgress(item.id, spot) }
+    }
+    DisposableEffect(player) {
+        onDispose {
+            saveSpot()
+            player.release()
+        }
+    }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, player) {
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP) player.pause() }
+        val obs = LifecycleEventObserver { _, e ->
+            if (e == Lifecycle.Event.ON_STOP) {
+                player.pause()
+                saveSpot()
+            }
+        }
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
@@ -217,6 +303,7 @@ private fun VideoPage(item: Item, active: Boolean, chrome: Boolean, onTap: () ->
         while (true) {
             playing = player.isPlaying || (player.playWhenReady && player.playbackState != Player.STATE_ENDED)
             if (dragging == null) pos = player.currentPosition
+            lastVideoPos = player.currentPosition
             if (player.duration > 0) dur = player.duration
             delay(250)
         }

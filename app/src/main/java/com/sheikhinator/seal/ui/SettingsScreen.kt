@@ -1,5 +1,11 @@
 package com.sheikhinator.seal.ui
 
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.text.font.FontWeight
+import com.sheikhinator.seal.ai.Ai
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -49,7 +55,7 @@ fun applyDisguise(ctx: Context, on: Boolean) {
 }
 
 @Composable
-fun SettingsScreen(act: FragmentActivity) {
+fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
     val app = LocalApp.current
     val prefs = app.prefs
     val ctx = LocalContext.current
@@ -57,6 +63,19 @@ fun SettingsScreen(act: FragmentActivity) {
     val ix by app.vault.index.collectAsState()
     val scope = rememberCoroutineScope()
     var changingPin by remember { mutableStateOf(false) }
+    var removingAi by remember { mutableStateOf(false) }
+    val ai = app.ai
+    val modelPick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        app.holdLock = false
+        if (uri != null) ai.install(uri)
+    }
+    val desc = app.describer
+    var removingDesc by remember { mutableStateOf(false) }
+    val descPick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        app.holdLock = false
+        if (uris.isNotEmpty()) desc.install(uris)
+    }
+    val notifAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { app.holdLock = false }
     val size by produceState(0L, ix) { value = withContext(Dispatchers.IO) { app.vault.totalBytes() } }
     val bio = remember { canUseFingerprint(act) }
     val version = remember {
@@ -70,6 +89,117 @@ fun SettingsScreen(act: FragmentActivity) {
             .padding(horizontal = 16.dp, vertical = 18.dp)
     ) {
         Heading("Settings", modifier = Modifier.padding(start = 4.dp))
+
+        SectionLabel("On-device AI")
+        Card {
+            if (!ai.ready) {
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    androidx.compose.material3.Text("Set up AI once", fontWeight = FontWeight.SemiBold)
+                    Sub("Runs only on this phone. Seal itself never gets internet, before or after. Until then, everything else works as normal.")
+                }
+                Divider()
+                ValueRow("1. Get AI model", "${Ai.MODEL_MB} MB", {
+                    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Ai.MODEL_URL))) }
+                        .onFailure { Toast.makeText(ctx, "No browser found", Toast.LENGTH_SHORT).show() }
+                })
+                Divider()
+                ValueRow("2. Add the model file", if (ai.installing) "Adding…" else "From Downloads", {
+                    if (!ai.installing) {
+                        app.holdLock = true
+                        modelPick.launch(arrayOf("*/*"))
+                    }
+                })
+            } else {
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    androidx.compose.material3.Text("AI is on", fontWeight = FontWeight.SemiBold)
+                    Sub(
+                        if (ai.working && ai.todo > 0) "Getting to know your vault, ${ai.done} of ${ai.todo}"
+                        else "Runs only on this phone, fully offline."
+                    )
+                }
+                Divider()
+                ValueRow("Find look-alikes", null, onLookAlikes)
+                Divider()
+                SwitchRow("Smart covers", "Picks the clearest frame of new videos", prefs.smartCovers) { prefs.putSmartCovers(it) }
+                Divider()
+                SwitchRow("AI titles", "Names files that arrive as IMG_ or VID_", prefs.aiTitles) { prefs.putAiTitles(it) }
+                Divider()
+                ValueRow("Remove AI model", null, { removingAi = true })
+            }
+            ai.installMsg?.let { msg ->
+                Divider()
+                Sub(msg, Modifier.padding(horizontal = 18.dp, vertical = 12.dp))
+            }
+        }
+
+        SectionLabel("Video describer")
+        Card {
+            val parts = com.sheikhinator.seal.ai.Describer.PARTS
+            val gb = "%.1f GB".format(com.sheikhinator.seal.ai.Describer.TOTAL_BYTES / 1e9)
+            if (!desc.ready) {
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    androidx.compose.material3.Text("Titles, descriptions and tags", fontWeight = FontWeight.SemiBold)
+                    Sub("Writes what's in each video, on this phone only. Seal stays offline. Download the files once in your browser, then add them here.")
+                }
+                Divider()
+                val n = desc.nextPart.coerceIn(0, maxOf(0, parts.size - 1))
+                ValueRow(
+                    if (parts.size > 1) "1. Get file ${n + 1} of ${parts.size}" else "1. Get the describer",
+                    if (parts.isEmpty()) "Coming soon" else gb,
+                    {
+                        if (parts.isNotEmpty()) {
+                            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(parts[n].url))) }
+                                .onSuccess { if (parts.size > 1) desc.nextPart = (n + 1) % parts.size }
+                                .onFailure { Toast.makeText(ctx, "No browser found", Toast.LENGTH_SHORT).show() }
+                        }
+                    },
+                )
+                Divider()
+                ValueRow(if (parts.size > 1) "2. Add all ${parts.size} files" else "2. Add the file", if (desc.installing) "Adding…" else "From Downloads", {
+                    if (!desc.installing) {
+                        app.holdLock = true
+                        descPick.launch(arrayOf("*/*"))
+                    }
+                })
+            } else {
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    androidx.compose.material3.Text("Describer is on", fontWeight = FontWeight.SemiBold)
+                    Sub(
+                        when {
+                            desc.pausedFor != null -> desc.pausedFor!!
+                            desc.working && desc.todo > 0 -> "Describing ${desc.done + 1} of ${desc.todo}" +
+                                (if (desc.lastSecs > 0) ", about ${desc.lastSecs}s each" else "")
+                            else -> "All caught up. New videos get described as they come in."
+                        }
+                    )
+                }
+                Divider()
+                SwitchRow("Only while charging", "Waits for a charger before describing", prefs.describeOnCharge) {
+                    prefs.putDescribeOnCharge(it)
+                    if (!it) desc.kick()
+                }
+                Divider()
+                if (!desc.working) {
+                    ValueRow("Describe now", null, {
+                        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                            ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            app.holdLock = true
+                            notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        desc.kick()
+                    })
+                } else {
+                    ValueRow("Pause", null, { desc.stop() })
+                }
+                Divider()
+                ValueRow("Remove describer", null, { removingDesc = true })
+            }
+            desc.installMsg?.let { msg ->
+                Divider()
+                Sub(msg, Modifier.padding(horizontal = 18.dp, vertical = 12.dp))
+            }
+        }
 
         SectionLabel("Security")
         Card {
@@ -132,6 +262,24 @@ fun SettingsScreen(act: FragmentActivity) {
         Spacer(Modifier.height(24.dp))
     }
 
+    if (removingAi) {
+        ConfirmDialog(
+            "Remove AI model?", "Frees ${Ai.MODEL_MB} MB. Your covers, titles and tags stay. You can add the model again any time.",
+            "Remove", true, { removingAi = false },
+        ) {
+            removingAi = false
+            ai.remove()
+        }
+    }
+    if (removingDesc) {
+        ConfirmDialog(
+            "Remove describer?", "Frees about ${"%.1f".format(com.sheikhinator.seal.ai.Describer.TOTAL_BYTES / 1e9)} GB. Titles, descriptions and tags it already wrote stay.",
+            "Remove", true, { removingDesc = false },
+        ) {
+            removingDesc = false
+            desc.remove()
+        }
+    }
     if (changingPin) {
         Dialog(onDismissRequest = { changingPin = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             ChangePin(onDone = { msg ->

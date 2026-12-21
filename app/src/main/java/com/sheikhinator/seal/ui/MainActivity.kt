@@ -56,13 +56,16 @@ import com.sheikhinator.seal.data.ThemeMode
 enum class Tab { COLLECTIONS, IMPORT, SETTINGS }
 
 /** What to show in the viewer: a collection, its filter (0 all, 1 videos, 2 photos) and the item tapped. */
-data class ViewerState(val colId: String, val filter: Int, val startId: String)
+data class ViewerState(val colId: String, val filter: Int, val startId: String, val query: String = "", val ids: List<String>? = null)
 
 class Nav {
     var tab by mutableStateOf(Tab.COLLECTIONS)
     var openCol by mutableStateOf<String?>(null)
     var viewer by mutableStateOf<ViewerState?>(null)
     var colFilter by mutableStateOf(0)
+    var colQuery by mutableStateOf("")
+    var colTag by mutableStateOf<String?>(null)
+    var lookAlikes by mutableStateOf(false)
 }
 
 class MainActivity : FragmentActivity() {
@@ -146,8 +149,9 @@ fun AppRoot(nav: Nav, act: FragmentActivity) {
     }
 
     if (app.shared.isNotEmpty()) ShareInto(nav)
+    LaunchedEffect(app.locked) { if (!app.locked) app.ai.kick() }
 
-    BackHandler(nav.viewer == null && nav.openCol == null && nav.tab != Tab.COLLECTIONS) { nav.tab = Tab.COLLECTIONS }
+    BackHandler(nav.viewer == null && nav.openCol == null && nav.tab != Tab.COLLECTIONS && !nav.lookAlikes) { nav.tab = Tab.COLLECTIONS }
 
     val v = nav.viewer
     if (v != null) {
@@ -162,7 +166,7 @@ fun AppRoot(nav: Nav, act: FragmentActivity) {
                     if (c != null) CollectionScreen(nav, c) else CollectionsScreen(nav)
                 }
                 Tab.IMPORT -> ImportScreen(nav)
-                Tab.SETTINGS -> SettingsScreen(act)
+                Tab.SETTINGS -> if (nav.lookAlikes) LookAlikesScreen(nav) else SettingsScreen(act) { nav.lookAlikes = true }
             }
         }
         if (nav.openCol == null || nav.tab != Tab.COLLECTIONS) BottomBar(nav)

@@ -10,6 +10,9 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.LruCache
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import com.sheikhinator.seal.crypto.Chunked
 import com.sheikhinator.seal.crypto.Keys
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,6 +40,11 @@ data class Item(
     val size: Long,
     val durationMs: Long,
     val added: Long,
+    val fav: Boolean = false,
+    /** Where a video was left off, in ms (0 = from the start). */
+    val pos: Long = 0L,
+    /** SHA-256 of the original file, used to skip duplicates. */
+    val hash: String = "",
 )
 
 data class VaultIndex(val cols: List<Shelf> = emptyList(), val items: List<Item> = emptyList()) {
@@ -98,7 +106,8 @@ class Vault(private val ctx: Context) {
                     val t = a.getJSONObject(i)
                     Item(
                         t.getString("id"), t.getString("col"), t.getString("name"), t.getBoolean("video"),
-                        t.optString("mime"), t.optLong("size"), t.optLong("dur"), t.optLong("added")
+                        t.optString("mime"), t.optLong("size"), t.optLong("dur"), t.optLong("added"),
+                        t.optBoolean("fav"), t.optLong("pos"), t.optString("hash")
                     )
                 }
             }
@@ -120,7 +129,8 @@ class Vault(private val ctx: Context) {
         o.put("items", JSONArray().apply {
             ix.items.forEach { t ->
                 put(JSONObject().put("id", t.id).put("col", t.colId).put("name", t.name).put("video", t.video)
-                    .put("mime", t.mime).put("size", t.size).put("dur", t.durationMs).put("added", t.added))
+                    .put("mime", t.mime).put("size", t.size).put("dur", t.durationMs).put("added", t.added)
+                    .put("fav", t.fav).put("pos", t.pos).put("hash", t.hash))
             }
         })
         val tmp = File(root, "index.tmp")
@@ -166,6 +176,54 @@ class Vault(private val ctx: Context) {
         ix.copy(items = ix.items.map { if (it.id == id) it.copy(name = name.trim().ifEmpty { it.name }) else it })
     }
 
+    fun setFavorite(ids: Set<String>, fav: Boolean) = update { ix ->
+        ix.copy(items = ix.items.map { if (it.id in ids) it.copy(fav = fav) else it })
+    }
+
+    fun setProgress(id: String, pos: Long) {
+        val cur = _index.value.items.firstOrNull { it.id == id } ?: return
+        if (kotlin.math.abs(cur.pos - pos) < 1500) return
+        update { ix -> ix.copy(items = ix.items.map { if (it.id == id) it.copy(pos = pos) else it }) }
+    }
+
+    /** Bumped when a cover picture changes, so pictures on screen reload. */
+    var thumbRev by mutableIntStateOf(0)
+        private set
+
+    /** Replaces an item's cover picture with [bmp]. */
+    fun setThumb(id: String, bmp: Bitmap) {
+        val bos = ByteArrayOutputStream()
+        centerCrop(bmp, 480).compress(Bitmap.CompressFormat.JPEG, 85, bos)
+        Chunked.encryptBytes(bos.toByteArray(), File(thumbs, id), key, "t:$id")
+        thumbCache.remove(id)
+        thumbRev++
+    }
+
+    /** Grabs the frame at [atMs] from an encrypted video, without writing it out. */
+    fun frameAt(id: String, atMs: Long, max: Int = 1080, fast: Boolean = false): Bitmap? {
+        val reader = openReader(id)
+        val src = object : android.media.MediaDataSource() {
+            override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int =
+                synchronized(reader) { reader.readAt(position, buffer, offset, size) }
+            override fun getSize(): Long = reader.length
+            override fun close() {}
+        }
+        val r = MediaMetadataRetriever()
+        return try {
+            r.setDataSource(src)
+            r.getScaledFrameAtTime(
+                atMs * 1000,
+                if (fast) MediaMetadataRetriever.OPTION_CLOSEST_SYNC else MediaMetadataRetriever.OPTION_CLOSEST,
+                max, max,
+            )
+        } catch (e: Exception) {
+            null
+        } finally {
+            r.release()
+            reader.close()
+        }
+    }
+
     fun moveItems(ids: Set<String>, toCol: String) = update { ix ->
         ix.copy(items = ix.items.map { if (it.id in ids) it.copy(colId = toCol) else it })
     }
@@ -187,6 +245,30 @@ class Vault(private val ctx: Context) {
     }
 
     fun openReader(id: String) = Chunked.Reader(File(blobs, id), key, id)
+
+    /** A decrypted photo, scaled down to about [max] pixels on its short side. Call off the main thread. */
+    fun photo(id: String, max: Int): Bitmap? = try {
+        val bytes = readBytes(id)
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))) { dec, info, _ ->
+            dec.setTargetSampleSize(maxOf(1, minOf(info.size.width, info.size.height) / max))
+            dec.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+    } catch (e: Exception) {
+        null
+    }
+
+    /** Small private files (like what the AI learned), encrypted with the vault key. */
+    fun saveSecret(name: String, bytes: ByteArray) {
+        val tmp = File(root, "$name.tmp")
+        Chunked.encryptBytes(bytes, tmp, key, "s:$name")
+        tmp.renameTo(File(root, "$name.bin"))
+    }
+
+    fun loadSecret(name: String): ByteArray? {
+        val f = File(root, "$name.bin")
+        if (!f.exists()) return null
+        return runCatching { Chunked.Reader(f, key, "s:$name").use { it.readAll() } }.getOrNull()
+    }
 
     fun readBytes(id: String): ByteArray = openReader(id).use { it.readAll() }
 
@@ -235,8 +317,8 @@ class Vault(private val ctx: Context) {
         return android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
     }
 
-    /** Encrypts one file into the vault. Returns the new item. */
-    fun import(src: Source, colId: String, onBytes: (Long) -> Unit): Item {
+    /** Encrypts one file into the vault. Returns the new item, or null if it was already in the vault. */
+    fun import(src: Source, colId: String, onBytes: (Long) -> Unit): Item? {
         val id = Keys.randomId()
         val video = src.mime.startsWith("video/")
         val cr = ctx.contentResolver
@@ -266,15 +348,21 @@ class Vault(private val ctx: Context) {
             null
         }
         val out = File(blobs, id)
+        val md = java.security.MessageDigest.getInstance("SHA-256")
         val size = (cr.openInputStream(src.uri) ?: error("Can't open ${src.name}")).use { input ->
-            Chunked.encrypt(input.buffered(1 shl 20), out, key, id, onBytes)
+            Chunked.encrypt(input.buffered(1 shl 20), out, key, id, onBytes, md)
+        }
+        val hash = md.digest().joinToString("") { "%02x".format(it) }
+        if (_index.value.items.any { it.hash == hash }) {
+            out.delete()
+            return null
         }
         if (thumbBmp != null) {
             val bos = ByteArrayOutputStream()
             centerCrop(thumbBmp, 480).compress(Bitmap.CompressFormat.JPEG, 82, bos)
             Chunked.encryptBytes(bos.toByteArray(), File(thumbs, id), key, "t:$id")
         }
-        val item = Item(id, colId, src.name, video, src.mime, size, duration, System.currentTimeMillis())
+        val item = Item(id, colId, src.name, video, src.mime, size, duration, System.currentTimeMillis(), hash = hash)
         update { ix ->
             ix.copy(
                 items = ix.items + item,

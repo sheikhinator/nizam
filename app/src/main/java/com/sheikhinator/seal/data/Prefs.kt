@@ -33,6 +33,12 @@ class Prefs(ctx: Context) {
         private set
     var lastCollection by mutableStateOf(sp.getString("last_col", null))
         private set
+    var smartCovers by mutableStateOf(sp.getBoolean("smart_covers", true))
+        private set
+    var aiTitles by mutableStateOf(sp.getBoolean("ai_titles", true))
+        private set
+    var describeOnCharge by mutableStateOf(sp.getBoolean("describe_on_charge", false))
+        private set
 
     fun putTheme(v: ThemeMode) { theme = v; sp.edit().putString("theme", if (v == ThemeMode.DARK) "dark" else "cream").apply() }
     fun putFingerprint(v: Boolean) { fingerprint = v; sp.edit().putBoolean("fingerprint", v).apply() }
@@ -42,6 +48,9 @@ class Prefs(ctx: Context) {
     fun putDeleteOriginals(v: Boolean) { deleteOriginals = v; sp.edit().putBoolean("delete_originals", v).apply() }
     fun putAutoLock(v: Int) { autoLock = v; sp.edit().putInt("auto_lock", v).apply() }
     fun putSort(v: Int) { sort = v; sp.edit().putInt("sort", v).apply() }
+    fun putSmartCovers(v: Boolean) { smartCovers = v; sp.edit().putBoolean("smart_covers", v).apply() }
+    fun putAiTitles(v: Boolean) { aiTitles = v; sp.edit().putBoolean("ai_titles", v).apply() }
+    fun putDescribeOnCharge(v: Boolean) { describeOnCharge = v; sp.edit().putBoolean("describe_on_charge", v).apply() }
     fun putLastCollection(v: String?) { lastCollection = v; sp.edit().putString("last_col", v).apply() }
 
     // ---- PIN (only a salted PBKDF2 hash is kept) ----

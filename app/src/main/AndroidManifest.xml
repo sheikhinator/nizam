@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Fully offline: no INTERNET permission on purpose. -->
+    <!-- Fully offline: no INTERNET permission on purpose. Removed even if a library asks for it. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- For the video describer, which keeps working after you leave Seal. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <application
         android:name=".SealApp"
@@ -61,6 +69,15 @@
                 <data android:mimeType="video/*" />
             </intent-filter>
         </activity-alias>
+
+        <service
+            android:name=".ai.DescribeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="On-device describing of the user's own photos and videos" />
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"

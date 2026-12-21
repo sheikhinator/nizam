@@ -68,11 +68,29 @@ fun ImportScreen(nav: Nav) {
         imp.run(sources, t.id, removeOriginals, t.name)
     }
 
+    var suggestion by remember { mutableStateOf<Pair<List<Source>, String>?>(null) }
+
+    /** Starts an import, first asking the AI whether another collection fits better. */
+    fun begin(sources: List<Source>) {
+        val t = target ?: return
+        if (!app.ai.ready || ix.cols.size < 2) {
+            start(sources, prefs.deleteOriginals)
+            return
+        }
+        scope.launch {
+            imp.message = "Looking at your files…"
+            val sug = withContext(Dispatchers.Default) { runCatching { app.ai.suggest(sources) }.getOrNull() }
+            imp.message = null
+            if (sug != null && sug != t.id && ix.cols.any { it.id == sug }) suggestion = sources to sug
+            else start(sources, prefs.deleteOriginals)
+        }
+    }
+
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
         app.holdLock = false
         if (uris.isNotEmpty()) scope.launch {
             val s = withContext(Dispatchers.IO) { imp.describeAll(uris) }
-            start(s, prefs.deleteOriginals)
+            begin(s)
         }
     }
     val folder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree: Uri? ->
@@ -80,7 +98,7 @@ fun ImportScreen(nav: Nav) {
         if (tree != null) scope.launch {
             val s = withContext(Dispatchers.IO) { imp.scanFolder(tree) }
             if (s.isEmpty()) imp.message = "No photos or videos in that folder."
-            else start(s, prefs.deleteOriginals)
+            else begin(s)
         }
     }
     fun onShot(ok: Boolean) {
@@ -176,6 +194,7 @@ fun ImportScreen(nav: Nav) {
                             PillButton("Open ${target.name}", {
                                 imp.message = null
                                 nav.colFilter = 0
+                                nav.colQuery = ""; nav.colTag = null
                                 nav.openCol = target.id
                                 nav.tab = Tab.COLLECTIONS
                             }, primary = false)
@@ -196,6 +215,26 @@ fun ImportScreen(nav: Nav) {
             picking = false
             targetId = sorted[i].id
             prefs.putLastCollection(sorted[i].id)
+        }
+    }
+    suggestion?.let { (sources, sid) ->
+        val sc = ix.cols.firstOrNull { it.id == sid }
+        if (sc == null) {
+            suggestion = null
+        } else {
+            ChoiceDialog(
+                "Suggested by AI", listOf("Put them in ${sc.name}", "Keep them in ${target?.name ?: "this collection"}"),
+                onDismiss = { suggestion = null },
+            ) { i ->
+                suggestion = null
+                if (i == 0) {
+                    targetId = sid
+                    prefs.putLastCollection(sid)
+                    imp.run(sources, sid, prefs.deleteOriginals, sc.name)
+                } else {
+                    start(sources, prefs.deleteOriginals)
+                }
+            }
         }
     }
     if (naming) {
