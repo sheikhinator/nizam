@@ -1,0 +1,37 @@
+name: Build Seal video describer
+
+on:
+  push:
+    branches: [seal]
+    paths: ['tools/describe/**', '.github/workflows/build-describer.yml', 'app/src/main/cpp/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  describer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Make room
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo mkdir -p /mnt/work && sudo chown -R $USER /mnt/work
+          df -h / /mnt
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get install -y ninja-build > /dev/null
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu torch numpy sentencepiece safetensors transformers huggingface_hub datasets pillow protobuf
+      - run: bash tools/describe/build.sh
+      - name: Publish describer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="seal-ai-describe-$(cat tools/describe/VERSION)"
+          gh release delete "$TAG" --repo "${{ github.repository }}" -y --cleanup-tag || true
+          gh release create "$TAG" out/*.bin \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Seal video describer $(cat tools/describe/VERSION)" --notes-file out/notes.md --latest=false

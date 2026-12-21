@@ -1,0 +1,56 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(sealvlm CXX C)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# llama.cpp, pinned to one commit. Fetched at build time only; the app itself never goes online.
+set(LLAMA_COMMIT "d0a75b311e636c2aee571ba7ef0b555a60370523")
+if (DEFINED LLAMA_SRC_DIR)
+    set(LLAMA_DIR ${LLAMA_SRC_DIR})
+else()
+    include(FetchContent)
+    FetchContent_Declare(llama
+        URL https://github.com/ggml-org/llama.cpp/archive/${LLAMA_COMMIT}.tar.gz
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+    FetchContent_GetProperties(llama)
+    if (NOT llama_POPULATED)
+        FetchContent_Populate(llama)
+    endif()
+    set(LLAMA_DIR ${llama_SOURCE_DIR})
+endif()
+
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_MTMD ON CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_APP OFF CACHE BOOL "" FORCE)
+set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)
+set(LLAMA_SUBPROCESS OFF CACHE BOOL "" FORCE)
+set(MTMD_VIDEO OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+set(GGML_LLAMAFILE ON CACHE BOOL "" FORCE)
+if (ANDROID)
+    set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+    # Dimensity 8350 cores (Cortex-A715/A510) support dotprod, fp16 and int8 matrix multiply.
+    set(GGML_CPU_ARM_ARCH "armv8.2-a+dotprod+fp16+i8mm" CACHE STRING "" FORCE)
+endif()
+
+add_subdirectory(${LLAMA_DIR} llama EXCLUDE_FROM_ALL)
+
+add_library(vlmcore STATIC vlm_core.cpp)
+target_include_directories(vlmcore PUBLIC ${LLAMA_DIR}/include ${LLAMA_DIR}/tools/mtmd ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(vlmcore PUBLIC mtmd llama ggml)
+target_compile_options(vlmcore PRIVATE -Wno-deprecated-declarations -O3)
+
+if (ANDROID)
+    add_library(sealvlm SHARED vlm_jni.cpp)
+    target_link_libraries(sealvlm PRIVATE vlmcore log)
+    target_link_options(sealvlm PRIVATE -Wl,--gc-sections -Wl,-z,max-page-size=16384)
+else()
+    add_executable(vlm_test vlm_test.cpp)
+    target_link_libraries(vlm_test PRIVATE vlmcore)
+endif()
