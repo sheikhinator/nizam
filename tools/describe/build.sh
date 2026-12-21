@@ -39,7 +39,7 @@ ls -la $W/*.gguf
 (cd $W && python $HERE/calib.py)
 # measured on an 8-bit copy, which fits in the runner's memory and runs much faster
 ./qbuild/bin/llama-quantize $W/joy-f16.gguf $W/joy-q8.gguf Q8_0 4 > /dev/null 2>&1
-./qbuild/bin/llama-imatrix -m $W/joy-q8.gguf -f $W/calib.txt -o $W/imatrix.gguf -c 512 --chunks 80 -t 4 2>&1 | tail -3
+./qbuild/bin/llama-imatrix -m $W/joy-q8.gguf -f $W/calib.txt -o $W/imatrix.gguf -c 512 --chunks 40 -t 4 2>&1 | tail -3
 rm -f $W/joy-q8.gguf
 
 # safe sample pictures for the check
@@ -57,11 +57,15 @@ for i, s in enumerate(srcs):
 print(len(srcs), "samples")
 PY
 
+TAG="seal-ai-describe-$(cat $HERE/VERSION)"
+gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" -y --cleanup-tag || true
 echo "# Seal video describer" > $OUT/notes.md
 echo "JoyCaption Beta One ($REPO @ $(cat $W/hf_rev)), converted with llama.cpp $LLAMA_COMMIT." >> $OUT/notes.md
 echo "" >> $OUT/notes.md
 MM=$W/mmproj-q8.gguf
-for Q in Q4_0 IQ3_XXS IQ2_M IQ2_XXS; do
+FIRST=1
+# smallest first; each size is published the moment it is ready
+for Q in IQ2_XXS IQ2_M; do
   M=$W/joy-$Q.gguf
   ./qbuild/bin/llama-quantize --imatrix $W/imatrix.gguf $W/joy-f16.gguf $M $Q 4 > /dev/null 2>&1
   echo "=== $Q $(stat -c %s $M) bytes + mmproj $(stat -c %s $MM) bytes"
@@ -78,4 +82,13 @@ for Q in Q4_0 IQ3_XXS IQ2_M IQ2_XXS; do
   } | tee -a $OUT/notes.md
   cat $OUT/test-$Q.txt >> $OUT/notes.md
   echo "" >> $OUT/notes.md
+  if [ $FIRST = 1 ]; then
+    gh release create "$TAG" $OUT/seal-describer-$Q.part*.bin --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+      --title "Seal video describer $(cat $HERE/VERSION)" --notes-file $OUT/notes.md --latest=false
+    FIRST=0
+  else
+    gh release upload "$TAG" $OUT/seal-describer-$Q.part*.bin --repo "$GITHUB_REPOSITORY"
+    gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file $OUT/notes.md
+  fi
+  rm -f $OUT/seal-describer-$Q.part*.bin
 done

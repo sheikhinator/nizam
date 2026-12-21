@@ -27,12 +27,5 @@ jobs:
       - run: sudo apt-get install -y ninja-build > /dev/null
       - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu torch numpy sentencepiece safetensors transformers huggingface_hub datasets pillow protobuf
       - run: bash tools/describe/build.sh
-      - name: Publish describer
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="seal-ai-describe-$(cat tools/describe/VERSION)"
-          gh release delete "$TAG" --repo "${{ github.repository }}" -y --cleanup-tag || true
-          gh release create "$TAG" out/*.bin \
-            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
-            --title "Seal video describer $(cat tools/describe/VERSION)" --notes-file out/notes.md --latest=false
