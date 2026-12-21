@@ -69,6 +69,9 @@ class JoyVision(MmprojModel):
         yield from super().modify_tensors(data_torch, name, bid)
 
 
-ModelBase._model_classes[ModelType.MMPROJ]["LlavaForConditionalGeneration"] = JoyVision
+import conversion as _conv  # noqa: E402
+for _a in ("LlavaForConditionalGeneration", "SiglipVisionModel"):
+    ModelBase._model_classes[ModelType.MMPROJ][_a] = JoyVision
+    _conv.MMPROJ_MODEL_MAP[_a] = "llava"  # already imported, so the lookup keeps our class
 sys.argv = ["convert_hf_to_gguf.py", model_dir, "--mmproj", "--outtype", outtype, "--outfile", out_file]
 convert_hf_to_gguf.main()
