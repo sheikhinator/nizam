@@ -330,7 +330,7 @@ fun InfoDialog(item: com.sheikhinator.seal.data.Item, onDismiss: () -> Unit) {
         val hl = entry?.highlights
         if (item.video && hl != null && hl.isNotEmpty()) {
             value = withContext(Dispatchers.IO) {
-                hl.mapNotNull { t -> app.vault.frameAt(item.id, t, 480, fast = true)?.let { t to it.asImageBitmap() } }
+                hl.toList().mapNotNull { t -> app.vault.frameAt(item.id, t, 480, fast = true)?.let { t to it.asImageBitmap() } }
             }
         }
     }
