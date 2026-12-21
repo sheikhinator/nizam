@@ -72,6 +72,7 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
     val desc = app.describer
     var removingDesc by remember { mutableStateOf(false) }
     var redoingAll by remember { mutableStateOf(false) }
+    var editingNote by remember { mutableStateOf(false) }
     val descPick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         app.holdLock = false
         if (uris.isNotEmpty()) desc.install(uris)
@@ -213,6 +214,8 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
                     ValueRow("Pause", null, { desc.stop() })
                 }
                 Divider()
+                ValueRow("Instructions", prefs.describerNote.ifBlank { "None" }.let { if (it.length > 24) it.take(22) + "…" else it }, { editingNote = true })
+                Divider()
                 ValueRow("Redo all titles and descriptions", null, { redoingAll = true })
                 Divider()
                 ValueRow("Remove describer", null, { removingDesc = true })
@@ -293,6 +296,10 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
             ai.remove()
         }
     }
+    if (editingNote) InstructionsDialog(
+        "Instructions", "Used every time the describer runs, after Seal's own rules.",
+        prefs.describerNote, "Save", { editingNote = false },
+    ) { prefs.putDescriberNote(it); editingNote = false }
     if (redoingAll) {
         ConfirmDialog(
             "Redo all titles and descriptions?", "Runs in the background for every video. Names you typed yourself and tags you added or removed stay as they are.",

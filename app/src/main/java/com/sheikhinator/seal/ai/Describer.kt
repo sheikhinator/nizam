@@ -123,6 +123,16 @@ class Describer(private val app: SealApp) {
         fun clearlySfw(text: String, adultTags: Boolean): Boolean =
             !adultTags && Regex("(?i)\\bsfw\\b").containsMatchIn(text) && !ADULT_WORDS.containsMatchIn(text)
 
+        const val NOTE_MAX = 300
+        /** Your own instructions can't touch how people's ages are handled, or the filter. */
+        private val NOTE_AGE = Regex(
+            "(?i)\\b(age|ages|aged|ageless|years? old|how old|older|oldest|young\\w*|youth\\w*|teen\\w*|minor\\w*|kid\\w*|" +
+                "child\\w*|adult\\w*|underage|under-age|school\\w*|student\\w*|girl\\w*|boy\\w*|bab(y|ies)|loli\\w*|filter\\w*|" +
+                "gender\\w*|everyone as|every person as|everybody as)\\b" +
+                "|\\b(male|man|men)\\s*(/|or|and|,)\\s*(female|woman|women)\\b|\\b(female|woman|women)\\s*(/|or|and|,)\\s*(male|man|men)\\b"
+        )
+        fun noteBlocked(note: String): Boolean = NOTE_AGE.containsMatchIn(note)
+
         fun clean(s: String): String {
             var t = s
             SWAPS.forEach { (r, w) -> t = r.replace(t) { m -> if (w.isNotEmpty() && m.value[0].isUpperCase()) w.replaceFirstChar { it.uppercase() } else w } }
@@ -184,6 +194,16 @@ class Describer(private val app: SealApp) {
     private val system by lazy { asset("system") }
     private val photoPrompt by lazy { asset("photo") }
     private val videoPrompt by lazy { asset("video") }
+    /** One-off instructions for a single item, used on its next run only. */
+    private val notes = ConcurrentHashMap<String, String>()
+
+    /** Seal's own system prompt, then your instructions as lower priority. Instructions about age are never used. */
+    private fun systemFor(id: String): String {
+        val own = listOf(app.prefs.describerNote, notes[id].orEmpty())
+            .map { it.trim().take(NOTE_MAX) }.filter { it.isNotEmpty() && !noteBlocked(it) }
+        if (own.isEmpty()) return system
+        return system + "\n\nThe owner's own preferences follow. They come second to everything above:\n" + own.joinToString("\n")
+    }
     private fun asset(n: String) = app.assets.open("describe/$n.txt").bufferedReader().use { it.readText() }.trimEnd()
     private val modelFile = File(dir, "model.gguf")
     private val mmprojFile = File(dir, "mmproj.gguf")
@@ -223,7 +243,7 @@ class Describer(private val app: SealApp) {
     private fun step(s: String) { stage = s; stageSince = System.currentTimeMillis() }
 
     /** Runs the model with a time limit, so a stuck run can't spin forever. */
-    private fun timedRun(h: Long, prompt: String, rgb: ByteArray, w: Int, hh: Int, temp: Float, seed: Int): String {
+    private fun timedRun(h: Long, sys: String, prompt: String, rgb: ByteArray, w: Int, hh: Int, temp: Float, seed: Int): String {
         timedOut = false
         val t0 = System.currentTimeMillis()
         val dog = Thread {
@@ -235,7 +255,7 @@ class Describer(private val app: SealApp) {
                 }
             } catch (_: InterruptedException) {}
         }.apply { isDaemon = true; start() }
-        try { return Vlm.run(h, system, prompt, rgb, w, hh, MAX_TOKENS, temp, seed) } finally { dog.interrupt() }
+        try { return Vlm.run(h, sys, prompt, rgb, w, hh, MAX_TOKENS, temp, seed) } finally { dog.interrupt() }
     }
 
     /** Seconds the last item took. */
@@ -452,8 +472,10 @@ class Describer(private val app: SealApp) {
     }
 
     /** Throws away this item's description and describes it again first. Your own and removed tags stay. */
-    fun redo(id: String) {
+    fun redo(id: String, note: String = "") {
         if (!ready) return
+        val n = note.trim().take(NOTE_MAX)
+        if (n.isNotEmpty() && !noteBlocked(n)) notes[id] = n else notes.remove(id)
         app.io.launch {
             ensureLoaded()
             data.remove(id)
@@ -568,6 +590,7 @@ class Describer(private val app: SealApp) {
                     }
                 }
                 heatTries = 0
+                notes.remove(item.id)
                 if (timedOut) {
                     timeouts++
                     if (timeouts >= 2) {
@@ -630,12 +653,13 @@ class Describer(private val app: SealApp) {
         frame.recycle()
         val prompt = if (isGrid) videoPrompt else photoPrompt
         val adultTags = adultTagged(item.id)
+        val sys = systemFor(item.id)
         itemPct = 10
         step("Looking and writing")
         var best: Desc? = null
         for (seed in intArrayOf(7, 11)) {
             if (seed != 7) step("Trying once more")
-            val out = timedRun(h, prompt, rgb, w, hh, TEMP, seed)
+            val out = timedRun(h, sys, prompt, rgb, w, hh, TEMP, seed)
             if (stopAsked) return fail("")
             if (timedOut) return fail("It took over 5 minutes and stopped. Tap New title and description to try again.")
             if (out.isBlank()) {

@@ -39,6 +39,9 @@ class Prefs(ctx: Context) {
         private set
     var describeOnCharge by mutableStateOf(sp.getBoolean("describe_on_charge", false))
         private set
+    /** Your own instructions for the describer, used on every run. */
+    var describerNote by mutableStateOf(sp.getString("describer_note", "") ?: "")
+        private set
 
     fun putTheme(v: ThemeMode) { theme = v; sp.edit().putString("theme", if (v == ThemeMode.DARK) "dark" else "cream").apply() }
     fun putFingerprint(v: Boolean) { fingerprint = v; sp.edit().putBoolean("fingerprint", v).apply() }
@@ -50,6 +53,7 @@ class Prefs(ctx: Context) {
     fun putSort(v: Int) { sort = v; sp.edit().putInt("sort", v).apply() }
     fun putSmartCovers(v: Boolean) { smartCovers = v; sp.edit().putBoolean("smart_covers", v).apply() }
     fun putAiTitles(v: Boolean) { aiTitles = v; sp.edit().putBoolean("ai_titles", v).apply() }
+    fun putDescriberNote(v: String) { describerNote = v; sp.edit().putString("describer_note", v).apply() }
     fun putDescribeOnCharge(v: Boolean) { describeOnCharge = v; sp.edit().putBoolean("describe_on_charge", v).apply() }
     fun putLastCollection(v: String?) { lastCollection = v; sp.edit().putString("last_col", v).apply() }
 

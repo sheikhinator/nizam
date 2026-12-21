@@ -247,6 +247,39 @@ fun TextDialog(title: String, initial: String, confirm: String, onDismiss: () ->
     )
 }
 
+/** Your own instructions for the describer. Empty is fine; instructions about age can't be used. */
+@Composable
+fun InstructionsDialog(title: String, body: String, initial: String, confirm: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+    val p = LocalPal.current
+    var text by remember { mutableStateOf(initial) }
+    val bad = text.isNotBlank() && com.sheikhinator.seal.ai.Describer.noteBlocked(text)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = p.sheet,
+        title = { Heading(title, 24.sp) },
+        text = {
+            Column {
+                Text(body, color = p.sub, fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
+                OutlinedTextField(
+                    value = text, onValueChange = { text = it.take(com.sheikhinator.seal.ai.Describer.NOTE_MAX) },
+                    placeholder = { Text("Instructions (optional), like \"name the room and the outfit\"", color = p.sub) },
+                    minLines = 2, maxLines = 5,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = p.text, unfocusedBorderColor = p.line, cursorColor = p.text,
+                        focusedTextColor = p.text, unfocusedTextColor = p.text,
+                    ),
+                )
+                if (bad) Text("Instructions about age can't be used.", color = p.danger, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { if (!bad) onConfirm(text.trim()) }, enabled = !bad) { Text(confirm, fontWeight = FontWeight.SemiBold, color = if (bad) p.sub else p.text) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = p.sub) } },
+    )
+}
+
 @Composable
 fun ConfirmDialog(title: String, body: String, confirm: String, danger: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     val p = LocalPal.current
@@ -345,6 +378,12 @@ fun InfoDialog(item: com.sheikhinator.seal.data.Item, onDismiss: () -> Unit) {
         value = withContext(Dispatchers.IO) { app.describer.reasonFor(item.id) }
     }
     var addingTag by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf(false) }
+    if (asking) InstructionsDialog(
+        if (why != null) "Retry" else "New title and description",
+        "Anything you'd like the describer to do for this one? Leave it empty to just run it again.",
+        "", "Start", { asking = false },
+    ) { note -> asking = false; app.describer.redo(item.id, note) }
     var cur by remember { mutableIntStateOf(0) }
     LaunchedEffect(frames.size) {
         while (frames.size > 1) {
@@ -381,7 +420,7 @@ fun InfoDialog(item: com.sheikhinator.seal.data.Item, onDismiss: () -> Unit) {
                 }
                 if (app.describer.ready) {
                     val busy = tagRev >= 0 && app.describer.redoing(item.id)
-                    TextButton(onClick = { if (!busy) app.describer.redo(item.id) }, enabled = !busy, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                    TextButton(onClick = { if (!busy) asking = true }, enabled = !busy, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
                         Text(if (busy) "Writing a new title and description…" else if (why != null) "Retry" else "New title and description", color = p.sub, fontWeight = FontWeight.SemiBold)
                     }
                 } else Spacer(Modifier.height(12.dp))
