@@ -1,6 +1,8 @@
 package com.sheikhinator.seal.ui
 
 import android.graphics.Color as AColor
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.SystemBarStyle
@@ -41,8 +43,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.IntentCompat
 import androidx.fragment.app.FragmentActivity
 import com.sheikhinator.seal.SealApp
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.collectAsState
 import com.sheikhinator.seal.data.ThemeMode
 
 enum class Tab { COLLECTIONS, IMPORT, SETTINGS }
@@ -63,6 +71,7 @@ class MainActivity : FragmentActivity() {
         val app = application as SealApp
         if (app.prefs.blockScreenshots) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
+        takeShare(intent)
         setContent {
             val prefs = app.prefs
             LaunchedEffect(prefs.blockScreenshots) {
@@ -90,6 +99,29 @@ class MainActivity : FragmentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        takeShare(intent)
+    }
+
+    /** Picks up photos and videos sent to Seal from another app's share menu. */
+    private fun takeShare(intent: Intent?) {
+        if (intent == null) return
+        val uris = mutableListOf<Uri>()
+        when (intent.action) {
+            Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { uris += it }
+            Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { uris += it }
+            else -> return
+        }
+        if (uris.isEmpty()) {
+            val clip = intent.clipData
+            if (clip != null) for (i in 0 until clip.itemCount) clip.getItemAt(i).uri?.let { uris += it }
+        }
+        intent.action = null
+        if (uris.isNotEmpty()) (application as SealApp).shared = uris.distinct()
+    }
 }
 
 @Composable
@@ -112,6 +144,8 @@ fun AppRoot(nav: Nav, act: FragmentActivity) {
             deleteLauncher.launch(IntentSenderRequest.Builder(pending).build())
         }
     }
+
+    if (app.shared.isNotEmpty()) ShareInto(nav)
 
     BackHandler(nav.viewer == null && nav.openCol == null && nav.tab != Tab.COLLECTIONS) { nav.tab = Tab.COLLECTIONS }
 
@@ -174,5 +208,44 @@ private fun NavItem(label: String, icon: ImageVector, on: Boolean, onClick: () -
         Icon(icon, null, tint = if (on) p.text else p.sub, modifier = Modifier.size(22.dp))
         Spacer(Modifier.height(3.dp))
         Text(label, fontSize = 12.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, color = if (on) p.text else p.sub)
+    }
+}
+
+/** "Add to which collection?" after something is shared into Seal. */
+@Composable
+private fun ShareInto(nav: Nav) {
+    val app = LocalApp.current
+    val ix by app.vault.index.collectAsState()
+    val scope = rememberCoroutineScope()
+    val uris = app.shared
+    var naming by remember { mutableStateOf(ix.cols.isEmpty()) }
+    val sorted = ix.cols.sortedByDescending { it.used }
+    val what = if (uris.size == 1) "1 item" else "${uris.size} items"
+
+    fun go(colId: String, name: String) {
+        app.shared = emptyList()
+        app.prefs.putLastCollection(colId)
+        nav.viewer = null
+        nav.openCol = null
+        nav.tab = Tab.IMPORT
+        scope.launch {
+            val s = withContext(Dispatchers.IO) { app.importer.describeAll(uris) }
+            if (s.isEmpty()) app.importer.message = "Seal only takes photos and videos."
+            else app.importer.run(s, colId, app.prefs.deleteOriginals, name)
+        }
+    }
+
+    if (naming) {
+        TextDialog("New collection for $what", "", "Add here", { if (ix.cols.isEmpty()) app.shared = emptyList() else naming = false }) { name ->
+            scope.launch {
+                val c = withContext(Dispatchers.IO) { app.vault.createCollection(name) }
+                go(c.id, c.name)
+            }
+        }
+    } else {
+        ChoiceDialog(
+            "Add $what to", sorted.map { it.name }, extra = "New collection",
+            onDismiss = { app.shared = emptyList() }, onExtra = { naming = true },
+        ) { i -> go(sorted[i].id, sorted[i].name) }
     }
 }

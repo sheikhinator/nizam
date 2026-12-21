@@ -21,6 +21,9 @@ class SealApp : Application() {
     /** True until the PIN or fingerprint is given. */
     var locked by mutableStateOf(true)
 
+    /** Photos and videos shared in from another app, waiting for a collection to go into. */
+    var shared by mutableStateOf<List<android.net.Uri>>(emptyList())
+
     /** Set while a system screen we opened (picker, camera, delete prompt) is on top, so it doesn't lock. */
     var holdLock = false
     private var leftAt = 0L

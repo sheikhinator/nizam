@@ -92,7 +92,7 @@ class Importer(private val app: SealApp) {
                     if (doc != null) {
                         if (runCatching { doc.delete() }.getOrDefault(false)) removed++
                     } else {
-                        val m = runCatching { MediaStore.getMediaUri(app, s.uri) }.getOrNull()
+                        val m = if (s.uri.authority == MediaStore.AUTHORITY) s.uri else runCatching { MediaStore.getMediaUri(app, s.uri) }.getOrNull()
                         if (m != null) media += m
                         else if (runCatching { DocumentsContract.deleteDocument(app.contentResolver, s.uri) }.getOrDefault(false)) removed++
                     }
