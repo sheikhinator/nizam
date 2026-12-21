@@ -32,6 +32,14 @@ ET.register_namespace("tools", TOOLS_NS)
 
 # Host native libraries; an engine copy of one of these is dropped.
 HOST_LIBS = {"libppsspp_jni.so", "libc++_shared.so"}
+# Libraries that come with androidx dependencies: Gradle packages them from the AARs, so the APK's copies go.
+AAR_LIBS = ("libandroidx.", "libdatastore_shared_counter.so", "libimage_processing_util_jni.so", "libsurface_util_jni.so",
+            "libjingle_peerconnection_so.so")
+# Discord sign-in (ARMSX3) is left out of PSP 2.0, and so is its closed-source SDK.
+DROP_LIBS = {"libdiscord_partner_sdk.so", "libarmsx2_discord.so"}
+# libadrenotools' hook libraries (custom Adreno drivers): the same small files in several engines; one copy serves all.
+SHARED_LIBS = {"libfile_redirect_hook.so", "libgsl_alloc_hook.so", "libhook_impl.so", "libmain_hook.so"}
+SHARED_TAKEN = set()
 
 ENGINES = [
     {
@@ -134,6 +142,17 @@ def unpack_apk(e, mod):
                 if base in HOST_LIBS:
                     log(e["id"], "drops", base, "(host has it)")
                     continue
+                if base in DROP_LIBS:
+                    log(e["id"], "drops", base, "(Discord is left out)")
+                    continue
+                if base.startswith(AAR_LIBS):
+                    log(e["id"], "drops", base, "(comes from an androidx library)")
+                    continue
+                if base in SHARED_LIBS:
+                    if base in SHARED_TAKEN:
+                        log(e["id"], "shares", base, "with an earlier engine")
+                        continue
+                    SHARED_TAKEN.add(base)
                 with open(os.path.join(libs, base), "wb") as f:
                     f.write(z.read(n))
                 nlib += 1
