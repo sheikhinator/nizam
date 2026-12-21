@@ -127,10 +127,14 @@ fun ViewerScreen(nav: Nav, v: ViewerState) {
         }
         if (chrome) {
             val cur = items.getOrNull(pager.currentPage)
+            val curDesc by produceState<String?>(null, cur?.id, app.describer.rev) {
+                value = cur?.let { c -> withContext(Dispatchers.IO) { app.describer.result(c.id)?.desc?.takeIf { it.isNotBlank() } } }
+            }
+            var descOpen by remember(cur?.id) { mutableStateOf(false) }
+            androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.45f))) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.45f))
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -152,6 +156,17 @@ fun ViewerScreen(nav: Nav, v: ViewerState) {
                     if (cur.video) BarIcon(Ic.Cover, "Cover") { coverFor = cur }
                     BarIcon(Ic.Info, "Info") { infoFor = cur }
                 }
+            }
+            curDesc?.let { d ->
+                Text(
+                    d, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp,
+                    maxLines = if (descOpen) 12 else 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pointerInput(cur?.id) { detectTapGestures { descOpen = !descOpen } }
+                        .padding(start = 60.dp, end = 16.dp, bottom = 12.dp),
+                )
+            }
             }
         }
     }
