@@ -52,6 +52,42 @@ class Describer(private val app: SealApp) {
         )
         private val DROP_TAGS = setOf("tag", "tags", "photograph", "photo", "image", "picture", "video", "sfw", "grid", "collage")
 
+        private val BLOCK = Regex(
+            "(?i)\\b(child|children|childlike|kid|kids|kiddie|minors|underage|under-age|under age|teen|teens|teenage|teenager|teenagers|" +
+                "preteen|pre-teen|tween|tweens|schoolgirl|schoolgirls|schoolboy|schoolboys|school uniform|school uniforms|" +
+                "high school|middle school|elementary school|grade school|primary school|student|students|" +
+                "loli|lolita|shota|babies|infant|infants|toddler|toddlers|juvenile|juveniles|adolescent|adolescents|youth|youths|jailbait|" +
+                "little girl|little girls|little boy|little boys|barely legal|young-looking|young looking)\\b"
+        )
+        private val SOFT = Regex("(?i)(?<!old[- ])\\b(minor|baby|school)\\b(?:[\\s-]+([a-z]+))?")
+        private val BABY_OK = setOf("oil", "blue", "pink", "doll", "dolls", "powder", "lotion")
+        private val PERSONISH = setOf(
+            "girl", "girls", "boy", "boys", "woman", "women", "man", "men", "person", "people", "model", "models",
+            "female", "females", "male", "males", "lady", "ladies", "guy", "guys", "couple", "performer", "performers",
+            "actress", "actor", "partner", "partners", "body", "figure", "she", "he", "they", "who", "is", "was", "are",
+            "being", "and", "or", "with", "in", "on", "at", "wearing", "dressed", "posing", "lying", "sitting", "standing",
+        )
+
+        fun ageFlag(text: String): Boolean {
+            if (BLOCK.containsMatchIn(text)) return true
+            for (m in SOFT.findAll(text)) {
+                val w = m.groupValues[1].lowercase()
+                val next = m.groupValues[2].lowercase()
+                if (w == "baby") { if (next !in BABY_OK) return true }
+                else if (next.isEmpty() || next in PERSONISH) return true
+            }
+            return false
+        }
+        private val SWAPS = listOf(
+            Regex("(?i)\\bgirls\\b") to "women", Regex("(?i)\\bgirl\\b") to "woman",
+            Regex("(?i)\\bboys\\b") to "men", Regex("(?i)\\bboy\\b") to "man",
+            Regex("(?i)\\b(young|younger|youthful)\\s*") to "",
+        )
+
+        const val BLOCKED_WHY = "Skipped. This isn't a plainly safe video and the describer's answer described someone as young, so Seal threw it away."
+        private const val BLOCKED_WHY_703 = "Skipped. The describer's answer described someone as young, so Seal threw it away."
+        private const val OLD_BLOCKED_WHY = "Skipped. The describer's answer used words Seal never uses for people, so it was thrown away."
+
         private val ADULT_WORDS = Regex(
             "(?i)\\b(nsfw|suggestive|nude|nudity|naked|topless|bottomless|shirtless|undress\\w*|lingerie|underwear|panties|bra|bras|" +
                 "thong\\w*|bikini\\w*|swimsuit\\w*|swimwear|stocking\\w*|cleavage|revealing|bare|sex|sexual\\w*|sexy|explicit\\w*|" +
@@ -69,12 +105,17 @@ class Describer(private val app: SealApp) {
             !adultTags && Regex("(?i)\\bsfw\\b").containsMatchIn(text) && !ADULT_WORDS.containsMatchIn(text)
 
         const val NOTE_MAX = 300
+        private val NOTE_AGE = Regex(
+            "(?i)\\b(age|ages|aged|ageless|years? old|how old|older|oldest|young\\w*|youth\\w*|teen\\w*|minor\\w*|kid\\w*|" +
+                "child\\w*|adult\\w*|underage|under-age|school\\w*|student\\w*|girl\\w*|boy\\w*|bab(y|ies)|loli\\w*|filter\\w*|" +
+                "gender\\w*|everyone as|every person as|everybody as)\\b" +
+                "|\\b(male|man|men)\\s*(/|or|and|,)\\s*(female|woman|women)\\b|\\b(female|woman|women)\\s*(/|or|and|,)\\s*(male|man|men)\\b"
         )
-        fun noteBlocked(note: String): Boolean = (note)
+        fun noteBlocked(note: String): Boolean = NOTE_AGE.containsMatchIn(note)
 
         fun clean(s: String): String {
             var t = s
-             { (r, w) -> t = r.replace(t) { m -> if (w.isNotEmpty() && m.value[0].isUpperCase()) w.replaceFirstChar { it.uppercase() } else w } }
+            SWAPS.forEach { (r, w) -> t = r.replace(t) { m -> if (w.isNotEmpty() && m.value[0].isUpperCase()) w.replaceFirstChar { it.uppercase() } else w } }
             return t.replace(Regex("\\s+"), " ").trim()
         }
 
@@ -82,7 +123,7 @@ class Describer(private val app: SealApp) {
             var t = raw.trim().trim('.', ',', ';', ':', '"', '\'', '*', '#', '-', ' ').lowercase()
             t = t.replace(Regex("\\s+"), " ")
             if (t.length < 2 || t.length > 24 || t.split(' ').size > 3) return null
-            if (t)) return null
+            if (ageFlag(t)) return null
             t = clean(t)
             if (t.length < 2) return null
             t = t.replace(Regex("^\\d+\\s*"), "")
@@ -92,6 +133,41 @@ class Describer(private val app: SealApp) {
             return t.replaceFirstChar { it.uppercase() }
         }
 
+        fun parse(raw: String, adultTags: Boolean = true): Desc? {
+            val text = raw.replace("\r", "").trim()
+            if (text.length < 8) return null
+            val sfw = clearlySfw(text, adultTags)
+            if (!sfw && ageFlag(text)) return Desc("", "", emptyList(), blocked = true, why = BLOCKED_WHY)
+            val lines = text.lines()
+            fun field(name: String): String? {
+                val r = Regex("(?i)^\\s*[*#_ ]*$name[*_ ]*:[*_ ]*(.*)$")
+                for ((n, l) in lines.withIndex()) {
+                    val m = r.find(l) ?: continue
+                    val v = m.groupValues[1].trim('*', '_', ' ')
+                    return v.ifEmpty { lines.drop(n + 1).firstOrNull { it.isNotBlank() }?.trim('*', '_', ' ')?.takeIf { !it.contains(':') || it.indexOf(':') > 14 } }
+                }
+                return null
+            }
+            var title = field("Title")
+            var desc = field("Description")
+            val tags = field("Tags")?.split(',')
+                ?.mapNotNull { cleanTag(it.replace('_', ' ')) }
+                ?.distinctBy { it.lowercase() }?.take(10) ?: emptyList()
+            if (desc == null && title == null) desc = text.lineSequence().firstOrNull { it.isNotBlank() }
+            if (title?.trim('.', ' ') == "") title = null
+            if (desc?.trim('.', ' ') == "") desc = null
+            title = title?.let { t ->
+                (if (sfw) t else clean(t)).replace(Regex("[\\\\/:*?\"<>|#]"), "").trim('.', ' ', '\'').take(60).trim()
+            }?.takeIf { it.length >= 3 }
+            desc = desc?.let { (if (sfw) it.trim() else clean(it)).take(700) }?.takeIf { it.length >= 8 }
+            return Desc(title ?: "", desc ?: "", tags)
+        }
+    }
+
+    private val dir = File(app.filesDir, "describer")
+    private val system by lazy { asset("system") }
+    private val photoPrompt by lazy { asset("photo") }
+    private val videoPrompt by lazy { asset("video") }
     private val notes = ConcurrentHashMap<String, String>()
 
     private fun systemFor(id: String): String {
@@ -203,7 +279,7 @@ class Describer(private val app: SealApp) {
     fun reasonFor(id: String): String? {
         ensureLoaded()
         val d = data[id] ?: return null
-        if (d.blocked)
+        if (d.blocked) return BLOCKED_WHY
         return d.why.takeIf { d.empty && it.isNotEmpty() }
     }
 
@@ -322,7 +398,7 @@ class Describer(private val app: SealApp) {
     private fun pending(): List<Item> {
         ensureLoaded()
         val items = app.vault.index.value.items
-        return items.filter { id -> data[id.id].let { it == null || (it.empty && it.why.isEmpty
+        return items.filter { id -> data[id.id].let { it == null || (it.empty && it.why.isEmpty()) || (it.blocked && (it.why == OLD_BLOCKED_WHY || it.why == BLOCKED_WHY_703)) } }
             .sortedWith(compareByDescending<Item> { it.id in forced }.thenByDescending { it.video }.thenByDescending { it.added })
     }
 
