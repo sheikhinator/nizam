@@ -24,6 +24,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Get llama.cpp (pinned, for the video describer engine)
+        run: |
+          C=$(grep -oP 'LLAMA_COMMIT "\K[0-9a-f]+' app/src/main/cpp/CMakeLists.txt)
+          git init -q "$RUNNER_TEMP/llama.cpp"
+          git -C "$RUNNER_TEMP/llama.cpp" fetch -q --depth 1 https://github.com/ggml-org/llama.cpp.git "$C"
+          git -C "$RUNNER_TEMP/llama.cpp" checkout -q FETCH_HEAD
+          echo "LLAMA_SRC_DIR=$RUNNER_TEMP/llama.cpp" >> "$GITHUB_ENV"
+
       - name: Build release APK
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
