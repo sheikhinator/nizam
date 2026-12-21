@@ -122,11 +122,33 @@ class Describer(private val app: SealApp) {
         private set
     var rev by mutableIntStateOf(0)
         private set
+    /** What it is doing right now, and since when, so the screen can show it's alive. */
+    var stage by mutableStateOf("")
+        private set
+    var stageSince by mutableStateOf(0L)
+        private set
+    /** Shown in Settings when something went wrong, until the next run. */
+    var lastError by mutableStateOf<String?>(null)
+        private set
+    @Volatile private var timedOut = false
+
+    private fun step(s: String) { stage = s; stageSince = System.currentTimeMillis() }
+
+    /** Runs the model with a time limit, so a stuck run can't spin forever. */
+    private fun timedRun(h: Long, rgb: ByteArray, w: Int, hh: Int, temp: Float, seed: Int): String {
+        timedOut = false
+        val dog = Thread {
+            try { Thread.sleep(RUN_LIMIT_MS); timedOut = true; Vlm.abort(true) } catch (_: InterruptedException) {}
+        }.apply { isDaemon = true; start() }
+        try { return Vlm.run(h, SYSTEM, PROMPT, rgb, w, hh, 160, temp, seed) } finally { dog.interrupt() }
+    }
+
     /** Seconds the last item took. */
     var lastSecs by mutableIntStateOf(0)
         private set
 
     private val data = ConcurrentHashMap<String, Desc>()
+    private val RUN_LIMIT_MS = 5 * 60_000L
     /** Items asked for again by hand; they go first and don't wait for a charger. */
     private val asked = java.util.concurrent.ConcurrentLinkedQueue<String>()
     private val forced = ConcurrentHashMap.newKeySet<String>()
@@ -363,6 +385,7 @@ class Describer(private val app: SealApp) {
         working = true
         stopAsked = false
         pausedFor = null
+        lastError = null
         var h = 0L
         val pm = app.getSystemService(Context.POWER_SERVICE) as PowerManager
         val heat = PowerManager.OnThermalStatusChangedListener { s -> if (s >= PowerManager.THERMAL_STATUS_MODERATE) Vlm.abort(true) }
@@ -372,9 +395,10 @@ class Describer(private val app: SealApp) {
             todo = list.size
             done = 0
             if (list.isEmpty()) return
+            step("Opening the describer")
             h = Vlm.load(modelFile.path, mmprojFile.path, 4, 2048)
             if (h == 0L) {
-                installMsg = "The describer couldn't start. Remove it and add the files again."
+                lastError = "The describer couldn't start. Remove it and add the files again."
                 return
             }
             var i = 0
@@ -396,18 +420,28 @@ class Describer(private val app: SealApp) {
                 pausedFor = null
                 val item = list[i]
                 val t0 = System.currentTimeMillis()
+                step("Taking a frame from the video")
                 val frame = runCatching { frameFor(item) }.getOrNull()
                 if (frame == null) {
                     data[item.id] = Desc("", "", emptyList())
                 } else {
                     val (rgb, w, hh) = toRgb(frame)
                     frame.recycle()
-                    var out = Vlm.run(h, SYSTEM, PROMPT, rgb, w, hh, 160, 0f, 7)
+                    step("Looking and writing")
+                    var out = timedRun(h, rgb, w, hh, 0f, 7)
                     // The small model sometimes just echoes the format; one more go with a little variety fixes most.
                     if (!stopAsked && out.isNotBlank() && parse(out)?.let { it.title.isEmpty() && it.desc.isEmpty() && !it.blocked } == true) {
-                        out = Vlm.run(h, SYSTEM, PROMPT, rgb, w, hh, 160, 0.4f, 11)
+                        step("Trying once more")
+                        out = timedRun(h, rgb, w, hh, 0.4f, 11)
                     }
                     if (stopAsked) break
+                    if (timedOut) {
+                        lastError = "It took over 5 minutes on \"${item.name}\" and stopped. This phone may be too slow for this describer."
+                        data[item.id] = Desc("", "", emptyList())
+                        forced.remove(item.id)
+                        persist(); rev++
+                        break
+                    }
                     if (out.isBlank()) {
                         // Cut short, usually by heat. Try this one again.
                         if (hot()) continue
@@ -431,8 +465,10 @@ class Describer(private val app: SealApp) {
                     if (more.isNotEmpty()) { list = list + more; todo = list.size }
                 }
             }
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            lastError = "The describer stopped with an error: ${t.javaClass.simpleName}"
         } finally {
+            stage = ""
             pm.removeThermalStatusListener(heat)
             Vlm.free(h)
             Vlm.abort(false)

@@ -164,12 +164,21 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
                 })
             } else {
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    var elapsed by remember { mutableStateOf(0L) }
+                    LaunchedEffect(desc.stageSince, desc.working) {
+                        while (desc.working) {
+                            elapsed = (System.currentTimeMillis() - desc.stageSince) / 1000
+                            kotlinx.coroutines.delay(1000)
+                        }
+                    }
                     androidx.compose.material3.Text("Describer is on", fontWeight = FontWeight.SemiBold)
                     Sub(
                         when {
                             desc.pausedFor != null -> desc.pausedFor!!
                             desc.working && desc.todo > 0 -> "Describing ${desc.done + 1} of ${desc.todo}" +
-                                (if (desc.lastSecs > 0) ", about ${desc.lastSecs}s each" else "")
+                                (if (desc.lastSecs > 0) ", about ${desc.lastSecs}s each" else "") +
+                                (if (desc.stage.isNotEmpty()) "\n${desc.stage}, ${elapsed}s so far" else "")
+                            desc.lastError != null -> desc.lastError!!
                             else -> "All caught up. New videos get described as they come in."
                         }
                     )
