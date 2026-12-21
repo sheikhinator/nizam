@@ -35,14 +35,20 @@ class Describer(private val app: SealApp) {
 
     companion object {
         const val SIZE_NAME = "IQ2_XXS"
-        const val MMPROJ_BYTES = 0L
-        val PARTS = listOf<Part>()
+        const val MMPROJ_BYTES = 592822208L
+        private const val BASE = "https://github.com/sheikhinator/nizam/releases/download/seal-ai-describe-1/"
+        val PARTS = listOf(
+            Part("${BASE}seal-describer-IQ2_XXS.part0.bin", 1992294400L, "e5313ea3d3f30fcb195e7c9ab437a7bfb675f7ef9e6edee55e06301552caa2dc"),
+            Part("${BASE}seal-describer-IQ2_XXS.part1.bin", 999746560L, "d0ebaaa568aed3763f0a64a3b6adf00631f663005ca6fed19ebd182f6d8b18ac"),
+        )
         val TOTAL_BYTES get() = PARTS.sumOf { it.bytes }
 
         const val SYSTEM = "You are a helpful image captioner."
         const val PROMPT = "Write a title of at most 6 words and a description of one or two sentences for this image, " +
             "then up to 8 short tags. Describe the people, what they are doing, their clothing or nudity, and the setting. " +
-            "Do not mention anyone's age. Answer exactly in this format:\nTitle: ...\nDescription: ...\nTags: tag, tag, tag"
+            "Do not mention anyone's age. Reply with exactly three lines and nothing else, like this example:\n" +
+            "Title: Woman relaxing by the pool\nDescription: A woman in a red swimsuit lies on a sun lounger beside a pool on a sunny day.\n" +
+            "Tags: pool, swimsuit, sunbathing, outdoors"
 
         /** Any of these and the whole answer is thrown away. Seal never labels anyone as young. */
         private val BLOCK = Regex(
@@ -81,8 +87,13 @@ class Describer(private val app: SealApp) {
             fun field(name: String) = Regex("(?im)^\\s*\\**$name\\**\\s*:\\s*(.+)$").find(text)?.groupValues?.get(1)?.trim()
             var title = field("Title")
             var desc = field("Description")
-            val tags = field("Tags")?.split(',')?.mapNotNull { cleanTag(it) }?.distinctBy { it.lowercase() }?.take(8) ?: emptyList()
+            val tags = field("Tags")?.split(',')
+                ?.mapNotNull { cleanTag(it.replace('_', ' ')) }
+                ?.filter { it.lowercase() !in setOf("tag", "tags", "photograph", "photo", "image", "picture") }
+                ?.distinctBy { it.lowercase() }?.take(8) ?: emptyList()
             if (desc == null && title == null) desc = text.lineSequence().firstOrNull { it.isNotBlank() }
+            if (title?.trim('.', ' ') == "") title = null
+            if (desc?.trim('.', ' ') == "") desc = null
             title = title?.let { t ->
                 clean(t).replace(Regex("[\\\\/:*?\"<>|#]"), "").trim('.', ' ', '\'').take(60).trim()
             }?.takeIf { it.length >= 3 }
@@ -344,7 +355,11 @@ class Describer(private val app: SealApp) {
                 } else {
                     val (rgb, w, hh) = toRgb(frame)
                     frame.recycle()
-                    val out = Vlm.run(h, SYSTEM, PROMPT, rgb, w, hh, 160)
+                    var out = Vlm.run(h, SYSTEM, PROMPT, rgb, w, hh, 160, 0f, 7)
+                    // The small model sometimes just echoes the format; one more go with a little variety fixes most.
+                    if (!stopAsked && out.isNotBlank() && parse(out)?.let { it.title.isEmpty() && it.desc.isEmpty() && !it.blocked } == true) {
+                        out = Vlm.run(h, SYSTEM, PROMPT, rgb, w, hh, 160, 0.4f, 11)
+                    }
                     if (stopAsked) break
                     if (out.isBlank()) {
                         // Cut short, usually by heat. Try this one again.

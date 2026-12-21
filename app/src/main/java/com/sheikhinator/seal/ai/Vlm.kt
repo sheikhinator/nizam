@@ -9,8 +9,8 @@ object Vlm {
     fun load(model: String, mmproj: String, threads: Int, nctx: Int): Long =
         if (loaded) nativeLoad(model, mmproj, threads, nctx) else 0L
 
-    fun run(h: Long, system: String, prompt: String, rgb: ByteArray?, w: Int, hgt: Int, maxTokens: Int): String =
-        nativeRun(h, system, prompt, rgb, w, hgt, maxTokens, 0f, 7)?.toString(Charsets.UTF_8) ?: ""
+    fun run(h: Long, system: String, prompt: String, rgb: ByteArray?, w: Int, hgt: Int, maxTokens: Int, temp: Float, seed: Int): String =
+        nativeRun(h, system, prompt, rgb, w, hgt, maxTokens, temp, seed)?.toString(Charsets.UTF_8) ?: ""
 
     fun abort(on: Boolean) { if (loaded) nativeAbort(on) }
 
