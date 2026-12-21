@@ -51,8 +51,14 @@ jobs:
       - name: Compile the app code first (fast check before the long native build)
         run: |
           cd engine
-          ./gradlew --no-daemon :android:compileNormalReleaseJavaWithJavac \
-            -Ppsp2.ps3NeedsDotprod=$(cat ../work/ps3/needs_dotprod)
+          ./gradlew --no-daemon --continue :android:compileNormalReleaseJavaWithJavac \
+            -Ppsp2.ps3NeedsDotprod=$(cat ../work/ps3/needs_dotprod) \
+            -PANDROID_VERSION_CODE=${{ github.run_number }} \
+            -PANDROID_VERSION_NAME="2.0.${{ github.run_number }}" \
+            -PRELEASE_STORE_FILE="$GITHUB_WORKSPACE/psp2.keystore" \
+            -PRELEASE_STORE_PASSWORD=psp2-personal \
+            -PRELEASE_KEY_ALIAS=psp2 \
+            -PRELEASE_KEY_PASSWORD=psp2-personal
 
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@v1.2
