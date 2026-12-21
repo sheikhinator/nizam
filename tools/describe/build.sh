@@ -37,7 +37,10 @@ ls -la $W/*.gguf
 
 # calibration so the 2-3 bit sizes keep their quality
 (cd $W && python $HERE/calib.py)
-./qbuild/bin/llama-imatrix -m $W/joy-f16.gguf -f $W/calib.txt -o $W/imatrix.gguf -c 512 --chunks 120 -t 4 2>&1 | tail -3
+# measured on an 8-bit copy, which fits in the runner's memory and runs much faster
+./qbuild/bin/llama-quantize $W/joy-f16.gguf $W/joy-q8.gguf Q8_0 4 > /dev/null 2>&1
+./qbuild/bin/llama-imatrix -m $W/joy-q8.gguf -f $W/calib.txt -o $W/imatrix.gguf -c 512 --chunks 80 -t 4 2>&1 | tail -3
+rm -f $W/joy-q8.gguf
 
 # safe sample pictures for the check
 python - <<PY
