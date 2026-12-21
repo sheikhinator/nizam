@@ -3,7 +3,7 @@ name: Build Seal video describer
 on:
   push:
     branches: [seal]
-    paths: ['tools/describe/**', '.github/workflows/build-describer.yml']
+    paths: ['tools/describe/**', '.github/workflows/build-describer.yml', 'app/src/main/cpp/vlm_test.cpp', 'app/src/main/assets/describe/**']
   workflow_dispatch:
 
 permissions:

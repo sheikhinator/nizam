@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -29,7 +30,21 @@ static const char * PROMPT =
     "Describe the people, what they are doing, their clothing or nudity, and the setting. Do not mention anyone's age. "
     "Answer exactly in this format:\nTitle: ...\nDescription: ...\nTags: tag, tag, tag";
 
+static std::string slurp(const char * path, const char * fallback) {
+    if (!path) return fallback;
+    FILE * f = fopen(path, "rb");
+    if (!f) return fallback;
+    std::string s; char b[4096]; size_t n;
+    while ((n = fread(b, 1, sizeof b, f)) > 0) s.append(b, n);
+    fclose(f);
+    while (!s.empty() && (s.back() == '\n' || s.back() == ' ')) s.pop_back();
+    return s;
+}
+
 int main(int argc, char ** argv) {
+    // VLM_SYS / VLM_PROMPT point at the app's prompt files so the test uses exactly what the app sends.
+    std::string sys = slurp(getenv("VLM_SYS"), SYS);
+    std::string prompt = slurp(getenv("VLM_PROMPT"), PROMPT);
     if (argc < 5) { fprintf(stderr, "usage: vlm_test model.gguf mmproj.gguf threads image.ppm...\n"); return 2; }
     using clk = std::chrono::steady_clock;
     auto ms = [](clk::time_point a, clk::time_point b) { return (long) std::chrono::duration_cast<std::chrono::milliseconds>(b - a).count(); };
@@ -42,7 +57,7 @@ int main(int argc, char ** argv) {
         VlmImage img;
         if (!read_ppm(argv[i], img)) { fprintf(stderr, "bad image %s\n", argv[i]); continue; }
         auto t1 = clk::now();
-        std::string out = vlm_run(v, SYS, PROMPT, &img, 160, 0.0f, 1);
+        std::string out = vlm_run(v, sys, prompt, &img, 200, 0.6f, 7);
         printf("IMAGE %s\n%s\nTIMING describe_ms=%ld\n----\n", argv[i], out.c_str(), ms(t1, clk::now()));
         fflush(stdout);
         if (out.size() > 10) ok++;

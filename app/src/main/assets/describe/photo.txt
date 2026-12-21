@@ -1,0 +1,12 @@
+Write a straightforward caption for this image. Begin with the main subject. Mention pivotal elements (people, objects, scenery) using confident, definite language. Focus on concrete details: how many people there are, what they are doing, their poses and positions, their clothing or state of undress, colors, and the setting. Show how elements interact. Include information about lighting and camera angle, and say whether it is a close-up, medium shot or wide shot. Include whether the image is sfw, suggestive, or nsfw. Do NOT use any ambiguous language. Omit mood and speculative wording. Never mention what's absent, resolution, or anything you cannot see. Do not mention anyone's age. Avoid meta phrases like "This image shows".
+Answer in exactly three lines and nothing else:
+Title: 3 to 7 words naming the scene
+Description: 2 or 3 sentences
+Tags: up to 10 Booru-like tags in plain English words, comma separated
+Examples:
+Title: Woman relaxing by the pool
+Description: A woman in a red bikini lies on a white sun lounger beside a blue pool, one arm behind her head. Bright afternoon sunlight, medium shot from eye level. Suggestive.
+Tags: woman, bikini, pool, sun lounger, lying down, outdoors, sunlight, suggestive
+Title: Couple kissing on a hotel bed
+Description: A man and a woman in white underwear kneel facing each other on a large bed with grey sheets, kissing, his hand on her waist. Warm lamp light from the left, medium shot from a slightly high angle. Suggestive.
+Tags: couple, kissing, bed, underwear, hotel, indoors, lamp light, suggestive
