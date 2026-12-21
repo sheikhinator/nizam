@@ -23,14 +23,9 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * The video describer: writes a title, a short description and tags for each item, on the phone only.
- * The model comes as a few files you download in the browser and add here; Seal itself never goes online.
- */
 class Describer(private val app: SealApp) {
     class Part(val url: String, val bytes: Long, val sha: String)
 
-    /** What the describer wrote for one item. [blocked] means its answer was thrown away. */
     class Desc(val title: String, val desc: String, val tags: List<String>, val blocked: Boolean = false, val why: String = "") {
         val empty get() = title.isEmpty() && desc.isEmpty()
     }
@@ -45,11 +40,9 @@ class Describer(private val app: SealApp) {
         )
         val TOTAL_BYTES get() = PARTS.sumOf { it.bytes }
 
-        /** Decoding as JoyCaption's own demo sets it (top-p 0.9 is built into the engine). */
         const val TEMP = 0.6f
         const val MAX_TOKENS = 220
 
-        /** Plain words the model may use, mapped onto Seal's own tag names so filters line up. */
         private val TAG_SYNONYMS = mapOf(
             "naked" to "Nude", "nudity" to "Nude", "fully nude" to "Nude", "lady" to "Woman", "female" to "Woman",
             "females" to "Women", "male" to "Man", "males" to "Men", "guy" to "Man", "bathtub" to "Bathroom",
@@ -59,7 +52,6 @@ class Describer(private val app: SealApp) {
         )
         private val DROP_TAGS = setOf("tag", "tags", "photograph", "photo", "image", "picture", "video", "sfw", "grid", "collage")
 
-        /** Any of these and the whole answer is thrown away. Seal never labels anyone as young. Whole words only. */
         private val BLOCK = Regex(
             "(?i)\\b(child|children|childlike|kid|kids|kiddie|minors|underage|under-age|under age|teen|teens|teenage|teenager|teenagers|" +
                 "preteen|pre-teen|tween|tweens|schoolgirl|schoolgirls|schoolboy|schoolboys|school uniform|school uniforms|" +
@@ -67,10 +59,10 @@ class Describer(private val app: SealApp) {
                 "loli|lolita|shota|babies|infant|infants|toddler|toddlers|juvenile|juveniles|adolescent|adolescents|youth|youths|jailbait|" +
                 "little girl|little girls|little boy|little boys|barely legal|young-looking|young looking)\\b"
         )
-        /** Words that are only a problem when they're about a person: "minor details", "baby oil" and "old-school" are fine. */
+
         private val SOFT = Regex("(?i)(?<!old[- ])\\b(minor|baby|school)\\b(?:[\\s-]+([a-z]+))?")
         private val BABY_OK = setOf("oil", "blue", "pink", "doll", "dolls", "powder", "lotion")
-        /** After "minor" or "school", these mean it's about someone, or say nothing about what it is. */
+
         private val PERSONISH = setOf(
             "girl", "girls", "boy", "boys", "woman", "women", "man", "men", "person", "people", "model", "models",
             "female", "females", "male", "males", "lady", "ladies", "guy", "guys", "couple", "performer", "performers",
@@ -78,7 +70,6 @@ class Describer(private val app: SealApp) {
             "being", "and", "or", "with", "in", "on", "at", "wearing", "dressed", "posing", "lying", "sitting", "standing",
         )
 
-        /** True when the text describes someone as young. Then the whole answer is thrown away, never reworded. */
         fun ageFlag(text: String): Boolean {
             if (BLOCK.containsMatchIn(text)) return true
             for (m in SOFT.findAll(text)) {
@@ -96,12 +87,11 @@ class Describer(private val app: SealApp) {
         )
 
         const val BLOCKED_WHY = "Skipped. This isn't a plainly safe video and the describer's answer described someone as young, so Seal threw it away."
-        /** What build 703 wrote, when the filter also applied to safe videos. */
+
         private const val BLOCKED_WHY_703 = "Skipped. The describer's answer described someone as young, so Seal threw it away."
-        /** What builds 701 and 702 wrote for a thrown-away answer, before the filter stopped catching words like "old-school". */
+
         private const val OLD_BLOCKED_WHY = "Skipped. The describer's answer used words Seal never uses for people, so it was thrown away."
 
-        /** Anything sexual, revealing or rated above sfw. Broad on purpose: when in doubt, the age filter applies. */
         private val ADULT_WORDS = Regex(
             "(?i)\\b(nsfw|suggestive|nude|nudity|naked|topless|bottomless|shirtless|undress\\w*|lingerie|underwear|panties|bra|bras|" +
                 "thong\\w*|bikini\\w*|swimsuit\\w*|swimwear|stocking\\w*|cleavage|revealing|bare|sex|sexual\\w*|sexy|explicit\\w*|" +
@@ -110,21 +100,17 @@ class Describer(private val app: SealApp) {
                 "grop\\w*|seduct\\w*|sensual\\w*|provocative\\w*|strip\\w*|cum|fetish\\w*|bdsm|bondage|straddl\\w*|moan\\w*|" +
                 "grind\\w*|intimate\\w*|making love|lap dance)\\b"
         )
-        /** Seal's own tags that mean an item isn't plainly safe for work. */
+
         val ADULT_TAGS = setOf(
             "nude", "topless", "lingerie", "bikini", "swimwear", "stockings", "kissing", "cuddling", "intimate",
             "explicit", "oral", "solo play", "massage",
         )
 
-        /**
-         * True only when the answer rates itself sfw and nothing in it, or in Seal's own tags for the item, is sexual
-         * or revealing. A missing or unclear rating counts as not safe.
-         */
         fun clearlySfw(text: String, adultTags: Boolean): Boolean =
             !adultTags && Regex("(?i)\\bsfw\\b").containsMatchIn(text) && !ADULT_WORDS.containsMatchIn(text)
 
         const val NOTE_MAX = 300
-        /** Your own instructions can't touch how people's ages are handled, or the filter. */
+
         private val NOTE_AGE = Regex(
             "(?i)\\b(age|ages|aged|ageless|years? old|how old|older|oldest|young\\w*|youth\\w*|teen\\w*|minor\\w*|kid\\w*|" +
                 "child\\w*|adult\\w*|underage|under-age|school\\w*|student\\w*|girl\\w*|boy\\w*|bab(y|ies)|loli\\w*|filter\\w*|" +
@@ -139,7 +125,6 @@ class Describer(private val app: SealApp) {
             return t.replace(Regex("\\s+"), " ").trim()
         }
 
-        /** A tag in tidy form, or null if it can't be used. */
         fun cleanTag(raw: String): String? {
             var t = raw.trim().trim('.', ',', ';', ':', '"', '\'', '*', '#', '-', ' ').lowercase()
             t = t.replace(Regex("\\s+"), " ")
@@ -154,10 +139,6 @@ class Describer(private val app: SealApp) {
             return t.replaceFirstChar { it.uppercase() }
         }
 
-        /**
-         * [adultTags] is whether Seal's own tags for the item say it's sexual or revealing. The age filter applies to
-         * everything except answers that are clearly sfw; there, age words describe ordinary videos and stay.
-         */
         fun parse(raw: String, adultTags: Boolean = true): Desc? {
             val text = raw.replace("\r", "").trim()
             if (text.length < 8) return null
@@ -169,7 +150,7 @@ class Describer(private val app: SealApp) {
                 for ((n, l) in lines.withIndex()) {
                     val m = r.find(l) ?: continue
                     val v = m.groupValues[1].trim('*', '_', ' ')
-                    // Some answers put the value on the next line.
+
                     return v.ifEmpty { lines.drop(n + 1).firstOrNull { it.isNotBlank() }?.trim('*', '_', ' ')?.takeIf { !it.contains(':') || it.indexOf(':') > 14 } }
                 }
                 return null
@@ -194,10 +175,9 @@ class Describer(private val app: SealApp) {
     private val system by lazy { asset("system") }
     private val photoPrompt by lazy { asset("photo") }
     private val videoPrompt by lazy { asset("video") }
-    /** One-off instructions for a single item, used on its next run only. */
+
     private val notes = ConcurrentHashMap<String, String>()
 
-    /** Seal's own system prompt, then your instructions as lower priority. Instructions about age are never used. */
     private fun systemFor(id: String): String {
         val own = listOf(app.prefs.describerNote, notes[id].orEmpty())
             .map { it.trim().take(NOTE_MAX) }.filter { it.isNotEmpty() && !noteBlocked(it) }
@@ -219,30 +199,28 @@ class Describer(private val app: SealApp) {
         private set
     var todo by mutableIntStateOf(0)
         private set
-    /** Why it is waiting, if it is. */
+
     var pausedFor by mutableStateOf<String?>(null)
         private set
     var rev by mutableIntStateOf(0)
         private set
-    /** What it is doing right now, and since when, so the screen can show it's alive. */
+
     var stage by mutableStateOf("")
         private set
     var stageSince by mutableStateOf(0L)
         private set
-    /** Shown in Settings when something went wrong, until the next run. */
+
     var lastError by mutableStateOf<String?>(null)
         private set
     @Volatile private var timedOut = false
 
-    /** How far along the current item is, 0 to 100. */
     var itemPct by mutableIntStateOf(0)
         private set
-    /** The whole queue, 0 to 100. */
+
     val batchPct: Int get() = if (todo <= 0) 0 else ((done * 100 + itemPct) / todo).coerceIn(0, 100)
 
     private fun step(s: String) { stage = s; stageSince = System.currentTimeMillis() }
 
-    /** Runs the model with a time limit, so a stuck run can't spin forever. */
     private fun timedRun(h: Long, sys: String, prompt: String, rgb: ByteArray, w: Int, hh: Int, temp: Float, seed: Int): String {
         timedOut = false
         val t0 = System.currentTimeMillis()
@@ -258,22 +236,18 @@ class Describer(private val app: SealApp) {
         try { return Vlm.run(h, sys, prompt, rgb, w, hh, MAX_TOKENS, temp, seed) } finally { dog.interrupt() }
     }
 
-    /** Seconds the last item took. */
     var lastSecs by mutableIntStateOf(0)
         private set
 
     private val data = ConcurrentHashMap<String, Desc>()
     private val RUN_LIMIT_MS = 5 * 60_000L
-    /** Items asked for again by hand; they go first and don't wait for a charger. */
+
     private val asked = java.util.concurrent.ConcurrentLinkedQueue<String>()
     private val forced = ConcurrentHashMap.newKeySet<String>()
 
-    /** True while this item waits for, or is getting, a new description. */
     fun redoing(id: String): Boolean = id in forced
     @Volatile private var loaded = false
     @Volatile private var stopAsked = false
-
-    // ---------------- results (encrypted with the vault key) ----------------
 
     private fun ensureLoaded() {
         if (loaded) return
@@ -315,7 +289,6 @@ class Describer(private val app: SealApp) {
         return data[id]?.takeIf { !it.blocked }
     }
 
-    /** Why this item has no description, or null if it has one or hasn't been tried yet. */
     fun reasonFor(id: String): String? {
         ensureLoaded()
         val d = data[id] ?: return null
@@ -323,24 +296,18 @@ class Describer(private val app: SealApp) {
         return d.why.takeIf { d.empty && it.isNotEmpty() }
     }
 
-    /** True when the describer threw its answer for this item away. */
     fun blocked(id: String): Boolean { ensureLoaded(); return data[id]?.blocked == true }
 
-    /** How many items were tried and still have no description. */
     fun missingCount(): Int {
         ensureLoaded()
         val ids = app.vault.index.value.items.map { it.id }.toSet()
         return data.entries.count { it.key in ids && it.value.empty && (it.value.why.isNotEmpty() || it.value.blocked) }
     }
 
-    // ---------------- adding the model files ----------------
-
-    /** Which part to download next, counting from 0. */
     var nextPart by mutableIntStateOf(0)
 
     fun partsReady() = PARTS.isNotEmpty() && MMPROJ_BYTES > 0
 
-    /** Checks each picked file against the known parts and joins them into the model, in one pass. */
     fun install(uris: List<Uri>) {
         if (installing || uris.isEmpty()) return
         if (!partsReady()) { installMsg = "The describer files aren't published yet."; return }
@@ -377,7 +344,7 @@ class Describer(private val app: SealApp) {
                     else "Pick all ${PARTS.size} describer files together. Missing: file ${missing.joinToString { "${it + 1}" }}."
                     return@launch
                 }
-                // An older describer is replaced, so its space counts as free.
+
                 if (runCatching { File(dir, "ok").readText() }.getOrNull() != SIZE_NAME) dir.deleteRecursively()
                 if (app.filesDir.usableSpace < TOTAL_BYTES + (300L shl 20)) {
                     installMsg = "Not enough space. The describer needs ${"%.1f".format(TOTAL_BYTES / 1e9)} GB free."
@@ -442,22 +409,16 @@ class Describer(private val app: SealApp) {
         rev++
     }
 
-    // ---------------- going through the vault ----------------
-
     private fun pending(): List<Item> {
         ensureLoaded()
         val items = app.vault.index.value.items
-        // Empty results from before reasons were kept (build 701) get one more go.
-        // Answers thrown away by the older, broader filter get one more go too: the same picture and settings give
-        // the same answer, so only ones it caught by mistake (like "old-school") come through this time.
+
         return items.filter { id -> data[id.id].let { it == null || (it.empty && it.why.isEmpty()) || (it.blocked && (it.why == OLD_BLOCKED_WHY || it.why == BLOCKED_WHY_703)) } }
             .sortedWith(compareByDescending<Item> { it.id in forced }.thenByDescending { it.video }.thenByDescending { it.added })
     }
 
-    /** The describer's title for this item, if it wrote one. */
     fun titleOf(id: String): String? = result(id)?.title?.takeIf { it.isNotBlank() }
 
-    /** Describes every video again, keeping your own and removed tags. */
     fun redoAll() {
         if (!ready) return
         app.io.launch {
@@ -471,7 +432,6 @@ class Describer(private val app: SealApp) {
         }
     }
 
-    /** Throws away this item's description and describes it again first. Your own and removed tags stay. */
     fun redo(id: String, note: String = "") {
         if (!ready) return
         val n = note.trim().take(NOTE_MAX)
@@ -498,7 +458,6 @@ class Describer(private val app: SealApp) {
         return pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
     }
 
-    /** Starts the background describer if there is anything to describe. Call while Seal is open. */
     fun kick() {
         if (!ready || working || app.locked) return
         app.io.launch {
@@ -521,7 +480,6 @@ class Describer(private val app: SealApp) {
         Vlm.abort(true)
     }
 
-    /** The work itself, run by [DescribeService] on its own thread. */
     fun work() {
         if (!ready || working) return
         working = true
@@ -547,7 +505,6 @@ class Describer(private val app: SealApp) {
             }
             var i = 0
             while (i < list.size && !stopAsked && ready) {
-                // Something asked for by hand jumps the queue.
                 while (true) {
                     val want = asked.poll() ?: break
                     val it2 = app.vault.index.value.items.firstOrNull { it.id == want } ?: continue
@@ -573,7 +530,6 @@ class Describer(private val app: SealApp) {
                 if (stopAsked) break
                 when (r) {
                     is Outcome.Cooling -> {
-                        // Cut short by heat: wait for the phone to cool, then do this same item again.
                         heatTries++
                         if (heatTries <= 3) {
                             pausedFor = "Paused while your phone cools down"
@@ -608,7 +564,6 @@ class Describer(private val app: SealApp) {
                 app.ai.touch()
                 i++
                 if (i == list.size) {
-                    // New items may have come in meanwhile.
                     val more = pending()
                     if (more.isNotEmpty()) { list = list + more; todo = list.size }
                 }
@@ -627,7 +582,6 @@ class Describer(private val app: SealApp) {
         }
     }
 
-    /** Seal's own tags for this item, sure or not, and any you added, that mean it isn't plainly safe for work. */
     private fun adultTagged(id: String): Boolean {
         val e = app.ai.entry(id)
         val tags = (e?.tags.orEmpty() + e?.maybe.orEmpty() + app.userTags.addedTo(id)).map { it.lowercase() }
@@ -642,7 +596,6 @@ class Describer(private val app: SealApp) {
     private var heatTries = 0
     private var timeouts = 0
 
-    /** One item, start to finish. Every way it can fail ends with a reason the person can read in Info. */
     private fun describeOne(h: Long, item: Item): Outcome {
         fun fail(why: String) = Outcome.Done(Desc("", "", emptyList(), why = why))
         step(if (item.video) "Taking frames from the video" else "Reading the photo")
@@ -667,7 +620,7 @@ class Describer(private val app: SealApp) {
                 continue
             }
             val d = parse(out, adultTags) ?: continue
-            // Never retried: an answer that used those words is not coaxed into another one.
+
             if (d.blocked) return Outcome.Done(d)
             if (!d.empty) return Outcome.Done(d)
             if (best == null && d.tags.isNotEmpty()) best = d
@@ -685,7 +638,6 @@ class Describer(private val app: SealApp) {
         app.ai.markTitled(cur.id, title)
     }
 
-    /** A photo, or for a video four moments in a 2x2 grid (true), so the describer sees what happens. */
     private fun frameFor(item: Item): Pair<Bitmap, Boolean>? {
         if (!item.video) return app.vault.photo(item.id, 768)?.let { it to false }
         if (item.durationMs > 4000) {
@@ -696,7 +648,7 @@ class Describer(private val app: SealApp) {
             }
             if (shots.size == 4) {
                 val a = shots[0].width.toFloat() / shots[0].height.coerceAtLeast(1)
-                // 320 px cells keep the 2x2 grid near 220 image tokens: quick, still sharp enough.
+
                 val cw = if (a >= 1f) 320 else (320 * a).toInt().coerceAtLeast(96)
                 val ch = if (a >= 1f) (320 / a).toInt().coerceAtLeast(96) else 320
                 val grid = Bitmap.createBitmap(cw * 2, ch * 2, Bitmap.Config.ARGB_8888)
