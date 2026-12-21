@@ -31,7 +31,9 @@ class Describer(private val app: SealApp) {
     class Part(val url: String, val bytes: Long, val sha: String)
 
     /** What the describer wrote for one item. [blocked] means its answer was thrown away. */
-    class Desc(val title: String, val desc: String, val tags: List<String>, val blocked: Boolean = false)
+    class Desc(val title: String, val desc: String, val tags: List<String>, val blocked: Boolean = false, val why: String = "") {
+        val empty get() = title.isEmpty() && desc.isEmpty()
+    }
 
     companion object {
         const val SIZE_NAME = "QWEN4B"
@@ -70,6 +72,8 @@ class Describer(private val app: SealApp) {
             Regex("(?i)\\b(young|younger|youthful)\\s*") to "",
         )
 
+        const val BLOCKED_WHY = "Skipped. The describer's answer used words Seal never uses for people, so it was thrown away."
+
         fun clean(s: String): String {
             var t = s
             SWAPS.forEach { (r, w) -> t = r.replace(t) { m -> if (w.isNotEmpty() && m.value[0].isUpperCase()) w.replaceFirstChar { it.uppercase() } else w } }
@@ -94,8 +98,18 @@ class Describer(private val app: SealApp) {
         fun parse(raw: String): Desc? {
             val text = raw.replace("\r", "").trim()
             if (text.length < 8) return null
-            if (BLOCK.containsMatchIn(text)) return Desc("", "", emptyList(), blocked = true)
-            fun field(name: String) = Regex("(?im)^\\s*\\**$name\\**\\s*:\\s*(.+)$").find(text)?.groupValues?.get(1)?.trim()
+            if (BLOCK.containsMatchIn(text)) return Desc("", "", emptyList(), blocked = true, why = BLOCKED_WHY)
+            val lines = text.lines()
+            fun field(name: String): String? {
+                val r = Regex("(?i)^\\s*[*#_ ]*$name[*_ ]*:[*_ ]*(.*)$")
+                for ((n, l) in lines.withIndex()) {
+                    val m = r.find(l) ?: continue
+                    val v = m.groupValues[1].trim('*', '_', ' ')
+                    // Some answers put the value on the next line.
+                    return v.ifEmpty { lines.drop(n + 1).firstOrNull { it.isNotBlank() }?.trim('*', '_', ' ')?.takeIf { !it.contains(':') || it.indexOf(':') > 14 } }
+                }
+                return null
+            }
             var title = field("Title")
             var desc = field("Description")
             val tags = field("Tags")?.split(',')
@@ -194,10 +208,11 @@ class Describer(private val app: SealApp) {
             runCatching {
                 val b = app.vault.loadSecret("desc") ?: return@runCatching
                 DataInputStream(ByteArrayInputStream(b)).use { d ->
-                    if (d.readInt() != 1) return@runCatching
+                    val v = d.readInt()
+                    if (v != 1 && v != 2) return@runCatching
                     repeat(d.readInt()) {
                         val id = d.readUTF()
-                        data[id] = Desc(d.readUTF(), d.readUTF(), List(d.readInt()) { d.readUTF() }, d.readBoolean())
+                        data[id] = Desc(d.readUTF(), d.readUTF(), List(d.readInt()) { d.readUTF() }, d.readBoolean(), if (v >= 2) d.readUTF() else "")
                     }
                 }
             }
@@ -209,12 +224,13 @@ class Describer(private val app: SealApp) {
         val bos = ByteArrayOutputStream()
         DataOutputStream(bos).use { d ->
             val snap = data.entries.toList()
-            d.writeInt(1)
+            d.writeInt(2)
             d.writeInt(snap.size)
             for ((id, e) in snap) {
                 d.writeUTF(id); d.writeUTF(e.title); d.writeUTF(e.desc)
                 d.writeInt(e.tags.size); e.tags.forEach { d.writeUTF(it) }
                 d.writeBoolean(e.blocked)
+                d.writeUTF(e.why)
             }
         }
         app.vault.saveSecret("desc", bos.toByteArray())
@@ -223,6 +239,24 @@ class Describer(private val app: SealApp) {
     fun result(id: String): Desc? {
         ensureLoaded()
         return data[id]?.takeIf { !it.blocked }
+    }
+
+    /** Why this item has no description, or null if it has one or hasn't been tried yet. */
+    fun reasonFor(id: String): String? {
+        ensureLoaded()
+        val d = data[id] ?: return null
+        if (d.blocked) return BLOCKED_WHY
+        return d.why.takeIf { d.empty && it.isNotEmpty() }
+    }
+
+    /** True when the describer threw its answer for this item away. */
+    fun blocked(id: String): Boolean { ensureLoaded(); return data[id]?.blocked == true }
+
+    /** How many items were tried and still have no description. */
+    fun missingCount(): Int {
+        ensureLoaded()
+        val ids = app.vault.index.value.items.map { it.id }.toSet()
+        return data.entries.count { it.key in ids && it.value.empty && (it.value.why.isNotEmpty() || it.value.blocked) }
     }
 
     // ---------------- adding the model files ----------------
@@ -339,7 +373,8 @@ class Describer(private val app: SealApp) {
     private fun pending(): List<Item> {
         ensureLoaded()
         val items = app.vault.index.value.items
-        return items.filter { !data.containsKey(it.id) }
+        // Empty results from before reasons were kept (build 701) get one more go.
+        return items.filter { id -> data[id.id].let { it == null || (it.empty && !it.blocked && it.why.isEmpty()) } }
             .sortedWith(compareByDescending<Item> { it.id in forced }.thenByDescending { it.video }.thenByDescending { it.added })
     }
 
@@ -415,9 +450,11 @@ class Describer(private val app: SealApp) {
         stopAsked = false
         pausedFor = null
         lastError = null
+        heatTries = 0
+        timeouts = 0
         var h = 0L
         val pm = app.getSystemService(Context.POWER_SERVICE) as PowerManager
-        val heat = PowerManager.OnThermalStatusChangedListener { s -> if (s >= PowerManager.THERMAL_STATUS_MODERATE) Vlm.abort(true) }
+        val heat = PowerManager.OnThermalStatusChangedListener { s -> if (s >= PowerManager.THERMAL_STATUS_MODERATE) { heatCut = true; Vlm.abort(true) } }
         pm.addThermalStatusListener(heat)
         try {
             var list = pending()
@@ -450,41 +487,39 @@ class Describer(private val app: SealApp) {
                 val item = list[i]
                 val t0 = System.currentTimeMillis()
                 itemPct = 0
-                step(if (item.video) "Taking frames from the video" else "Reading the photo")
-                val shot = runCatching { frameFor(item) }.getOrNull()
-                if (shot == null) {
-                    data[item.id] = Desc("", "", emptyList())
-                } else {
-                    val (frame, isGrid) = shot
-                    val (rgb, w, hh) = toRgb(frame, if (isGrid) 640 else 512)
-                    frame.recycle()
-                    val prompt = if (isGrid) videoPrompt else photoPrompt
-                    itemPct = 10
-                    step("Looking and writing")
-                    var out = timedRun(h, prompt, rgb, w, hh, TEMP, 7)
-                    // The small model sometimes just echoes the format; one more go with a little variety fixes most.
-                    if (!stopAsked && out.isNotBlank() && parse(out)?.let { it.title.isEmpty() && it.desc.isEmpty() && !it.blocked } == true) {
-                        step("Trying once more")
-                        out = timedRun(h, prompt, rgb, w, hh, TEMP, 11)
+                heatCut = false
+                val r = try { describeOne(h, item) } catch (t: Throwable) {
+                    if (t is OutOfMemoryError) System.gc()
+                    Outcome.Done(Desc("", "", emptyList(), why = "Seal hit an error on this one (${t.javaClass.simpleName}). Tap New title and description to try again."))
+                }
+                if (stopAsked) break
+                when (r) {
+                    is Outcome.Cooling -> {
+                        // Cut short by heat: wait for the phone to cool, then do this same item again.
+                        heatTries++
+                        if (heatTries <= 3) {
+                            pausedFor = "Paused while your phone cools down"
+                            var waited = 0
+                            while (hot() && waited < 10 && !stopAsked) { Thread.sleep(60_000); waited++ }
+                            pausedFor = null
+                            continue
+                        }
+                        data[item.id] = Desc("", "", emptyList(), why = "Your phone got too warm each time this one ran. Try again when it's cool or charging.")
                     }
-                    if (stopAsked) break
-                    if (timedOut) {
-                        lastError = "It took over 5 minutes on \"${item.name}\" and stopped. This phone may be too slow for this describer."
-                        data[item.id] = Desc("", "", emptyList())
-                        forced.remove(item.id)
-                        persist(); rev++
-                        break
-                    }
-                    if (out.isBlank()) {
-                        // Cut short, usually by heat. Try this one again.
-                        if (hot()) continue
-                        data[item.id] = Desc("", "", emptyList())
-                    } else {
-                        val d = parse(out) ?: Desc("", "", emptyList())
-                        data[item.id] = d
-                        if (!d.blocked && d.title.isNotEmpty()) rename(item, d.title)
+                    is Outcome.Done -> {
+                        data[item.id] = r.d
+                        if (!r.d.blocked && r.d.title.isNotEmpty()) rename(item, r.d.title)
                     }
                 }
+                heatTries = 0
+                if (timedOut) {
+                    timeouts++
+                    if (timeouts >= 2) {
+                        lastError = "Two videos in a row took over 5 minutes, so the describer stopped. This phone may be too slow for it right now."
+                        forced.remove(item.id); persist(); rev++
+                        break
+                    }
+                } else timeouts = 0
                 lastSecs = ((System.currentTimeMillis() - t0) / 1000).toInt()
                 forced.remove(item.id)
                 persist()
@@ -513,6 +548,46 @@ class Describer(private val app: SealApp) {
         }
     }
 
+    private sealed class Outcome {
+        class Done(val d: Desc) : Outcome()
+        object Cooling : Outcome()
+    }
+    @Volatile private var heatCut = false
+    private var heatTries = 0
+    private var timeouts = 0
+
+    /** One item, start to finish. Every way it can fail ends with a reason the person can read in Info. */
+    private fun describeOne(h: Long, item: Item): Outcome {
+        fun fail(why: String) = Outcome.Done(Desc("", "", emptyList(), why = why))
+        step(if (item.video) "Taking frames from the video" else "Reading the photo")
+        val shot = runCatching { frameFor(item) }.getOrNull()
+            ?: return fail(if (item.video) "Seal couldn't take any frames from this video, so the describer had nothing to look at." else "Seal couldn't open this photo for the describer.")
+        val (frame, isGrid) = shot
+        val (rgb, w, hh) = toRgb(frame, if (isGrid) 640 else 512)
+        frame.recycle()
+        val prompt = if (isGrid) videoPrompt else photoPrompt
+        itemPct = 10
+        step("Looking and writing")
+        var best: Desc? = null
+        for (seed in intArrayOf(7, 11)) {
+            if (seed != 7) step("Trying once more")
+            val out = timedRun(h, prompt, rgb, w, hh, TEMP, seed)
+            if (stopAsked) return fail("")
+            if (timedOut) return fail("It took over 5 minutes and stopped. Tap New title and description to try again.")
+            if (out.isBlank()) {
+                if (heatCut || hot()) return Outcome.Cooling
+                continue
+            }
+            val d = parse(out) ?: continue
+            // Never retried: an answer that used those words is not coaxed into another one.
+            if (d.blocked) return Outcome.Done(d)
+            if (!d.empty) return Outcome.Done(d)
+            if (best == null && d.tags.isNotEmpty()) best = d
+        }
+        return Outcome.Done(best?.let { Desc(it.title, it.desc, it.tags, why = "The describer only gave tags for this one.") }
+            ?: Desc("", "", emptyList(), why = "The describer gave no usable answer twice. Tap New title and description to try again."))
+    }
+
     private fun rename(item: Item, title: String) {
         if (!app.prefs.aiTitles) return
         val cur = app.vault.index.value.items.firstOrNull { it.id == item.id } ?: return
@@ -527,7 +602,9 @@ class Describer(private val app: SealApp) {
         if (!item.video) return app.vault.photo(item.id, 768)?.let { it to false }
         if (item.durationMs > 4000) {
             val shots = listOf(0.2, 0.4, 0.6, 0.8).mapNotNull { f ->
-                runCatching { app.vault.frameAt(item.id, (item.durationMs * f).toLong(), 512, fast = true) }.getOrNull()
+                val at = (item.durationMs * f).toLong()
+                runCatching { app.vault.frameAt(item.id, at, 512, fast = true) }.getOrNull()
+                    ?: runCatching { app.vault.frameAt(item.id, at, 512, fast = false) }.getOrNull()
             }
             if (shots.size == 4) {
                 val a = shots[0].width.toFloat() / shots[0].height.coerceAtLeast(1)
@@ -548,7 +625,9 @@ class Describer(private val app: SealApp) {
         }
         val key = app.ai.entry(item.id)?.key ?: -1L
         val at = if (key >= 0) key else if (item.durationMs > 0) item.durationMs * 2 / 5 else 0L
-        return (app.vault.frameAt(item.id, at, 768, fast = false) ?: app.vault.thumb(item.id))?.let { it to false }
+        return (runCatching { app.vault.frameAt(item.id, at, 768, fast = false) }.getOrNull()
+            ?: runCatching { app.vault.frameAt(item.id, at, 768, fast = true) }.getOrNull()
+            ?: runCatching { app.vault.thumb(item.id) }.getOrNull())?.let { it to false }
     }
 
     private fun toRgb(src: Bitmap, maxSide: Int): Triple<ByteArray, Int, Int> {

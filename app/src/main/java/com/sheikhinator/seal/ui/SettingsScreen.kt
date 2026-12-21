@@ -179,7 +179,10 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
                                 (if (desc.lastSecs > 0) "\nAbout ${desc.lastSecs}s each on this phone" else "") +
                                 (if (desc.stage.isNotEmpty()) "\n${desc.stage}, ${elapsed}s" else "")
                             desc.lastError != null -> desc.lastError!!
-                            else -> "All caught up. New videos get described as they come in."
+                            else -> desc.missingCount().let { n ->
+                                if (n > 0) "Done. $n ${if (n == 1) "item has" else "items have"} no description. Open its Info to see why and try again."
+                                else "All caught up. New videos get described as they come in."
+                            }
                         }
                     )
                     if (desc.working && desc.todo > 0) {
