@@ -14,6 +14,9 @@ object Vlm {
 
     fun abort(on: Boolean) { if (loaded) nativeAbort(on) }
 
+    /** 0 to 100 for the run in progress. */
+    fun progress(): Int = if (loaded) nativeProgress() else 0
+
     fun free(h: Long) { if (loaded && h != 0L) nativeFree(h) }
 
     @JvmStatic private external fun nativeLoad(model: String, mmproj: String, threads: Int, nctx: Int): Long
@@ -21,5 +24,6 @@ object Vlm {
         h: Long, system: String, prompt: String, rgb: ByteArray?, w: Int, hgt: Int, maxTokens: Int, temp: Float, seed: Int,
     ): ByteArray?
     @JvmStatic private external fun nativeAbort(on: Boolean)
+    @JvmStatic private external fun nativeProgress(): Int
     @JvmStatic private external fun nativeFree(h: Long)
 }

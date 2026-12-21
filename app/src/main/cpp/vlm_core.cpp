@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "vlm_core.h"
 #include "llama.h"
 #include "mtmd.h"
@@ -17,6 +18,8 @@ struct Vlm {
 static std::atomic<bool> g_abort{false};
 static bool abort_cb(void *) { return g_abort.load(); }
 void vlm_abort(bool on) { g_abort.store(on); }
+static std::atomic<int> g_progress{0};
+int vlm_progress() { return g_progress.load(); }
 
 static void quiet_log(enum ggml_log_level level, const char * text, void *) {
     if (level >= GGML_LOG_LEVEL_WARN) fputs(text, stderr);
@@ -69,6 +72,7 @@ std::string vlm_run(Vlm * v, const std::string & system, const std::string & pro
                     const VlmImage * img, int max_tokens, float temp, uint32_t seed) {
     if (!v) return "";
     g_abort.store(false);
+    g_progress.store(2);
     llama_memory_clear(llama_get_memory(v->ctx), true);
 
     // Use the model's own chat template, so the same engine serves any describer model.
@@ -110,10 +114,12 @@ std::string vlm_run(Vlm * v, const std::string & system, const std::string & pro
     if (bmp) mtmd_bitmap_free(bmp);
     if (rc != 0) { mtmd_input_chunks_free(chunks); return ""; }
 
+    g_progress.store(5);
     llama_pos n_past = 0;
     rc = mtmd_helper_eval_chunks(v->mctx, v->ctx, chunks, 0, 0, v->n_batch, true, &n_past);
     mtmd_input_chunks_free(chunks);
     if (rc != 0 || g_abort.load()) return "";
+    g_progress.store(55);
 
     llama_sampler_chain_params sp = llama_sampler_chain_default_params();
     llama_sampler * smpl = llama_sampler_chain_init(sp);
@@ -132,6 +138,8 @@ std::string vlm_run(Vlm * v, const std::string & system, const std::string & pro
         llama_token t = llama_sampler_sample(smpl, v->ctx, -1);
         if (llama_vocab_is_eog(v->vocab, t)) break;
         out += piece(v->vocab, t);
+        // reading the picture is about half the work; a caption runs to roughly 120 tokens
+        g_progress.store(55 + std::min(43, i * 43 / 120));
         static const std::string stop = "<end_of_utterance>";
         if (out.size() >= stop.size() && out.compare(out.size() - stop.size(), stop.size(), stop) == 0) {
             out.resize(out.size() - stop.size());
@@ -141,6 +149,7 @@ std::string vlm_run(Vlm * v, const std::string & system, const std::string & pro
         if (llama_decode(v->ctx, llama_batch_get_one(&one, 1)) != 0) break;
     }
     llama_sampler_free(smpl);
+    g_progress.store(100);
     return out;
 }
 

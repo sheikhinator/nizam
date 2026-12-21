@@ -34,12 +34,12 @@ class Describer(private val app: SealApp) {
     class Desc(val title: String, val desc: String, val tags: List<String>, val blocked: Boolean = false)
 
     companion object {
-        const val SIZE_NAME = "IQ2_XXS"
-        const val MMPROJ_BYTES = 592822208L
-        private const val BASE = "https://github.com/sheikhinator/nizam/releases/download/seal-ai-describe-1/"
+        const val SIZE_NAME = "QWEN4B"
+        const val MMPROJ_BYTES = 836180544L
+        private const val BASE = "https://github.com/sheikhinator/nizam/releases/download/seal-ai-describe-2/"
         val PARTS = listOf(
-            Part("${BASE}seal-describer-IQ2_XXS.part0.bin", 1992294400L, "e5313ea3d3f30fcb195e7c9ab437a7bfb675f7ef9e6edee55e06301552caa2dc"),
-            Part("${BASE}seal-describer-IQ2_XXS.part1.bin", 999746560L, "d0ebaaa568aed3763f0a64a3b6adf00631f663005ca6fed19ebd182f6d8b18ac"),
+            Part("${BASE}seal-describer-qwen4b.part0.bin", 1992294400L, "30b2e1460957c842f08de398737410fed9f4bd46fa1fafadca16e2b22ec03977"),
+            Part("${BASE}seal-describer-qwen4b.part1.bin", 1341175776L, "9b227d380bcb451d7f379ec8dcc822768c989ff6f81004f1a7a74ba43b10ed99"),
         )
         val TOTAL_BYTES get() = PARTS.sumOf { it.bytes }
 
@@ -146,13 +146,26 @@ class Describer(private val app: SealApp) {
         private set
     @Volatile private var timedOut = false
 
+    /** How far along the current item is, 0 to 100. */
+    var itemPct by mutableIntStateOf(0)
+        private set
+    /** The whole queue, 0 to 100. */
+    val batchPct: Int get() = if (todo <= 0) 0 else ((done * 100 + itemPct) / todo).coerceIn(0, 100)
+
     private fun step(s: String) { stage = s; stageSince = System.currentTimeMillis() }
 
     /** Runs the model with a time limit, so a stuck run can't spin forever. */
     private fun timedRun(h: Long, prompt: String, rgb: ByteArray, w: Int, hh: Int, temp: Float, seed: Int): String {
         timedOut = false
+        val t0 = System.currentTimeMillis()
         val dog = Thread {
-            try { Thread.sleep(RUN_LIMIT_MS); timedOut = true; Vlm.abort(true) } catch (_: InterruptedException) {}
+            try {
+                while (true) {
+                    Thread.sleep(500)
+                    itemPct = maxOf(itemPct, 10 + Vlm.progress() * 88 / 100)
+                    if (System.currentTimeMillis() - t0 > RUN_LIMIT_MS) { timedOut = true; Vlm.abort(true); break }
+                }
+            } catch (_: InterruptedException) {}
         }.apply { isDaemon = true; start() }
         try { return Vlm.run(h, system, prompt, rgb, w, hh, MAX_TOKENS, temp, seed) } finally { dog.interrupt() }
     }
@@ -436,6 +449,7 @@ class Describer(private val app: SealApp) {
                 pausedFor = null
                 val item = list[i]
                 val t0 = System.currentTimeMillis()
+                itemPct = 0
                 step(if (item.video) "Taking frames from the video" else "Reading the photo")
                 val shot = runCatching { frameFor(item) }.getOrNull()
                 if (shot == null) {
@@ -445,6 +459,7 @@ class Describer(private val app: SealApp) {
                     val (rgb, w, hh) = toRgb(frame, if (isGrid) 640 else 512)
                     frame.recycle()
                     val prompt = if (isGrid) videoPrompt else photoPrompt
+                    itemPct = 10
                     step("Looking and writing")
                     var out = timedRun(h, prompt, rgb, w, hh, TEMP, 7)
                     // The small model sometimes just echoes the format; one more go with a little variety fixes most.
@@ -473,6 +488,7 @@ class Describer(private val app: SealApp) {
                 lastSecs = ((System.currentTimeMillis() - t0) / 1000).toInt()
                 forced.remove(item.id)
                 persist()
+                itemPct = 0
                 done = i + 1
                 rev++
                 app.ai.touch()

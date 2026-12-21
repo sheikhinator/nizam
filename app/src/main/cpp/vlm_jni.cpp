@@ -41,6 +41,9 @@ Java_com_sheikhinator_seal_ai_Vlm_nativeRun(JNIEnv * env, jclass, jlong h, jstri
 JNIEXPORT void JNICALL
 Java_com_sheikhinator_seal_ai_Vlm_nativeAbort(JNIEnv *, jclass, jboolean on) { vlm_abort(on); }
 
+extern "C" JNIEXPORT jint JNICALL
+Java_com_sheikhinator_seal_ai_Vlm_nativeProgress(JNIEnv *, jclass) { return vlm_progress(); }
+
 JNIEXPORT void JNICALL
 Java_com_sheikhinator_seal_ai_Vlm_nativeFree(JNIEnv *, jclass, jlong h) { vlm_free((Vlm *) h); }
 

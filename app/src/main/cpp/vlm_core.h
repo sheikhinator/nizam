@@ -19,4 +19,6 @@ std::string vlm_run(Vlm * v, const std::string & system, const std::string & pro
                     const VlmImage * img, int max_tokens, float temp, uint32_t seed);
 
 void vlm_abort(bool on);
+// 0..100 for the run in progress.
+int vlm_progress();
 void vlm_free(Vlm * v);

@@ -175,16 +175,16 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
                     Sub(
                         when {
                             desc.pausedFor != null -> desc.pausedFor!!
-                            desc.working && desc.todo > 0 -> "Describing ${desc.done + 1} of ${desc.todo}" +
-                                (if (desc.lastSecs > 0) ", about ${desc.lastSecs}s each" else "") +
-                                (if (desc.stage.isNotEmpty()) "\n${desc.stage}, ${elapsed}s so far" else "")
+                            desc.working && desc.todo > 0 -> "Item ${minOf(desc.done + 1, desc.todo)} of ${desc.todo} · ${desc.itemPct}%, all ${desc.batchPct}%" +
+                                (if (desc.lastSecs > 0) "\nAbout ${desc.lastSecs}s each on this phone" else "") +
+                                (if (desc.stage.isNotEmpty()) "\n${desc.stage}, ${elapsed}s" else "")
                             desc.lastError != null -> desc.lastError!!
                             else -> "All caught up. New videos get described as they come in."
                         }
                     )
                     if (desc.working && desc.todo > 0) {
                         androidx.compose.material3.LinearProgressIndicator(
-                            progress = { (desc.done.toFloat() / desc.todo).coerceIn(0f, 1f) },
+                            progress = { desc.batchPct / 100f },
                             modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                             color = p.text, trackColor = p.surface,
                         )
@@ -210,7 +210,7 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
                     ValueRow("Pause", null, { desc.stop() })
                 }
                 Divider()
-                ValueRow("Describe all videos again", null, { redoingAll = true })
+                ValueRow("Redo all titles and descriptions", null, { redoingAll = true })
                 Divider()
                 ValueRow("Remove describer", null, { removingDesc = true })
             }
@@ -292,7 +292,7 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
     }
     if (redoingAll) {
         ConfirmDialog(
-            "Describe all videos again?", "Takes about a minute per video. Tags you added or removed stay as they are.",
+            "Redo all titles and descriptions?", "Runs in the background for every video. Names you typed yourself and tags you added or removed stay as they are.",
             "Start", false, { redoingAll = false },
         ) {
             redoingAll = false

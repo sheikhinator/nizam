@@ -376,7 +376,7 @@ fun InfoDialog(item: com.sheikhinator.seal.data.Item, onDismiss: () -> Unit) {
                 if (app.describer.ready) {
                     val busy = tagRev >= 0 && app.describer.redoing(item.id)
                     TextButton(onClick = { if (!busy) app.describer.redo(item.id) }, enabled = !busy, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
-                        Text(if (busy) "Describing again…" else "Describe again", color = p.sub, fontWeight = FontWeight.SemiBold)
+                        Text(if (busy) "Writing a new title and description…" else "New title and description", color = p.sub, fontWeight = FontWeight.SemiBold)
                     }
                 } else Spacer(Modifier.height(12.dp))
                 if (desc?.title?.isNotBlank() == true) InfoLine("File", item.name)

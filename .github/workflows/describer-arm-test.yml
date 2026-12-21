@@ -1,0 +1,59 @@
+name: Time Seal describer on ARM
+
+# Times the describer on an ARM server set up like the Infinix GT 50 Pro's Dimensity 8350:
+# 4 threads, the same CPU features the app is built with (armv8.2-a + dotprod + fp16 + i8mm),
+# the app's own engine, prompts and picture sizes.
+on:
+  push:
+    branches: [seal]
+    paths: ['.github/workflows/describer-arm-test.yml']
+  workflow_dispatch:
+
+jobs:
+  time:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y ninja-build python3-pil > /dev/null
+      - name: Build the app's engine for the phone's CPU features
+        run: |
+          C=$(grep -oP 'LLAMA_COMMIT "\K[0-9a-f]+' app/src/main/cpp/CMakeLists.txt)
+          mkdir -p $RUNNER_TEMP/llama.cpp && cd $RUNNER_TEMP/llama.cpp && git init -q && git remote add origin https://github.com/ggml-org/llama.cpp.git && git fetch -q --depth 1 origin $C && git checkout -q FETCH_HEAD
+          cd $GITHUB_WORKSPACE
+          cmake -S app/src/main/cpp -B vb -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_SRC_DIR=$RUNNER_TEMP/llama.cpp \
+            -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16+i8mm > /dev/null
+          cmake --build vb --target vlm_test -j4 > /dev/null
+          nproc; lscpu | grep -i "model name\|flags" | head -2
+      - name: Get the describer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=seal-ai-describe-$(cat tools/describe/VERSION)
+          gh release download $TAG --repo $GITHUB_REPOSITORY --dir $RUNNER_TEMP/d --pattern '*.bin'
+          MM=$(gh release view $TAG --repo $GITHUB_REPOSITORY --json body --jq .body | grep -oP 'mmproj_bytes=\K[0-9]+' | head -1)
+          cat $RUNNER_TEMP/d/*.part0.bin $RUNNER_TEMP/d/*.part1.bin > $RUNNER_TEMP/all.bin
+          head -c $MM $RUNNER_TEMP/all.bin > $RUNNER_TEMP/mmproj.gguf
+          tail -c +$((MM + 1)) $RUNNER_TEMP/all.bin > $RUNNER_TEMP/model.gguf
+          rm -rf $RUNNER_TEMP/all.bin $RUNNER_TEMP/d
+          ls -la $RUNNER_TEMP/*.gguf
+      - name: Sample pictures sized like the app sends them
+        run: |
+          python3 - <<'PY'
+          from PIL import Image
+          import os, urllib.request
+          t = os.environ["RUNNER_TEMP"]
+          srcs = []
+          for u in ["http://images.cocodataset.org/val2017/000000000632.jpg", "http://images.cocodataset.org/val2017/000000039769.jpg",
+                    "http://images.cocodataset.org/val2017/000000000139.jpg", "http://images.cocodataset.org/val2017/000000000785.jpg"]:
+              f = t + "/" + u.rsplit("/", 1)[1]; urllib.request.urlretrieve(u, f); srcs.append(Image.open(f).convert("RGB"))
+          p = srcs[0].copy(); p.thumbnail((512, 512)); p.save(t + "/photo.ppm")
+          g = Image.new("RGB", (640, 360))
+          for i, im in enumerate(srcs): g.paste(im.resize((320, 180)), ((i % 2) * 320, (i // 2) * 180))
+          g.save(t + "/grid.ppm")
+          PY
+      - name: Time it with 4 threads
+        run: |
+          P=app/src/main/assets/describe
+          echo "## photo"; VLM_SYS=$P/system.txt VLM_PROMPT=$P/photo.txt taskset -c 0-3 ./vb/vlm_test $RUNNER_TEMP/model.gguf $RUNNER_TEMP/mmproj.gguf 4 $RUNNER_TEMP/photo.ppm
+          echo "## video grid"; VLM_SYS=$P/system.txt VLM_PROMPT=$P/video.txt taskset -c 0-3 ./vb/vlm_test $RUNNER_TEMP/model.gguf $RUNNER_TEMP/mmproj.gguf 4 $RUNNER_TEMP/grid.ppm
