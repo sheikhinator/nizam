@@ -344,9 +344,6 @@ fun InfoDialog(item: com.sheikhinator.seal.data.Item, onDismiss: () -> Unit) {
     val why by produceState<String?>(null, item.id, tagRev) {
         value = withContext(Dispatchers.IO) { app.describer.reasonFor(item.id) }
     }
-    val wasBlocked by produceState(false, item.id, tagRev) {
-        value = withContext(Dispatchers.IO) { app.describer.blocked(item.id) }
-    }
     var addingTag by remember { mutableStateOf(false) }
     var cur by remember { mutableIntStateOf(0) }
     LaunchedEffect(frames.size) {
@@ -382,10 +379,10 @@ fun InfoDialog(item: com.sheikhinator.seal.data.Item, onDismiss: () -> Unit) {
                 if (app.describer.ready && why != null && desc?.desc.isNullOrBlank() && !app.describer.redoing(item.id)) {
                     Text("No description: $why", color = p.sub, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
                 }
-                if (app.describer.ready && !wasBlocked) {
+                if (app.describer.ready) {
                     val busy = tagRev >= 0 && app.describer.redoing(item.id)
                     TextButton(onClick = { if (!busy) app.describer.redo(item.id) }, enabled = !busy, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
-                        Text(if (busy) "Writing a new title and description…" else "New title and description", color = p.sub, fontWeight = FontWeight.SemiBold)
+                        Text(if (busy) "Writing a new title and description…" else if (why != null) "Retry" else "New title and description", color = p.sub, fontWeight = FontWeight.SemiBold)
                     }
                 } else Spacer(Modifier.height(12.dp))
                 if (desc?.title?.isNotBlank() == true) InfoLine("File", item.name)
