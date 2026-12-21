@@ -71,6 +71,7 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
     }
     val desc = app.describer
     var removingDesc by remember { mutableStateOf(false) }
+    var redoingAll by remember { mutableStateOf(false) }
     val descPick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         app.holdLock = false
         if (uris.isNotEmpty()) desc.install(uris)
@@ -193,6 +194,8 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
                     ValueRow("Pause", null, { desc.stop() })
                 }
                 Divider()
+                ValueRow("Describe all videos again", null, { redoingAll = true })
+                Divider()
                 ValueRow("Remove describer", null, { removingDesc = true })
             }
             desc.installMsg?.let { msg ->
@@ -269,6 +272,15 @@ fun SettingsScreen(act: FragmentActivity, onLookAlikes: () -> Unit = {}) {
         ) {
             removingAi = false
             ai.remove()
+        }
+    }
+    if (redoingAll) {
+        ConfirmDialog(
+            "Describe all videos again?", "Takes about a minute per video. Tags you added or removed stay as they are.",
+            "Start", false, { redoingAll = false },
+        ) {
+            redoingAll = false
+            desc.redoAll()
         }
     }
     if (removingDesc) {

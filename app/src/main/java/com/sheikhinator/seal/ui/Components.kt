@@ -352,7 +352,7 @@ fun InfoDialog(item: com.sheikhinator.seal.data.Item, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = p.sheet,
-        title = { Text(item.name, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = p.text) },
+        title = { Text(desc?.title?.takeIf { it.isNotBlank() } ?: item.name, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = p.text) },
         text = {
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 if (entry?.titled == true) Sub("Title by AI, rename it any time", Modifier.padding(bottom = 8.dp))
@@ -373,7 +373,13 @@ fun InfoDialog(item: com.sheikhinator.seal.data.Item, onDismiss: () -> Unit) {
                     Spacer(Modifier.height(12.dp))
                 }
                 TagChips(tagList, onRemove = { t -> app.io.launch { app.userTags.remove(item.id, t); app.ai.touch() } }, onAdd = { addingTag = true })
-                Spacer(Modifier.height(12.dp))
+                if (app.describer.ready) {
+                    val busy = tagRev >= 0 && app.describer.redoing(item.id)
+                    TextButton(onClick = { if (!busy) app.describer.redo(item.id) }, enabled = !busy, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                        Text(if (busy) "Describing again…" else "Describe again", color = p.sub, fontWeight = FontWeight.SemiBold)
+                    }
+                } else Spacer(Modifier.height(12.dp))
+                if (desc?.title?.isNotBlank() == true) InfoLine("File", item.name)
                 InfoLine("Type", if (item.video) "Video" else "Photo")
                 InfoLine("Size", formatBytes(item.size))
                 if (item.video && item.durationMs > 0) InfoLine("Length", formatDuration(item.durationMs))

@@ -139,7 +139,10 @@ fun ViewerScreen(nav: Nav, v: ViewerState) {
                     contentAlignment = Alignment.Center,
                 ) { Icon(Ic.Back, "Back", tint = Color.White, modifier = Modifier.size(22.dp)) }
                 Spacer(Modifier.width(8.dp))
-                Text(cur?.name ?: "", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                val curTitle by produceState<String?>(null, cur?.id, app.describer.rev) {
+                    value = cur?.let { c -> withContext(Dispatchers.IO) { app.describer.titleOf(c.id) } }
+                }
+                Text(curTitle ?: cur?.name ?: "", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Text("${pager.currentPage + 1} / ${items.size}", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
                 if (cur != null) {
                     Spacer(Modifier.width(6.dp))

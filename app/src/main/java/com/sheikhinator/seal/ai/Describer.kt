@@ -127,6 +127,12 @@ class Describer(private val app: SealApp) {
         private set
 
     private val data = ConcurrentHashMap<String, Desc>()
+    /** Items asked for again by hand; they go first and don't wait for a charger. */
+    private val asked = java.util.concurrent.ConcurrentLinkedQueue<String>()
+    private val forced = ConcurrentHashMap.newKeySet<String>()
+
+    /** True while this item waits for, or is getting, a new description. */
+    fun redoing(id: String): Boolean = id in forced
     @Volatile private var loaded = false
     @Volatile private var stopAsked = false
 
@@ -282,7 +288,40 @@ class Describer(private val app: SealApp) {
     private fun pending(): List<Item> {
         ensureLoaded()
         val items = app.vault.index.value.items
-        return items.filter { !data.containsKey(it.id) }.sortedWith(compareByDescending<Item> { it.video }.thenByDescending { it.added })
+        return items.filter { !data.containsKey(it.id) }
+            .sortedWith(compareByDescending<Item> { it.id in forced }.thenByDescending { it.video }.thenByDescending { it.added })
+    }
+
+    /** The describer's title for this item, if it wrote one. */
+    fun titleOf(id: String): String? = result(id)?.title?.takeIf { it.isNotBlank() }
+
+    /** Describes every video again, keeping your own and removed tags. */
+    fun redoAll() {
+        if (!ready) return
+        app.io.launch {
+            ensureLoaded()
+            val vids = app.vault.index.value.items.filter { it.video }.map { it.id }.toSet()
+            data.keys.filter { it in vids }.forEach { data.remove(it) }
+            persist()
+            rev++
+            app.ai.touch()
+            kick()
+        }
+    }
+
+    /** Throws away this item's description and describes it again first. Your own and removed tags stay. */
+    fun redo(id: String) {
+        if (!ready) return
+        app.io.launch {
+            ensureLoaded()
+            data.remove(id)
+            persist()
+            forced.add(id)
+            asked.add(id)
+            rev++
+            app.ai.touch()
+            if (!working && !app.locked) runCatching { DescribeService.start(app) }
+        }
     }
 
     fun charging(): Boolean {
@@ -304,7 +343,7 @@ class Describer(private val app: SealApp) {
             val gone = data.keys.filter { it !in ids }
             if (gone.isNotEmpty()) { gone.forEach { data.remove(it) }; persist() }
             if (list.isEmpty()) return@launch
-            if (app.prefs.describeOnCharge && !charging()) {
+            if (app.prefs.describeOnCharge && !charging() && forced.isEmpty()) {
                 pausedFor = "Waiting for a charger"
                 todo = list.size
                 return@launch
@@ -340,7 +379,15 @@ class Describer(private val app: SealApp) {
             }
             var i = 0
             while (i < list.size && !stopAsked && ready) {
-                if (app.prefs.describeOnCharge && !charging()) { pausedFor = "Waiting for a charger"; break }
+                // Something asked for by hand jumps the queue.
+                while (true) {
+                    val want = asked.poll() ?: break
+                    val it2 = app.vault.index.value.items.firstOrNull { it.id == want } ?: continue
+                    if (data.containsKey(want)) continue
+                    list = list.take(i) + it2 + list.drop(i).filter { it.id != want }
+                    todo = list.size
+                }
+                if (app.prefs.describeOnCharge && !charging() && list[i].id !in forced) { pausedFor = "Waiting for a charger"; break }
                 if (hot()) {
                     pausedFor = "Paused while your phone cools down"
                     Thread.sleep(60_000)
@@ -372,6 +419,7 @@ class Describer(private val app: SealApp) {
                     }
                 }
                 lastSecs = ((System.currentTimeMillis() - t0) / 1000).toInt()
+                forced.remove(item.id)
                 persist()
                 done = i + 1
                 rev++
@@ -389,6 +437,7 @@ class Describer(private val app: SealApp) {
             Vlm.free(h)
             Vlm.abort(false)
             if (pausedFor == null) todo = 0
+            if (stopAsked) { forced.clear(); asked.clear() }
             working = false
             rev++
         }

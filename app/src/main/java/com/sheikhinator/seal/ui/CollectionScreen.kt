@@ -5,6 +5,7 @@ package com.sheikhinator.seal.ui
 import android.widget.Toast
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.activity.compose.BackHandler
@@ -209,6 +210,11 @@ fun CollectionScreen(nav: Nav, colId: String) {
                     Sub("Use Import to add photos and videos here.", size = 14.sp)
                 }
             } else {
+                val titles by produceState(emptyMap<String, String>(), shown, app.describer.rev) {
+                    value = withContext(Dispatchers.IO) {
+                        shown.mapNotNull { i -> app.describer.titleOf(i.id)?.let { i.id to it } }.toMap()
+                    }
+                }
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(3),
                     contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp),
@@ -218,6 +224,7 @@ fun CollectionScreen(nav: Nav, colId: String) {
                 ) {
                     items(shown, key = { it.id }) { item ->
                         val on = item.id in selected
+                        Column {
                         Box(
                             Modifier
                                 .aspectRatio(1f)
@@ -280,6 +287,12 @@ fun CollectionScreen(nav: Nav, colId: String) {
                                     if (on) Icon(Ic.Check, null, tint = p.onAccent, modifier = Modifier.size(14.dp))
                                 }
                             }
+                        }
+                        Text(
+                            titles[item.id] ?: item.name.substringBeforeLast('.'),
+                            fontSize = 11.sp, color = p.sub, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 3.dp, bottom = 2.dp),
+                        )
                         }
                     }
                 }
