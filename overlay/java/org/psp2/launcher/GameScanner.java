@@ -68,8 +68,55 @@ final class GameScanner {
 			case "prx": return n.contains("eboot") ? "PRX" : null;  // Plugins aren't games.
 			case "zip": return "ZIP";
 			case "vpk": return "VPK";   // Vita games, shown under Vita
+			case "bin": return "BIN";   // PS2 CD images, shown under PS2
+			case "zso": return "ZSO";   // compressed PS2 discs
 			default: return null;
 		}
+	}
+
+	/**
+	 * Which console an ISO is for, from the names in its root folder: "PS2", "PS3" or "PSP".
+	 * Compressed images can't be looked into cheaply, so a CHD over 1.9 GB counts as PS2.
+	 */
+	static String consoleOf(ContentResolver cr, Game g) {
+		switch (g.format) {
+			case "VPK": return "VITA";
+			case "BIN": case "ZSO": return "PS2";
+			case "CHD": return g.size > 1_900_000_000L ? "PS2" : "PSP";
+			case "ISO": break;
+			default: return "PSP";
+		}
+		try (android.os.ParcelFileDescriptor pfd = cr.openFileDescriptor(g.uri, "r");
+			 java.io.FileInputStream in = new java.io.FileInputStream(pfd.getFileDescriptor())) {
+			java.nio.channels.FileChannel ch = in.getChannel();
+			java.nio.ByteBuffer pvd = java.nio.ByteBuffer.allocate(2048).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+			ch.read(pvd, 16L * 2048);
+			byte[] b = pvd.array();
+			if (b[1] != 'C' || b[2] != 'D' || b[3] != '0' || b[4] != '0' || b[5] != '1') return "PSP";
+			long lba = pvd.getInt(156 + 2) & 0xffffffffL;
+			int len = Math.min(pvd.getInt(156 + 10), 64 * 1024);
+			if (len <= 0) return "PSP";
+			java.nio.ByteBuffer dir = java.nio.ByteBuffer.allocate(len);
+			ch.read(dir, lba * 2048);
+			byte[] d = dir.array();
+			int pos = 0;
+			while (pos < len) {
+				int rl = d[pos] & 0xff;
+				if (rl == 0) { pos = (pos / 2048 + 1) * 2048; continue; }
+				if (pos + 33 > len) break;
+				int nl = d[pos + 32] & 0xff;
+				if (pos + 33 + nl > len) break;
+				String name = new String(d, pos + 33, nl, "US-ASCII").toUpperCase(Locale.US);
+				int semi = name.indexOf(';');
+				if (semi >= 0) name = name.substring(0, semi);
+				if (name.equals("PS3_GAME") || name.equals("PS3_DISC.SFB")) return "PS3";
+				if (name.equals("SYSTEM.CNF")) return "PS2";
+				if (name.equals("PSP_GAME") || name.equals("UMD_DATA.BIN")) return "PSP";
+				pos += rl;
+			}
+		} catch (Exception ignored) {
+		}
+		return "PSP";
 	}
 
 	/** "God_of_War-Ghost_of_Sparta (USA).iso" -> "God of War Ghost of Sparta (USA)" */

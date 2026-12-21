@@ -9,7 +9,7 @@ import android.graphics.RectF;
 final class Icons {
 	static final int SETTINGS = 0, GAME = 1, NETWORK = 2, SYSTEM = 3, FOLDER = 4, REFRESH = 5, CONTROLS = 6,
 			MEMSTICK = 7, FIRMWARE = 8, INFO = 9, AI = 10, TOUCH = 11,
-			VITA = 12, MODS = 13;
+			VITA = 12, MODS = 13, PS2 = 14, PS3 = 15;
 
 	private Icons() {}
 
@@ -126,6 +126,25 @@ final class Icons {
 				path.lineTo(cx + h * 0.7f, cy - h * 0.38f);
 				path.moveTo(cx, cy);
 				path.lineTo(cx, cy + h * 0.8f);
+				c.drawPath(path, p);
+				break;
+			}
+			case PS2: {
+				// A tall console standing on its side, with the disc tray line.
+				RectF body = new RectF(cx - h * 0.32f, cy - h * 0.8f, cx + h * 0.32f, cy + h * 0.8f);
+				c.drawRoundRect(body, h * 0.08f, h * 0.08f, p);
+				c.drawLine(cx - h * 0.32f, cy - h * 0.45f, cx + h * 0.32f, cy - h * 0.45f, p);
+				c.drawCircle(cx, cy + h * 0.3f, h * 0.16f, p);
+				break;
+			}
+			case PS3: {
+				// A disc with its centre hole and a play mark.
+				c.drawCircle(cx, cy, h * 0.75f, p);
+				c.drawCircle(cx, cy, h * 0.14f, p);
+				path.moveTo(cx + h * 0.32f, cy - h * 0.2f);
+				path.lineTo(cx + h * 0.58f, cy);
+				path.lineTo(cx + h * 0.32f, cy + h * 0.2f);
+				path.close();
 				c.drawPath(path, p);
 				break;
 			}

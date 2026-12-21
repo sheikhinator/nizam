@@ -1,6 +1,6 @@
 # PSP 2.0
 
-A personal Android app that turns an Infinix GT 50 Pro into a PSP, with a PS Vita mode to come.
+A personal Android app that turns an Infinix GT 50 Pro into a PSP, with PS Vita, PS2 and PS3 (test) modes in the same app.
 
 **Stage one (this branch):** PSP mode with the "PSP era reborn" home screen, the real PSP system menu
 (XMB) from your own firmware update file, ISO/CSO/CHD/EBOOT/homebrew/ZIP support, 4K rendering with
@@ -25,6 +25,11 @@ signed arm64 APK. Each build is published as a release named `psp2-build-N`.
 
 PSP 2.0 is built on [PPSSPP](https://www.ppsspp.org/) by Henrik Rydgård and the PPSSPP team, licensed
 under the GNU GPL v2 or later (see `LICENSE`). PSP 2.0's own code is under the same licence.
+Vita mode is [Vita3K](https://github.com/Vita3K/Vita3K) (GNU GPL v2), PS2 mode is
+[PSX2](https://github.com/izzy2lost/PSX2) by izzy2lost, based on PCSX2 (GNU GPL v3), and PS3 test mode is
+[ARMSX3](https://github.com/ARMSX2/ARMSX3), based on RPCS3 (GNU GPL v2). `overlay/fetch_engines.sh` takes each
+engine's official release and the matching source, and `overlay/engines.py` builds them into the app as
+separate modules, each running in its own process. The exact versions are listed on each release.
 Orbitron font: SIL Open Font License 1.1 (`overlay/assets/psp2/Orbitron-OFL.txt`).
 
 No Sony firmware, BIOS, games or artwork are included. Use your own firmware update file and your own games.
