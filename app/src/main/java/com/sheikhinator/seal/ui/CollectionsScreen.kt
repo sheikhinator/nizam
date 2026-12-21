@@ -104,7 +104,7 @@ fun CollectionsScreen(nav: Nav) {
             Modifier
                 .padding(horizontal = 20.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .clickable { prefs.setSort((prefs.sort + 1) % SORTS.size) }
+                .clickable { prefs.putSort((prefs.sort + 1) % SORTS.size) }
                 .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

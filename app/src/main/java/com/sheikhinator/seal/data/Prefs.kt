@@ -34,15 +34,15 @@ class Prefs(ctx: Context) {
     var lastCollection by mutableStateOf(sp.getString("last_col", null))
         private set
 
-    fun setTheme(v: ThemeMode) { theme = v; sp.edit().putString("theme", if (v == ThemeMode.DARK) "dark" else "cream").apply() }
-    fun setFingerprint(v: Boolean) { fingerprint = v; sp.edit().putBoolean("fingerprint", v).apply() }
-    fun setBlockScreenshots(v: Boolean) { blockScreenshots = v; sp.edit().putBoolean("block_shots", v).apply() }
-    fun setBlurThumbs(v: Boolean) { blurThumbs = v; sp.edit().putBoolean("blur", v).apply() }
-    fun setDisguise(v: Boolean) { disguise = v; sp.edit().putBoolean("disguise", v).apply() }
-    fun setDeleteOriginals(v: Boolean) { deleteOriginals = v; sp.edit().putBoolean("delete_originals", v).apply() }
-    fun setAutoLock(v: Int) { autoLock = v; sp.edit().putInt("auto_lock", v).apply() }
-    fun setSort(v: Int) { sort = v; sp.edit().putInt("sort", v).apply() }
-    fun setLastCollection(v: String?) { lastCollection = v; sp.edit().putString("last_col", v).apply() }
+    fun putTheme(v: ThemeMode) { theme = v; sp.edit().putString("theme", if (v == ThemeMode.DARK) "dark" else "cream").apply() }
+    fun putFingerprint(v: Boolean) { fingerprint = v; sp.edit().putBoolean("fingerprint", v).apply() }
+    fun putBlockScreenshots(v: Boolean) { blockScreenshots = v; sp.edit().putBoolean("block_shots", v).apply() }
+    fun putBlurThumbs(v: Boolean) { blurThumbs = v; sp.edit().putBoolean("blur", v).apply() }
+    fun putDisguise(v: Boolean) { disguise = v; sp.edit().putBoolean("disguise", v).apply() }
+    fun putDeleteOriginals(v: Boolean) { deleteOriginals = v; sp.edit().putBoolean("delete_originals", v).apply() }
+    fun putAutoLock(v: Int) { autoLock = v; sp.edit().putInt("auto_lock", v).apply() }
+    fun putSort(v: Int) { sort = v; sp.edit().putInt("sort", v).apply() }
+    fun putLastCollection(v: String?) { lastCollection = v; sp.edit().putString("last_col", v).apply() }
 
     // ---- PIN (only a salted PBKDF2 hash is kept) ----
     val hasPin: Boolean get() = sp.contains("pin_hash")

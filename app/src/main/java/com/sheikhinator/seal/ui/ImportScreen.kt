@@ -64,7 +64,7 @@ fun ImportScreen(nav: Nav) {
 
     fun start(sources: List<Source>, removeOriginals: Boolean) {
         val t = target ?: return
-        prefs.setLastCollection(t.id)
+        prefs.putLastCollection(t.id)
         imp.run(sources, t.id, removeOriginals, t.name)
     }
 
@@ -152,7 +152,7 @@ fun ImportScreen(nav: Nav) {
                 "Delete originals after import",
                 "Removes them from your gallery once they're safely encrypted. Android asks you to confirm.",
                 prefs.deleteOriginals,
-            ) { prefs.setDeleteOriginals(it) }
+            ) { prefs.putDeleteOriginals(it) }
         }
 
         if (imp.running || imp.message != null) {
@@ -195,7 +195,7 @@ fun ImportScreen(nav: Nav) {
         ) { i ->
             picking = false
             targetId = sorted[i].id
-            prefs.setLastCollection(sorted[i].id)
+            prefs.putLastCollection(sorted[i].id)
         }
     }
     if (naming) {
@@ -204,7 +204,7 @@ fun ImportScreen(nav: Nav) {
             scope.launch {
                 val c = withContext(Dispatchers.IO) { app.vault.createCollection(name) }
                 targetId = c.id
-                prefs.setLastCollection(c.id)
+                prefs.putLastCollection(c.id)
             }
         }
     }

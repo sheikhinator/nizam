@@ -77,22 +77,22 @@ fun SettingsScreen(act: FragmentActivity) {
             Divider()
             if (bio) {
                 SwitchRow("Fingerprint unlock", null, prefs.fingerprint) { on ->
-                    if (on) askFingerprint(act, "Turn on fingerprint") { prefs.setFingerprint(true) }
-                    else prefs.setFingerprint(false)
+                    if (on) askFingerprint(act, "Turn on fingerprint") { prefs.putFingerprint(true) }
+                    else prefs.putFingerprint(false)
                 }
                 Divider()
             }
             ValueRow("Auto-lock", LOCKS.firstOrNull { it.first == prefs.autoLock }?.second ?: "Instantly", {
                 val i = LOCKS.indexOfFirst { it.first == prefs.autoLock }
-                prefs.setAutoLock(LOCKS[(i + 1) % LOCKS.size].first)
+                prefs.putAutoLock(LOCKS[(i + 1) % LOCKS.size].first)
             })
             Divider()
-            SwitchRow("Block screenshots", "Also hides the app in the recent apps view", prefs.blockScreenshots) { prefs.setBlockScreenshots(it) }
+            SwitchRow("Block screenshots", "Also hides the app in the recent apps view", prefs.blockScreenshots) { prefs.putBlockScreenshots(it) }
             Divider()
             SwitchRow("Disguise icon", "Shows as Notes on your home screen", prefs.disguise) { on ->
                 runCatching { applyDisguise(ctx, on) }
                     .onSuccess {
-                        prefs.setDisguise(on)
+                        prefs.putDisguise(on)
                         Toast.makeText(ctx, if (on) "Icon changed to Notes" else "Icon changed back to Seal", Toast.LENGTH_SHORT).show()
                     }
             }
@@ -100,14 +100,14 @@ fun SettingsScreen(act: FragmentActivity) {
 
         SectionLabel("Look")
         Card {
-            SwitchRow("Blur collection covers", "Covers stay blurred until you open a collection", prefs.blurThumbs) { prefs.setBlurThumbs(it) }
+            SwitchRow("Blur collection covers", "Covers stay blurred until you open a collection", prefs.blurThumbs) { prefs.putBlurThumbs(it) }
             Divider()
             Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
                 androidx.compose.material3.Text("Theme")
                 Spacer(Modifier.height(10.dp))
                 Segmented(
                     listOf("Cream", "Dark"), if (prefs.theme == ThemeMode.DARK) 1 else 0,
-                    { prefs.setTheme(if (it == 1) ThemeMode.DARK else ThemeMode.CREAM) },
+                    { prefs.putTheme(if (it == 1) ThemeMode.DARK else ThemeMode.CREAM) },
                     Modifier.fillMaxWidth(),
                 )
             }
