@@ -95,9 +95,33 @@ class Describer(private val app: SealApp) {
             Regex("(?i)\\b(young|younger|youthful)\\s*") to "",
         )
 
-        const val BLOCKED_WHY = "Skipped. The describer's answer described someone as young, so Seal threw it away."
+        const val BLOCKED_WHY = "Skipped. This isn't a plainly safe video and the describer's answer described someone as young, so Seal threw it away."
+        /** What build 703 wrote, when the filter also applied to safe videos. */
+        private const val BLOCKED_WHY_703 = "Skipped. The describer's answer described someone as young, so Seal threw it away."
         /** What builds 701 and 702 wrote for a thrown-away answer, before the filter stopped catching words like "old-school". */
         private const val OLD_BLOCKED_WHY = "Skipped. The describer's answer used words Seal never uses for people, so it was thrown away."
+
+        /** Anything sexual, revealing or rated above sfw. Broad on purpose: when in doubt, the age filter applies. */
+        private val ADULT_WORDS = Regex(
+            "(?i)\\b(nsfw|suggestive|nude|nudity|naked|topless|bottomless|shirtless|undress\\w*|lingerie|underwear|panties|bra|bras|" +
+                "thong\\w*|bikini\\w*|swimsuit\\w*|swimwear|stocking\\w*|cleavage|revealing|bare|sex|sexual\\w*|sexy|explicit\\w*|" +
+                "erotic\\w*|porn\\w*|intercourse|penetrat\\w*|oral|blowjob\\w*|fellatio|cunnilingus|masturbat\\w*|genital\\w*|penis|" +
+                "vagina\\w*|breast\\w*|nipple\\w*|buttock\\w*|butt|ass|orgasm\\w*|arous\\w*|erect\\w*|kiss\\w*|caress\\w*|fondl\\w*|" +
+                "grop\\w*|seduct\\w*|sensual\\w*|provocative\\w*|strip\\w*|cum|fetish\\w*|bdsm|bondage|straddl\\w*|moan\\w*|" +
+                "grind\\w*|intimate\\w*|making love|lap dance)\\b"
+        )
+        /** Seal's own tags that mean an item isn't plainly safe for work. */
+        val ADULT_TAGS = setOf(
+            "nude", "topless", "lingerie", "bikini", "swimwear", "stockings", "kissing", "cuddling", "intimate",
+            "explicit", "oral", "solo play", "massage",
+        )
+
+        /**
+         * True only when the answer rates itself sfw and nothing in it, or in Seal's own tags for the item, is sexual
+         * or revealing. A missing or unclear rating counts as not safe.
+         */
+        fun clearlySfw(text: String, adultTags: Boolean): Boolean =
+            !adultTags && Regex("(?i)\\bsfw\\b").containsMatchIn(text) && !ADULT_WORDS.containsMatchIn(text)
 
         fun clean(s: String): String {
             var t = s
@@ -120,10 +144,15 @@ class Describer(private val app: SealApp) {
             return t.replaceFirstChar { it.uppercase() }
         }
 
-        fun parse(raw: String): Desc? {
+        /**
+         * [adultTags] is whether Seal's own tags for the item say it's sexual or revealing. The age filter applies to
+         * everything except answers that are clearly sfw; there, age words describe ordinary videos and stay.
+         */
+        fun parse(raw: String, adultTags: Boolean = true): Desc? {
             val text = raw.replace("\r", "").trim()
             if (text.length < 8) return null
-            if (ageFlag(text)) return Desc("", "", emptyList(), blocked = true, why = BLOCKED_WHY)
+            val sfw = clearlySfw(text, adultTags)
+            if (!sfw && ageFlag(text)) return Desc("", "", emptyList(), blocked = true, why = BLOCKED_WHY)
             val lines = text.lines()
             fun field(name: String): String? {
                 val r = Regex("(?i)^\\s*[*#_ ]*$name[*_ ]*:[*_ ]*(.*)$")
@@ -144,9 +173,9 @@ class Describer(private val app: SealApp) {
             if (title?.trim('.', ' ') == "") title = null
             if (desc?.trim('.', ' ') == "") desc = null
             title = title?.let { t ->
-                clean(t).replace(Regex("[\\\\/:*?\"<>|#]"), "").trim('.', ' ', '\'').take(60).trim()
+                (if (sfw) t else clean(t)).replace(Regex("[\\\\/:*?\"<>|#]"), "").trim('.', ' ', '\'').take(60).trim()
             }?.takeIf { it.length >= 3 }
-            desc = desc?.let { clean(it).take(700) }?.takeIf { it.length >= 8 }
+            desc = desc?.let { (if (sfw) it.trim() else clean(it)).take(700) }?.takeIf { it.length >= 8 }
             return Desc(title ?: "", desc ?: "", tags)
         }
     }
@@ -401,7 +430,7 @@ class Describer(private val app: SealApp) {
         // Empty results from before reasons were kept (build 701) get one more go.
         // Answers thrown away by the older, broader filter get one more go too: the same picture and settings give
         // the same answer, so only ones it caught by mistake (like "old-school") come through this time.
-        return items.filter { id -> data[id.id].let { it == null || (it.empty && it.why.isEmpty()) || (it.blocked && it.why == OLD_BLOCKED_WHY) } }
+        return items.filter { id -> data[id.id].let { it == null || (it.empty && it.why.isEmpty()) || (it.blocked && (it.why == OLD_BLOCKED_WHY || it.why == BLOCKED_WHY_703)) } }
             .sortedWith(compareByDescending<Item> { it.id in forced }.thenByDescending { it.video }.thenByDescending { it.added })
     }
 
@@ -575,6 +604,13 @@ class Describer(private val app: SealApp) {
         }
     }
 
+    /** Seal's own tags for this item, sure or not, and any you added, that mean it isn't plainly safe for work. */
+    private fun adultTagged(id: String): Boolean {
+        val e = app.ai.entry(id)
+        val tags = (e?.tags.orEmpty() + e?.maybe.orEmpty() + app.userTags.addedTo(id)).map { it.lowercase() }
+        return tags.any { it in ADULT_TAGS }
+    }
+
     private sealed class Outcome {
         class Done(val d: Desc) : Outcome()
         object Cooling : Outcome()
@@ -593,6 +629,7 @@ class Describer(private val app: SealApp) {
         val (rgb, w, hh) = toRgb(frame, if (isGrid) 640 else 512)
         frame.recycle()
         val prompt = if (isGrid) videoPrompt else photoPrompt
+        val adultTags = adultTagged(item.id)
         itemPct = 10
         step("Looking and writing")
         var best: Desc? = null
@@ -605,7 +642,7 @@ class Describer(private val app: SealApp) {
                 if (heatCut || hot()) return Outcome.Cooling
                 continue
             }
-            val d = parse(out) ?: continue
+            val d = parse(out, adultTags) ?: continue
             // Never retried: an answer that used those words is not coaxed into another one.
             if (d.blocked) return Outcome.Done(d)
             if (!d.empty) return Outcome.Done(d)
