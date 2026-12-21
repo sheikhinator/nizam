@@ -1,0 +1,29 @@
+name: Build Seal AI model
+
+on:
+  push:
+    branches: [seal]
+    paths: ['tools/model/**', '.github/workflows/build-ai-model.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install huggingface_hub onnxruntime numpy transformers
+      - run: python tools/model/build.py
+      - name: Publish model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="seal-ai-model-$(cat tools/model/VERSION)"
+          gh release delete "$TAG" --repo "${{ github.repository }}" -y --cleanup-tag || true
+          gh release create "$TAG" out/seal-ai-model.zip \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Seal AI model $(cat tools/model/VERSION)" --notes-file out/notes.md --latest=false
