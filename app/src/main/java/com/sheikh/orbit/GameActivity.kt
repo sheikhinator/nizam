@@ -48,6 +48,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback, Choreographer.FrameCall
     private lateinit var screen: SurfaceView
     private lateinit var controls: ControlsView
     private var panel: View? = null
+    /** Fast forward: 1 = normal speed. Off every time a game starts. */
+    private var speed = 1
     private var noteView: TextView? = null
     private val ui = Handler(Looper.getMainLooper())
     private var startedAt = 0L
@@ -297,7 +299,14 @@ class GameActivity : Activity(), SurfaceHolder.Callback, Choreographer.FrameCall
             settings.stretch = !settings.stretch; Player.setStretch(settings.stretch)
             shapeBtn.text = if (settings.stretch) "Screen: fill" else "Screen: PSP shape"
         }
+        fun ffText() = if (speed == 1) "Fast forward: off" else "Fast forward: ${speed}x"
+        val ffBtn = button(ffText()) {}
+        ffBtn.setOnClickListener {
+            speed = when (speed) { 1 -> 2; 2 -> 3; else -> 1 }
+            Player.setSpeed(speed); ffBtn.text = ffText()
+        }
         row(button("Resume") { closePanel() }, button("Save state") { state(true) }, button("Load state") { state(false) })
+        row(ffBtn)
         row(button("Move buttons") { closePanel(); Player.setPaused(true); controls.editMode = true }, modeBtn, shapeBtn)
         row(button("System log") { showLog() }, button("Quit game") { quitGame() })
         panel = box

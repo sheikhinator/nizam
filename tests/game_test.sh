@@ -104,6 +104,21 @@ if [ $ok = 1 ]; then echo "PASS folder game: the game from the picked folder is 
 adb shell "run-as $PKG sh -c 'grep -m3 -E \"game file OK|game.iso\" files/psp-log.txt'"
 dump > "$OUT/log-folder.txt" 2>&1
 
+echo "=== 4K mode: 8x picture, sharp upscale filter and strong textures"
+adb shell am force-stop $PKG; sleep 1
+adb shell "run-as $PKG sh -c 'rm -f files/play-status.txt files/crash.txt'"
+adb shell am start -W -n $PKG/.MainActivity --ez test4k true --ez testPlayFirst true >/dev/null
+wait_status
+sleep 2; shot game-4k
+echo "status: $s"
+if [ $ok = 1 ]; then echo "PASS 4K mode: the game draws in 4K mode ($pics so far)"; else echo "FAIL 4K mode: no pictures"; dump; fail=1; fi
+adb shell "run-as $PKG sh -c 'grep -m4 -E \"picture buffer|sharp filter\" files/psp-log.txt'" | tee "$OUT/4k-lines.txt"
+grep -q "3840x2176" "$OUT/4k-lines.txt" && echo "PASS 4K mode: picture buffer is 3840x2176" || { echo "FAIL 4K mode: not 3840x2176"; fail=1; }
+grep -q "sharp filter ready" "$OUT/4k-lines.txt" && echo "PASS sharp filter: built and drawing" || { echo "FAIL sharp filter"; fail=1; }
+dump > "$OUT/log-4k.txt" 2>&1
+adb shell am force-stop $PKG; sleep 1
+adb shell am start -W -n $PKG/.MainActivity --ez test4k false >/dev/null; sleep 3
+
 echo "=== A game file that isn't there gets a message, and the app stays open"
 adb shell "run-as $PKG sh -c 'rm -f files/crash.txt'"
 adb shell am start -n $PKG/.MainActivity --es testPath /sdcard/PSP/GAMES/not-here.iso >/dev/null

@@ -181,6 +181,8 @@ int64_t nowNs() {
     return (int64_t)t.tv_sec * 1000000000LL + t.tv_nsec;
 }
 
+std::atomic<int> g_speed{1};   // 1 = normal, 2 or 3 = fast forward
+
 void sleepUntil(int64_t t) {
     timespec ts{ (time_t)(t / 1000000000LL), (long)(t % 1000000000LL) };
     clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
@@ -219,7 +221,13 @@ void pspThread(play::Config cfg, std::string game) {
         if (lvl >= RETRO_LOG_INFO) addLog(s);
     };
     cfg.message = [](const std::string& s) { std::lock_guard<std::mutex> l(g.lock); g.toast = s; };
+    // Orbit's own picture settings travel with the core's and are taken out here.
+    bool sharpen = false;
+    auto sh = cfg.options.find("orbit_sharpen");
+    if (sh != cfg.options.end()) { sharpen = sh->second == "on"; cfg.options.erase(sh); }
+    g_speed.store(1);
     if (!r->open(cfg, &err)) { fail(err); return; }
+    r->setSharpen(sharpen);
     addLog("Orbit: starting " + game);
     if (!gameReadable(game, &err)) { fail(err); return; }
     if (!r->load(game, &err)) { fail(err); return; }
@@ -231,6 +239,8 @@ void pspThread(play::Config cfg, std::string game) {
     const double fps = r->fps();
     const int64_t period = (int64_t)(1e9 / fps);
     const size_t audioTarget = (size_t)(r->sampleRate() * 0.07);   // about 70 ms of sound queued
+    const double rate = r->sampleRate();
+    uint64_t soundBefore = r->soundMade();
     int64_t next = nowNs();
     int64_t fpsStart = next; uint64_t fpsFrames = 0;
     int w = 0, h = 0;
@@ -294,11 +304,26 @@ void pspThread(play::Config cfg, std::string game) {
             break;
         }
 
-        // Keep time like a real PSP, and lean a little on the sound so it never runs dry.
-        size_t q = r->audio.queued();
-        int64_t step = period;
-        if (q > audioTarget * 2) step += period / 8;
-        else if (q < audioTarget / 2) step -= period / 8;
+        // Keep time by the PSP's own clock. One run() covers as much PSP time as the core
+        // says through its sound: a 60 fps game makes 1/60 s of sound per run, a 30 fps game
+        // (GTA, most 3D games) makes 1/30 s, because the core runs until the next new
+        // picture. Pacing by the screen instead ran those games at double speed.
+        uint64_t made = r->soundMade();
+        uint64_t got = made - soundBefore;
+        soundBefore = made;
+        int64_t step = got > 0 ? (int64_t)((double)got * 1e9 / rate) : period;
+        if (step > period * 6) step = period * 6;    // a load screen that made a lot at once
+        int speed = g_speed.load();
+        if (speed > 1) {
+            // Fast forward: the same PSP time in a fraction of the wait, sound off.
+            step /= speed;
+            r->audio.clear();
+        } else {
+            // A small lean on the sound queue so it neither runs dry nor piles up.
+            size_t q = r->audio.queued();
+            if (q > audioTarget * 2) step += step / 50;
+            else if (q < audioTarget / 2) step -= step / 50;
+        }
         next += step;
         int64_t now = nowNs();
         if (next > now) sleepUntil(next);
@@ -423,6 +448,18 @@ Java_com_sheikh_orbit_Player_setPaused(JNIEnv*, jobject, jboolean p) {
 JNIEXPORT void JNICALL
 Java_com_sheikh_orbit_Player_setInput(JNIEnv*, jobject, jint bits, jint x, jint y) {
     if (g_runner) { g_runner->setButtons((uint32_t)bits); g_runner->setStick(x, y); }
+}
+
+JNIEXPORT void JNICALL
+Java_com_sheikh_orbit_Player_setSpeed(JNIEnv*, jobject, jint s) {
+    int v = s < 1 ? 1 : (s > 4 ? 4 : (int)s);
+    g_speed.store(v);
+    if (g_runner) { g_runner->setMuted(v > 1); if (v > 1) g_runner->audio.clear(); }
+}
+
+JNIEXPORT void JNICALL
+Java_com_sheikh_orbit_Player_setSharpen(JNIEnv*, jobject, jboolean s) {
+    if (g_runner) g_runner->setSharpen(s);
 }
 
 JNIEXPORT void JNICALL

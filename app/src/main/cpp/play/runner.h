@@ -64,6 +64,17 @@ public:
     void setStick(int x, int y) { stickX_.store(x); stickY_.store(y); }   // 0..255, 128 = middle
     void setOption(const std::string& key, const std::string& value);
     void setStretch(bool s) { stretch_ = s; }
+    /** Sharp upscale filter when the picture is enlarged to the screen (off: plain smooth scaling). */
+    void setSharpen(bool s) { sharpen_ = s; }
+    /** While fast forward is on, the core's sound is thrown away instead of queued. */
+    void setMuted(bool m) { muted_.store(m); }
+    /** Sound frames the core has made so far. They follow the PSP's own clock, so they
+     *  say how much PSP time each run() covered (a 30 fps game covers two vblanks). */
+    uint64_t soundMade() const { return soundMade_.load(); }
+    void addSound(const int16_t* d, size_t frames) {
+        soundMade_.fetch_add(frames);
+        if (!muted_.load()) audio.write(d, frames);
+    }
 
     bool saveState(const std::string& path, std::string* err);
     bool loadState(const std::string& path, std::string* err);
@@ -90,10 +101,16 @@ private:
     bool sym(void** out, const char* name);
     void makeTarget(unsigned w, unsigned h);
     void present(unsigned target, int w, int h);
+    bool sharpenReady();
 
     Config cfg_;
     void* lib_ = nullptr;
     bool inited_ = false, loaded_ = false, shutdown_ = false;
+    std::atomic<uint64_t> soundMade_{0};
+    std::atomic<bool> muted_{false};
+    bool sharpen_ = false;
+    unsigned prog_ = 0, vao_ = 0, srcTex_ = 0, srcFbo_ = 0; int srcW_ = 0, srcH_ = 0;
+    int uSrc_ = -1, uTexel_ = -1; bool progFailed_ = false;
     retro_hw_render_callback hw_{};
     retro_system_av_info av_{};
     retro_pixel_format pixfmt_ = RETRO_PIXEL_FORMAT_0RGB1555;

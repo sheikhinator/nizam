@@ -22,11 +22,19 @@ class Settings(ctx: Context) {
     var sounds: Boolean get() = p.getBoolean("menuSounds", true); set(v) { p.edit().putBoolean("menuSounds", v).apply() }
     var layout: String? get() = p.getString("layout_default", null); set(v) { p.edit().putString("layout_default", v).apply() }
     var gamesFolder: String? get() = p.getString("gamesFolder", null); set(v) { p.edit().putString("gamesFolder", v).apply() }
+    var sharpFilter: Boolean get() = p.getBoolean("sharpFilter", false); set(v) { p.edit().putBoolean("sharpFilter", v).apply() }
+    /** 0 off, 1 smooth (MMPX), 2 strong (4xBRZ). Done by the graphics chip. */
+    var textureUpscale: Int get() = p.getInt("texUp", 0); set(v) { p.edit().putInt("texUp", v).apply() }
     var lastCategory: Int get() = p.getInt("lastCat", 1); set(v) { p.edit().putInt("lastCat", v).apply() }
+
+    companion object {
+        /** Internal picture sizes, 1x (the PSP's own) up to 8x (about 4K). */
+        val RESOLUTIONS = listOf("480x272", "960x544", "1440x816", "1920x1088", "2400x1360", "2880x1632", "3360x1904", "3840x2176")
+    }
 
     /** The core's options, as "key=value" lines. */
     fun coreOptions(): String {
-        val res = listOf("480x272", "960x544", "1440x816", "1920x1088")[(resolution - 1).coerceIn(0, 3)]
+        val res = RESOLUTIONS[(resolution - 1).coerceIn(0, RESOLUTIONS.size - 1)]
         val o = linkedMapOf(
             "ppsspp_backend" to "opengl",
             "ppsspp_cpu_core" to "JIT",
@@ -37,10 +45,13 @@ class Settings(ctx: Context) {
             "ppsspp_psp_model" to (if (model1000) "psp_1000" else "psp_2000_3000"),
             "ppsspp_language" to language,
             "ppsspp_texture_filtering" to "Auto",
+            "ppsspp_texture_shader" to listOf("disabled", "MMPX", "4xBRZ")[textureUpscale.coerceIn(0, 2)],
+            "ppsspp_texture_anisotropic_filtering" to (if (resolution >= 4) "16x" else "4x"),
             "ppsspp_enable_wlan" to (if (adhoc) "enabled" else "disabled"),
             "ppsspp_detect_vsync_swap_interval" to "disabled",
             "ppsspp_frame_duplication" to "disabled",
             "ppsspp_fast_memory" to "enabled",
+            "orbit_sharpen" to (if (sharpFilter) "on" else "off"),
         )
         return o.entries.joinToString("\n") { "${it.key}=${it.value}" }
     }

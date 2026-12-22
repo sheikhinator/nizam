@@ -51,9 +51,9 @@ size_t AudioRing::read(int16_t* out, size_t frames) {
 namespace {
 bool cbEnvironment(unsigned cmd, void* data) { return Runner::current && Runner::current->environment(cmd, data); }
 void cbVideo(const void* d, unsigned w, unsigned h, size_t p) { if (Runner::current) Runner::current->video(d, w, h, p); }
-void cbAudio(int16_t l, int16_t r) { int16_t s[2] = {l, r}; if (Runner::current) Runner::current->audio.write(s, 1); }
+void cbAudio(int16_t l, int16_t r) { int16_t s[2] = {l, r}; if (Runner::current) Runner::current->addSound(s, 1); }
 size_t cbAudioBatch(const int16_t* d, size_t frames) {
-    if (Runner::current) Runner::current->audio.write(d, frames);
+    if (Runner::current) Runner::current->addSound(d, frames);
     return frames;   // always "taken": a full ring drops samples instead of stalling the PSP
 }
 void cbPoll() {}
@@ -168,6 +168,11 @@ void Runner::unload() {
     if (depth_) { glDeleteRenderbuffers(1, &depth_); depth_ = 0; }
     if (swFbo_) { glDeleteFramebuffers(1, &swFbo_); swFbo_ = 0; }
     if (swTex_) { glDeleteTextures(1, &swTex_); swTex_ = 0; }
+    if (srcFbo_) { glDeleteFramebuffers(1, &srcFbo_); srcFbo_ = 0; }
+    if (srcTex_) { glDeleteTextures(1, &srcTex_); srcTex_ = 0; }
+    srcW_ = srcH_ = 0;
+    if (prog_) { glDeleteProgram(prog_); prog_ = 0; }
+    if (vao_) { glDeleteVertexArrays(1, &vao_); vao_ = 0; }
     // The core library stays loaded: PPSSPP's core keeps global state and threads,
     // and a game ends by ending the whole PSP process.
 }
@@ -413,6 +418,73 @@ void Runner::video(const void* data, unsigned w, unsigned h, size_t pitch) {
     ++drawn_;
 }
 
+namespace {
+// Sharp upscale: smooth (bilinear) enlargement, then contrast-adaptive sharpening that
+// lifts edges back up without ringing on flat areas. One pass, written for Orbit.
+const char* kVert = R"(#version 300 es
+out vec2 uv;
+void main() {
+    vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+    uv = p;
+    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+})";
+const char* kFrag = R"(#version 300 es
+precision highp float;
+in vec2 uv;
+uniform sampler2D src;
+uniform vec2 texel;
+out vec4 color;
+void main() {
+    vec3 c = texture(src, uv).rgb;
+    vec3 n = texture(src, uv + vec2(0.0,  texel.y)).rgb;
+    vec3 s = texture(src, uv - vec2(0.0,  texel.y)).rgb;
+    vec3 e = texture(src, uv + vec2(texel.x, 0.0)).rgb;
+    vec3 w = texture(src, uv - vec2(texel.x, 0.0)).rgb;
+    vec3 mn = min(c, min(min(n, s), min(e, w)));
+    vec3 mx = max(c, max(max(n, s), max(e, w)));
+    vec3 amp = sqrt(clamp(min(mn, 1.0 - mx) / max(mx, vec3(1e-4)), 0.0, 1.0));
+    vec3 k = -amp / 6.0;                     // strength: between soft (-1/8) and strong (-1/5)
+    vec3 outc = (c + (n + s + e + w) * k) / (1.0 + 4.0 * k);
+    color = vec4(clamp(outc, 0.0, 1.0), 1.0);
+})";
+
+unsigned compile(unsigned type, const char* src, std::string* log) {
+    unsigned s = glCreateShader(type);
+    glShaderSource(s, 1, &src, nullptr);
+    glCompileShader(s);
+    GLint ok = 0; glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+    if (!ok) { char b[1024] = {0}; glGetShaderInfoLog(s, sizeof b, nullptr, b); *log = b; glDeleteShader(s); return 0; }
+    return s;
+}
+}
+
+bool Runner::sharpenReady() {
+    if (prog_) return true;
+    if (progFailed_) return false;
+    std::string why;
+    unsigned v = compile(GL_VERTEX_SHADER, kVert, &why);
+    unsigned f = v ? compile(GL_FRAGMENT_SHADER, kFrag, &why) : 0;
+    if (v && f) {
+        prog_ = glCreateProgram();
+        glAttachShader(prog_, v); glAttachShader(prog_, f);
+        glLinkProgram(prog_);
+        GLint ok = 0; glGetProgramiv(prog_, GL_LINK_STATUS, &ok);
+        if (!ok) { char b[1024] = {0}; glGetProgramInfoLog(prog_, sizeof b, nullptr, b); why = b; glDeleteProgram(prog_); prog_ = 0; }
+    }
+    if (v) glDeleteShader(v);
+    if (f) glDeleteShader(f);
+    if (!prog_) {
+        progFailed_ = true;
+        logLine(RETRO_LOG_WARN, ("Orbit: sharp filter unavailable, using smooth scaling: " + why).c_str());
+        return false;
+    }
+    uSrc_ = glGetUniformLocation(prog_, "src");
+    uTexel_ = glGetUniformLocation(prog_, "texel");
+    glGenVertexArrays(1, &vao_);
+    logLine(RETRO_LOG_INFO, "Orbit: sharp filter ready");
+    return true;
+}
+
 void Runner::present(unsigned target, int tw, int th) {
     glBindFramebuffer(GL_FRAMEBUFFER, target);
     glDisable(GL_SCISSOR_TEST);
@@ -428,9 +500,46 @@ void Runner::present(unsigned target, int tw, int th) {
             int dw = (int)(480.0 * s), dh = (int)(272.0 * s);
             x0 = (tw - dw) / 2; y0 = (th - dh) / 2; x1 = x0 + dw; y1 = y0 + dh;
         }
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, lastIsSoftware_ ? swFbo_ : fbo_);
-        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, target);
-        glBlitFramebuffer(0, 0, lastW_, lastH_, x0, y0, x1, y1, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+        // The sharp filter only helps when the picture is made bigger on the way out.
+        bool sharp = sharpen_ && (x1 - x0) > lastW_ && sharpenReady();
+        if (sharp) {
+            // Copy the core's picture into a texture of its own size, then filter it onto the screen.
+            if (!srcTex_) { glGenTextures(1, &srcTex_); glGenFramebuffers(1, &srcFbo_); }
+            if (srcW_ != lastW_ || srcH_ != lastH_) {
+                glBindTexture(GL_TEXTURE_2D, srcTex_);
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, lastW_, lastH_, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                glBindFramebuffer(GL_FRAMEBUFFER, srcFbo_);
+                glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, srcTex_, 0);
+                srcW_ = lastW_; srcH_ = lastH_;
+            }
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, lastIsSoftware_ ? swFbo_ : fbo_);
+            glBindFramebuffer(GL_DRAW_FRAMEBUFFER, srcFbo_);
+            glBlitFramebuffer(0, 0, lastW_, lastH_, 0, 0, lastW_, lastH_, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+
+            glBindFramebuffer(GL_FRAMEBUFFER, target);
+            glViewport(x0, y0, x1 - x0, y1 - y0);
+            glDisable(GL_BLEND); glDisable(GL_DEPTH_TEST); glDisable(GL_STENCIL_TEST);
+            glDisable(GL_CULL_FACE); glDisable(GL_DITHER);
+            glUseProgram(prog_);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, srcTex_);
+            glBindSampler(0, 0);
+            glUniform1i(uSrc_, 0);
+            glUniform2f(uTexel_, 1.0f / lastW_, 1.0f / lastH_);
+            glBindVertexArray(vao_);
+            glDrawArrays(GL_TRIANGLES, 0, 3);
+            glBindVertexArray(0);
+            glUseProgram(0);
+            glBindTexture(GL_TEXTURE_2D, 0);
+        } else {
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, lastIsSoftware_ ? swFbo_ : fbo_);
+            glBindFramebuffer(GL_DRAW_FRAMEBUFFER, target);
+            glBlitFramebuffer(0, 0, lastW_, lastH_, x0, y0, x1, y1, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+        }
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }

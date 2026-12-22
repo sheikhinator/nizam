@@ -128,6 +128,12 @@ class MainActivity : Activity() {
         rescan()
     }
 
+    /** Rebuilds the Settings list so linked choices (4K mode and its parts) show their new values. */
+    private fun refreshSettings() {
+        val m = menu ?: return
+        m.post { m.cats[0].items = settingsItems(); m.refresh() }
+    }
+
     private fun buildAll() {
         val m = menu ?: return
         m.cats[0].items = settingsItems()
@@ -187,7 +193,10 @@ class MainActivity : Activity() {
     }
 
     private fun settingsItems(): List<Item> {
-        val res = listOf("1x (480x272, like the PSP)", "2x (960x544, sharp)", "3x (1440x816, sharper)", "4x (1920x1088, sharpest)")
+        val res = listOf("1x (480x272, like the PSP)", "2x (960x544, sharp)", "3x (1440x816)", "4x (1920x1088, Full HD)",
+            "5x (2400x1360)", "6x (2880x1632)", "7x (3360x1904)", "8x (3840x2176, 4K mode)")
+        val tex = listOf("Off", "Smooth", "Strong")
+        val fourK = settings.resolution == 8 && settings.sharpFilter && settings.textureUpscale == 2
         val fs = listOf("Off", "Skip 1", "Skip 2", "Skip 3", "Automatic")
         val fsChoice = if (settings.autoFrameskip) 4 else settings.frameskip.coerceIn(0, 3)
         val shape = listOf("PSP shape", "Fill the screen")
@@ -198,7 +207,15 @@ class MainActivity : Activity() {
         val onOff = listOf("On", "Off")
         val fontsReady = File(files.flash0, "font").isDirectory
         return listOf(
-            Item("Picture sharpness", res[settings.resolution - 1], glyph = "R", options = res, choice = settings.resolution - 1) { settings.resolution = it.choice + 1 },
+            Item("4K mode", if (fourK) "On: 8x picture, sharp filter, strong textures" else "Off. Heavy: GTA-size games may slow down",
+                glyph = "4", options = onOff, choice = if (fourK) 0 else 1) {
+                if (it.choice == 0) { settings.resolution = 8; settings.sharpFilter = true; settings.textureUpscale = 2 }
+                else { settings.resolution = 2; settings.sharpFilter = false; settings.textureUpscale = 0 }
+                refreshSettings()
+            },
+            Item("Picture sharpness", res[(settings.resolution - 1).coerceIn(0, 7)], glyph = "R", options = res, choice = (settings.resolution - 1).coerceIn(0, 7)) { settings.resolution = it.choice + 1; refreshSettings() },
+            Item("Sharp upscale filter", onOff[if (settings.sharpFilter) 0 else 1], glyph = "U", options = onOff, choice = if (settings.sharpFilter) 0 else 1) { settings.sharpFilter = it.choice == 0; refreshSettings() },
+            Item("Texture upscaling", tex[settings.textureUpscale.coerceIn(0, 2)], glyph = "T", options = tex, choice = settings.textureUpscale.coerceIn(0, 2)) { settings.textureUpscale = it.choice; refreshSettings() },
             Item("Frame skipping", fs[fsChoice], glyph = "F", options = fs, choice = fsChoice) {
                 if (it.choice == 4) { settings.autoFrameskip = true; settings.frameskip = 1 } else { settings.autoFrameskip = false; settings.frameskip = it.choice }
             },
@@ -489,6 +506,11 @@ class MainActivity : Activity() {
     /** Hooks for the automatic test on a virtual phone. Only in test builds. */
     private fun handleTestIntent(i: Intent?) {
         if (i == null || (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
+        // Turns 4K mode on or off before a test game starts.
+        if (i.hasExtra("test4k")) {
+            val on = i.getBooleanExtra("test4k", false); i.removeExtra("test4k")
+            settings.resolution = if (on) 8 else 2; settings.sharpFilter = on; settings.textureUpscale = if (on) 2 else 0
+        }
         // Opens the phone's own folder picker, as "Choose your games folder" does.
         i.getStringExtra("testPickFolder")?.let { start ->
             i.removeExtra("testPickFolder")

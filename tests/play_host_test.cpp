@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
     play::Runner r;
     play::Config c;
     c.corePath = core; c.systemDir = sys; c.saveDir = save;
-    c.options["ppsspp_internal_resolution"] = "960x544";
+    c.options["ppsspp_internal_resolution"] = getenv("ORBIT_RES") ? getenv("ORBIT_RES") : "960x544";
     c.options["ppsspp_cpu_core"] = "JIT";
     c.log = [](int lvl, const std::string& s) { if (lvl >= 1) printf("[core %d] %s\n", lvl, s.c_str()); };
     c.message = [](const std::string& s) { printf("[message] %s\n", s.c_str()); };
@@ -84,6 +84,8 @@ int main(int argc, char** argv) {
     if (!r.open(c, &err)) { printf("FAIL: %s\n", err.c_str()); return 1; }
     if (!r.load(game, &err)) { printf("FAIL: %s\n", err.c_str()); return 1; }
     printf("loaded; hardware=%d fps=%.3f rate=%.0f\n", r.hardware(), r.fps(), r.sampleRate());
+    if (getenv("ORBIT_SHARPEN")) { r.setSharpen(true); printf("sharp filter on\n"); }
+    uint64_t soundStart = r.soundMade();
 
     size_t soundFrames = 0, loudFrames = 0;
     std::vector<int16_t> pcm(4096 * 2);
@@ -98,6 +100,18 @@ int main(int argc, char** argv) {
         if (r.wantsShutdown()) { printf("core asked to stop at frame %d\n", i); break; }
         if (i % 120 == 0) printf("frame %d: pictures %llu, size %dx%d, sound %zu\n", i,
             (unsigned long long)r.framesDrawn(), r.pictureW(), r.pictureH(), soundFrames);
+    }
+    // How much PSP time each run covered, by the core's own sound (60 fps game: 735 per run).
+    if (r.framesRun() > 0)
+        printf("PSP time per run: %.1f sound frames (%.2f vblanks)\n",
+            (double)(r.soundMade() - soundStart) / r.framesRun(),
+            (double)(r.soundMade() - soundStart) / r.framesRun() / (r.sampleRate() / r.fps()));
+    {   // The picture as it reaches the screen, through the sharp filter if it is on.
+        std::vector<uint8_t> scr((size_t)W * H * 4);
+        glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, scr.data());
+        size_t litScr = 0;
+        for (size_t i = 0; i + 3 < scr.size(); i += 4) if (scr[i] + scr[i + 1] + scr[i + 2] > 30) ++litScr;
+        printf("screen: %zu lit pixels, GL error 0x%x\n", litScr, glGetError());
     }
     int pw = 0, ph = 0;
     auto pic = r.readPicture(&pw, &ph);

@@ -14,6 +14,9 @@ object Player {
     external fun setPaused(paused: Boolean)
     external fun setInput(bits: Int, x: Int, y: Int)
     external fun setStretch(stretch: Boolean)
+    /** 1 = normal; 2 or 3 = fast forward (sound off while it's on). */
+    external fun setSpeed(speed: Int)
+    external fun setSharpen(on: Boolean)
     external fun setOption(key: String, value: String)
     /** "ok|" or "error|why". */
     external fun saveState(path: String): String
