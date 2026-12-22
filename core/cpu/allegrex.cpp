@@ -1,5 +1,6 @@
 #include "allegrex.h"
 #include <cmath>
+#include <cstring>
 #include <cstdio>
 
 namespace orbit {
@@ -42,6 +43,7 @@ bool Allegrex::checkInterrupt() {
 }
 
 void Allegrex::exception(u32 code, u32 bad, bool setBad) {
+    if (onException) onException(code, curPc_, bad);
     u32& st = cop0[12];
     u32& cause = cop0[13];
     if (!(st & 2)) {
@@ -84,7 +86,9 @@ void Allegrex::step() {
     inDelay_ = nextIsDelay_;
     nextIsDelay_ = false;
     if (pc & 3) { exception(EXC_ADEL, pc, true); return; }
-    u32 ins = bus.read32(pc);
+    const u8* ip = bus.ptr(pc, 4);
+    if (!ip) { unimplemented(0, "the program jumped to an address with no memory"); return; }
+    u32 ins; memcpy(&ins, ip, 4);
     pc = npc; npc += 4;
     exec(ins);
     r[0] = 0;

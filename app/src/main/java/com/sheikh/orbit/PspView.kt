@@ -45,11 +45,23 @@ class PspView(context: Context) : SurfaceView(context), SurfaceHolder.Callback, 
         thread = null
     }
 
+    /** Called once, off the UI thread, when the PSP stops or stays black too long. */
+    var onTrouble: ((String) -> Unit)? = null
+    private var troubleSent = false
+    private var blackFrames = 0
+    private var stoppedFrames = 0
+
     override fun run() {
         var next = System.nanoTime()
         while (running) {
             OrbitNative.setInput(Input.buttons(), Input.analogX, Input.analogY)
             val state = OrbitNative.frame(pixels)
+            if (state == 3) blackFrames++
+            if (state == 1) stoppedFrames++
+            if (!troubleSent && (stoppedFrames == 90 || blackFrames == 60 * 25)) {
+                troubleSent = true
+                onTrouble?.invoke(if (state == 1) "The PSP stopped while starting." else "The PSP is still on a black screen after 25 seconds.")
+            }
             val g = OrbitNative.inGame()
             if (g != Input.inGame) { Input.inGame = g; onModeChange?.invoke() }
             bitmap.setPixels(pixels, 0, 480, 0, 0, 480, 272)

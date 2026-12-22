@@ -114,6 +114,7 @@ class PspActivity : Activity() {
         ctl.onEditDone = { prefs.edit().putString("layout_default", ctl.save()).apply() }
         view.stretch = prefs.getBoolean("stretch", false)
         view.onModeChange = { ctl.postInvalidate() }
+        view.onTrouble = { why -> runOnUiThread { reportFailedStart(why) } }
         root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(ctl, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         psp = view; controls = ctl
@@ -183,10 +184,10 @@ class PspActivity : Activity() {
     }
 
     /** Hands a failed start to the main screen, which shows the full report. */
-    private fun reportFailedStart() {
+    private fun reportFailedStart(why: String = "") {
         // The log held in memory here is the surest copy, so hand it over whole.
         val log = try { OrbitNative.log() } catch (e: Throwable) { "" }
-        val text = "The PSP didn't start.\n\n" +
+        val text = "The PSP didn't start.\n" + (if (why.isNotBlank()) "$why\n" else "") + "\n" +
             (ReportTools.keyLines(log).takeIf { it.isNotBlank() }?.let { "Most important lines:\n$it\n\n" } ?: "") +
             "--- PSP system log ---\n" + log.ifBlank { "(the PSP wrote no log lines)" } + "\n"
         files.crash.writeText(text)

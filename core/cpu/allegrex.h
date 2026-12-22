@@ -3,6 +3,7 @@
 // the real core: EPC/BD handling, Status.EXL, exception vector at COP0 EBase ($25).
 #pragma once
 #include "../mem/bus.h"
+#include <functional>
 #include <string>
 
 namespace orbit {
@@ -38,6 +39,8 @@ public:
     // Set when the core meets something it cannot run yet (VFPU, unknown op).
     bool stopped = false;
     std::string stopReason;
+    // Called on every exception, before the jump to the handler (for the boot log).
+    std::function<void(u32 code, u32 pc, u32 bad)> onException;
 
     Bus& bus;
 

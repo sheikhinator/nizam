@@ -105,7 +105,8 @@ Java_com_sheikh_orbit_OrbitNative_boot(JNIEnv* e, jobject, jstring flash0, jint 
     return ok ? JNI_TRUE : JNI_FALSE;
 }
 
-// Runs one frame and copies the screen as Android ARGB. Returns 0 running, 1 stopped, 2 not booted.
+// Runs one frame and copies the screen as Android ARGB. Returns 0 running, 1 stopped, 2 not booted,
+// 3 running but nothing has been drawn yet.
 JNIEXPORT jint JNICALL
 Java_com_sheikh_orbit_OrbitNative_frame(JNIEnv* e, jobject, jintArray pixels) {
     std::lock_guard<std::mutex> l(g_lock);
@@ -117,7 +118,7 @@ Java_com_sheikh_orbit_OrbitNative_frame(JNIEnv* e, jobject, jintArray pixels) {
         p = 0xFF000000u | (r << 16) | (gch << 8) | b;
     }
     e->SetIntArrayRegion(pixels, 0, 480 * 272, reinterpret_cast<const jint*>(g_screen.data()));
-    return g_sys->cpu.stopped ? 1 : 0;
+    return g_sys->cpu.stopped ? 1 : (g_sys->everDrew ? 0 : 3);
 }
 
 JNIEXPORT void JNICALL

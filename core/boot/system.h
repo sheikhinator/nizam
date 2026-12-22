@@ -27,6 +27,9 @@ public:
     std::vector<BootModule> modules;
     bool booted = false;
     u64 frames = 0;
+    u64 exceptions = 0;
+    bool reportedHalt = false;
+    bool everDrew = false;     // something other than black has reached the screen
 
     // Screen: 480x272 RGBA8888 copy of the current framebuffer.
     void readScreen(u32* out480x272);

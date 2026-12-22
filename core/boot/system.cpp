@@ -22,6 +22,19 @@ System::System() : bus(64u << 20), cpu(bus) {
     bus.mapDevice(0x1DE00000, 0x1DE00100, kirk_.get());
     bus.mapDevice(0x1E740000, 0x1E740100, display_.get());
     bus.mapDevice(Bus::kIoBase, Bus::kIoEnd, io_.get());   // everything else: latch + log
+    cpu.onException = [this](u32 code, u32 pc, u32 bad) {
+        ++exceptions;
+        if (exceptions > 40) { if (exceptions == 41) log.add("cpu   more exceptions follow; not listing each one"); return; }
+        static const char* names[32] = { "interrupt", "", "", "", "bad read address", "bad write address", "", "", "system call",
+            "breakpoint", "unknown instruction", "coprocessor not usable", "arithmetic overflow" };
+        const char* n = code < 32 && names[code] && names[code][0] ? names[code] : "exception";
+        std::string line = std::string("cpu   ") + n + " at " + hex(pc);
+        if (code == EXC_ADEL || code == EXC_ADES) line += " (address " + hex(bad) + ")";
+        if (code == EXC_RI) line += " (opcode " + hex(bus.read32(pc)) + ")";
+        if (code == EXC_SYSCALL) line += " (call " + hex(cpu.cop0[21]) + ")";
+        line += ", handler " + hex(cpu.cop0[25]);
+        log.add(line);
+    };
     bus.onUnmapped = [this](const char* what, u32 a, u32 v) {
         if (bus.unmappedCount < 200) log.add(std::string("bus   ") + what + " outside memory at " + hex(a) + " (" + hex(v) + ")");
     };
@@ -70,9 +83,11 @@ bool System::boot(const std::string& f0, int model) {
         }
         bool isCore = m.path.find("sysmem.prx") != std::string::npos || m.path.find("loadcore.prx") != std::string::npos;
         if (isCore) {
-            LoadedModule lm = loadPrx(bus, data, cursor);
+            LoadedModule lm = loadPrx(bus, data, cursor, true);
             if (!lm.ok) { log.add("load  " + m.path + " failed: " + lm.error); return false; }
-            log.add("load  " + (lm.name.empty() ? m.path : lm.name) + " at " + hex(lm.base) + ", entry " + hex(lm.entry) + ", " + std::to_string(lm.relocs) + " relocations");
+            log.add("load  " + (lm.name.empty() ? m.path : lm.name) + " at " + hex(lm.base) + "-" + hex(lm.base + lm.size) + ", entry " + hex(lm.entry) + ", gp " + hex(lm.gp));
+            log.add("load  " + std::to_string(lm.relocs) + " relocations applied" + (lm.relocKind.empty() ? "" : " (" + lm.relocKind + ")") +
+                    (lm.relocSkipped ? ", " + std::to_string(lm.relocSkipped) + " pointed outside the module and were skipped" : ""));
             m.addr = lm.base; m.size = lm.size;
             cursor = (lm.base + lm.size + 0xFF) & ~0xFFu;
             core.push_back(lm);
@@ -83,6 +98,7 @@ bool System::boot(const std::string& f0, int model) {
         }
     }
     if (core.size() < 2) { log.add("boot  sysmem/loadcore not found in the boot list"); return false; }
+    log.add("boot  " + std::to_string(modules.size() - core.size()) + " other modules placed at " + hex(0x88400000) + "-" + hex(rawCursor) + " for loadcore");
 
     // SceLoadCoreBootInfo (128 bytes) followed by the module table (32 bytes each).
     u32 info = 0x88380000, table = info + 0x80, strings = table + 32 * (u32)modules.size();
@@ -125,6 +141,7 @@ void System::startRaw(const void* data, u32 size, u32 addr) {
 
 void System::runFrame() {
     if (!booted || cpu.stopped) return;
+    if (frames == 0) log.add("cpu   running");
     const u64 perFrame = 333000000ull / 60;
     u64 before = cpu.cycles;
     cpu.run(perFrame);
@@ -132,7 +149,18 @@ void System::runFrame() {
     systime_->tick(ran);
     display_->vcount++;
     ++frames;
-    if (cpu.stopped) log.add("cpu   " + cpu.stopReason);
+    if (cpu.stopped) {
+        log.add("cpu   " + cpu.stopReason);
+        log.add("cpu   ra " + hex(cpu.r[31]) + ", sp " + hex(cpu.r[29]) + ", a0 " + hex(cpu.r[4]) + ", v0 " + hex(cpu.r[2]) + ", after " + std::to_string(cpu.cycles) + " instructions");
+        return;
+    }
+    if (cpu.halted && !reportedHalt) {
+        reportedHalt = true;
+        log.add("cpu   waiting for an interrupt at " + hex(cpu.pc) + " (timers and interrupts are the next stage)");
+    }
+    if (frames == 1 || frames == 60 || frames == 600)
+        log.add("cpu   after " + std::to_string(frames) + " frames: pc " + hex(cpu.pc) + ", ra " + hex(cpu.r[31]) + ", " + std::to_string(cpu.cycles) + " instructions, " +
+                std::to_string(exceptions) + " exceptions, " + std::to_string(bus.unmappedCount) + " unknown hardware accesses");
 }
 
 void System::readScreen(u32* out) {
@@ -140,6 +168,7 @@ void System::readScreen(u32* out) {
     u8* p = bus.ptr(0x80000000 | fb, stride * 272 * 4);
     if (!p) { memset(out, 0, 480 * 272 * 4); return; }
     for (int y = 0; y < 272; ++y) memcpy(out + y * 480, p + y * stride * 4, 480 * 4);
+    if (!everDrew) for (int i = 0; i < 480 * 272; i += 97) if (out[i] & 0xFFFFFF) { everDrew = true; log.add("gpu   first picture on the screen after " + std::to_string(frames) + " frames"); break; }
 }
 
 } // namespace orbit
