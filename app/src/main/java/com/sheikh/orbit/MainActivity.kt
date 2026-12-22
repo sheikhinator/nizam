@@ -224,30 +224,32 @@ class MainActivity : Activity() {
             append("Firmware: ").append(prefs.getString("fwVersion", "not set up")).append(", model PSP-").append(model).append("\n\n")
             if (note.isNotBlank()) append(note.trim()).append("\n")
             else if (diedWhileShowing) append("The PSP closed while it was on screen, and left no crash note.\n")
-            val log = files.tail(files.pspLog, 160)
-            if (log.isNotBlank()) append("\n--- last lines of the PSP system log ---\n").append(log).append("\n")
+            val log = if (note.contains("--- PSP system log ---")) "" else files.tail(files.pspLog, 300)
+            val key = ReportTools.keyLines(log)
+            if (key.isNotBlank()) append("\nMost important lines:\n").append(key).append("\n")
+            if (log.isNotBlank()) append("\n--- PSP system log ---\n").append(log).append("\n")
         }
         val box = page()
-        box.addView(text(if (duringUnpack) "The unpacker stopped" else "The PSP closed unexpectedly", 22f))
-        box.addView(text("The app itself is fine. Copy this report and send it to Claude so the cause can be fixed.", 14f).apply {
+        val title = when {
+            duringUnpack -> "The unpacker stopped"
+            note.startsWith("The PSP didn't start") -> "The PSP didn't start"
+            else -> "The PSP closed unexpectedly"
+        }
+        box.addView(text(title, 22f))
+        box.addView(text("The app itself is fine. Copy, Share or Save this report and send it to Claude.", 14f).apply {
             setPadding(0, dp(6), 0, dp(8))
         })
         val tv = TextView(this).apply {
-            typeface = Typeface.MONOSPACE; textSize = 10.5f; setTextColor(0xFFD8E4FF.toInt())
+            typeface = Typeface.MONOSPACE; textSize = 13f; setTextColor(Color.WHITE)
             text = report; setTextIsSelectable(true); setPadding(dp(12), dp(10), dp(12), dp(10))
-            setBackgroundColor(Color.argb(140, 0, 0, 0))
+            setBackgroundColor(0xFF101826.toInt())
         }
         val scroll = ScrollView(this).apply { addView(tv) }
         box.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        row.addView(button("Copy report") {
-            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("PSP report", report))
-            Toast.makeText(this, "Report copied", Toast.LENGTH_SHORT).show()
-        })
-        row.addView(button("Share") {
-            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, report.takeLast(90_000)), "Send the PSP report"))
-        })
+        row.addView(button("Copy report") { ReportTools.copy(this, report) })
+        row.addView(button("Share") { ReportTools.share(this, report) })
+        row.addView(button("Save to Downloads") { ReportTools.save(this, report) })
         if (files.firmwareReady()) row.addView(button("Start the PSP again") { files.crash.delete(); launchPsp() })
         row.addView(button("Set up again") { files.crash.delete(); files.fw.deleteRecursively(); showSetup() })
         box.addView(row)

@@ -119,7 +119,7 @@ class PspActivity : Activity() {
         psp = view; controls = ctl
         Thread(null, {
             val ok = OrbitNative.boot(flash0.absolutePath, model)
-            if (!ok) runOnUiThread { showLog("The PSP didn't start. Tap Copy and send this log to Claude.") }
+            if (!ok) runOnUiThread { reportFailedStart() }
         }, "psp-boot", 64L shl 20).start()
     }
 
@@ -169,10 +169,13 @@ class PspActivity : Activity() {
 
     private fun showLog(heading: String? = null) {
         closePanel()
-        val body = files.tail(files.pspLog, 400).ifBlank { OrbitNative.log() }
+        val log = OrbitNative.log().ifBlank { files.tail(files.pspLog, 400) }
+        val key = ReportTools.keyLines(log)
+        val body = (heading?.let { "$it\n\n" } ?: "") +
+            (if (key.isNotBlank()) "Most important lines:\n$key\n\n--- full log ---\n" else "") + log
         val tv = TextView(this).apply {
-            typeface = Typeface.MONOSPACE; textSize = 11f; setTextColor(0xFFD8E4FF.toInt())
-            text = if (heading == null) body else "$heading\n\n$body"
+            typeface = Typeface.MONOSPACE; textSize = 13f; setTextColor(Color.WHITE)
+            text = body
             setPadding(dp(16), dp(16), dp(16), dp(16))
             setTextIsSelectable(true)
         }
@@ -180,16 +183,30 @@ class PspActivity : Activity() {
         val wrap = FrameLayout(this)
         wrap.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val btns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        btns.addView(button("Copy") {
-            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("PSP log", tv.text))
-            toast("Log copied")
-        })
+        btns.addView(button("Copy") { ReportTools.copy(this, body) })
+        btns.addView(button("Share") { ReportTools.share(this, body) })
+        btns.addView(button("Save") { ReportTools.save(this, body) })
         btns.addView(button("Close") { closePanel() })
         wrap.addView(btns, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
         panel = wrap
         root.addView(wrap, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    /** Hands a failed start to the main screen, which shows the full report. */
+    private fun reportFailedStart() {
+        // The log held in memory here is the surest copy, so hand it over whole.
+        val log = try { OrbitNative.log() } catch (e: Throwable) { "" }
+        val text = "The PSP didn't start.\n\n" +
+            (ReportTools.keyLines(log).takeIf { it.isNotBlank() }?.let { "Most important lines:\n$it\n\n" } ?: "") +
+            "--- PSP system log ---\n" + log.ifBlank { "(the PSP wrote no log lines)" } + "\n"
+        files.crash.writeText(text)
+        ReportTools.saveQuietly(this, text)
+        files.running.delete()
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        finish()
+        android.os.Process.killProcess(android.os.Process.myPid())
     }
 
     /** A clean restart: a fresh process, like holding the power switch. */

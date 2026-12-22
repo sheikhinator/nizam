@@ -100,6 +100,47 @@ else:
     print("FAIL the PSP screen didn't show the test picture"); sys.exit(1)
 PY
 
+step "A system that can't start: the report must show on screen and be saved to Downloads"
+adb shell "run-as $PKG sh -c 'echo broken > files/fw/F0/kd/sysmem.prx'"
+adb shell rm -f /sdcard/Download/PSP-report-*.txt
+adb shell am force-stop $PKG
+start_main
+if expect failed-start "didn't start" 40; then
+  screen_text | grep -q "Most important lines" && echo "PASS the report shows the key lines" || { echo "FAIL no key lines in the report"; fail=1; }
+  screen_text | grep -q "hybrid start" && echo "PASS the report shows the PSP system log" || { echo "FAIL the system log is missing from the report"; fail=1; }
+  python3 - "$OUT/failed-start.png" <<'PY' || fail=1
+import sys, zlib, struct
+d = open(sys.argv[1], "rb").read()
+w, h, depth, ctype = struct.unpack(">IIBB", d[16:26])
+idat = b""; p = 8
+while p < len(d):
+    n = struct.unpack(">I", d[p:p+4])[0]; t = d[p+4:p+8]
+    if t == b"IDAT": idat += d[p+8:p+8+n]
+    p += 12 + n
+raw = zlib.decompress(idat); bpp = 4 if ctype == 6 else 3; stride = w * bpp
+prev = bytearray(stride); i = 0; white = 0
+for y in range(h):
+    f = raw[i]; line = bytearray(raw[i+1:i+1+stride]); i += 1 + stride
+    for x in range(stride):
+        a = line[x-bpp] if x >= bpp else 0; b = prev[x]; c = prev[x-bpp] if x >= bpp else 0
+        if f == 1: line[x] = (line[x] + a) & 255
+        elif f == 2: line[x] = (line[x] + b) & 255
+        elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
+        elif f == 4:
+            pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2*c)
+            line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+    white += sum(1 for x in range(0, w, 2) if line[x*bpp] > 220 and line[x*bpp+1] > 220 and line[x*bpp+2] > 220)
+    prev = line
+print(f"white text pixels: {white}")
+if white > 3000: print("PASS the report is readable on screen")
+else: print("FAIL the report screen looks empty"); sys.exit(1)
+PY
+  adb shell ls /sdcard/Download/ | grep -q "PSP-report-" && echo "PASS the report was saved in Downloads" || { echo "FAIL no report file in Downloads"; fail=1; }
+fi
+python3 tests/make_fake_flash0.py "$FAKE_ELF" ff >/dev/null
+adb shell "cat /data/local/tmp/ff.tar | run-as $PKG sh -c 'rm -rf files/fw; mkdir -p files/fw/F0; cd files/fw/F0 && tar -xf -'"
+adb shell "run-as $PKG rm -f files/crash.txt"
+
 step "The PSP part crashes on purpose: the app must stay and show the report"
 start_main --ez testCrash true
 sleep 6
