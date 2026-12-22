@@ -27,7 +27,7 @@ jobs:
           clang++ -std=c++17 -O2 -w tests/cpu_test.cpp core/cpu/allegrex.cpp core/mem/bus.cpp -o cpu_test && ./cpu_test
           clang --target=mipsel-unknown-none-elf -march=mips32r2 -mabi=32 -O2 -fno-pic -mno-abicalls -msoft-float -ffreestanding -c tests/screen_test.c -o screen_test.o
           ld.lld -Ttext=0x88000000 -e _start screen_test.o -o screen_test.elf
-          llvm-objcopy -O binary screen_test.elf screen_test.bin
+          OBJCOPY=$(ls /usr/bin/llvm-objcopy* 2>/dev/null | head -1); OBJCOPY=${OBJCOPY:-objcopy}; $OBJCOPY -O binary screen_test.elf screen_test.bin
           clang++ -std=c++17 -O2 -w -Icore tests/sys_test.cpp hostbuild/liborbitcore.a -lz -o sys_test && ./sys_test screen_test.bin
 
       - uses: actions/setup-java@v4
