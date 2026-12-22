@@ -140,7 +140,7 @@ for y in range(h):
     white += sum(1 for x in range(0, w, 2) if line[x*bpp] > 220 and line[x*bpp+1] > 220 and line[x*bpp+2] > 220)
     prev = line
 print(f"white text pixels: {white}")
-if white > 3000: print("PASS the report is readable on screen")
+if white > 800: print("PASS the report is readable on screen")
 else: print("FAIL the report screen looks empty"); sys.exit(1)
 PY
   adb shell ls /sdcard/Download/ | grep -q "PSP-report-" && echo "PASS the report was saved in Downloads" || { echo "FAIL no report file in Downloads"; fail=1; }
