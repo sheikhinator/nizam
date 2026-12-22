@@ -8,6 +8,13 @@ import android.content.Intent
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.graphics.Color
+import android.graphics.Typeface
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.ListView
+import android.widget.TextView
 import android.widget.Toast
 import java.io.File
 
@@ -18,6 +25,33 @@ object ReportTools {
     /** The lines that matter most, for the top of the report. */
     fun keyLines(log: String): String =
         log.lines().filter { keyWords.containsMatchIn(it) }.takeLast(12).joinToString("\n")
+
+    /**
+     * A long report as a scrolling list of short lines. One very tall text box can
+     * draw blank on some phones, so every line gets its own small one.
+     */
+    fun listView(ctx: Context, text: String): ListView {
+        val lines = text.lines().flatMap { if (it.length <= 160) listOf(it) else it.chunked(160) }
+        val d = ctx.resources.displayMetrics.density
+        return ListView(ctx).apply {
+            setBackgroundColor(0xFF101826.toInt())
+            divider = null
+            isVerticalScrollBarEnabled = true
+            adapter = object : BaseAdapter() {
+                override fun getCount() = lines.size
+                override fun getItem(i: Int) = lines[i]
+                override fun getItemId(i: Int) = i.toLong()
+                override fun getView(i: Int, convert: View?, parent: ViewGroup?): View {
+                    val tv = (convert as? TextView) ?: TextView(ctx).apply {
+                        typeface = Typeface.MONOSPACE; textSize = 13f; setTextColor(Color.WHITE)
+                        setPadding((12 * d).toInt(), (1 * d).toInt(), (12 * d).toInt(), (1 * d).toInt())
+                    }
+                    tv.text = lines[i]
+                    return tv
+                }
+            }
+        }
+    }
 
     fun copy(ctx: Context, text: String) {
         try {

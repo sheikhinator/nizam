@@ -239,12 +239,7 @@ class MainActivity : Activity() {
         box.addView(text("The app itself is fine. Copy, Share or Save this report and send it to Claude.", 14f).apply {
             setPadding(0, dp(6), 0, dp(8))
         })
-        val tv = TextView(this).apply {
-            typeface = Typeface.MONOSPACE; textSize = 13f; setTextColor(Color.WHITE)
-            text = report; setTextIsSelectable(true); setPadding(dp(12), dp(10), dp(12), dp(10))
-            setBackgroundColor(0xFF101826.toInt())
-        }
-        val scroll = ScrollView(this).apply { addView(tv) }
+        val scroll = ReportTools.listView(this, report)
         box.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         row.addView(button("Copy report") { ReportTools.copy(this, report) })

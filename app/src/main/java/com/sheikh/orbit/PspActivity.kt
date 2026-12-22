@@ -173,13 +173,7 @@ class PspActivity : Activity() {
         val key = ReportTools.keyLines(log)
         val body = (heading?.let { "$it\n\n" } ?: "") +
             (if (key.isNotBlank()) "Most important lines:\n$key\n\n--- full log ---\n" else "") + log
-        val tv = TextView(this).apply {
-            typeface = Typeface.MONOSPACE; textSize = 13f; setTextColor(Color.WHITE)
-            text = body
-            setPadding(dp(16), dp(16), dp(16), dp(16))
-            setTextIsSelectable(true)
-        }
-        val scroll = ScrollView(this).apply { setBackgroundColor(Color.argb(235, 4, 8, 16)); addView(tv) }
+        val scroll = ReportTools.listView(this, body)
         val wrap = FrameLayout(this)
         wrap.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val btns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -191,7 +185,6 @@ class PspActivity : Activity() {
             ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
         panel = wrap
         root.addView(wrap, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     /** Hands a failed start to the main screen, which shows the full report. */
