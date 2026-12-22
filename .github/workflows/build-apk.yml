@@ -42,7 +42,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           cd ppsspp/libretro/jni
-          "$ANDROID_NDK_LATEST_HOME/ndk-build" -j4 APP_ABI=${{ matrix.abi }} APP_PLATFORM=android-26 APP_CPPFLAGS="-frtti -fexceptions"
+          "$ANDROID_NDK_LATEST_HOME/ndk-build" -j4 APP_ABI=${{ matrix.abi }} APP_PLATFORM=android-26 APP_CPPFLAGS="-frtti -fexceptions" APP_CFLAGS="-DPNG_ARM_NEON_OPT=0"
           mkdir -p "$GITHUB_WORKSPACE/corebuild/${{ matrix.abi }}"
           cp ../libs/${{ matrix.abi }}/libretro.so "$GITHUB_WORKSPACE/corebuild/${{ matrix.abi }}/libppsspp_core.so"
           ls -la "$GITHUB_WORKSPACE/corebuild/${{ matrix.abi }}"
