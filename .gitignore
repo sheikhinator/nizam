@@ -13,3 +13,6 @@ app/.cxx/
 F0/
 F1/
 flash0/
+# Built by the build machine from PPSSPP's sources; never committed.
+app/src/main/jniLibs/
+app/src/main/assets/ppsspp/

@@ -1,28 +1,30 @@
 package com.sheikh.orbit
 
 import android.app.Activity
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import java.io.File
@@ -30,26 +32,35 @@ import java.io.InputStream
 import java.security.MessageDigest
 
 /**
- * The quiet front door. Runs in the main process and never runs PSP code itself:
- * it shows the one-time setup, starts the PSP screen (its own process), and if the
- * PSP ever dies it shows what happened, ready to copy.
+ * The menu. Runs in the main process and never runs a game itself: games run in
+ * their own process, so if one ever crashes the menu stays and shows what happened.
  */
 class MainActivity : Activity() {
 
-    private val pickFirmware = 1
+    private val pickFolder = 1
+    private val pickApp = 2
+    private val pickFirmware = 3
+
     private lateinit var root: FrameLayout
     private lateinit var files: Files
-    private var status: TextView? = null
-    private var busy = false
-    private var savedReport: String? = null
+    private lateinit var settings: Settings
+    private lateinit var library: Library
+    private var menu: MenuView? = null
+    private var editor: ControlsView? = null
+    private val sounds by lazy { Sounds() }
     private val ui = Handler(Looper.getMainLooper())
-    private val prefs by lazy { getSharedPreferences("orbit", MODE_PRIVATE) }
-    private val model get() = prefs.getInt("model", 3000)
+    private var savedReport: String? = null
+    private var showingReport = false
+    private var games = listOf<Entry>()
+    private var apps = listOf<Entry>()
+    @Volatile private var scanning = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         files = Files(this)
+        settings = Settings(this)
+        library = Library(this)
         root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         setContentView(root)
         handleTestIntent(intent)
@@ -63,16 +74,18 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (busy) return
+        sounds.enabled = settings.sounds
         val crashText = files.crash.takeIf { it.exists() }?.readText().orEmpty()
-        if (files.running.exists() && !files.processAlive(":psp")) files.running.delete()
-        when {
-            crashText.isNotBlank() -> showCrash(crashText, false)
-            files.exitFlag.exists() -> { files.exitFlag.delete(); finishAndRemoveTask() }
-            files.firmwareReady() -> launchPsp()
-            else -> showSetup()
+        if (files.running.exists() && !files.processAlive(":psp")) {
+            // The game's process is gone but never said goodbye: it crashed.
+            files.running.delete()
+            if (crashText.isBlank()) { showReport("The game closed unexpectedly, and left no note.\n"); return }
         }
+        if (crashText.isNotBlank()) { showReport(crashText); return }
+        if (!showingReport) showMenu()
     }
+
+    override fun onDestroy() { super.onDestroy(); sounds.release() }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
@@ -94,92 +107,341 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun launchPsp(testCrash: Boolean = false) {
-        root.removeAllViews()
-        startActivity(Intent(this, PspActivity::class.java).putExtra("testCrash", testCrash))
+    // ================= the menu =================
+
+    private fun showMenu() {
+        if (menu == null || menu!!.parent == null) {
+            root.removeAllViews()
+            val m = MenuView(this)
+            m.sounds = sounds
+            m.onChoose = { it.entry?.load() }
+            root.addView(m, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            menu = m
+            m.cats += Category("Settings", 0)
+            m.cats += Category("Games", 1)
+            m.cats += Category("My apps", 2)
+            m.cats += Category("Network", 3)
+            buildAll()
+            m.setCategory(settings.lastCategory.coerceIn(0, 3), sound = false)
+            m.requestFocus()
+        } else buildAll()
+        rescan()
+    }
+
+    private fun buildAll() {
+        val m = menu ?: return
+        m.cats[0].items = settingsItems()
+        m.cats[1].items = gameItems()
+        m.cats[2].items = appItems()
+        m.cats[3].items = networkItems()
+        m.refresh()
+        m.current()?.entry?.load()
+    }
+
+    private fun rescan() {
+        if (scanning) return
+        scanning = true
+        Thread {
+            val folder = settings.gamesFolder?.let { Uri.parse(it) }
+            val g = try { if (folder != null && hasAccess(folder)) library.scanFolder(folder) else emptyList() } catch (e: Exception) { emptyList() }
+            val a = try { library.scanMemoryStick() } catch (e: Exception) { emptyList() }
+            g.take(8).forEach { it.load() }; a.take(8).forEach { it.load() }
+            runOnUiThread {
+                scanning = false
+                games = g; apps = a
+                menu?.let { it.cats[1].items = gameItems(); it.cats[2].items = appItems(); it.refresh(); it.current()?.entry?.load() }
+            }
+        }.start()
+    }
+
+    private fun hasAccess(u: Uri) = contentResolver.persistedUriPermissions.any { it.uri == u && it.isReadPermission }
+
+    private fun gameItems(): List<Item> {
+        val out = ArrayList<Item>()
+        resumeItem()?.let { out += it }
+        val folder = settings.gamesFolder?.let { Uri.parse(it) }
+        if (folder == null || !hasAccess(folder)) {
+            out += Item("Choose your games folder", "Pick the folder on your phone where your PSP games (.iso, .cso, .pbp) are", glyph = "+") { pickGamesFolder() }
+            return out
+        }
+        if (games.isEmpty()) out += Item(if (scanning) "Looking for games..." else "No games found in that folder", "Games are .iso, .cso or .pbp files", glyph = "?") {}
+        for (g in games) out += Item(g.title, sizeText(g.size), entry = g) { launch(g) }
+        out += Item("Change games folder", folderName(folder), glyph = "+") { pickGamesFolder() }
+        out += Item("Look for new games", "", glyph = "~") { rescan(); toast("Looking for games...") }
+        return out
+    }
+
+    private fun appItems(): List<Item> {
+        val out = ArrayList<Item>()
+        resumeItem()?.let { out += it }
+        for (a in apps) out += Item(a.title, "On this PSP's memory stick", entry = a) { appMenu(a) }
+        out += Item("Add an app", "A homebrew .pbp, or a .zip with its folder inside", glyph = "+") { openPicker(pickApp) }
+        return out
+    }
+
+    private fun resumeItem(): Item? {
+        if (!files.running.exists() || !files.processAlive(":psp")) return null
+        return Item("Back to your game", "It's paused where you left it", glyph = ">") {
+            startActivity(Intent(this, GameActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        }
+    }
+
+    private fun settingsItems(): List<Item> {
+        val res = listOf("1x (480x272, like the PSP)", "2x (960x544, sharp)", "3x (1440x816, sharper)", "4x (1920x1088, sharpest)")
+        val fs = listOf("Off", "Skip 1", "Skip 2", "Skip 3", "Automatic")
+        val fsChoice = if (settings.autoFrameskip) 4 else settings.frameskip.coerceIn(0, 3)
+        val shape = listOf("PSP shape", "Fill the screen")
+        val btn = listOf("Shown in games", "Always shown", "Hidden (gamepad or triggers)")
+        val confirm = listOf("Cross", "Circle")
+        val model = listOf("PSP-2000 / 3000", "PSP-1000")
+        val langs = listOf("Automatic", "English", "Japanese", "French", "Spanish", "German", "Italian", "Dutch", "Portuguese", "Russian", "Korean", "Chinese Traditional", "Chinese Simplified")
+        val onOff = listOf("On", "Off")
+        val fontsReady = File(files.flash0, "font").isDirectory
+        return listOf(
+            Item("Picture sharpness", res[settings.resolution - 1], glyph = "R", options = res, choice = settings.resolution - 1) { settings.resolution = it.choice + 1 },
+            Item("Frame skipping", fs[fsChoice], glyph = "F", options = fs, choice = fsChoice) {
+                if (it.choice == 4) { settings.autoFrameskip = true; settings.frameskip = 1 } else { settings.autoFrameskip = false; settings.frameskip = it.choice }
+            },
+            Item("Screen shape", shape[if (settings.stretch) 1 else 0], glyph = "S", options = shape, choice = if (settings.stretch) 1 else 0) { settings.stretch = it.choice == 1 },
+            Item("On-screen buttons", btn[settings.buttonMode], glyph = "B", options = btn, choice = settings.buttonMode) { settings.buttonMode = it.choice },
+            Item("Move the buttons", "Drag them where your thumbs like them", glyph = "M") { openEditor() },
+            Item("Confirm button", confirm[if (settings.confirmCircle) 1 else 0], glyph = "X", options = confirm, choice = if (settings.confirmCircle) 1 else 0) { settings.confirmCircle = it.choice == 1 },
+            Item("PSP model", model[if (settings.model1000) 1 else 0], glyph = "P", options = model, choice = if (settings.model1000) 1 else 0) { settings.model1000 = it.choice == 1 },
+            Item("Game language", settings.language, glyph = "L", options = langs, choice = langs.indexOf(settings.language).coerceAtLeast(0)) { settings.language = langs[it.choice] },
+            Item("Nickname", settings.nickname, glyph = "N") { askNickname(it) },
+            Item("Menu sounds", onOff[if (settings.sounds) 0 else 1], glyph = "♪", options = onOff, choice = if (settings.sounds) 0 else 1) {
+                settings.sounds = it.choice == 0; sounds.enabled = settings.sounds
+            },
+            Item("Real PSP system fonts", if (fontsReady) "Set up from your 6.61 file" else "Optional: take them from your own 6.61 update file", glyph = "A") {
+                if (fontsReady) toast("Fonts are already set up from your file.") else openPicker(pickFirmware)
+            },
+            Item("Last game's log", "For when a game misbehaves", glyph = "i") { showLogPage() },
+            Item("About", "Orbit ${versionName()} · runs games with PPSSPP's core (GPL)", glyph = "©") { showAbout() },
+        )
+    }
+
+    private fun networkItems(): List<Item> {
+        val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+        val net = when {
+            caps == null -> "Not connected"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Connected through Wi-Fi"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Connected through mobile data"
+            else -> "Connected"
+        }
+        val onOff = listOf("Off", "On")
+        return listOf(
+            Item("Phone internet", net, glyph = "W") { buildAll() },
+            Item("Online and ad hoc play", if (settings.adhoc) "On: games can play together over the internet" else "Off", glyph = "@", options = onOff, choice = if (settings.adhoc) 1 else 0) {
+                settings.adhoc = it.choice == 1
+                it.sub = if (settings.adhoc) "On: games can play together over the internet" else "Off"
+            },
+            Item("Internet browser", "Open the web", glyph = "e") { startActivity(Intent(this, BrowserActivity::class.java)) },
+            Item("PlayStation Store", "Sony shut the PSP store down, so it can't be reached", glyph = "$") {
+                toast("Sony closed the PSP online store, so no app can reach it any more.")
+            },
+        )
+    }
+
+    private fun sizeText(b: Long) = if (b >= 1 shl 30) "%.1f GB".format(b / 1073741824.0) else "%.0f MB".format(b / 1048576.0)
+
+    private fun folderName(u: Uri) = try {
+        android.provider.DocumentsContract.getTreeDocumentId(u).substringAfter(':').ifBlank { "Phone storage" }
+    } catch (e: Exception) { "" }
+
+    override fun onPause() {
+        super.onPause()
+        menu?.let { settings.lastCategory = it.cat }
+    }
+
+    // ================= starting a game =================
+
+    private fun launch(e: Entry) {
+        // One game at a time: a different game ends the paused one first.
+        if (files.processAlive(":psp")) killGame()
+        files.crash.delete()
+        val i = Intent(this, GameActivity::class.java).putExtra("name", e.name)
+        if (e.path != null) i.putExtra("path", e.path) else i.setData(Uri.parse(e.uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(i)
+        @Suppress("DEPRECATION") overridePendingTransition(0, 0)
+    }
+
+    private fun killGame() {
+        val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        am.runningAppProcesses?.firstOrNull { it.processName == "$packageName:psp" }?.let { android.os.Process.killProcess(it.pid) }
+        files.running.delete()
+        Thread.sleep(250)
+    }
+
+    private fun appMenu(a: Entry) {
+        AlertDialog.Builder(this).setTitle(a.title)
+            .setItems(arrayOf("Start", "Remove from My apps")) { _, which ->
+                if (which == 0) launch(a) else {
+                    AlertDialog.Builder(this).setMessage("Remove ${a.title} and its files from this PSP's memory stick?")
+                        .setPositiveButton("Remove") { _, _ ->
+                            val f = File(a.path!!)
+                            if (f.name == "EBOOT.PBP") f.parentFile?.deleteRecursively() else f.delete()
+                            rescan()
+                        }.setNegativeButton("Keep", null).show()
+                }
+            }.show()
+    }
+
+    // ================= settings helpers =================
+
+    private fun askNickname(item: Item) {
+        val edit = EditText(this).apply { setText(settings.nickname); setSingleLine(); setSelection(text.length) }
+        AlertDialog.Builder(this).setTitle("Nickname").setView(edit)
+            .setPositiveButton("OK") { _, _ ->
+                val n = edit.text.toString().trim().take(24).ifBlank { "Sheikh" }
+                settings.nickname = n; item.sub = n
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun openEditor() {
+        val c = ControlsView(this)
+        c.inGameScreen = true
+        c.buttonMode = ControlsView.ButtonMode.ALWAYS
+        c.load(settings.layout)
+        c.setBackgroundColor(Color.argb(235, 8, 14, 28))
+        c.onEditDone = { settings.layout = c.save(); root.removeView(c); editor = null; menu?.requestFocus() }
+        c.editMode = true
+        editor = c
+        root.addView(c, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+
+    private fun showAbout() {
+        val body = """
+            Orbit ${versionName()}
+
+            A PSP for your phone with its own menu. Games run on the core of PPSSPP (https://www.ppsspp.org),
+            free software under the GNU GPL version 2 or later. Its source code, and this app's, are at
+            https://github.com/sheikhinator/nizam (branch psp-xmb).
+
+            No Sony software, fonts or pictures are inside this app. If you choose to, the app can take the
+            PSP system fonts from your own 6.61 update file.
+
+            Sony has shut down the PSP's online store and services.
+        """.trimIndent()
+        showPage("About", "", body, listOf(button("Close") { closePage() }))
+    }
+
+    private fun showLogPage() {
+        val log = files.tail(files.pspLog, 400).ifBlank { "No game has run yet." }
+        showPage("Last game's log", "Copy, Share or Save it and send it to Claude.", log, listOf(
+            button("Copy") { ReportTools.copy(this, log) }, button("Share") { ReportTools.share(this, log) },
+            button("Save") { ReportTools.save(this, log) }, button("Close") { closePage() }))
+    }
+
+    private var page: View? = null
+    private fun showPage(title: String, sub: String, body: String, buttons: List<View>) {
+        closePage()
+        val p = ReportTools.page(this, title, sub, body, buttons)
+        page = p
+        root.addView(p, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+    private fun closePage() { page?.let { root.removeView(it) }; page = null; menu?.requestFocus() }
+
+    // ================= when a game went wrong =================
+
+    private fun showReport(note: String) {
+        showingReport = true
+        val report = buildString {
+            append("Orbit ").append(versionName()).append(", Android ").append(android.os.Build.VERSION.RELEASE)
+                .append(", ").append(android.os.Build.MODEL).append("\n\n")
+            append(note.trim()).append("\n")
+            if (!note.contains("--- PSP system log ---")) {
+                val log = files.tail(files.pspLog, 300)
+                val key = ReportTools.keyLines(log)
+                if (key.isNotBlank()) append("\nMost important lines:\n").append(key).append("\n")
+                if (log.isNotBlank()) append("\n--- PSP system log ---\n").append(log).append("\n")
+            }
+        }
+        val title = if (note.startsWith("The game didn't start")) "The game didn't start" else "The game closed unexpectedly"
+        root.removeAllViews(); menu = null
+        root.addView(ReportTools.page(this, title,
+            "The app itself is fine. Copy, Share or Save this report and send it to Claude. It's also saved in your Downloads folder.",
+            report, listOf(
+                button("Copy report") { ReportTools.copy(this, report) },
+                button("Share") { ReportTools.share(this, report) },
+                button("Save to Downloads") { ReportTools.save(this, report) },
+                button("Back to the menu") { files.crash.delete(); showingReport = false; showMenu() })),
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        if (savedReport != report) { savedReport = report; ReportTools.saveQuietly(this, report) }
+    }
+
+    private fun versionName(): String =
+        try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
+
+    // ================= picking files =================
+
+    private fun pickGamesFolder() {
         @Suppress("DEPRECATION")
-        overridePendingTransition(0, 0)
+        startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), pickFolder)
     }
 
-    // ---------- one-time setup ----------
+    private fun openPicker(code: Int) {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*" }
+        @Suppress("DEPRECATION")
+        startActivityForResult(i, code)
+    }
 
-    private fun page(): LinearLayout {
-        root.removeAllViews()
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF0A1730.toInt(), 0xFF1B3A6B.toInt(), 0xFF0A1730.toInt()))
-            setPadding(dp(40), dp(20), dp(40), dp(20))
+    @Deprecated("Activity result API kept simple on purpose")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri: Uri = data?.data ?: return
+        if (resultCode != RESULT_OK) return
+        when (requestCode) {
+            pickFolder -> {
+                try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) {}
+                settings.gamesFolder = uri.toString()
+                games = emptyList(); buildAll(); rescan()
+                toast("Looking for games in that folder...")
+            }
+            pickApp -> {
+                val name = displayName(uri) ?: "app.pbp"
+                toast("Adding $name...")
+                Thread {
+                    val msg = try { library.addApp(uri, name) } catch (e: Exception) { "Couldn't add that file: ${e.message}" }
+                    runOnUiThread { toast(msg); rescan() }
+                }.start()
+            }
+            pickFirmware -> installFonts { contentResolver.openInputStream(uri)!! }
         }
-        root.addView(box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        return box
     }
 
-    private fun showSetup(message: String = "") {
-        val box = page()
-        box.addView(text("Set up your PSP", 26f))
-        box.addView(text("Choose the official PSP 6.61 system update file on your phone (EBOOT.PBP, about 31 MB). " +
-            "It is unpacked once, inside this app. After that the PSP starts straight up every time.", 15f).apply {
-            setPadding(0, dp(12), 0, dp(18)); maxWidth = dp(600)
-        })
-        val modelBtn = button("Model: PSP-$model") {}
-        modelBtn.setOnClickListener {
-            val next = when (model) { 1000 -> 2000; 2000 -> 3000; else -> 1000 }
-            prefs.edit().putInt("model", next).apply()
-            modelBtn.text = "Model: PSP-$next"
+    private fun displayName(uri: Uri): String? =
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
         }
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        row.addView(button("Choose the update file") { if (!busy) openPicker() })
-        row.addView(modelBtn)
-        box.addView(row)
-        status = text(message, 14f).apply { setPadding(0, dp(16), 0, 0); setTextColor(0xFFBFD6FF.toInt()); maxWidth = dp(600) }
-        box.addView(status)
-    }
 
-    private fun say(s: String) = runOnUiThread { status?.text = s }
-
-    /** Checks the file really is a PSP update before anything heavy happens. */
-    private fun checkAndInstall(open: () -> InputStream) {
-        busy = true
-        say("Checking the file...")
+    /** Optional: unpacks his own 6.61 update, only to take the PSP's system fonts from it. */
+    private fun installFonts(open: () -> InputStream) {
+        toast("Checking the file...")
         Thread {
             val tmp = File(cacheDir, "update.pbp")
             try {
                 val md5 = MessageDigest.getInstance("MD5")
-                val head = ByteArray(0x28)
-                var headLen = 0
-                var total = 0L
-                open().use { input ->
-                    tmp.outputStream().use { out ->
-                        val buf = ByteArray(1 shl 16)
-                        while (true) {
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            if (headLen < head.size) {
-                                val c = minOf(n, head.size - headLen)
-                                System.arraycopy(buf, 0, head, headLen, c); headLen += c
-                            }
-                            md5.update(buf, 0, n); out.write(buf, 0, n); total += n
-                        }
+                val head = ByteArray(0x28); var headLen = 0; var total = 0L
+                open().use { input -> tmp.outputStream().use { out ->
+                    val buf = ByteArray(1 shl 16)
+                    while (true) {
+                        val n = input.read(buf); if (n < 0) break
+                        if (headLen < head.size) { val c = minOf(n, head.size - headLen); System.arraycopy(buf, 0, head, headLen, c); headLen += c }
+                        md5.update(buf, 0, n); out.write(buf, 0, n); total += n
                     }
-                }
-                val hash = md5.digest().joinToString("") { "%02x".format(it) }
-                val kind = FirmwareCheck.identify(head, headLen, total, hash)
-                if (!kind.ok) {
-                    tmp.delete(); runOnUiThread { busy = false; say(kind.message) }
-                    return@Thread
-                }
-                say(kind.message + "\nUnpacking and decrypting. This takes a minute...")
+                } }
+                val kind = FirmwareCheck.identify(head, headLen, total, md5.digest().joinToString("") { "%02x".format(it) })
+                if (!kind.ok) { tmp.delete(); runOnUiThread { toast(kind.message) }; return@Thread }
                 files.unpackState.delete()
-                files.crash.delete()
                 runOnUiThread {
+                    toast("Taking the fonts from your file. This takes a minute...")
                     startService(Intent(this, UnpackService::class.java).putExtra("path", tmp.absolutePath))
-                    val started = System.currentTimeMillis()
-                    ui.postDelayed({ watchUnpack(started) }, 800)
+                    ui.postDelayed({ watchUnpack(System.currentTimeMillis()) }, 800)
                 }
             } catch (e: Exception) {
-                tmp.delete()
-                runOnUiThread { busy = false; say("Couldn't read that file: ${e.message}") }
+                tmp.delete(); runOnUiThread { toast("Couldn't read that file: ${e.message}") }
             }
         }.start()
     }
@@ -188,113 +450,56 @@ class MainActivity : Activity() {
         val state = files.unpackState.takeIf { it.exists() }?.readText().orEmpty()
         when {
             state.startsWith("ok|") -> {
-                busy = false
-                val parts = state.split('|')
-                val v = parts.getOrElse(1) { "" }
-                val cfg = when (model) { 1000 -> "pspbtcnf.bin"; 2000 -> "pspbtcnf_02g.bin"; else -> "pspbtcnf_03g.bin" }
-                when {
-                    !files.firmwareReady() -> showSetup("The update unpacked, but it has no system version file. Pick the official PSP update.")
-                    !File(files.flash0, "kd/$cfg").exists() -> showSetup("This update has no start-up list for the PSP-$model. Try another model, or the standard 6.61 file.")
-                    else -> {
-                        prefs.edit().putString("fwVersion", v).apply()
-                        Toast.makeText(this, "PSP system $v unpacked (${parts.getOrElse(2) { "?" }} files).", Toast.LENGTH_LONG).show()
-                        launchPsp()
-                    }
-                }
+                // Keep only the fonts; nothing else from the update is used.
+                val fonts = File(files.flash0, "font")
+                if (fonts.isDirectory) {
+                    val keep = File(filesDir, "fonts-tmp"); keep.deleteRecursively(); fonts.renameTo(keep)
+                    files.fw.deleteRecursively(); File(files.flash0, ".").mkdirs(); keep.renameTo(File(files.flash0, "font"))
+                    File(CoreFiles.system(this), "PPSSPP/flash0/font").deleteRecursively()
+                    toast("System fonts set up from your file.")
+                } else toast("That file had no fonts in it.")
+                buildAll()
             }
-            state.startsWith("error|") -> {
-                busy = false
-                showSetup("That file didn't unpack: ${state.removePrefix("error|")} Make sure it is the official PSP update EBOOT.PBP.")
-            }
-            System.currentTimeMillis() - started > 4000 && !files.processAlive(":worker") -> {
-                busy = false
-                val note = files.crash.takeIf { it.exists() }?.readText().orEmpty()
-                showCrash(note.ifBlank { "The unpacker stopped while working on the file." }, false, duringUnpack = true)
-            }
+            state.startsWith("error|") -> toast("That file didn't unpack: ${state.removePrefix("error|")}")
+            System.currentTimeMillis() - started > 4000 && !files.processAlive(":worker") -> toast("The unpacker stopped. The fonts were not set up.")
             else -> ui.postDelayed({ watchUnpack(started) }, 500)
         }
     }
 
-    // ---------- if something went wrong ----------
+    // ================= keys =================
 
-    private fun showCrash(note: String, diedWhileShowing: Boolean, duringUnpack: Boolean = false) {
-        files.running.delete()
-        val report = buildString {
-            append("PSP (Orbit) ").append(versionName()).append(", Android ").append(android.os.Build.VERSION.RELEASE)
-                .append(", ").append(android.os.Build.MODEL).append("\n")
-            append("Firmware: ").append(prefs.getString("fwVersion", "not set up")).append(", model PSP-").append(model).append("\n\n")
-            if (note.isNotBlank()) append(note.trim()).append("\n")
-            else if (diedWhileShowing) append("The PSP closed while it was on screen, and left no crash note.\n")
-            val log = if (note.contains("--- PSP system log ---")) "" else files.tail(files.pspLog, 300)
-            val key = ReportTools.keyLines(log)
-            if (key.isNotBlank()) append("\nMost important lines:\n").append(key).append("\n")
-            if (log.isNotBlank()) append("\n--- PSP system log ---\n").append(log).append("\n")
-        }
-        val title = when {
-            duringUnpack -> "The unpacker stopped"
-            note.startsWith("The PSP didn't start") -> "The PSP didn't start"
-            else -> "The PSP closed unexpectedly"
-        }
-        val buttons = mutableListOf(
-            button("Copy report") { ReportTools.copy(this, report) },
-            button("Share") { ReportTools.share(this, report) },
-            button("Save to Downloads") { ReportTools.save(this, report) })
-        if (files.firmwareReady()) buttons += button("Start the PSP again") { files.crash.delete(); launchPsp() }
-        buttons += button("Set up again") { files.crash.delete(); files.fw.deleteRecursively(); showSetup() }
-        root.removeAllViews()
-        root.addView(ReportTools.page(this, title,
-            "The app itself is fine. Copy, Share or Save this report and send it to Claude. It's also saved in your Downloads folder.",
-            report, buttons), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        if (savedReport != report) { savedReport = report; ReportTools.saveQuietly(this, report) }
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (editor == null && page == null && menu != null && menu!!.key(keyCode)) return true
+        return super.onKeyDown(keyCode, event)
     }
 
-    private fun versionName(): String =
-        try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
-
-    // ---------- file picking ----------
-
-    private fun openPicker() {
-        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*" }
-        @Suppress("DEPRECATION")
-        startActivityForResult(i, pickFirmware)
-    }
-
-    @Deprecated("Activity result API kept simple on purpose")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        @Suppress("DEPRECATION")
-        super.onActivityResult(requestCode, resultCode, data)
-        val uri: Uri = data?.data ?: return
-        if (resultCode == RESULT_OK && requestCode == pickFirmware) {
-            busy = true
-            checkAndInstall { contentResolver.openInputStream(uri)!! }
+    @Deprecated("Back closes what's open; on the menu it leaves the app")
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        when {
+            editor != null -> { editor!!.editMode = false; settings.layout = editor!!.save(); root.removeView(editor); editor = null }
+            page != null -> closePage()
+            menu?.back() == true -> {}
+            else -> super.onBackPressed()
         }
     }
 
-    /** Hooks for the automatic tests on a virtual phone. Only in test builds. */
+    /** Hooks for the automatic test on a virtual phone. Only in test builds. */
     private fun handleTestIntent(i: Intent?) {
         if (i == null || (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
-        val path = i.getStringExtra("testFirmware")
-        if (path != null) {
-            i.removeExtra("testFirmware")
-            showSetup()
-            checkAndInstall { File(path).inputStream() }
-        }
-        if (i.getBooleanExtra("testCrash", false)) {
-            i.removeExtra("testCrash")
-            busy = true   // keep onResume from launching a second PSP
-            launchPsp(testCrash = true)
-            ui.postDelayed({ busy = false }, 1500)
-        }
+        val path = i.getStringExtra("testGame") ?: return
+        i.removeExtra("testGame")
+        val f = File(path)
+        // A test game is copied in first, like an app he added.
+        val dest = File(CoreFiles.saves(this), "ISO/${f.name}")
+        try { f.copyTo(dest, overwrite = true) } catch (e: Exception) { toast("Test copy failed: ${e.message}"); return }
+        launch(Entry(f.name, f.nameWithoutExtension, dest.absolutePath, null, null, dest.length()))
     }
 
-    // ---------- small helpers ----------
+    // ================= small helpers =================
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-    private fun text(s: String, size: Float) = TextView(this).apply {
-        text = s; textSize = size; setTextColor(Color.WHITE); gravity = Gravity.CENTER
-        typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
-    }
+    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
     private fun button(s: String, onClick: () -> Unit) = Button(this).apply {
         text = s; isAllCaps = false; textSize = 14f; setTextColor(Color.WHITE)
@@ -302,9 +507,7 @@ class MainActivity : Activity() {
             cornerRadius = dp(22).toFloat(); setStroke(dp(1), Color.argb(200, 255, 255, 255)); setColor(Color.argb(40, 255, 255, 255))
         }
         setPadding(dp(20), dp(8), dp(20), dp(8))
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            setMargins(dp(6), dp(6), dp(6), dp(6))
-        }
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) }
         setOnClickListener { onClick() }
     }
 }

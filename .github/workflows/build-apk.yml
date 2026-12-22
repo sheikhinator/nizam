@@ -13,7 +13,59 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  core:
+    # PPSSPP's emulation core (Core/, GPU/, Common/ and the libraries they need), built from
+    # PPSSPP's own source as a library. None of PPSSPP's menus or screens are used.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        abi: [arm64-v8a, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remember earlier core builds
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: corebuild
+          key: ppsspp-core-v2.0.1-${{ matrix.abi }}-r1
+      - name: Get PPSSPP's source (v2.0.1)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch v2.0.1 https://github.com/hrydgard/ppsspp.git ppsspp
+          cd ppsspp
+          git submodule update --init --depth 1 libretro/libretro-common ext/armips ext/glslang ext/SPIRV-Cross \
+            ext/rapidjson ext/miniupnp ext/zstd ext/cpu_features ext/rcheevos ext/libchdr ext/libadrenotools \
+            ext/OpenXR-SDK ext/lua ext/freetype ext/nanosvg ext/aemu_postoffice
+          git -C ext/armips submodule update --init --depth 1 || true
+      - name: Build the core for Android (${{ matrix.abi }})
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          cd ppsspp/libretro/jni
+          "$ANDROID_NDK_LATEST_HOME/ndk-build" -j4 APP_ABI=${{ matrix.abi }} APP_PLATFORM=android-26
+          mkdir -p "$GITHUB_WORKSPACE/corebuild/${{ matrix.abi }}"
+          cp ../libs/${{ matrix.abi }}/libretro.so "$GITHUB_WORKSPACE/corebuild/${{ matrix.abi }}/libppsspp_core.so"
+          ls -la "$GITHUB_WORKSPACE/corebuild/${{ matrix.abi }}"
+      - name: The core's own data files (no Sony files)
+        if: steps.cache.outputs.cache-hit != 'true' && matrix.abi == 'arm64-v8a'
+        run: |
+          A=ppsspp/assets; D=corebuild/assets/ppsspp
+          mkdir -p $D/lang
+          cp $A/compat.ini $A/compatvr.ini $A/knownfuncs.ini $A/langregion.ini $A/infra-dns.json $A/adhoc-servers.json $A/redump.csv $D/
+          cp $A/ppge_atlas.* $A/asciifont_atlas.* $A/font_atlas.* $D/
+          cp -r $A/shaders $D/
+          cp $A/lang/en_US.ini $D/lang/
+          cp ppsspp/LICENSE.TXT $D/LICENSE-PPSSPP.TXT
+          cp ppsspp/ext/ffmpeg/COPYING.LGPLv2.1 $D/LICENSE-FFMPEG.TXT 2>/dev/null || true
+          if find $D -iname "*.pgf" -o -iname "*.prx" | grep . ; then echo "Sony file in core data"; exit 1; fi
+          du -sh $D
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-${{ matrix.abi }}
+          path: corebuild/
+
   apk:
+    needs: core
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -37,6 +89,21 @@ jobs:
           g++ -std=c++17 -O1 -g -fsanitize=address,undefined -Icore tests/reloc_test.cpp core/boot/elf.cpp core/mem/bus.cpp -o reloc_test && ./reloc_test | tail -4
           clang++ -std=c++17 -O1 -g -w -Icore tests/fuzz_test.cpp hostbuild/liborbitcore.a -lz -o fuzz_test && ./fuzz_test
           mkdir -p testbits && cp screen_test.elf testbits/
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: core-*
+          merge-multiple: true
+          path: corebuild
+      - name: Put the core into the app
+        run: |
+          for abi in arm64-v8a x86_64; do
+            mkdir -p app/src/main/jniLibs/$abi
+            cp corebuild/$abi/libppsspp_core.so app/src/main/jniLibs/$abi/
+          done
+          mkdir -p app/src/main/assets
+          cp -r corebuild/assets/ppsspp app/src/main/assets/
+          ls -la app/src/main/jniLibs/* app/src/main/assets/ppsspp
 
       - uses: actions/setup-java@v4
         with:
@@ -67,6 +134,9 @@ jobs:
           grep -q "launchable-activity: name='com.sheikh.orbit.MainActivity'" badging.txt
           grep -q "native-code: 'arm64-v8a'" badging.txt
           unzip -l "$APK" | grep -q "lib/arm64-v8a/liborbit.so"
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/liborbitplay.so"
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libppsspp_core.so"
+          unzip -l "$APK" | grep -q "assets/ppsspp/compat.ini"
           # No Sony files may ever be in the app.
           if unzip -l "$APK" | grep -iE "\.prx|\.pbp|flash0|vsh/|kd/" ; then echo "Sony-looking file in APK"; exit 1; fi
           ls -la "$APK"
@@ -82,10 +152,44 @@ jobs:
           name: test-bits
           path: testbits/
 
+  player-test:
+    # Our player running PPSSPP's core on the build machine, with free homebrew test programs only.
+    needs: core
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: core-arm64-v8a
+          path: corebuild
+      - name: Player test on the build machine (homebrew test programs only)
+        run: |
+          sudo apt-get install -y -q libegl-dev libgles-dev libegl-mesa0 >/dev/null
+          git clone --depth 1 https://github.com/hrydgard/pspautotests.git pspautotests
+          git clone --depth 1 --branch v2.0.1 https://github.com/hrydgard/ppsspp.git ppsspp-host
+          cd ppsspp-host && git submodule update --init --depth 1 libretro/libretro-common ext/armips ext/glslang ext/SPIRV-Cross \
+            ext/rapidjson ext/miniupnp ext/zstd ext/cpu_features ext/rcheevos ext/libchdr ext/libadrenotools ext/OpenXR-SDK ext/lua \
+            ext/freetype ext/nanosvg ext/aemu_postoffice && cd ..
+          make -C ppsspp-host/libretro -j4 platform=unix-gles GL_LIB="-lGLESv2 -lEGL" >/dev/null 2>&1 || make -C ppsspp-host/libretro -j4 platform=unix-gles GL_LIB="-lGLESv2 -lEGL"
+          g++ -std=c++17 -O1 -g -Wall -o play_host_test tests/play_host_test.cpp app/src/main/cpp/play/runner.cpp -Iapp/src/main/cpp/play -lEGL -lGLESv2 -ldl -lpthread
+          mkdir -p hostsys/PPSSPP hostsave && cp -r corebuild/assets/ppsspp/* hostsys/PPSSPP/
+          EGL_PLATFORM=surfaceless ./play_host_test ppsspp-host/libretro/ppsspp_libretro.so hostsys hostsave pspautotests/demos/cube.iso 600 cube.ppm
+          EGL_PLATFORM=surfaceless ./play_host_test ppsspp-host/libretro/ppsspp_libretro.so hostsys hostsave pspautotests/tests/gpu/triangle/triangle.prx 120 tri.ppm
+          mkdir -p testbits && cp pspautotests/demos/cube.iso testbits/
+          python3 -c "import sys;d=open('cube.ppm','rb').read();print('picture saved',len(d))"
+        timeout-minutes: 40
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-test-bits
+          path: |
+            testbits/
+            *.ppm
+
   device-test:
-    # Sheikh tests each build on his own phone, so the virtual phone run is off.
-    if: ${{ false }}
-    needs: apk
+    # A homebrew test program starts and draws on a virtual phone before the build is published.
+    needs: [apk, player-test]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -94,6 +198,10 @@ jobs:
         with:
           name: test-bits
           path: testbits
+      - uses: actions/download-artifact@v4
+        with:
+          name: player-test-bits
+          path: playerbits
       - name: Let the virtual phone use hardware speed-up
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -107,7 +215,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash tests/device_test.sh testbits/orbit-test.apk testbits/screen_test.elf
+          script: bash tests/game_test.sh testbits/orbit-test.apk playerbits/testbits/cube.iso
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -115,7 +223,7 @@ jobs:
           path: device-results/
 
   publish:
-    needs: apk
+    needs: [apk, device-test]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -128,12 +236,12 @@ jobs:
         run: |
           TAG="psp-xmb-build-${{ github.run_number }}"
           {
-            echo "PSP (working name Orbit) for the Infinix GT 50 Pro: a rebuilt PSP that boots your own PSP system update file."
+            echo "Orbit, a PSP player for the Infinix GT 50 Pro, with its own menu (Games, My apps, Settings, Network)."
             echo
-            echo "No Sony files are included. On first start the app asks for your official PSP update file (EBOOT.PBP, 6.61)."
-            echo "Firmware unpacking uses pspdecrypt (GPLv3), https://github.com/John-K/pspdecrypt. Source: the psp-xmb branch of this repository."
+            echo "Games run on the emulation core of PPSSPP (GPL v2 or later, https://github.com/hrydgard/ppsspp, v2.0.1)."
+            echo "Source for this app: the psp-xmb branch of this repository. No Sony files are included."
             echo
-            echo "Checked by the automatic build checks on the build machine. Tested on your phone, not on a virtual phone."
+            echo "Checked on the build machine and on a virtual Android phone with a free homebrew test program."
           } > notes.md
           gh release create "$TAG" out/*.apk --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "PSP (Orbit) build ${{ github.run_number }}" --notes-file notes.md --prerelease --latest=false

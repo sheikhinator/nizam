@@ -35,6 +35,8 @@ class ControlsView(context: Context) : View(context) {
         set(v) { field = v; selected = null; invalidate() }
     var onPanel: (() -> Unit)? = null
     var onEditDone: (() -> Unit)? = null
+    /** On the game screen hidden buttons mean touch does nothing (a gamepad or the triggers play). */
+    var inGameScreen = false
 
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.6f * dp }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -171,7 +173,7 @@ class ControlsView(context: Context) : View(context) {
             return true
         }
         if (editMode) return editTouch(e)
-        if (showButtons()) gameTouch(e) else xmbTouch(e)
+        if (showButtons()) gameTouch(e) else if (!inGameScreen) xmbTouch(e)
         invalidate()
         return true
     }

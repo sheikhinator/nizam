@@ -26,7 +26,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".PspActivity"
+            android:name=".GameActivity"
             android:process=":psp"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
@@ -35,6 +35,10 @@
             android:taskAffinity=""
             android:excludeFromRecents="false"
             android:resizeableActivity="false" />
+        <activity
+            android:name=".BrowserActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|smallestScreenSize" />
         <service
             android:name=".UnpackService"
             android:process=":worker"

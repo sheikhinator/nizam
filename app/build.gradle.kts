@@ -39,6 +39,9 @@ android {
 
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
 
+    // The PPSSPP core is opened by its path, so keep native libraries as real files.
+    packaging { jniLibs { useLegacyPackaging = true } }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
