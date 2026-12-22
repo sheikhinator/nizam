@@ -89,11 +89,15 @@ for y in range(h):
             pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2*c)
             line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
     rows.append(line); prev = line
-bright = sum(1 for y in range(0, h, 8) for x in range(0, w, 8) if rows[y][x*bpp] > 200 and rows[y][x*bpp+1] > 200)
-total = (h // 8) * (w // 8)
-print(f"bright sample points: {bright} of {total}")
-if bright > total * 0.05: print("PASS the test program drew its picture on the PSP screen")
-else: print("FAIL the PSP screen stayed dark"); sys.exit(1)
+# The test program paints red rising left to right and green rising top to bottom.
+pts = [(rows[y][x*bpp], rows[y][x*bpp+1], rows[y][x*bpp+2]) for y in range(0, h, 8) for x in range(0, w, 8)]
+lit = sum(1 for r, g, b in pts if r + g > 60)
+maxr = max(r for r, g, b in pts if b < 60); maxg = max(g for r, g, b in pts if b < 60)
+print(f"lit sample points: {lit} of {len(pts)}, brightest red {maxr}, brightest green {maxg}")
+if lit > len(pts) * 0.2 and maxr > 200 and maxg > 200:
+    print("PASS the test program drew its picture on the PSP screen")
+else:
+    print("FAIL the PSP screen didn't show the test picture"); sys.exit(1)
 PY
 
 step "The PSP part crashes on purpose: the app must stay and show the report"
