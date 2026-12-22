@@ -31,6 +31,18 @@ private:
     Log& log_; std::set<u32> seen_;
 };
 
+// Registers that only need to hold what was written (memory protection at 0xBC000000).
+class Storage : public Device {
+public:
+    explicit Storage(const char* n) : n_(n) {}
+    const char* name() const override { return n_; }
+    u32 read32(u32 p) override { auto it = regs.find(p); return it == regs.end() ? 0 : it->second; }
+    void write32(u32 p, u32 v) override { regs[p] = v; }
+    std::map<u32, u32> regs;
+private:
+    const char* n_;
+};
+
 // System control block (0xBC100000). RAM size register etc.
 class SysReg : public Device {
 public:

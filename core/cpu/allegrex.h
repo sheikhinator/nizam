@@ -38,11 +38,16 @@ public:
 
     // Set when the core meets something it cannot run yet (VFPU, unknown op).
     bool stopped = false;
+    // run() returns early when the next instruction is at this address (the boot
+    // code uses it to see a module's start function return).
+    u32 breakAt = 0xFFFFFFFF;
+    bool hitBreak = false;
     std::string stopReason;
     // Called on every exception, before the jump to the handler (for the boot log).
     std::function<void(u32 code, u32 pc, u32 bad)> onException;
 
     Bus& bus;
+    u32 curPc() const { return curPc_; }
 
 private:
     void exec(u32 ins);

@@ -75,6 +75,7 @@ u64 Allegrex::run(u64 count) {
     u64 n = 0;
     while (n < count && !stopped) {
         if (halted) { if (!checkInterrupt()) { cycles += count - n; break; } }
+        if (pc == breakAt && !nextIsDelay_) { hitBreak = true; break; }
         step(); ++n;
     }
     return n;

@@ -45,6 +45,25 @@ private:
     std::unique_ptr<SysTime> systime_;
     std::unique_ptr<Kirk> kirk_;
     std::unique_ptr<Display> display_;
+    std::unique_ptr<Storage> memprot_;
+
+    // The boot loader's part of the start-up.
+    static constexpr u32 kBootInfo = 0x88380000, kScratch = 0x88390000;
+    static constexpr u32 kSysMemCfg = kScratch, kThreadCfg = kScratch + 0x100, kPutchar = kScratch + 0x200,
+        kTrap = kScratch + 0x210, kProtects = kScratch + 0x300, kArgBlock = kScratch + 0x400,
+        kExecSysmem = kScratch + 0x500, kExecLoadcore = kScratch + 0x600, kBootStack = 0x8838FF00;
+    int stage_ = 0;                 // 1: sysmem's start function, 2: loadcore's
+    std::vector<u8> sysmemFile_, loadcoreFile_;
+    std::string loadcorePath_;
+    u32 loadcoreEntry_ = 0;         // loadcore's row in the boot module table
+    LoadedModule sysmem_, loadcore_;
+    void bootStep();
+    void logModule(const LoadedModule& m, const std::string& path);
+    void writeExecInfo(u32 at, const LoadedModule& m);
+public:
+    // " (module +offset)" for an address inside sysmem or loadcore, for the log.
+    std::string where(u32 pc);
+private:
     bool parseBtcnf(const std::string& path, int modeFlag);
 };
 

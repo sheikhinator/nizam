@@ -186,6 +186,7 @@ LoadedModule loadPrx(Bus& bus, const std::vector<u8>& f, u32 base, bool bootLoad
             u32 n = filesz < memsz ? filesz : memsz;
             if ((u64)off + n <= f.size()) memcpy(d, &f[off], n);
             segs[i] = { true, dst, memsz };
+            m.segments.push_back({ dst, memsz, n });
             if (vaddr + memsz > hiAddr) hiAddr = vaddr + memsz;
             if (vaddr < loVaddr) loVaddr = vaddr;
             if (m.modInfo == 0) m.modInfo = base + (rd<u32>(f, ph + 12) & 0x7FFFFFFF) - off + vaddr;  // p_paddr: module info as a file offset
@@ -233,7 +234,10 @@ LoadedModule loadPrx(Bus& bus, const std::vector<u8>& f, u32 base, bool bootLoad
     m.entry = base + entry;
     if (m.modInfo && bus.ptr(m.modInfo, 0x34)) {
         char nm[29] = {0}; bus.copyOut(nm, m.modInfo + 4, 28); m.name = nm;
+        m.attr = bus.read16(m.modInfo);
         m.gp = bus.read32(m.modInfo + 0x20);
+        m.entTop = bus.read32(m.modInfo + 0x24); m.entEnd = bus.read32(m.modInfo + 0x28);
+        m.stubTop = bus.read32(m.modInfo + 0x2C); m.stubEnd = bus.read32(m.modInfo + 0x30);
     }
     m.ok = m.error.empty();
     return m;

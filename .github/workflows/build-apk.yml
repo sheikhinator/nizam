@@ -29,8 +29,10 @@ jobs:
           ld.lld -Ttext=0x88000000 -e _start screen_test.o -o screen_test.elf
           OBJCOPY=$(ls /usr/bin/llvm-objcopy* 2>/dev/null | head -1); OBJCOPY=${OBJCOPY:-objcopy}; $OBJCOPY -O binary screen_test.elf screen_test.bin
           clang++ -std=c++17 -O2 -w -Icore tests/sys_test.cpp hostbuild/liborbitcore.a -lz -o sys_test && ./sys_test screen_test.bin
-          python3 tests/make_fake_flash0.py screen_test.elf fake_f0
-          clang++ -std=c++17 -O2 -w -Icore tests/boot_fake_test.cpp hostbuild/liborbitcore.a -lz -o boot_fake_test && ./boot_fake_test fake_f0 | tail -3
+          clang --target=mipsel-unknown-none-elf -march=mips32r2 -mabi=32 -fno-pic -mno-abicalls -c tests/sysmem_stub.S -o sysmem_stub.o
+          ld.lld -Ttext=0x88000000 -e _start sysmem_stub.o -o sysmem_stub.elf
+          python3 tests/make_fake_flash0.py screen_test.elf fake_f0 sysmem_stub.elf
+          clang++ -std=c++17 -O2 -w -Icore tests/boot_fake_test.cpp hostbuild/liborbitcore.a -lz -o boot_fake_test && ./boot_fake_test fake_f0 | tail -8
           clang++ -std=c++17 -O1 -g -w -D_GLIBCXX_ASSERTIONS -Icore tests/kirk_fuzz.cpp hostbuild/liborbitcore.a -lz -o kirk_fuzz && ./kirk_fuzz 3000
           g++ -std=c++17 -O1 -g -fsanitize=address,undefined -Icore tests/reloc_test.cpp core/boot/elf.cpp core/mem/bus.cpp -o reloc_test && ./reloc_test | tail -4
           clang++ -std=c++17 -O1 -g -w -Icore tests/fuzz_test.cpp hostbuild/liborbitcore.a -lz -o fuzz_test && ./fuzz_test
