@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(orbit C CXX)
+set(CMAKE_CXX_STANDARD 17)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../../../core ${CMAKE_BINARY_DIR}/core)
+add_library(orbit SHARED jni.cpp)
+target_include_directories(orbit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../../core)
+target_compile_options(orbit PRIVATE -O2)
+target_link_libraries(orbit orbitcore log)

@@ -1,0 +1,15 @@
+build/
+.gradle/
+hostbuild/
+local.properties
+*.iml
+.idea/
+.cxx/
+app/.cxx/
+# Never commit Sony firmware or anything unpacked from it.
+*.PBP
+*.pbp
+*.prx
+F0/
+F1/
+flash0/
