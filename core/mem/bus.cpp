@@ -19,6 +19,15 @@ u8* Bus::ptr(u32 a, u32 len) {
     return nullptr;
 }
 
+u32 Bus::span(u32 a) {
+    u32 p = phys(a);
+    if (p >= kRamBase && p - kRamBase < ram_.size()) return (u32)ram_.size() - (p - kRamBase);
+    if (p >= kVramBase && p < kVramBase + 0x800000) return kVramSize - ((p - kVramBase) & (kVramSize - 1));
+    if (p >= kScratchBase && p - kScratchBase < kScratchSize) return kScratchSize - (p - kScratchBase);
+    if (p >= kResetBase && p - kResetBase < kResetSize) return kResetSize - (p - kResetBase);
+    return 0;
+}
+
 void Bus::mapDevice(u32 s, u32 e, Device* d) { devs_.push_back({s, e, d}); }
 
 Device* Bus::findDev(u32 p) {

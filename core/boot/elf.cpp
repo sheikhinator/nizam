@@ -17,16 +17,17 @@ LoadedModule loadPrx(Bus& bus, const std::vector<u8>& f, u32 base) {
     u32 hiAddr = 0;
     bool hasNewRelocs = false;
     for (u16 i = 0; i < phnum; ++i) {
-        size_t ph = phoff + i * 32;
+        size_t ph = (size_t)phoff + i * 32;
         u32 ptype = rd<u32>(f, ph), off = rd<u32>(f, ph + 4), vaddr = rd<u32>(f, ph + 8);
         u32 filesz = rd<u32>(f, ph + 16), memsz = rd<u32>(f, ph + 20);
         if (ptype == 1) {
             segVaddr.push_back(vaddr);
             u32 dst = base + vaddr;
-            if (!bus.ptr(dst, memsz ? memsz : 1)) { m.error = "segment outside RAM"; return m; }
-            u8* d = bus.ptr(dst, memsz);
-            memset(d, 0, memsz);
-            if (off + filesz <= f.size()) memcpy(d, &f[off], filesz);
+            if (memsz > 0x4000000 || !bus.ptr(dst, memsz ? memsz : 1)) { m.error = "segment outside RAM"; return m; }
+            u8* d = bus.ptr(dst, memsz ? memsz : 1);
+            if (memsz) memset(d, 0, memsz);
+            u32 n = filesz < memsz ? filesz : memsz;
+            if ((u64)off + n <= f.size()) memcpy(d, &f[off], n);
             if (vaddr + memsz > hiAddr) hiAddr = vaddr + memsz;
             if (i == 0) m.modInfo = base + (rd<u32>(f, ph + 12) & 0x7FFFFFFF) - off + (vaddr);  // p_paddr points at module info (file offset form)
         } else if (ptype == 0x700000A1) hasNewRelocs = true;
@@ -35,12 +36,13 @@ LoadedModule loadPrx(Bus& bus, const std::vector<u8>& f, u32 base) {
 
     // Section-based relocations (SHT 0x700000A0), MIPS REL format.
     for (u16 i = 0; reloc && i < shnum; ++i) {
-        size_t sh = shoff + i * 40;
+        size_t sh = (size_t)shoff + i * 40;
         u32 stype = rd<u32>(f, sh + 4), off = rd<u32>(f, sh + 16), sz = rd<u32>(f, sh + 20);
         if (stype != 0x700000A0) continue;
         u32 n = sz / 8;
+        if ((u64)off + sz > f.size()) continue;
         for (u32 k = 0; k < n; ++k) {
-            u32 roff = rd<u32>(f, off + k * 8), info = rd<u32>(f, off + k * 8 + 4);
+            u32 roff = rd<u32>(f, (size_t)off + k * 8), info = rd<u32>(f, (size_t)off + k * 8 + 4);
             u32 rtype = info & 0xFF, ofsSeg = (info >> 8) & 0xFF, addrSeg = (info >> 16) & 0xFF;
             if (ofsSeg >= segVaddr.size() || addrSeg >= segVaddr.size()) continue;
             u32 at = base + segVaddr[ofsSeg] + roff;
@@ -53,7 +55,7 @@ LoadedModule loadPrx(Bus& bus, const std::vector<u8>& f, u32 base) {
                 u32 lo = 0;
                 for (u32 j = k + 1; j < n; ++j) {
                     u32 i2 = rd<u32>(f, off + j * 8 + 4);
-                    if ((i2 & 0xFF) == 6) { lo = bus.read32(base + segVaddr[(i2 >> 8) & 0xFF] + rd<u32>(f, off + j * 8)) & 0xFFFF; break; }
+                    if ((i2 & 0xFF) == 6 && ((i2 >> 8) & 0xFF) < segVaddr.size()) { lo = bus.read32(base + segVaddr[(i2 >> 8) & 0xFF] + rd<u32>(f, off + j * 8)) & 0xFFFF; break; }
                 }
                 u32 full = ((w & 0xFFFF) << 16) + (u32)(s32)(s16)lo + rel;
                 w = (w & 0xFFFF0000) | (((full >> 16) + ((full & 0x8000) ? 1 : 0)) & 0xFFFF);

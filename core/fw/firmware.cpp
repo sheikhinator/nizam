@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstring>
 #include <dirent.h>
+#include <pthread.h>
 #include <sys/stat.h>
 #include <vector>
 
@@ -20,7 +21,7 @@ static int countFiles(const std::string& dir) {
     closedir(d); return n;
 }
 
-FirmwareResult unpackFirmware(const std::string& pbpPath, const std::string& outDir) {
+static FirmwareResult unpackImpl(const std::string& pbpPath, const std::string& outDir) {
     FirmwareResult res;
     FILE* fp = fopen(pbpPath.c_str(), "rb");
     if (!fp) { res.error = "Couldn't open the file."; return res; }
@@ -50,6 +51,29 @@ FirmwareResult unpackFirmware(const std::string& pbpPath, const std::string& out
     }
     res.ok = true;
     return res;
+}
+
+// The decrypter keeps about 2 MB of buffers on its stack (the boot-loader part), more than an
+// Android app thread has. Run it on its own thread with a roomy 64 MB stack.
+namespace {
+struct Job { const std::string* in; const std::string* out; FirmwareResult res; };
+void* runJob(void* p) { Job* j = (Job*)p; j->res = unpackImpl(*j->in, *j->out); return nullptr; }
+}
+
+FirmwareResult unpackFirmware(const std::string& pbpPath, const std::string& outDir) {
+    Job job{&pbpPath, &outDir, {}};
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, 64u << 20);
+    pthread_t t;
+    if (pthread_create(&t, &attr, runJob, &job) != 0) {
+        pthread_attr_destroy(&attr);
+        job.res.error = "Couldn't start the unpacker.";
+        return job.res;
+    }
+    pthread_join(t, nullptr);
+    pthread_attr_destroy(&attr);
+    return job.res;
 }
 
 } // namespace orbit

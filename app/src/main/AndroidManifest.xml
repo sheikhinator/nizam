@@ -6,8 +6,9 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
+        android:name=".OrbitApp"
         android:label="PSP"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:largeHeap="true"
         android:hardwareAccelerated="true"
@@ -24,5 +25,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".PspActivity"
+            android:process=":psp"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|smallestScreenSize"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:excludeFromRecents="false"
+            android:resizeableActivity="false" />
+        <service
+            android:name=".UnpackService"
+            android:process=":worker"
+            android:exported="false" />
     </application>
 </manifest>

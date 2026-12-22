@@ -16,7 +16,7 @@ android {
         targetSdk = 34
         versionCode = buildNumber
         versionName = "0.1.$buildNumber"
-        ndk { abiFilters += listOf("arm64-v8a") }
+        ndk { abiFilters += ((findProperty("orbit.abis") as String?) ?: "arm64-v8a").split(",") }
         externalNativeBuild { cmake { arguments += listOf("-DANDROID_STL=c++_static") } }
     }
 

@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include <cstdio>
+
 namespace orbit {
 
 class Log {
@@ -13,6 +15,8 @@ public:
     void add(const std::string& s);
     std::vector<std::string> lines;
     size_t max = 4000;
+    // When set, every line is also written here at once, so it survives a crash.
+    FILE* out = nullptr;
 };
 
 // Registers we don't model in detail yet: keep last written value, log the first touch.
@@ -49,6 +53,9 @@ private:
 };
 
 // KIRK security engine (0xBDE00000) running the real algorithms via libkirk.
+// Runs one KIRK command after checking its sizes against the memory that is really there.
+int kirkSafeCall(u8* out, u32 outAvail, u8* in, u32 inAvail, int cmd);
+
 class Kirk : public Device {
 public:
     Kirk(Bus& bus, Log& log);

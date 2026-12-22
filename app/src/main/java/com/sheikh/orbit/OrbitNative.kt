@@ -13,6 +13,12 @@ object OrbitNative {
     external fun log(): String
     external fun stopReason(): String
     external fun inGame(): Boolean
+    /** Leaves a note in [path] if native code crashes in this process. */
+    external fun installCrashHandler(path: String)
+    /** Every system log line is also written to this file at once. */
+    external fun setLogFile(path: String)
+    /** Automatic tests only. */
+    external fun testCrash()
 }
 
 /** PSP button bits, as the hardware reports them. */

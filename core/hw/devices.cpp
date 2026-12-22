@@ -9,6 +9,7 @@ namespace orbit {
 void Log::add(const std::string& s) {
     if (lines.size() >= max) lines.erase(lines.begin(), lines.begin() + 500);
     lines.push_back(s);
+    if (out) { fputs(s.c_str(), out); fputc('\n', out); fflush(out); }
 }
 
 u32 IoLatch::read32(u32 p) {
@@ -55,17 +56,49 @@ void Kirk::write32(u32 p, u32 v) {
     case 0x30: dst_ = v; break;
     }
 }
+// libkirk trusts the sizes inside each command's header. Real KIRK hardware refuses bad
+// sizes, so check every header against the memory that is actually there before calling it.
+static u32 rd32(const u8* p, u32 o) { u32 v; memcpy(&v, p + o, 4); return v; }
+static u32 al16(u32 v) { return (v + 15) & ~15u; }
+
+int kirkSafeCall(u8* out, u32 outAvail, u8* in, u32 inAvail, int cmd) {
+    const int kBad = 0x0D;   // "invalid size"
+    u32 need = 0, needOut = 0;
+    switch (cmd) {
+    case 1: case 10: {
+        if (inAvail < 0x90) return kBad;
+        u32 size = rd32(in, 0x70), off = rd32(in, 0x74);
+        if (size == 0 || size > 0x4000000 || off > 0x4000000) return kBad;
+        need = 0x90 + off + al16(size); needOut = cmd == 1 ? al16(size) : 0;
+        break; }
+    case 4: case 7: {
+        if (inAvail < 0x14) return kBad;
+        s32 size = (s32)rd32(in, 0x10);
+        if (size <= 0 || size > 0x4000000) return kBad;
+        need = 0x14 + al16((u32)size); needOut = (cmd == 4 ? 0x14 : 0) + al16((u32)size);
+        break; }
+    case 11: {
+        if (inAvail < 4) return kBad;
+        u32 size = rd32(in, 0);
+        if (size == 0 || size > 0x4000000) return kBad;
+        need = 4 + size; needOut = 20; break; }
+    case 12: needOut = 0x3C; break;
+    case 13: need = 0x3C; needOut = 0x28; break;
+    case 14: needOut = 0x14; break;
+    case 16: need = 0x34; needOut = 0x28; break;
+    case 17: need = 0x64; break;
+    default: return 1;   // command not supported
+    }
+    if (need > inAvail || needOut > outAvail) return kBad;
+    return sceUtilsBufferCopyWithRange(out, (int)(needOut ? needOut : outAvail), in, (int)(need ? need : inAvail), cmd);
+}
+
 void Kirk::run() {
-    // The size of the input lives in the command header; give libkirk the whole
-    // reachable window and let it read the header like the hardware does.
-    u8* src = bus_.ptr(src_ | 0x80000000, 16);
-    u8* dst = bus_.ptr(dst_ | 0x80000000, 16);
-    if (!src || !dst) { result_ = 1; status_ = 1; return; }
-    u32 avail = 0x100000;
-    u8* s = bus_.ptr(src_ | 0x80000000, avail); while (!s && avail > 0x1000) { avail >>= 1; s = bus_.ptr(src_ | 0x80000000, avail); }
-    u32 davail = 0x100000;
-    u8* d = bus_.ptr(dst_ | 0x80000000, davail); while (!d && davail > 0x1000) { davail >>= 1; d = bus_.ptr(dst_ | 0x80000000, davail); }
-    result_ = (u32)sceUtilsBufferCopyWithRange(d ? d : dst, (int)davail, s ? s : src, (int)avail, (int)cmd_);
+    u32 avail = bus_.span(src_ | 0x80000000), davail = bus_.span(dst_ | 0x80000000);
+    u8* s = avail ? bus_.ptr(src_ | 0x80000000, avail) : nullptr;
+    u8* d = davail ? bus_.ptr(dst_ | 0x80000000, davail) : nullptr;
+    if (!s || !d) { result_ = 1; status_ = 1; log_.add("kirk  buffer outside memory"); return; }
+    result_ = (u32)kirkSafeCall(d, davail, s, avail, (int)cmd_);
     status_ = 1;  // phase 1 finished
     char b[80]; snprintf(b, sizeof b, "kirk  command %u -> result %u", cmd_, result_); log_.add(b);
 }

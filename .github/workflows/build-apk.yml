@@ -29,6 +29,11 @@ jobs:
           ld.lld -Ttext=0x88000000 -e _start screen_test.o -o screen_test.elf
           OBJCOPY=$(ls /usr/bin/llvm-objcopy* 2>/dev/null | head -1); OBJCOPY=${OBJCOPY:-objcopy}; $OBJCOPY -O binary screen_test.elf screen_test.bin
           clang++ -std=c++17 -O2 -w -Icore tests/sys_test.cpp hostbuild/liborbitcore.a -lz -o sys_test && ./sys_test screen_test.bin
+          python3 tests/make_fake_flash0.py screen_test.elf fake_f0
+          clang++ -std=c++17 -O2 -w -Icore tests/boot_fake_test.cpp hostbuild/liborbitcore.a -lz -o boot_fake_test && ./boot_fake_test fake_f0 | tail -3
+          clang++ -std=c++17 -O1 -g -w -D_GLIBCXX_ASSERTIONS -Icore tests/kirk_fuzz.cpp hostbuild/liborbitcore.a -lz -o kirk_fuzz && ./kirk_fuzz 3000
+          clang++ -std=c++17 -O1 -g -w -Icore tests/fuzz_test.cpp hostbuild/liborbitcore.a -lz -o fuzz_test && ./fuzz_test
+          mkdir -p testbits && cp screen_test.elf testbits/
 
       - uses: actions/setup-java@v4
         with:
@@ -46,6 +51,8 @@ jobs:
           gradle --no-daemon :app:assembleRelease -Porbit.build=${{ github.run_number }} -Porbit.ndk=$NDK
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk "out/PSP-Orbit-build-${{ github.run_number }}.apk"
+          gradle --no-daemon :app:assembleDebug -Porbit.build=${{ github.run_number }} -Porbit.ndk=$NDK -Porbit.abis=arm64-v8a,x86_64
+          cp app/build/outputs/apk/debug/app-debug.apk testbits/orbit-test.apk
 
       - name: Check the APK
         run: |
@@ -67,6 +74,49 @@ jobs:
           name: PSP-Orbit-build-${{ github.run_number }}
           path: out/*.apk
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-bits
+          path: testbits/
+
+  device-test:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-bits
+          path: testbits
+      - name: Let the virtual phone use hardware speed-up
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Walk through the app on a virtual Android phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash tests/device_test.sh testbits/orbit-test.apk testbits/screen_test.elf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device-test-results-${{ github.run_number }}
+          path: device-results/
+
+  publish:
+    needs: [apk, device-test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PSP-Orbit-build-${{ github.run_number }}
+          path: out
       - name: Publish APK as a release you can download on your phone
         env:
           GH_TOKEN: ${{ github.token }}
@@ -78,7 +128,7 @@ jobs:
             echo "No Sony files are included. On first start the app asks for your official PSP update file (EBOOT.PBP, 6.61)."
             echo "Firmware unpacking uses pspdecrypt (GPLv3), https://github.com/John-K/pspdecrypt. Source: the psp-xmb branch of this repository."
             echo
-            echo "Checked by the automatic build checks only, not on a phone."
+            echo "Checked by the automatic build checks and a walk-through on a virtual Android phone (setup, wrong files, a stand-in boot, a forced crash). Not yet tested with the real PSP update file."
           } > notes.md
           gh release create "$TAG" out/*.apk --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "PSP (Orbit) build ${{ github.run_number }}" --notes-file notes.md --prerelease --latest=false

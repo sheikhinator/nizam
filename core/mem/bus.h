@@ -43,6 +43,8 @@ public:
 
     // Direct host pointer for a virtual address range (nullptr if not plain memory).
     u8* ptr(u32 a, u32 len = 1);
+    // How many bytes of plain memory follow address a (0 if a isn't memory).
+    u32 span(u32 a);
     bool copyIn(u32 a, const void* src, u32 len);
     bool copyOut(void* dst, u32 a, u32 len);
 
