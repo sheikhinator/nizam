@@ -17,7 +17,7 @@ class UnpackService : Service() {
         val files = Files(this)
         OrbitNative.installCrashHandler(files.crash.absolutePath)
         files.unpackState.writeText("running")
-        Thread({
+        Thread(null, {
             val result = try {
                 files.fw.deleteRecursively(); files.fw.mkdirs()
                 OrbitNative.unpack(path, files.fw.absolutePath)

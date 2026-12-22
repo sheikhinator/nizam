@@ -117,7 +117,7 @@ class PspActivity : Activity() {
         root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(ctl, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         psp = view; controls = ctl
-        Thread({
+        Thread(null, {
             val ok = OrbitNative.boot(flash0.absolutePath, model)
             if (!ok) runOnUiThread { toast("The PSP didn't start: ${OrbitNative.stopReason()}") }
         }, "psp-boot", 64L shl 20).start()
