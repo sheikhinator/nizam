@@ -173,16 +173,11 @@ class PspActivity : Activity() {
         val key = ReportTools.keyLines(log)
         val body = (heading?.let { "$it\n\n" } ?: "") +
             (if (key.isNotBlank()) "Most important lines:\n$key\n\n--- full log ---\n" else "") + log
-        val scroll = ReportTools.listView(this, body)
-        val wrap = FrameLayout(this)
-        wrap.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        val btns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        btns.addView(button("Copy") { ReportTools.copy(this, body) })
-        btns.addView(button("Share") { ReportTools.share(this, body) })
-        btns.addView(button("Save") { ReportTools.save(this, body) })
-        btns.addView(button("Close") { closePanel() })
-        wrap.addView(btns, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
+        val wrap = ReportTools.page(this, heading ?: "PSP system log", "Copy, Share or Save it and send it to Claude.", body, listOf(
+            button("Copy") { ReportTools.copy(this, body) },
+            button("Share") { ReportTools.share(this, body) },
+            button("Save") { ReportTools.save(this, body) },
+            button("Close") { closePanel() }))
         panel = wrap
         root.addView(wrap, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
@@ -195,7 +190,6 @@ class PspActivity : Activity() {
             (ReportTools.keyLines(log).takeIf { it.isNotBlank() }?.let { "Most important lines:\n$it\n\n" } ?: "") +
             "--- PSP system log ---\n" + log.ifBlank { "(the PSP wrote no log lines)" } + "\n"
         files.crash.writeText(text)
-        ReportTools.saveQuietly(this, text)
         files.running.delete()
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()

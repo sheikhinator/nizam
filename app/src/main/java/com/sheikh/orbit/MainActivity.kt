@@ -41,6 +41,7 @@ class MainActivity : Activity() {
     private lateinit var files: Files
     private var status: TextView? = null
     private var busy = false
+    private var savedReport: String? = null
     private val ui = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("orbit", MODE_PRIVATE) }
     private val model get() = prefs.getInt("model", 3000)
@@ -64,9 +65,9 @@ class MainActivity : Activity() {
         super.onResume()
         if (busy) return
         val crashText = files.crash.takeIf { it.exists() }?.readText().orEmpty()
-        val diedWhileShowing = files.running.exists() && !files.processAlive(":psp")
+        if (files.running.exists() && !files.processAlive(":psp")) files.running.delete()
         when {
-            crashText.isNotBlank() || diedWhileShowing -> showCrash(crashText, diedWhileShowing)
+            crashText.isNotBlank() -> showCrash(crashText, false)
             files.exitFlag.exists() -> { files.exitFlag.delete(); finishAndRemoveTask() }
             files.firmwareReady() -> launchPsp()
             else -> showSetup()
@@ -229,25 +230,22 @@ class MainActivity : Activity() {
             if (key.isNotBlank()) append("\nMost important lines:\n").append(key).append("\n")
             if (log.isNotBlank()) append("\n--- PSP system log ---\n").append(log).append("\n")
         }
-        val box = page()
         val title = when {
             duringUnpack -> "The unpacker stopped"
             note.startsWith("The PSP didn't start") -> "The PSP didn't start"
             else -> "The PSP closed unexpectedly"
         }
-        box.addView(text(title, 22f))
-        box.addView(text("The app itself is fine. Copy, Share or Save this report and send it to Claude.", 14f).apply {
-            setPadding(0, dp(6), 0, dp(8))
-        })
-        val scroll = ReportTools.listView(this, report)
-        box.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        row.addView(button("Copy report") { ReportTools.copy(this, report) })
-        row.addView(button("Share") { ReportTools.share(this, report) })
-        row.addView(button("Save to Downloads") { ReportTools.save(this, report) })
-        if (files.firmwareReady()) row.addView(button("Start the PSP again") { files.crash.delete(); launchPsp() })
-        row.addView(button("Set up again") { files.crash.delete(); files.fw.deleteRecursively(); showSetup() })
-        box.addView(row)
+        val buttons = mutableListOf(
+            button("Copy report") { ReportTools.copy(this, report) },
+            button("Share") { ReportTools.share(this, report) },
+            button("Save to Downloads") { ReportTools.save(this, report) })
+        if (files.firmwareReady()) buttons += button("Start the PSP again") { files.crash.delete(); launchPsp() }
+        buttons += button("Set up again") { files.crash.delete(); files.fw.deleteRecursively(); showSetup() }
+        root.removeAllViews()
+        root.addView(ReportTools.page(this, title,
+            "The app itself is fine. Copy, Share or Save this report and send it to Claude. It's also saved in your Downloads folder.",
+            report, buttons), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        if (savedReport != report) { savedReport = report; ReportTools.saveQuietly(this, report) }
     }
 
     private fun versionName(): String =

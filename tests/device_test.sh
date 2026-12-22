@@ -106,12 +106,15 @@ else:
 PY
 
 step "A system that can't start: the report must show on screen and be saved to Downloads"
-adb shell "run-as $PKG sh -c 'echo broken > files/fw/F0/kd/sysmem.prx'"
+echo broken > broken.prx; put broken.prx broken.prx
+adb shell "run-as $PKG cp files/broken.prx files/fw/F0/kd/sysmem.prx"
+adb shell "run-as $PKG sh -c 'head -c 20 files/fw/F0/kd/sysmem.prx'"
 adb shell rm -f /sdcard/Download/PSP-report-*.txt
 adb shell am force-stop $PKG
 start_main
 if expect failed-start "didn't start" 40; then
   screen_text | grep -q "Most important lines" && echo "PASS the report shows the key lines" || { echo "FAIL no key lines in the report"; fail=1; }
+  screen_text | grep -q "not an ELF" && echo "PASS the report names the cause" || { echo "FAIL the cause is missing"; fail=1; }
   screen_text | grep -q "hybrid start" && echo "PASS the report shows the PSP system log" || { echo "FAIL the system log is missing from the report"; fail=1; }
   python3 - "$OUT/failed-start.png" <<'PY' || fail=1
 import sys, zlib, struct

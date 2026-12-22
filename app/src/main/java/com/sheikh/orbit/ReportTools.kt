@@ -12,8 +12,9 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
-import android.widget.ListView
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import java.io.File
@@ -27,30 +28,29 @@ object ReportTools {
         log.lines().filter { keyWords.containsMatchIn(it) }.takeLast(12).joinToString("\n")
 
     /**
-     * A long report as a scrolling list of short lines. One very tall text box can
-     * draw blank on some phones, so every line gets its own small one.
+     * A plain scrolling page: heading, buttons, then the report in white text.
+     * The report is split into short blocks, because one very tall text box can
+     * draw blank on some phones.
      */
-    fun listView(ctx: Context, text: String): ListView {
-        val lines = text.lines().flatMap { if (it.length <= 160) listOf(it) else it.chunked(160) }
+    fun page(ctx: Context, heading: String, sub: String, report: String, buttons: List<View>): ScrollView {
         val d = ctx.resources.displayMetrics.density
-        return ListView(ctx).apply {
-            setBackgroundColor(0xFF101826.toInt())
-            divider = null
-            isVerticalScrollBarEnabled = true
-            adapter = object : BaseAdapter() {
-                override fun getCount() = lines.size
-                override fun getItem(i: Int) = lines[i]
-                override fun getItemId(i: Int) = i.toLong()
-                override fun getView(i: Int, convert: View?, parent: ViewGroup?): View {
-                    val tv = (convert as? TextView) ?: TextView(ctx).apply {
-                        typeface = Typeface.MONOSPACE; textSize = 13f; setTextColor(Color.WHITE)
-                        setPadding((12 * d).toInt(), (1 * d).toInt(), (12 * d).toInt(), (1 * d).toInt())
-                    }
-                    tv.text = lines[i]
-                    return tv
-                }
-            }
+        fun px(v: Int) = (v * d).toInt()
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(24), px(16), px(24), px(24))
         }
+        col.addView(TextView(ctx).apply { text = heading; textSize = 22f; setTextColor(Color.WHITE) })
+        col.addView(TextView(ctx).apply { text = sub; textSize = 14f; setTextColor(0xFFBFD6FF.toInt()); setPadding(0, px(4), 0, px(8)) })
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        buttons.forEach { row.addView(it) }
+        col.addView(HorizontalScrollView(ctx).apply { addView(row) })
+        report.lines().chunked(30).forEach { block ->
+            col.addView(TextView(ctx).apply {
+                text = block.joinToString("\n"); typeface = Typeface.MONOSPACE; textSize = 13f
+                setTextColor(Color.WHITE); setPadding(0, 0, 0, 0)
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        return ScrollView(ctx).apply { setBackgroundColor(0xFF0B1424.toInt()); addView(col); isFillViewport = true }
     }
 
     fun copy(ctx: Context, text: String) {
