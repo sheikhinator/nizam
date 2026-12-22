@@ -15,7 +15,12 @@ expect() {  # expect <name> <text> [seconds]
     if screen_text | grep -q "$2"; then echo "PASS $1: found \"$2\""; shot "$1"; return 0; fi
     sleep 1
   done
-  echo "FAIL $1: \"$2\" not on screen"; shot "$1-fail"; screen_text | sed 's/></>\n</g' | grep -o 'text="[^"]*"' | head -30; fail=1; return 1
+  echo "FAIL $1: \"$2\" not on screen"; shot "$1-fail"; screen_text | sed 's/></>\n</g' | grep -o 'text="[^"]*"' | head -40
+  echo "--- crash.txt:"; adb shell "run-as $PKG sh -c 'head -c 2000 files/crash.txt'" 2>&1
+  echo "--- psp-log.txt:"; adb shell "run-as $PKG sh -c 'tail -n 30 files/psp-log.txt'" 2>&1
+  echo "--- files:"; adb shell "run-as $PKG ls -la files" 2>&1
+  echo "--- phone log:"; adb logcat -d | grep -E "Orbit|AndroidRuntime|DEBUG|libc|ActivityManager.*orbit" | tail -40
+  fail=1; return 1
 }
 main_alive() { adb shell pidof $PKG >/dev/null; }
 put() {  # put <local file> <name in app storage>
@@ -105,7 +110,6 @@ adb shell "run-as $PKG sh -c 'echo broken > files/fw/F0/kd/sysmem.prx'"
 adb shell rm -f /sdcard/Download/PSP-report-*.txt
 adb shell am force-stop $PKG
 start_main
-adb shell "run-as $PKG sh -c 'head -c 1500 files/crash.txt'" > "$OUT/crash-note.txt" 2>&1; echo "--- crash note:"; head -20 "$OUT/crash-note.txt"
 if expect failed-start "didn't start" 40; then
   screen_text | grep -q "Most important lines" && echo "PASS the report shows the key lines" || { echo "FAIL no key lines in the report"; fail=1; }
   screen_text | grep -q "hybrid start" && echo "PASS the report shows the PSP system log" || { echo "FAIL the system log is missing from the report"; fail=1; }
@@ -148,7 +152,12 @@ sleep 6
 start_main
 if expect crash-screen "closed unexpectedly" 30; then
   main_alive && echo "PASS app still open after the PSP crashed" || { echo "FAIL app closed"; fail=1; }
-  screen_text | grep -q "Native crash" && echo "PASS crash report names the cause" || { echo "FAIL crash report empty"; fail=1; }
+  if screen_text | grep -q "Native crash"; then echo "PASS crash report names the cause"; else
+    echo "FAIL crash report empty"; fail=1
+    screen_text | sed 's/></>\n</g' | grep -o 'text="[^"]*"' | head -40
+    echo "--- crash.txt:"; adb shell "run-as $PKG sh -c 'head -c 2000 files/crash.txt'" 2>&1
+    echo "--- phone log:"; adb logcat -d | grep -E "Orbit|AndroidRuntime|DEBUG|libc" | tail -30
+  fi
 fi
 
 step "Tap around for a while"
