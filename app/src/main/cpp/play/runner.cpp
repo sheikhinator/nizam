@@ -435,7 +435,11 @@ uniform sampler2D src;
 uniform vec2 texel;
 out vec4 color;
 void main() {
-    vec3 c = texture(src, uv).rgb;
+    // Centre: four taps a quarter step out, which average the picture when it is bigger
+    // than the screen and cost nothing visible when it is smaller.
+    vec2 q = texel * 0.25;
+    vec3 c = 0.25 * (texture(src, uv + vec2(q.x, q.y)).rgb + texture(src, uv + vec2(-q.x, q.y)).rgb
+                   + texture(src, uv + vec2(q.x, -q.y)).rgb + texture(src, uv + vec2(-q.x, -q.y)).rgb);
     vec3 n = texture(src, uv + vec2(0.0,  texel.y)).rgb;
     vec3 s = texture(src, uv - vec2(0.0,  texel.y)).rgb;
     vec3 e = texture(src, uv + vec2(texel.x, 0.0)).rgb;
@@ -500,8 +504,9 @@ void Runner::present(unsigned target, int tw, int th) {
             int dw = (int)(480.0 * s), dh = (int)(272.0 * s);
             x0 = (tw - dw) / 2; y0 = (th - dh) / 2; x1 = x0 + dw; y1 = y0 + dh;
         }
-        // The sharp filter only helps when the picture is made bigger on the way out.
-        bool sharp = sharpen_ && (x1 - x0) > lastW_ && sharpenReady();
+        // The sharp filter works both ways: a small picture made bigger, or a 4K picture
+        // brought down to the phone's screen (it is then averaged first, so edges stay clean).
+        bool sharp = sharpen_ && sharpenReady();
         if (sharp) {
             // Copy the core's picture into a texture of its own size, then filter it onto the screen.
             if (!srcTex_) { glGenTextures(1, &srcTex_); glGenFramebuffers(1, &srcFbo_); }
@@ -529,7 +534,8 @@ void Runner::present(unsigned target, int tw, int th) {
             glBindTexture(GL_TEXTURE_2D, srcTex_);
             glBindSampler(0, 0);
             glUniform1i(uSrc_, 0);
-            glUniform2f(uTexel_, 1.0f / lastW_, 1.0f / lastH_);
+            // Neighbours one screen pixel away, or one picture pixel when the picture is smaller.
+            glUniform2f(uTexel_, 1.0f / std::min(lastW_, x1 - x0), 1.0f / std::min(lastH_, y1 - y0));
             glBindVertexArray(vao_);
             glDrawArrays(GL_TRIANGLES, 0, 3);
             glBindVertexArray(0);
