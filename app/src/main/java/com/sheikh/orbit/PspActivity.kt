@@ -119,7 +119,7 @@ class PspActivity : Activity() {
         psp = view; controls = ctl
         Thread(null, {
             val ok = OrbitNative.boot(flash0.absolutePath, model)
-            if (!ok) runOnUiThread { toast("The PSP didn't start: ${OrbitNative.stopReason()}") }
+            if (!ok) runOnUiThread { showLog("The PSP didn't start. Tap Copy and send this log to Claude.") }
         }, "psp-boot", 64L shl 20).start()
     }
 
@@ -167,11 +167,12 @@ class PspActivity : Activity() {
 
     private fun closePanel() { panel?.let { root.removeView(it) }; panel = null }
 
-    private fun showLog() {
+    private fun showLog(heading: String? = null) {
         closePanel()
+        val body = files.tail(files.pspLog, 400).ifBlank { OrbitNative.log() }
         val tv = TextView(this).apply {
             typeface = Typeface.MONOSPACE; textSize = 11f; setTextColor(0xFFD8E4FF.toInt())
-            text = files.tail(files.pspLog, 400).ifBlank { OrbitNative.log() }
+            text = if (heading == null) body else "$heading\n\n$body"
             setPadding(dp(16), dp(16), dp(16), dp(16))
             setTextIsSelectable(true)
         }
