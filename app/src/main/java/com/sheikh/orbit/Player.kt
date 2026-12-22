@@ -7,8 +7,9 @@ object Player {
     init { System.loadLibrary("orbitplay") }
 
     external fun setLogFile(path: String)
-    /** Starts the core on its own thread. [options] is "key=value" lines. */
-    external fun start(core: String, system: String, save: String, game: String, options: String, nickname: String): Boolean
+    /** Starts the core on its own thread. [options] is "key=value" lines. [gameFd] is an already
+     *  open game file (picked from a folder) that the core reads under the name [game], or -1. */
+    external fun start(core: String, system: String, save: String, game: String, gameFd: Int, options: String, nickname: String): Boolean
     external fun setSurface(surface: Surface?)
     external fun setPaused(paused: Boolean)
     external fun setInput(bits: Int, x: Int, y: Int)

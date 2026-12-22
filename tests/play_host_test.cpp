@@ -16,6 +16,8 @@
 #include <thread>
 #include <chrono>
 #include "../app/src/main/cpp/play/runner.h"
+#include "../app/src/main/cpp/play/vfs.h"
+#include <fcntl.h>
 
 static void writePpm(const std::string& path, const std::vector<uint8_t>& rgba, int w, int h) {
     FILE* f = fopen(path.c_str(), "wb");
@@ -59,6 +61,17 @@ int main(int argc, char** argv) {
     EGLSurface surf = eglCreatePbufferSurface(dpy, cfg, pbAttr);
     if (!ctx || !surf || !eglMakeCurrent(dpy, surf, surf, ctx)) { fprintf(stderr, "FAIL: no GL context\n"); return 1; }
     printf("GL: %s / %s\n", glGetString(GL_RENDERER), glGetString(GL_VERSION));
+
+    // "open:<file>" hands the game over already open, the way a game picked from a folder
+    // on the phone arrives, under a name that doesn't exist on disk.
+    if (game.rfind("open:", 0) == 0) {
+        int fd = open(game.c_str() + 5, O_RDONLY | O_CLOEXEC);
+        if (fd < 0) { printf("FAIL: can't open %s\n", game.c_str() + 5); return 1; }
+        std::string ext = game.substr(game.rfind('.'));
+        game = "/nonexistent-orbit-test/links/game" + ext;
+        play::vfs::addOpenFile(game, fd);
+        printf("game handed over open as %s\n", game.c_str());
+    }
 
     play::Runner r;
     play::Config c;

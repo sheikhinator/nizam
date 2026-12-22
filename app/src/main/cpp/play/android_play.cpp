@@ -23,6 +23,9 @@
 #include <cstring>
 
 #include "runner.h"
+#include "vfs.h"
+#include <fcntl.h>
+#include <sys/stat.h>
 
 namespace {
 
@@ -34,7 +37,12 @@ std::mutex g_logLock;
 std::deque<std::string> g_lines;
 FILE* g_logFile = nullptr;
 
+std::string g_lastError;   // the core's last error line (under g_logLock)
+
 void addLog(const std::string& s) {
+    // PPSSPP's core tries to hook its threads up to Java for its own file picker, which we
+    // don't use. Harmless, and it floods the log.
+    if (s.find("g_attach not set") != std::string::npos) return;
     __android_log_print(ANDROID_LOG_INFO, TAG, "%s", s.c_str());
     std::lock_guard<std::mutex> g(g_logLock);
     g_lines.push_back(s);
@@ -178,15 +186,42 @@ void sleepUntil(int64_t t) {
     clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
 }
 
+/** Checks the game can be read before the core gets it, so a missing file gets a plain message. */
+bool gameReadable(const std::string& game, std::string* err) {
+    const auto* t = play::vfs::table();
+    retro_vfs_file_handle* h = t->open(game.c_str(), RETRO_VFS_FILE_ACCESS_READ, 0);
+    if (!h) {
+        *err = "The game file couldn't be opened (" + std::string(strerror(errno)) + "). It may have been moved or deleted.";
+        return false;
+    }
+    char head[4] = {};
+    int64_t size = t->size(h);
+    int64_t n = t->read(h, head, sizeof head);
+    t->close(h);
+    if (size <= 0 || n != (int64_t)sizeof head) {
+        *err = "The game file is empty or couldn't be read.";
+        return false;
+    }
+    addLog("Orbit: game file OK, " + std::to_string(size / (1024 * 1024)) + " MB");
+    return true;
+}
+
 void pspThread(play::Config cfg, std::string game) {
     Egl egl;
     std::string err;
     if (!egl.init(&err)) { fail(err); return; }
     auto* r = new play::Runner();
-    cfg.log = [](int lvl, const std::string& s) { if (lvl >= RETRO_LOG_INFO) addLog(s); };
+    cfg.log = [](int lvl, const std::string& s) {
+        if (lvl >= RETRO_LOG_ERROR && s.find("g_attach") == std::string::npos) {
+            std::lock_guard<std::mutex> l(g_logLock);
+            g_lastError = s;
+        }
+        if (lvl >= RETRO_LOG_INFO) addLog(s);
+    };
     cfg.message = [](const std::string& s) { std::lock_guard<std::mutex> l(g.lock); g.toast = s; };
     if (!r->open(cfg, &err)) { fail(err); return; }
     addLog("Orbit: starting " + game);
+    if (!gameReadable(game, &err)) { fail(err); return; }
     if (!r->load(game, &err)) { fail(err); return; }
     g_runner = r;
     openAudio((int)(r->sampleRate() + 0.5));
@@ -245,8 +280,18 @@ void pspThread(play::Config cfg, std::string game) {
         g.frames = r->framesRun();
         g.pictures = r->framesDrawn();
         if (r->wantsShutdown()) {
-            std::lock_guard<std::mutex> l(g.lock);
-            if (g.phase == 1) { g.phase = 3; g.failure = "The game asked to stop (or couldn't start)."; }
+            // The core gives up on a game it can't start by asking to shut down. Running it
+            // any further would only crash, so stop here and say why.
+            std::string last;
+            { std::lock_guard<std::mutex> l(g_logLock); last = g_lastError; }
+            if (r->framesRun() < 600) {
+                fail("The game couldn't start." + (last.empty() ? std::string() : " The PSP said: " + last));
+            } else {
+                std::lock_guard<std::mutex> l(g.lock);
+                g.phase = 3;
+                g.failure = "The game finished.";
+            }
+            break;
         }
 
         // Keep time like a real PSP, and lean a little on the sound so it never runs dry.
@@ -313,8 +358,10 @@ Java_com_sheikh_orbit_Player_setLogFile(JNIEnv* e, jobject, jstring path) {
 
 JNIEXPORT jboolean JNICALL
 Java_com_sheikh_orbit_Player_start(JNIEnv* e, jobject, jstring core, jstring sys, jstring save, jstring game,
-                                   jstring options, jstring nick) {
+                                   jint gameFd, jstring options, jstring nick) {
     if (g_started) return JNI_FALSE;
+    // A game picked from a folder arrives already open: the core reads it through our file layer.
+    if (gameFd >= 0) play::vfs::addOpenFile(jstr(e, game), gameFd);
     play::Config cfg;
     cfg.corePath = jstr(e, core);
     cfg.systemDir = jstr(e, sys);

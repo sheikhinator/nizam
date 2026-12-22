@@ -172,10 +172,12 @@ jobs:
             ext/rapidjson ext/miniupnp ext/zstd ext/cpu_features ext/rcheevos ext/libchdr ext/libadrenotools ext/OpenXR-SDK ext/lua \
             ext/freetype ext/nanosvg ext/aemu_postoffice && cd ..
           make -C ppsspp-host/libretro -j4 platform=unix-gles GL_LIB="-lGLESv2 -lEGL" >/dev/null 2>&1 || make -C ppsspp-host/libretro -j4 platform=unix-gles GL_LIB="-lGLESv2 -lEGL"
-          g++ -std=c++17 -O1 -g -Wall -o play_host_test tests/play_host_test.cpp app/src/main/cpp/play/runner.cpp -Iapp/src/main/cpp/play -lEGL -lGLESv2 -ldl -lpthread
+          g++ -std=c++17 -O1 -g -Wall -o play_host_test tests/play_host_test.cpp app/src/main/cpp/play/runner.cpp app/src/main/cpp/play/vfs.cpp -Iapp/src/main/cpp/play -lEGL -lGLESv2 -ldl -lpthread
           mkdir -p hostsys/PPSSPP hostsave && cp -r corebuild/assets/ppsspp/* hostsys/PPSSPP/
           EGL_PLATFORM=surfaceless ./play_host_test ppsspp-host/libretro/ppsspp_libretro.so hostsys hostsave pspautotests/demos/cube.iso 600 cube.ppm
           EGL_PLATFORM=surfaceless ./play_host_test ppsspp-host/libretro/ppsspp_libretro.so hostsys hostsave pspautotests/tests/gpu/triangle/triangle.prx 120 tri.ppm
+          # A game handed over already open, under a name that isn't on disk (as from a picked folder).
+          EGL_PLATFORM=surfaceless ./play_host_test ppsspp-host/libretro/ppsspp_libretro.so hostsys hostsave open:pspautotests/demos/cube.iso 600 cube-open.ppm
           mkdir -p testbits && cp pspautotests/demos/cube.iso testbits/
           python3 -c "import sys;d=open('cube.ppm','rb').read();print('picture saved',len(d))"
         timeout-minutes: 40
@@ -241,7 +243,7 @@ jobs:
             echo "Games run on the emulation core of PPSSPP (GPL v2 or later, https://github.com/hrydgard/ppsspp, v2.0.1)."
             echo "Source for this app: the psp-xmb branch of this repository. No Sony files are included."
             echo
-            echo "Checked on the build machine and on a virtual Android phone with a free homebrew test program."
+            echo "Checked on the build machine and on a virtual Android phone with a free homebrew test program, also started from a folder chosen with the phone's own folder picker."
           } > notes.md
           gh release create "$TAG" out/*.apk --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "PSP (Orbit) build ${{ github.run_number }}" --notes-file notes.md --prerelease --latest=false

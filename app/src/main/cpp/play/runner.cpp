@@ -1,5 +1,6 @@
 // Orbit's player for a libretro PSP core. See runner.h.
 #include "runner.h"
+#include "vfs.h"
 
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
@@ -195,6 +196,13 @@ bool Runner::environment(unsigned cmd, void* data) {
         cb->get_current_framebuffer = cbCurrentFramebuffer;
         cb->get_proc_address = cbProc;
         hw_ = *cb;
+        return true;
+    }
+    case RETRO_ENVIRONMENT_GET_VFS_INTERFACE: {
+        auto* info = (retro_vfs_interface_info*)data;
+        if (!info || info->required_interface_version > vfs::kVersion) return false;
+        info->required_interface_version = vfs::kVersion;
+        info->iface = const_cast<retro_vfs_interface*>(vfs::table());
         return true;
     }
     case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER:

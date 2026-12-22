@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.ParcelFileDescriptor
 import android.view.Choreographer
 import android.view.Gravity
 import android.view.InputDevice
@@ -38,7 +37,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback, Choreographer.FrameCall
     companion object {
         /** One game per process. */
         @Volatile private var started = false
-        private var keepOpen: ParcelFileDescriptor? = null
+        private var gameFd = -1
         private var gameName = ""
         private var gameKey = ""
     }
@@ -83,7 +82,10 @@ class GameActivity : Activity(), SurfaceHolder.Callback, Choreographer.FrameCall
 
     private fun startGame(i: Intent) {
         val path = gamePath(i)
-        if (path == null) { reportTrouble("The game file couldn't be opened. It may have been moved or deleted."); return }
+        if (path == null) {
+            reportTrouble("The game file couldn't be opened. It may have been moved or deleted, or the games folder needs choosing again in Games.")
+            return
+        }
         try {
             CoreFiles.prepare(this)
         } catch (e: Exception) {
@@ -92,7 +94,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback, Choreographer.FrameCall
         Player.setLogFile(files.pspLog.absolutePath)
         Player.addLog("Starting $gameName")
         val ok = Player.start(CoreFiles.corePath(this), CoreFiles.system(this).absolutePath,
-            CoreFiles.saves(this).absolutePath, path, settings.coreOptions(), settings.nickname)
+            CoreFiles.saves(this).absolutePath, path, gameFd, settings.coreOptions(), settings.nickname)
         if (!ok) { reportTrouble("The player couldn't start."); return }
         Player.setStretch(settings.stretch)
         started = true
@@ -101,21 +103,24 @@ class GameActivity : Activity(), SurfaceHolder.Callback, Choreographer.FrameCall
         ui.postDelayed(::poll, 400)
     }
 
-    /** Gives the core a real file path for the game, even when it was picked from a folder. */
+    /**
+     * The game's name for the core. A game on the memory stick is a plain file path. A game
+     * picked from a folder belongs to the phone's file picker, and Android doesn't let other
+     * apps open it again by path, so we open it here once and hand the open file to the
+     * player ([gameFd]); the core then reads it under a made-up name.
+     */
     private fun gamePath(i: Intent): String? {
         gameName = i.getStringExtra("name") ?: "game"
-        i.getStringExtra("path")?.let { gameKey = it; return it }
+        i.getStringExtra("path")?.let { gameKey = it; gameFd = -1; return it }
         val uri = i.data ?: return null
         gameKey = uri.toString()
         return try {
             val pfd = contentResolver.openFileDescriptor(uri, "r") ?: return null
-            keepOpen = pfd
+            gameFd = pfd.detachFd()   // the player owns it now, for as long as the game runs
             val ext = gameName.substringAfterLast('.', "iso").lowercase()
-            val links = File(filesDir, "links").also { it.mkdirs() }
-            links.listFiles()?.forEach { it.delete() }
-            val link = File(links, "game.$ext")
-            android.system.Os.symlink("/proc/self/fd/${pfd.fd}", link.absolutePath)
-            link.absolutePath
+            val dir = File(filesDir, "links").also { it.mkdirs() }
+            dir.listFiles()?.forEach { it.delete() }   // old links from earlier builds
+            File(dir, "game.$ext").absolutePath
         } catch (e: Exception) {
             Player.addLog("Opening the game failed: ${e.message}")
             null

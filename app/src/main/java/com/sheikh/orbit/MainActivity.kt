@@ -375,9 +375,11 @@ class MainActivity : Activity() {
 
     // ================= picking files =================
 
-    private fun pickGamesFolder() {
+    private fun pickGamesFolder(startAt: Uri? = null) {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        if (startAt != null) i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, startAt)
         @Suppress("DEPRECATION")
-        startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), pickFolder)
+        startActivityForResult(i, pickFolder)
     }
 
     private fun openPicker(code: Int) {
@@ -487,6 +489,26 @@ class MainActivity : Activity() {
     /** Hooks for the automatic test on a virtual phone. Only in test builds. */
     private fun handleTestIntent(i: Intent?) {
         if (i == null || (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
+        // Opens the phone's own folder picker, as "Choose your games folder" does.
+        i.getStringExtra("testPickFolder")?.let { start ->
+            i.removeExtra("testPickFolder")
+            pickGamesFolder(Uri.parse(start)); return
+        }
+        // Starts the first game found in the chosen folder, the way a tap on it does.
+        if (i.getBooleanExtra("testPlayFirst", false)) {
+            i.removeExtra("testPlayFirst")
+            Thread {
+                val folder = settings.gamesFolder?.let { Uri.parse(it) }
+                val g = if (folder != null && hasAccess(folder)) library.scanFolder(folder) else emptyList()
+                runOnUiThread { if (g.isEmpty()) toast("Test: no games in the folder") else launch(g.first()) }
+            }.start()
+            return
+        }
+        // Starts a game by path with no copy (used to check a missing file gets a message).
+        i.getStringExtra("testPath")?.let { p ->
+            i.removeExtra("testPath")
+            launch(Entry(File(p).name, File(p).nameWithoutExtension, p, null, null, 0)); return
+        }
         val path = i.getStringExtra("testGame") ?: return
         i.removeExtra("testGame")
         val f = File(path)
