@@ -94,7 +94,7 @@ int main(int argc, char** argv) {
     if (!r.load(game, &err)) { printf("FAIL: %s\n", err.c_str()); return 1; }
     printf("loaded; hardware=%d fps=%.3f rate=%.0f\n", r.hardware(), r.fps(), r.sampleRate());
     if (getenv("ORBIT_SHARPEN")) { r.setSharpen(true); printf("sharp filter on\n"); }
-    if (getenv("ORBIT_REMASTER")) { r.setRemaster(true); printf("remaster look on\n"); }
+    if (getenv("ORBIT_REMASTER")) { r.setRemaster((float)atof(getenv("ORBIT_REMASTER"))); printf("remaster look on, strength %s\n", getenv("ORBIT_REMASTER")); }
     uint64_t soundStart = r.soundMade();
 
     size_t soundFrames = 0, loudFrames = 0;
@@ -130,7 +130,7 @@ int main(int argc, char** argv) {
     }
     if (getenv("ORBIT_COMPARE")) {   // the same picture with Remaster off, then on
         for (int on = 0; on < 2; ++on) {
-            r.setRemaster(on);
+            r.setRemaster(on ? (getenv("ORBIT_REMASTER") ? (float)atof(getenv("ORBIT_REMASTER")) : 1.0f) : 0.0f);
             r.redraw(0, W, H);
             std::vector<uint8_t> scr((size_t)W * H * 4);
             glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);

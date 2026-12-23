@@ -1,5 +1,6 @@
 // The phone side of Orbit's player: the screen (EGL on the app's SurfaceView), sound
 // (AAudio), the controls, and the thread that runs the PSP at its own 59.94 frames a second.
+#include <cstdlib>
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GLES3/gl3.h>
@@ -225,9 +226,9 @@ void pspThread(play::Config cfg, std::string game) {
     bool sharpen = false;
     auto sh = cfg.options.find("orbit_sharpen");
     if (sh != cfg.options.end()) { sharpen = sh->second == "on"; cfg.options.erase(sh); }
-    bool remaster = false;
+    float remaster = 0.0f;
     auto rm = cfg.options.find("orbit_remaster");
-    if (rm != cfg.options.end()) { remaster = rm->second == "on"; cfg.options.erase(rm); }
+    if (rm != cfg.options.end()) { remaster = (float)atof(rm->second.c_str()); cfg.options.erase(rm); }
     g_speed.store(1);
     if (!r->open(cfg, &err)) { fail(err); return; }
     r->setSharpen(sharpen);

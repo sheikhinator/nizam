@@ -213,8 +213,8 @@ class MainActivity : Activity() {
                 else { settings.resolution = 2; settings.sharpFilter = false; settings.textureUpscale = 0 }
                 refreshSettings()
             },
-            Item("Remaster", if (settings.remaster) "On: AI textures, glow, soft shading, richer colour" else "Off. Textures get sharper the more you play",
-                glyph = "✦", options = onOff, choice = if (settings.remaster) 0 else 1) { settings.remaster = it.choice == 0; refreshSettings() },
+            Item("Remaster", if (settings.remaster) "AI textures, glow, depth and richer colour. Textures get sharper the more you play" else "Off",
+                glyph = "✦", options = listOf("Off", "Light", "Normal", "Strong"), choice = settings.remasterLevel) { settings.remasterLevel = it.choice; refreshSettings() },
             Item("Picture sharpness", res[(settings.resolution - 1).coerceIn(0, 7)], glyph = "R", options = res, choice = (settings.resolution - 1).coerceIn(0, 7)) { settings.resolution = it.choice + 1; refreshSettings() },
             Item("Sharp upscale filter", onOff[if (settings.sharpFilter) 0 else 1], glyph = "U", options = onOff, choice = if (settings.sharpFilter) 0 else 1) { settings.sharpFilter = it.choice == 0; refreshSettings() },
             Item("Texture upscaling", tex[settings.textureUpscale.coerceIn(0, 2)], glyph = "T", options = tex, choice = settings.textureUpscale.coerceIn(0, 2)) { settings.textureUpscale = it.choice; refreshSettings() },

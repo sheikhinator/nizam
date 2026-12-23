@@ -67,7 +67,8 @@ public:
     /** Sharp upscale filter when the picture is enlarged to the screen (off: plain smooth scaling). */
     void setSharpen(bool s) { sharpen_ = s; }
     /** Remaster look: glow, soft shading, richer colour. */
-    void setRemaster(bool r) { remaster_.store(r); }
+    /** Remaster's lighting and colour: 0 off, 0.6 light, 1 normal, 1.6 strong. */
+    void setRemaster(float strength) { remaster_.store(strength); }
     /** While fast forward is on, the core's sound is thrown away instead of queued. */
     void setMuted(bool m) { muted_.store(m); }
     /** Sound frames the core has made so far. They follow the PSP's own clock, so they
@@ -111,7 +112,7 @@ private:
     std::atomic<uint64_t> soundMade_{0};
     std::atomic<bool> muted_{false};
     bool sharpen_ = false;
-    std::atomic<bool> remaster_{false};
+    std::atomic<float> remaster_{0.0f};
     unsigned prog_ = 0, brightProg_ = 0, blurProg_ = 0, vao_ = 0, srcTex_ = 0, srcFbo_ = 0; int srcW_ = 0, srcH_ = 0;
     unsigned glowTex_[2] = {0, 0}, glowFbo_[2] = {0, 0}; int glowW_ = 0, glowH_ = 0;
     bool progFailed_ = false;

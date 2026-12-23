@@ -26,7 +26,9 @@ class Settings(ctx: Context) {
     /** 0 off, 1 smooth (MMPX), 2 strong (4xBRZ). Done by the graphics chip. */
     var textureUpscale: Int get() = p.getInt("texUp", 0); set(v) { p.edit().putInt("texUp", v).apply() }
     /** Remaster: AI-upscaled textures plus the lighting and colour pass. */
-    var remaster: Boolean get() = p.getBoolean("remaster", false); set(v) { p.edit().putBoolean("remaster", v).apply() }
+    /** 0 off, 1 light, 2 normal, 3 strong. */
+    var remasterLevel: Int get() = p.getInt("remasterLevel", 0); set(v) { p.edit().putInt("remasterLevel", v).apply() }
+    var remaster: Boolean get() = remasterLevel > 0; set(v) { remasterLevel = if (v) 2 else 0 }
     var lastCategory: Int get() = p.getInt("lastCat", 1); set(v) { p.edit().putInt("lastCat", v).apply() }
 
     companion object {
@@ -58,7 +60,7 @@ class Settings(ctx: Context) {
             "ppsspp_texture_dumping" to (if (remaster) "enabled" else "disabled"),
             "ppsspp_texture_replacement" to (if (remaster) "enabled" else "disabled"),
             "ppsspp_texture_reload" to "0",
-            "orbit_remaster" to (if (remaster) "on" else "off"),
+            "orbit_remaster" to when (remasterLevel) { 1 -> "0.6"; 2 -> "1.0"; 3 -> "1.6"; else -> "0" },
         )
         return o.entries.joinToString("\n") { "${it.key}=${it.value}" }
     }

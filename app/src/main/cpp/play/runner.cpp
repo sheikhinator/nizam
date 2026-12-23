@@ -465,22 +465,30 @@ void main() {
         vec3 k = -amp / 6.0;
         col = clamp((c + (n + s + e + w) * k) / (1.0 + 4.0 * k), 0.0, 1.0);
     }
-    if (remaster > 0.5) {
+    if (remaster > 0.01) {
+        float k = remaster;                   // strength: 0.6 light, 1 normal, 1.6 strong
         vec4 g = texture(glow, uv);          // rgb: blurred bright parts, a: blurred brightness
         float l = dot(col, W);
-        // Soft shading: a spot darker than what is around it gets a little deeper.
-        float d = clamp(g.a - l, 0.0, 0.5);
-        col *= 1.0 - 0.7 * d;
-        // Glow around lights and bright skies.
-        col += g.rgb * 0.30;
+        // Depth: a spot darker than what is around it gets deeper (soft shading), one
+        // brighter than its surroundings gets lifted, so shapes stand out.
+        float d = l - g.a;
+        col *= 1.0 + k * (d < 0.0 ? 1.6 * d : 0.9 * d * (1.0 - l));
+        // Glow around lights, bright skies and highlights.
+        col += g.rgb * (0.55 * k) * (1.0 - 0.7 * l);
         // Richer colour: lift dull colours more than ones already strong.
         float sat = max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b));
-        col = mix(vec3(dot(col, W)), col, 1.0 + 0.30 * (1.0 - sat));
-        // Gentle contrast curve, a touch warm in the light and cool in the shade.
+        col = mix(vec3(dot(col, W)), col, 1.0 + k * (0.30 + 0.45 * (1.0 - sat)));
+        // Bright parts roll off softly instead of turning flat white.
+        col = max(col, 0.0);
+        col = mix(col, 0.78 + 0.22 * (1.0 - exp(-(col - 0.78) / 0.22)), step(0.78, col));
+        // Film-like contrast curve, warm in the light and cool in the shade.
         col = clamp(col, 0.0, 1.0);
-        col = mix(col, col * col * (3.0 - 2.0 * col), 0.30);
+        col = mix(col, col * col * (3.0 - 2.0 * col), clamp(0.55 * k, 0.0, 1.0));
         float lum = dot(col, W);
-        col *= mix(vec3(0.98, 0.99, 1.03), vec3(1.03, 1.0, 0.97), lum);
+        col *= mix(vec3(1.0) + k * vec3(-0.04, -0.01, 0.06), vec3(1.0) + k * vec3(0.05, 0.01, -0.04), smoothstep(0.0, 0.7, lum) * (1.0 - smoothstep(0.75, 1.0, lum)));
+        // A soft darkening toward the corners that draws the eye to the middle.
+        vec2 v = uv - 0.5;
+        col *= 1.0 - k * 0.22 * smoothstep(0.18, 0.62, dot(v, v) * 2.0);
     }
     color = vec4(clamp(col, 0.0, 1.0), 1.0);
 })";
@@ -497,7 +505,7 @@ void main() {
     vec3 c = 0.25 * (texture(src, uv + vec2(q.x, q.y)).rgb + texture(src, uv + vec2(-q.x, q.y)).rgb
                    + texture(src, uv + vec2(q.x, -q.y)).rgb + texture(src, uv + vec2(-q.x, -q.y)).rgb);
     float l = dot(c, vec3(0.299, 0.587, 0.114));
-    color = vec4(c * smoothstep(0.55, 0.95, l), l);
+    color = vec4(c * smoothstep(0.45, 0.90, l), l);
 })";
 
 // Remaster, step 2: a soft blur, once across and once down.
@@ -588,8 +596,8 @@ void Runner::present(unsigned target, int tw, int th) {
             x0 = (tw - dw) / 2; y0 = (th - dh) / 2; x1 = x0 + dw; y1 = y0 + dh;
         }
         const int dw = x1 - x0, dh = y1 - y0;
-        bool remaster = remaster_.load();
-        bool passes = (sharpen_ || remaster) && dw > 0 && dh > 0 && passesReady();
+        float remaster = remaster_.load();
+        bool passes = (sharpen_ || remaster > 0.01f) && dw > 0 && dh > 0 && passesReady();
         if (passes) {
             // Copy the core's picture into a texture of its own size.
             if (srcW_ != lastW_ || srcH_ != lastH_) { makeTex(&srcTex_, &srcFbo_, lastW_, lastH_); srcW_ = lastW_; srcH_ = lastH_; }
@@ -603,7 +611,7 @@ void Runner::present(unsigned target, int tw, int th) {
             glBindSampler(0, 0);
             glBindVertexArray(vao_);
             const int gw = std::max(dw / 4, 8), gh = std::max(dh / 4, 8);
-            if (remaster) {
+            if (remaster > 0.01f) {
                 if (glowW_ != gw || glowH_ != gh) {
                     makeTex(&glowTex_[0], &glowFbo_[0], gw, gh);
                     makeTex(&glowTex_[1], &glowFbo_[1], gw, gh);
@@ -635,7 +643,7 @@ void Runner::present(unsigned target, int tw, int th) {
             glViewport(x0, y0, dw, dh);
             glUseProgram(prog_);
             glActiveTexture(GL_TEXTURE1);
-            glBindTexture(GL_TEXTURE_2D, remaster ? glowTex_[0] : srcTex_);
+            glBindTexture(GL_TEXTURE_2D, remaster > 0.01f ? glowTex_[0] : srcTex_);
             glBindSampler(1, 0);
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, srcTex_);
@@ -644,7 +652,7 @@ void Runner::present(unsigned target, int tw, int th) {
             // Neighbours one screen pixel away, or one picture pixel when the picture is smaller.
             glUniform2f(glGetUniformLocation(prog_, "texel"), 1.0f / std::min(lastW_, dw), 1.0f / std::min(lastH_, dh));
             glUniform1f(glGetUniformLocation(prog_, "sharp"), sharpen_ ? 1.0f : 0.0f);
-            glUniform1f(glGetUniformLocation(prog_, "remaster"), remaster ? 1.0f : 0.0f);
+            glUniform1f(glGetUniformLocation(prog_, "remaster"), remaster);
             glDrawArrays(GL_TRIANGLES, 0, 3);
             glBindVertexArray(0);
             glUseProgram(0);
