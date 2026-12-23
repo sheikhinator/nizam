@@ -225,9 +225,13 @@ void pspThread(play::Config cfg, std::string game) {
     bool sharpen = false;
     auto sh = cfg.options.find("orbit_sharpen");
     if (sh != cfg.options.end()) { sharpen = sh->second == "on"; cfg.options.erase(sh); }
+    bool remaster = false;
+    auto rm = cfg.options.find("orbit_remaster");
+    if (rm != cfg.options.end()) { remaster = rm->second == "on"; cfg.options.erase(rm); }
     g_speed.store(1);
     if (!r->open(cfg, &err)) { fail(err); return; }
     r->setSharpen(sharpen);
+    r->setRemaster(remaster);
     addLog("Orbit: starting " + game);
     if (!gameReadable(game, &err)) { fail(err); return; }
     if (!r->load(game, &err)) { fail(err); return; }

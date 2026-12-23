@@ -66,6 +66,8 @@ public:
     void setStretch(bool s) { stretch_ = s; }
     /** Sharp upscale filter when the picture is enlarged to the screen (off: plain smooth scaling). */
     void setSharpen(bool s) { sharpen_ = s; }
+    /** Remaster look: glow, soft shading, richer colour. */
+    void setRemaster(bool r) { remaster_.store(r); }
     /** While fast forward is on, the core's sound is thrown away instead of queued. */
     void setMuted(bool m) { muted_.store(m); }
     /** Sound frames the core has made so far. They follow the PSP's own clock, so they
@@ -101,7 +103,7 @@ private:
     bool sym(void** out, const char* name);
     void makeTarget(unsigned w, unsigned h);
     void present(unsigned target, int w, int h);
-    bool sharpenReady();
+    bool passesReady();
 
     Config cfg_;
     void* lib_ = nullptr;
@@ -109,8 +111,10 @@ private:
     std::atomic<uint64_t> soundMade_{0};
     std::atomic<bool> muted_{false};
     bool sharpen_ = false;
-    unsigned prog_ = 0, vao_ = 0, srcTex_ = 0, srcFbo_ = 0; int srcW_ = 0, srcH_ = 0;
-    int uSrc_ = -1, uTexel_ = -1; bool progFailed_ = false;
+    std::atomic<bool> remaster_{false};
+    unsigned prog_ = 0, brightProg_ = 0, blurProg_ = 0, vao_ = 0, srcTex_ = 0, srcFbo_ = 0; int srcW_ = 0, srcH_ = 0;
+    unsigned glowTex_[2] = {0, 0}, glowFbo_[2] = {0, 0}; int glowW_ = 0, glowH_ = 0;
+    bool progFailed_ = false;
     retro_hw_render_callback hw_{};
     retro_system_av_info av_{};
     retro_pixel_format pixfmt_ = RETRO_PIXEL_FORMAT_0RGB1555;

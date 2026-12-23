@@ -16,3 +16,6 @@ flash0/
 # Built by the build machine from PPSSPP's sources; never committed.
 app/src/main/jniLibs/
 app/src/main/assets/ppsspp/
+third_party/
+app/src/main/assets/remaster/
+app/src/main/assets/licenses/

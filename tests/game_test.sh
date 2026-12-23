@@ -119,6 +119,66 @@ dump > "$OUT/log-4k.txt" 2>&1
 adb shell am force-stop $PKG; sleep 1
 adb shell am start -W -n $PKG/.MainActivity --ez test4k false >/dev/null; sleep 3
 
+avg_fps() {   # average frames per second over $1 seconds, from the game's own counter
+  python3 - "$1" "$PKG" <<'PY'
+import subprocess, sys, time
+n, pkg = int(sys.argv[1]), sys.argv[2]; vals = []
+for _ in range(n):
+    s = subprocess.run(["adb", "shell", f"run-as {pkg} sh -c 'cat files/play-status.txt'"], capture_output=True, text=True).stdout.strip()
+    try: vals.append(int(s.split("|")[3]) / 10)
+    except Exception: pass
+    time.sleep(1)
+vals = vals[2:] or vals
+print(f"{sum(vals)/len(vals):.1f}" if vals else "0")
+PY
+}
+
+echo "=== Fast forward: frames per second before and after"
+adb shell am force-stop $PKG; sleep 1
+adb shell "run-as $PKG sh -c 'rm -f files/play-status.txt files/crash.txt'"
+adb shell am start -W -n $PKG/.MainActivity --ez testRemaster false --ez testPlayFirst true >/dev/null
+wait_status; sleep 3
+shot game-normal
+fps_normal=$(avg_fps 10); echo "normal speed: $fps_normal fps"
+adb shell input keyevent KEYCODE_BACK; sleep 2
+tap_text "fast forward: off" && sleep 1 && tap_text "resume"
+sleep 2; fps_ff=$(avg_fps 10); echo "fast forward 2x: $fps_ff fps"
+shot fast-forward
+python3 -c "import sys; sys.exit(0 if float('$fps_ff') > 1.25*float('$fps_normal') else 1)" \
+  && echo "PASS fast forward: $fps_normal fps normal, $fps_ff fps at 2x" \
+  || { echo "FAIL fast forward: $fps_normal fps normal, $fps_ff fps at 2x"; fail=1; }
+
+echo "=== Remaster: AI textures, lighting and colour, and the game's speed with it on"
+adb shell am force-stop $PKG; sleep 1
+adb shell "run-as $PKG sh -c 'rm -rf files/play-status.txt files/crash.txt files/saves/PSP/TEXTURES'"
+adb shell am start -W -n $PKG/.MainActivity --ez testRemaster true --ez testPlayFirst true >/dev/null
+wait_status; sleep 3
+if [ $ok = 1 ]; then echo "PASS Remaster: the game draws with Remaster on ($pics so far)"; else echo "FAIL Remaster: no pictures"; dump; fail=1; fi
+fps_rm=$(avg_fps 10); echo "Remaster on: $fps_rm fps (off: $fps_normal fps)"
+python3 -c "import sys; sys.exit(0 if float('$fps_rm') >= 0.9*float('$fps_normal') else 1)" \
+  && echo "PASS Remaster speed: $fps_rm fps with it on, $fps_normal fps off" \
+  || { echo "FAIL Remaster speed: $fps_rm fps with it on, $fps_normal fps off"; fail=1; }
+up=0
+for i in $(seq 1 90); do
+  n=$(adb shell "run-as $PKG sh -c 'ls files/saves/PSP/TEXTURES/*/*.png 2>/dev/null | wc -l'" | tr -d '\r ')
+  if [ "${n:-0}" -gt 0 ] 2>/dev/null; then up=1; break; fi
+  sleep 1
+done
+sleep 12
+fps_rm2=$(avg_fps 8); echo "Remaster on, after the swap: $fps_rm2 fps"
+shot game-remaster
+adb shell "run-as $PKG sh -c 'grep -E \"Remaster|remaster|Texture pack|texture\" files/psp-log.txt | head -12'" | tee "$OUT/remaster-lines.txt"
+adb shell "run-as $PKG sh -c 'ls -la files/saves/PSP/TEXTURES/*/ | head -8'"
+f1=$(adb shell "run-as $PKG sh -c 'ls files/saves/PSP/TEXTURES/*/*.png 2>/dev/null | head -1'" | tr -d '\r')
+[ -n "$f1" ] && adb exec-out "run-as $PKG cat $f1" > "$OUT/upscaled-$(basename "$f1")"
+grep -q "remaster lighting ready" "$OUT/remaster-lines.txt" && echo "PASS Remaster lighting: built and drawing" || { echo "FAIL Remaster lighting"; fail=1; }
+grep -q "AI upscaler cpu\|AI upscaler gpu" "$OUT/remaster-lines.txt" && echo "PASS Remaster AI: the upscaler started" || { echo "FAIL Remaster AI: upscaler didn't start"; fail=1; }
+if [ $up = 1 ]; then echo "PASS Remaster AI: upscaled textures saved for the game"; else echo "FAIL Remaster AI: no upscaled textures"; fail=1; fi
+grep -q "swapping them in" "$OUT/remaster-lines.txt" && echo "PASS Remaster AI: the game was asked to use them" || { echo "FAIL Remaster AI: no swap"; fail=1; }
+dump > "$OUT/log-remaster.txt" 2>&1
+adb shell am force-stop $PKG; sleep 1
+adb shell am start -W -n $PKG/.MainActivity --ez testRemaster false >/dev/null; sleep 3
+
 echo "=== A game file that isn't there gets a message, and the app stays open"
 adb shell "run-as $PKG sh -c 'rm -f files/crash.txt'"
 adb shell am start -n $PKG/.MainActivity --es testPath /sdcard/PSP/GAMES/not-here.iso >/dev/null

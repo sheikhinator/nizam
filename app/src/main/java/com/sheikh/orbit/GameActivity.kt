@@ -99,6 +99,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback, Choreographer.FrameCall
             CoreFiles.saves(this).absolutePath, path, gameFd, settings.coreOptions(), settings.nickname)
         if (!ok) { reportTrouble("The player couldn't start."); return }
         Player.setStretch(settings.stretch)
+        if (settings.remaster) Remaster.start(this)
         started = true
         startedAt = System.currentTimeMillis()
         files.running.writeText(gameKey)

@@ -213,6 +213,8 @@ class MainActivity : Activity() {
                 else { settings.resolution = 2; settings.sharpFilter = false; settings.textureUpscale = 0 }
                 refreshSettings()
             },
+            Item("Remaster", if (settings.remaster) "On: AI textures, glow, soft shading, richer colour" else "Off. Textures get sharper the more you play",
+                glyph = "✦", options = onOff, choice = if (settings.remaster) 0 else 1) { settings.remaster = it.choice == 0; refreshSettings() },
             Item("Picture sharpness", res[(settings.resolution - 1).coerceIn(0, 7)], glyph = "R", options = res, choice = (settings.resolution - 1).coerceIn(0, 7)) { settings.resolution = it.choice + 1; refreshSettings() },
             Item("Sharp upscale filter", onOff[if (settings.sharpFilter) 0 else 1], glyph = "U", options = onOff, choice = if (settings.sharpFilter) 0 else 1) { settings.sharpFilter = it.choice == 0; refreshSettings() },
             Item("Texture upscaling", tex[settings.textureUpscale.coerceIn(0, 2)], glyph = "T", options = tex, choice = settings.textureUpscale.coerceIn(0, 2)) { settings.textureUpscale = it.choice; refreshSettings() },
@@ -334,6 +336,9 @@ class MainActivity : Activity() {
             A PSP for your phone with its own menu. Games run on the core of PPSSPP (https://www.ppsspp.org),
             free software under the GNU GPL version 2 or later. Its source code, and this app's, are at
             https://github.com/sheikhinator/nizam (branch psp-xmb).
+
+            Remaster's AI textures use ncnn (Tencent, BSD 3-Clause) and the realesr-animevideov3
+            network from Real-ESRGAN (Xintao Wang and others, BSD 3-Clause). Their licences are in the app.
 
             No Sony software, fonts or pictures are inside this app. If you choose to, the app can take the
             PSP system fonts from your own 6.61 update file.
@@ -510,6 +515,9 @@ class MainActivity : Activity() {
         if (i.hasExtra("test4k")) {
             val on = i.getBooleanExtra("test4k", false); i.removeExtra("test4k")
             settings.resolution = if (on) 8 else 2; settings.sharpFilter = on; settings.textureUpscale = if (on) 2 else 0
+        }
+        if (i.hasExtra("testRemaster")) {
+            settings.remaster = i.getBooleanExtra("testRemaster", false); i.removeExtra("testRemaster")
         }
         // Opens the phone's own folder picker, as "Choose your games folder" does.
         i.getStringExtra("testPickFolder")?.let { start ->

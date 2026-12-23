@@ -78,6 +78,15 @@ int main(int argc, char** argv) {
     c.corePath = core; c.systemDir = sys; c.saveDir = save;
     c.options["ppsspp_internal_resolution"] = getenv("ORBIT_RES") ? getenv("ORBIT_RES") : "960x544";
     c.options["ppsspp_cpu_core"] = "JIT";
+    if (const char* extra = getenv("ORBIT_OPTS")) {   // "key=value;key=value"
+        std::string s = extra; size_t p = 0;
+        while (p < s.size()) {
+            size_t e = s.find(';', p); if (e == std::string::npos) e = s.size();
+            std::string kv = s.substr(p, e - p); size_t q = kv.find('=');
+            if (q != std::string::npos) c.options[kv.substr(0, q)] = kv.substr(q + 1);
+            p = e + 1;
+        }
+    }
     c.log = [](int lvl, const std::string& s) { if (lvl >= 1) printf("[core %d] %s\n", lvl, s.c_str()); };
     c.message = [](const std::string& s) { printf("[message] %s\n", s.c_str()); };
     std::string err;
@@ -85,6 +94,7 @@ int main(int argc, char** argv) {
     if (!r.load(game, &err)) { printf("FAIL: %s\n", err.c_str()); return 1; }
     printf("loaded; hardware=%d fps=%.3f rate=%.0f\n", r.hardware(), r.fps(), r.sampleRate());
     if (getenv("ORBIT_SHARPEN")) { r.setSharpen(true); printf("sharp filter on\n"); }
+    if (getenv("ORBIT_REMASTER")) { r.setRemaster(true); printf("remaster look on\n"); }
     uint64_t soundStart = r.soundMade();
 
     size_t soundFrames = 0, loudFrames = 0;
@@ -112,6 +122,26 @@ int main(int argc, char** argv) {
         size_t litScr = 0;
         for (size_t i = 0; i + 3 < scr.size(); i += 4) if (scr[i] + scr[i + 1] + scr[i + 2] > 30) ++litScr;
         printf("screen: %zu lit pixels, GL error 0x%x\n", litScr, glGetError());
+        if (FILE* f = fopen((out + ".screen.ppm").c_str(), "wb")) {   // as shown, top row first
+            fprintf(f, "P6\n%d %d\n255\n", W, H);
+            for (int y = H - 1; y >= 0; --y) for (int x = 0; x < W; ++x) fwrite(&scr[((size_t)y * W + x) * 4], 1, 3, f);
+            fclose(f);
+        }
+    }
+    if (getenv("ORBIT_COMPARE")) {   // the same picture with Remaster off, then on
+        for (int on = 0; on < 2; ++on) {
+            r.setRemaster(on);
+            r.redraw(0, W, H);
+            std::vector<uint8_t> scr((size_t)W * H * 4);
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+            glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, scr.data());
+            if (FILE* f = fopen((out + (on ? ".on.ppm" : ".off.ppm")).c_str(), "wb")) {
+                fprintf(f, "P6\n%d %d\n255\n", W, H);
+                for (int y = H - 1; y >= 0; --y) for (int x = 0; x < W; ++x) fwrite(&scr[((size_t)y * W + x) * 4], 1, 3, f);
+                fclose(f);
+            }
+        }
+        printf("compare pictures written, GL error 0x%x\n", glGetError());
     }
     int pw = 0, ph = 0;
     auto pic = r.readPicture(&pw, &ph);

@@ -28,7 +28,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: corebuild
-          key: ppsspp-core-v2.0.1-${{ matrix.abi }}-r1
+          key: ppsspp-core-v2.0.1-${{ matrix.abi }}-r2-${{ hashFiles('tools/patch_core.py') }}
       - name: Get PPSSPP's source (v2.0.1)
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -38,6 +38,7 @@ jobs:
             ext/rapidjson ext/miniupnp ext/zstd ext/cpu_features ext/rcheevos ext/libchdr ext/libadrenotools \
             ext/OpenXR-SDK ext/lua ext/freetype ext/nanosvg ext/aemu_postoffice
           git -C ext/armips submodule update --init --depth 1 || true
+          python3 "$GITHUB_WORKSPACE/tools/patch_core.py" .
       - name: Build the core for Android (${{ matrix.abi }})
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -105,6 +106,30 @@ jobs:
           cp -r corebuild/assets/ppsspp app/src/main/assets/
           ls -la app/src/main/jniLibs/* app/src/main/assets/ppsspp
 
+      - name: Remaster's AI upscaler (ncnn and the Real-ESRGAN animevideov3 network, both BSD-3-Clause)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          NCNN_TAG=20261020
+          NCNN_ZIP=$(gh api repos/Tencent/ncnn/releases/tags/$NCNN_TAG --jq '.assets[].name' | grep -E '^ncnn-[0-9]+-android-vulkan\.zip$' | head -1)
+          echo "ncnn: $NCNN_ZIP"
+          curl -fsSL -o ncnn.zip "https://github.com/Tencent/ncnn/releases/download/$NCNN_TAG/$NCNN_ZIP"
+          mkdir -p third_party && unzip -q ncnn.zip -d third_party
+          mv "third_party/${NCNN_ZIP%.zip}" third_party/ncnn-android-vulkan
+          ls third_party/ncnn-android-vulkan
+          ESR_ZIP_URL=$(gh api repos/xinntao/Real-ESRGAN/releases --paginate --jq '.[].assets[] | select(.name|test("realesrgan-ncnn-vulkan.*ubuntu.zip")) | .browser_download_url' | head -1)
+          echo "network: $ESR_ZIP_URL"
+          curl -fsSL -o esr.zip "$ESR_ZIP_URL"
+          mkdir -p esr && unzip -q esr.zip -d esr
+          mkdir -p app/src/main/assets/remaster app/src/main/assets/licenses
+          for s in 2 4; do for x in param bin; do
+            cp "$(find esr -name "realesr-animevideov3-x$s.$x" | head -1)" app/src/main/assets/remaster/
+          done; done
+          ls -la app/src/main/assets/remaster
+          curl -fsSL -o app/src/main/assets/licenses/LICENSE-NCNN.txt https://raw.githubusercontent.com/Tencent/ncnn/$NCNN_TAG/LICENSE.txt
+          curl -fsSL -o app/src/main/assets/licenses/LICENSE-REAL-ESRGAN.txt https://raw.githubusercontent.com/xinntao/Real-ESRGAN/master/LICENSE
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -136,6 +161,8 @@ jobs:
           unzip -l "$APK" | grep -q "lib/arm64-v8a/liborbit.so"
           unzip -l "$APK" | grep -q "lib/arm64-v8a/liborbitplay.so"
           unzip -l "$APK" | grep -q "lib/arm64-v8a/libppsspp_core.so"
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/liborbitai.so"
+          unzip -l "$APK" | grep -q "assets/remaster/realesr-animevideov3-x4.bin"
           unzip -l "$APK" | grep -q "assets/ppsspp/compat.ini"
           # No Sony files may ever be in the app.
           if unzip -l "$APK" | grep -iE "\.prx|\.pbp|flash0|vsh/|kd/" ; then echo "Sony-looking file in APK"; exit 1; fi
@@ -171,6 +198,7 @@ jobs:
           cd ppsspp-host && git submodule update --init --recursive --depth 1 libretro/libretro-common ext/armips ext/glslang ext/SPIRV-Cross \
             ext/rapidjson ext/miniupnp ext/zstd ext/cpu_features ext/rcheevos ext/libchdr ext/libadrenotools ext/OpenXR-SDK ext/lua \
             ext/freetype ext/nanosvg ext/aemu_postoffice && cd ..
+          python3 tools/patch_core.py ppsspp-host
           make -C ppsspp-host/libretro -j4 platform=unix-gles GL_LIB="-lGLESv2 -lEGL" >/dev/null 2>&1 || make -C ppsspp-host/libretro -j4 platform=unix-gles GL_LIB="-lGLESv2 -lEGL"
           g++ -std=c++17 -O1 -g -Wall -o play_host_test tests/play_host_test.cpp app/src/main/cpp/play/runner.cpp app/src/main/cpp/play/vfs.cpp -Iapp/src/main/cpp/play -lEGL -lGLESv2 -ldl -lpthread
           mkdir -p hostsys/PPSSPP hostsave && cp -r corebuild/assets/ppsspp/* hostsys/PPSSPP/
@@ -181,6 +209,12 @@ jobs:
           # The sharp upscale filter, and 4K mode's 8x picture.
           ORBIT_RES=480x272 ORBIT_SHARPEN=1 EGL_PLATFORM=surfaceless ./play_host_test ppsspp-host/libretro/ppsspp_libretro.so hostsys hostsave pspautotests/demos/cube.iso 600 cube-sharp.ppm
           ORBIT_RES=3840x2176 ORBIT_SHARPEN=1 EGL_PLATFORM=surfaceless ./play_host_test ppsspp-host/libretro/ppsspp_libretro.so hostsys hostsave pspautotests/demos/cube.iso 200 cube-4k.ppm
+          # Remaster: the lighting and colour pass (same picture off and on), and the core saving textures for upscaling.
+          ORBIT_COMPARE=1 ORBIT_REMASTER=1 EGL_PLATFORM=surfaceless ./play_host_test ppsspp-host/libretro/ppsspp_libretro.so hostsys hostsave pspautotests/demos/cube.iso 600 cube-remaster.ppm | tee remaster.txt
+          grep -q "compare pictures written, GL error 0x0" remaster.txt
+          mkdir -p dumpsave
+          ORBIT_OPTS="ppsspp_texture_dumping=enabled;ppsspp_texture_replacement=enabled" EGL_PLATFORM=surfaceless ./play_host_test ppsspp-host/libretro/ppsspp_libretro.so hostsys dumpsave pspautotests/demos/cube.iso 600 cube-dump.ppm
+          ls dumpsave/PSP/TEXTURES/*/new/*.png && echo "PASS the core saves textures for Remaster"
           mkdir -p testbits && cp pspautotests/demos/cube.iso testbits/
           python3 -c "import sys;d=open('cube.ppm','rb').read();print('picture saved',len(d))"
         timeout-minutes: 40
@@ -246,7 +280,7 @@ jobs:
             echo "Games run on the emulation core of PPSSPP (GPL v2 or later, https://github.com/hrydgard/ppsspp, v2.0.1)."
             echo "Source for this app: the psp-xmb branch of this repository. No Sony files are included."
             echo
-            echo "Checked on the build machine and on a virtual Android phone with a free homebrew test program, also started from a folder chosen with the phone's own folder picker, and in 4K mode."
+            echo "Checked on the build machine and on a virtual Android phone with a free homebrew test program, also started from a folder chosen with the phone's own folder picker, in 4K mode, and with Remaster on."
           } > notes.md
           gh release create "$TAG" out/*.apk --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "PSP (Orbit) build ${{ github.run_number }}" --notes-file notes.md --prerelease --latest=false

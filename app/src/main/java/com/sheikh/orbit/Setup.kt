@@ -25,6 +25,8 @@ class Settings(ctx: Context) {
     var sharpFilter: Boolean get() = p.getBoolean("sharpFilter", false); set(v) { p.edit().putBoolean("sharpFilter", v).apply() }
     /** 0 off, 1 smooth (MMPX), 2 strong (4xBRZ). Done by the graphics chip. */
     var textureUpscale: Int get() = p.getInt("texUp", 0); set(v) { p.edit().putInt("texUp", v).apply() }
+    /** Remaster: AI-upscaled textures plus the lighting and colour pass. */
+    var remaster: Boolean get() = p.getBoolean("remaster", false); set(v) { p.edit().putBoolean("remaster", v).apply() }
     var lastCategory: Int get() = p.getInt("lastCat", 1); set(v) { p.edit().putInt("lastCat", v).apply() }
 
     companion object {
@@ -52,6 +54,11 @@ class Settings(ctx: Context) {
             "ppsspp_frame_duplication" to "disabled",
             "ppsspp_fast_memory" to "enabled",
             "orbit_sharpen" to (if (sharpFilter) "on" else "off"),
+            // Remaster: the core saves textures for upscaling and uses upscaled ones.
+            "ppsspp_texture_dumping" to (if (remaster) "enabled" else "disabled"),
+            "ppsspp_texture_replacement" to (if (remaster) "enabled" else "disabled"),
+            "ppsspp_texture_reload" to "0",
+            "orbit_remaster" to (if (remaster) "on" else "off"),
         )
         return o.entries.joinToString("\n") { "${it.key}=${it.value}" }
     }

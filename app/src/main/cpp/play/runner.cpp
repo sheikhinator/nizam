@@ -171,7 +171,12 @@ void Runner::unload() {
     if (srcFbo_) { glDeleteFramebuffers(1, &srcFbo_); srcFbo_ = 0; }
     if (srcTex_) { glDeleteTextures(1, &srcTex_); srcTex_ = 0; }
     srcW_ = srcH_ = 0;
-    if (prog_) { glDeleteProgram(prog_); prog_ = 0; }
+    for (unsigned* p : {&prog_, &brightProg_, &blurProg_}) if (*p) { glDeleteProgram(*p); *p = 0; }
+    for (int i = 0; i < 2; ++i) {
+        if (glowFbo_[i]) { glDeleteFramebuffers(1, &glowFbo_[i]); glowFbo_[i] = 0; }
+        if (glowTex_[i]) { glDeleteTextures(1, &glowTex_[i]); glowTex_[i] = 0; }
+    }
+    glowW_ = glowH_ = 0;
     if (vao_) { glDeleteVertexArrays(1, &vao_); vao_ = 0; }
     // The core library stays loaded: PPSSPP's core keeps global state and threads,
     // and a game ends by ending the whole PSP process.
@@ -419,8 +424,10 @@ void Runner::video(const void* data, unsigned w, unsigned h, size_t pitch) {
 }
 
 namespace {
-// Sharp upscale: smooth (bilinear) enlargement, then contrast-adaptive sharpening that
-// lifts edges back up without ringing on flat areas. One pass, written for Orbit.
+// Orbit's picture passes, written for Orbit.
+// - Sharp upscale: smooth enlargement, then contrast-adaptive sharpening.
+// - Remaster look: soft glow on bright parts, deeper soft shading in darker corners,
+//   richer colour and a gentle contrast curve. Worked out from the finished picture.
 const char* kVert = R"(#version 300 es
 out vec2 uv;
 void main() {
@@ -428,28 +435,83 @@ void main() {
     uv = p;
     gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
 })";
+
+// Final pass: from the game picture to the screen.
 const char* kFrag = R"(#version 300 es
 precision highp float;
 in vec2 uv;
 uniform sampler2D src;
+uniform sampler2D glow;
 uniform vec2 texel;
+uniform float sharp;
+uniform float remaster;
 out vec4 color;
+const vec3 W = vec3(0.299, 0.587, 0.114);
 void main() {
     // Centre: four taps a quarter step out, which average the picture when it is bigger
     // than the screen and cost nothing visible when it is smaller.
     vec2 q = texel * 0.25;
     vec3 c = 0.25 * (texture(src, uv + vec2(q.x, q.y)).rgb + texture(src, uv + vec2(-q.x, q.y)).rgb
                    + texture(src, uv + vec2(q.x, -q.y)).rgb + texture(src, uv + vec2(-q.x, -q.y)).rgb);
-    vec3 n = texture(src, uv + vec2(0.0,  texel.y)).rgb;
-    vec3 s = texture(src, uv - vec2(0.0,  texel.y)).rgb;
-    vec3 e = texture(src, uv + vec2(texel.x, 0.0)).rgb;
-    vec3 w = texture(src, uv - vec2(texel.x, 0.0)).rgb;
-    vec3 mn = min(c, min(min(n, s), min(e, w)));
-    vec3 mx = max(c, max(max(n, s), max(e, w)));
-    vec3 amp = sqrt(clamp(min(mn, 1.0 - mx) / max(mx, vec3(1e-4)), 0.0, 1.0));
-    vec3 k = -amp / 6.0;                     // strength: between soft (-1/8) and strong (-1/5)
-    vec3 outc = (c + (n + s + e + w) * k) / (1.0 + 4.0 * k);
-    color = vec4(clamp(outc, 0.0, 1.0), 1.0);
+    vec3 col = c;
+    if (sharp > 0.5) {
+        vec3 n = texture(src, uv + vec2(0.0,  texel.y)).rgb;
+        vec3 s = texture(src, uv - vec2(0.0,  texel.y)).rgb;
+        vec3 e = texture(src, uv + vec2(texel.x, 0.0)).rgb;
+        vec3 w = texture(src, uv - vec2(texel.x, 0.0)).rgb;
+        vec3 mn = min(c, min(min(n, s), min(e, w)));
+        vec3 mx = max(c, max(max(n, s), max(e, w)));
+        vec3 amp = sqrt(clamp(min(mn, 1.0 - mx) / max(mx, vec3(1e-4)), 0.0, 1.0));
+        vec3 k = -amp / 6.0;
+        col = clamp((c + (n + s + e + w) * k) / (1.0 + 4.0 * k), 0.0, 1.0);
+    }
+    if (remaster > 0.5) {
+        vec4 g = texture(glow, uv);          // rgb: blurred bright parts, a: blurred brightness
+        float l = dot(col, W);
+        // Soft shading: a spot darker than what is around it gets a little deeper.
+        float d = clamp(g.a - l, 0.0, 0.5);
+        col *= 1.0 - 0.7 * d;
+        // Glow around lights and bright skies.
+        col += g.rgb * 0.30;
+        // Richer colour: lift dull colours more than ones already strong.
+        float sat = max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b));
+        col = mix(vec3(dot(col, W)), col, 1.0 + 0.30 * (1.0 - sat));
+        // Gentle contrast curve, a touch warm in the light and cool in the shade.
+        col = clamp(col, 0.0, 1.0);
+        col = mix(col, col * col * (3.0 - 2.0 * col), 0.30);
+        float lum = dot(col, W);
+        col *= mix(vec3(0.98, 0.99, 1.03), vec3(1.03, 1.0, 0.97), lum);
+    }
+    color = vec4(clamp(col, 0.0, 1.0), 1.0);
+})";
+
+// Remaster, step 1: a small copy holding the bright parts (rgb) and the brightness (a).
+const char* kBright = R"(#version 300 es
+precision mediump float;
+in vec2 uv;
+uniform sampler2D src;
+uniform vec2 texel;
+out vec4 color;
+void main() {
+    vec2 q = texel;
+    vec3 c = 0.25 * (texture(src, uv + vec2(q.x, q.y)).rgb + texture(src, uv + vec2(-q.x, q.y)).rgb
+                   + texture(src, uv + vec2(q.x, -q.y)).rgb + texture(src, uv + vec2(-q.x, -q.y)).rgb);
+    float l = dot(c, vec3(0.299, 0.587, 0.114));
+    color = vec4(c * smoothstep(0.55, 0.95, l), l);
+})";
+
+// Remaster, step 2: a soft blur, once across and once down.
+const char* kBlur = R"(#version 300 es
+precision mediump float;
+in vec2 uv;
+uniform sampler2D src;
+uniform vec2 dir;
+out vec4 color;
+void main() {
+    vec4 s = texture(src, uv) * 0.227;
+    s += (texture(src, uv + dir * 1.385) + texture(src, uv - dir * 1.385)) * 0.316;
+    s += (texture(src, uv + dir * 3.231) + texture(src, uv - dir * 3.231)) * 0.070;
+    color = s;
 })";
 
 unsigned compile(unsigned type, const char* src, std::string* log) {
@@ -460,32 +522,53 @@ unsigned compile(unsigned type, const char* src, std::string* log) {
     if (!ok) { char b[1024] = {0}; glGetShaderInfoLog(s, sizeof b, nullptr, b); *log = b; glDeleteShader(s); return 0; }
     return s;
 }
-}
 
-bool Runner::sharpenReady() {
-    if (prog_) return true;
-    if (progFailed_) return false;
-    std::string why;
-    unsigned v = compile(GL_VERTEX_SHADER, kVert, &why);
-    unsigned f = v ? compile(GL_FRAGMENT_SHADER, kFrag, &why) : 0;
+unsigned link(const char* frag, std::string* why) {
+    unsigned v = compile(GL_VERTEX_SHADER, kVert, why);
+    unsigned f = v ? compile(GL_FRAGMENT_SHADER, frag, why) : 0;
+    unsigned p = 0;
     if (v && f) {
-        prog_ = glCreateProgram();
-        glAttachShader(prog_, v); glAttachShader(prog_, f);
-        glLinkProgram(prog_);
-        GLint ok = 0; glGetProgramiv(prog_, GL_LINK_STATUS, &ok);
-        if (!ok) { char b[1024] = {0}; glGetProgramInfoLog(prog_, sizeof b, nullptr, b); why = b; glDeleteProgram(prog_); prog_ = 0; }
+        p = glCreateProgram();
+        glAttachShader(p, v); glAttachShader(p, f);
+        glLinkProgram(p);
+        GLint ok = 0; glGetProgramiv(p, GL_LINK_STATUS, &ok);
+        if (!ok) { char b[1024] = {0}; glGetProgramInfoLog(p, sizeof b, nullptr, b); *why = b; glDeleteProgram(p); p = 0; }
     }
     if (v) glDeleteShader(v);
     if (f) glDeleteShader(f);
-    if (!prog_) {
+    return p;
+}
+
+void makeTex(unsigned* tex, unsigned* fbo, int w, int h) {
+    if (!*tex) { glGenTextures(1, tex); glGenFramebuffers(1, fbo); }
+    glBindTexture(GL_TEXTURE_2D, *tex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glBindFramebuffer(GL_FRAMEBUFFER, *fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, *tex, 0);
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+}
+
+bool Runner::passesReady() {
+    if (prog_) return true;
+    if (progFailed_) return false;
+    std::string why;
+    prog_ = link(kFrag, &why);
+    if (prog_) brightProg_ = link(kBright, &why);
+    if (brightProg_) blurProg_ = link(kBlur, &why);
+    if (!prog_ || !brightProg_ || !blurProg_) {
         progFailed_ = true;
-        logLine(RETRO_LOG_WARN, ("Orbit: sharp filter unavailable, using smooth scaling: " + why).c_str());
+        for (unsigned* p : {&prog_, &brightProg_, &blurProg_}) if (*p) { glDeleteProgram(*p); *p = 0; }
+        logLine(RETRO_LOG_WARN, ("Orbit: picture filters unavailable, using smooth scaling: " + why).c_str());
         return false;
     }
-    uSrc_ = glGetUniformLocation(prog_, "src");
-    uTexel_ = glGetUniformLocation(prog_, "texel");
     glGenVertexArrays(1, &vao_);
     logLine(RETRO_LOG_INFO, "Orbit: sharp filter ready");
+    logLine(RETRO_LOG_INFO, "Orbit: remaster lighting ready");
     return true;
 }
 
@@ -504,43 +587,69 @@ void Runner::present(unsigned target, int tw, int th) {
             int dw = (int)(480.0 * s), dh = (int)(272.0 * s);
             x0 = (tw - dw) / 2; y0 = (th - dh) / 2; x1 = x0 + dw; y1 = y0 + dh;
         }
-        // The sharp filter works both ways: a small picture made bigger, or a 4K picture
-        // brought down to the phone's screen (it is then averaged first, so edges stay clean).
-        bool sharp = sharpen_ && sharpenReady();
-        if (sharp) {
-            // Copy the core's picture into a texture of its own size, then filter it onto the screen.
-            if (!srcTex_) { glGenTextures(1, &srcTex_); glGenFramebuffers(1, &srcFbo_); }
-            if (srcW_ != lastW_ || srcH_ != lastH_) {
-                glBindTexture(GL_TEXTURE_2D, srcTex_);
-                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, lastW_, lastH_, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-                glBindFramebuffer(GL_FRAMEBUFFER, srcFbo_);
-                glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, srcTex_, 0);
-                srcW_ = lastW_; srcH_ = lastH_;
-            }
+        const int dw = x1 - x0, dh = y1 - y0;
+        bool remaster = remaster_.load();
+        bool passes = (sharpen_ || remaster) && dw > 0 && dh > 0 && passesReady();
+        if (passes) {
+            // Copy the core's picture into a texture of its own size.
+            if (srcW_ != lastW_ || srcH_ != lastH_) { makeTex(&srcTex_, &srcFbo_, lastW_, lastH_); srcW_ = lastW_; srcH_ = lastH_; }
             glBindFramebuffer(GL_READ_FRAMEBUFFER, lastIsSoftware_ ? swFbo_ : fbo_);
             glBindFramebuffer(GL_DRAW_FRAMEBUFFER, srcFbo_);
             glBlitFramebuffer(0, 0, lastW_, lastH_, 0, 0, lastW_, lastH_, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 
-            glBindFramebuffer(GL_FRAMEBUFFER, target);
-            glViewport(x0, y0, x1 - x0, y1 - y0);
             glDisable(GL_BLEND); glDisable(GL_DEPTH_TEST); glDisable(GL_STENCIL_TEST);
             glDisable(GL_CULL_FACE); glDisable(GL_DITHER);
+            glActiveTexture(GL_TEXTURE0);
+            glBindSampler(0, 0);
+            glBindVertexArray(vao_);
+            const int gw = std::max(dw / 4, 8), gh = std::max(dh / 4, 8);
+            if (remaster) {
+                if (glowW_ != gw || glowH_ != gh) {
+                    makeTex(&glowTex_[0], &glowFbo_[0], gw, gh);
+                    makeTex(&glowTex_[1], &glowFbo_[1], gw, gh);
+                    glowW_ = gw; glowH_ = gh;
+                }
+                glViewport(0, 0, gw, gh);
+                glBindFramebuffer(GL_FRAMEBUFFER, glowFbo_[0]);
+                glUseProgram(brightProg_);
+                glBindTexture(GL_TEXTURE_2D, srcTex_);
+                glUniform1i(glGetUniformLocation(brightProg_, "src"), 0);
+                glUniform2f(glGetUniformLocation(brightProg_, "texel"), 0.5f / gw, 0.5f / gh);
+                glDrawArrays(GL_TRIANGLES, 0, 3);
+                glUseProgram(blurProg_);
+                glUniform1i(glGetUniformLocation(blurProg_, "src"), 0);
+                GLint uDir = glGetUniformLocation(blurProg_, "dir");
+                for (int pass = 0; pass < 2; ++pass) {
+                    glBindFramebuffer(GL_FRAMEBUFFER, glowFbo_[1]);
+                    glBindTexture(GL_TEXTURE_2D, glowTex_[0]);
+                    glUniform2f(uDir, 1.0f / gw, 0.0f);
+                    glDrawArrays(GL_TRIANGLES, 0, 3);
+                    glBindFramebuffer(GL_FRAMEBUFFER, glowFbo_[0]);
+                    glBindTexture(GL_TEXTURE_2D, glowTex_[1]);
+                    glUniform2f(uDir, 0.0f, 1.0f / gh);
+                    glDrawArrays(GL_TRIANGLES, 0, 3);
+                }
+            }
+
+            glBindFramebuffer(GL_FRAMEBUFFER, target);
+            glViewport(x0, y0, dw, dh);
             glUseProgram(prog_);
+            glActiveTexture(GL_TEXTURE1);
+            glBindTexture(GL_TEXTURE_2D, remaster ? glowTex_[0] : srcTex_);
+            glBindSampler(1, 0);
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, srcTex_);
-            glBindSampler(0, 0);
-            glUniform1i(uSrc_, 0);
+            glUniform1i(glGetUniformLocation(prog_, "src"), 0);
+            glUniform1i(glGetUniformLocation(prog_, "glow"), 1);
             // Neighbours one screen pixel away, or one picture pixel when the picture is smaller.
-            glUniform2f(uTexel_, 1.0f / std::min(lastW_, x1 - x0), 1.0f / std::min(lastH_, y1 - y0));
-            glBindVertexArray(vao_);
+            glUniform2f(glGetUniformLocation(prog_, "texel"), 1.0f / std::min(lastW_, dw), 1.0f / std::min(lastH_, dh));
+            glUniform1f(glGetUniformLocation(prog_, "sharp"), sharpen_ ? 1.0f : 0.0f);
+            glUniform1f(glGetUniformLocation(prog_, "remaster"), remaster ? 1.0f : 0.0f);
             glDrawArrays(GL_TRIANGLES, 0, 3);
             glBindVertexArray(0);
             glUseProgram(0);
-            glBindTexture(GL_TEXTURE_2D, 0);
+            glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, 0);
+            glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, 0);
         } else {
             glBindFramebuffer(GL_READ_FRAMEBUFFER, lastIsSoftware_ ? swFbo_ : fbo_);
             glBindFramebuffer(GL_DRAW_FRAMEBUFFER, target);
