@@ -114,7 +114,7 @@ fun ConstitutionScreen(container: AppContainer) {
     var advice by remember { mutableStateOf<String?>(null) }
     var nightly by remember { mutableStateOf(Constitution.nightly(c)) }
     val cs = MaterialTheme.colorScheme
-    AtlasScreen(title = "My constitution", subtitle = "The rules you live by. Atlas holds each day up against them.", hub = Hub.Memory) {
+    AtlasScreen(title = "My constitution", subtitle = "The rules you live by. Korū holds each day up against them.", hub = Hub.Memory) {
         item("arts") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 if (arts.isEmpty()) Text("Write the rules you want to live by. Start with two or three.", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
@@ -149,7 +149,7 @@ fun ConstitutionScreen(container: AppContainer) {
                     Text("Judge automatically each night at 9:30", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     Switch(nightly, { nightly = it; Constitution.setNightly(c, it) })
                 }
-                Text("Uses what you logged in Atlas (never private logs). No evidence counts as unknown, not broken.", style = MaterialTheme.typography.labelSmall,
+                Text("Uses what you logged in Korū (never private logs). No evidence counts as unknown, not broken.", style = MaterialTheme.typography.labelSmall,
                     color = cs.onSurfaceVariant)
             }
         }
@@ -200,5 +200,5 @@ fun ConstitutionScreen(container: AppContainer) {
 }
 
 val ConstitutionSpecs: List<Spec> get() = listOf(
-    ScreenSpec("constitution", "My constitution", "Write the rules you live by; Atlas judges each day against them and checks big decisions",
+    ScreenSpec("constitution", "My constitution", "Write the rules you live by; Korū judges each day against them and checks big decisions",
         Icons.Outlined.Gavel, Hub.Memory, "constitution rules principles values live by verdict judge decision") { container, _ -> ConstitutionScreen(container) })

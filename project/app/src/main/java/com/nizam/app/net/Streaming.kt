@@ -64,7 +64,7 @@ object Streaming {
             configured.filter { it.model.equals(wanted, true) || it.name.equals(wanted, true) }
         } ?: configured
         if (configured.isEmpty()) throw Ai.MissingKeyException("No AI provider set up. Add a key in Settings › API keys.")
-        if (matching.isEmpty()) throw IllegalArgumentException("Model “$requestedModel” is not available in Atlas.")
+        if (matching.isEmpty()) throw IllegalArgumentException("Model “$requestedModel” is not available in Korū.")
         // a request too big for Groq's per-minute token limit goes to the long-context providers first
         val all = com.nizam.app.feature.expertise.Tiers.fitToSize(Health.order(matching),
             com.nizam.app.feature.expertise.Tiers.estimateTokens(prompt, system, maxTokens))
@@ -277,7 +277,7 @@ object Streaming {
         if (e.key.isBlank() && e.url.contains("pollinations")) {
             val held = openAiOnce(e, prompt, system, maxTokens, attachments) {}
             if (!refused(held)) { onDelta(held); return held }
-            val short = "You are Atlas, the user's personal assistant app on their phone. It keeps their tasks, money, prayers, notes and plans " +
+            val short = "You are Korū, the user's personal assistant app on their phone. It keeps their tasks, money, prayers, notes and plans " +
                 "in one chat and can show any of its screens. Answer helpfully, briefly and in plain words."
             return openAiOnce(e, prompt.takeLast(4000), short, maxTokens, attachments, onDelta)
         }

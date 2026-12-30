@@ -120,8 +120,8 @@ private fun Join(chat: ChatEngine, @Suppress("UNUSED_PARAMETER") rev: Int) {
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Filled.Public, null, Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(14.dp))
-        if (!com.nizam.app.core.LocalEmbedded.current) Text("Atlas Social", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text("Share photos, stories and thoughts. It uses the same Atlas ID as Messenger, so pick your username once.", Modifier.padding(vertical = 10.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Korū Social", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text("Share photos, stories and thoughts. It uses the same Korū ID as Messenger, so pick your username once.", Modifier.padding(vertical = 10.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(name, { name = it.lowercase().filter { c -> c.isLetterOrDigit() || c == '_' }.take(20); err = "" }, label = { Text("Username") }, prefix = { Text("@") }, singleLine = true, isError = err.isNotEmpty(), supportingText = { Text(err) }, modifier = Modifier.fillMaxWidth())
         Button(onClick = { busy = true; scope.launch { err = chat.register(name).orEmpty(); busy = false } }, enabled = name.length >= 3 && !busy, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(if (busy) "Please wait…" else "Join") }
     }
@@ -164,7 +164,7 @@ private fun FeedPage(social: SocialEngine, rev: Int, followingOnly: Boolean, pro
     val st = remember(rev) { social.storiesByAuthor() }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 90.dp)) {
         item {
-            Text(if (followingOnly) "Following" else "Atlas Social", Modifier.statusBarsPadding().padding(20.dp, 12.dp, 20.dp, 4.dp), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(if (followingOnly) "Following" else "Korū Social", Modifier.statusBarsPadding().padding(20.dp, 12.dp, 20.dp, 4.dp), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 items(st.keys.sortedBy { if (it == social.me) 0 else 1 }) { a ->
                     Column(Modifier.clickable { stories(a) }, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -218,7 +218,7 @@ private fun PostCard(social: SocialEngine, p: Post, rev: Int, profile: (String) 
             IconButton(onClick = { comments(p) }) { Icon(Icons.Filled.ChatBubbleOutline, "Comments") }
             Text(if (cn > 0) "$cn" else "")
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = { Share.text(ctx, "${social.name(p.author)} on Atlas Social:\n${p.text}") }) { Icon(Icons.Filled.Share, "Share") }
+            IconButton(onClick = { Share.text(ctx, "${social.name(p.author)} on Korū Social:\n${p.text}") }) { Icon(Icons.Filled.Share, "Share") }
         }
         HorizontalDivider(Modifier.padding(top = 4.dp))
     }
@@ -242,7 +242,7 @@ private fun Composer(social: SocialEngine, close: () -> Unit) {
             OutlinedTextField(text, { text = it.take(2000) }, placeholder = { Text("What's on your mind?") }, minLines = 3, modifier = Modifier.fillMaxWidth())
             photo?.let { Pic(it, Modifier.fillMaxWidth().heightIn(max = 240.dp).clip(com.nizam.app.ui.design.labShape(16.dp)), ContentScale.Crop) }
             if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
-            Text("Posts are public to everyone on Atlas Social. For private talk use Messenger.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Posts are public to everyone on Korū Social. For private talk use Messenger.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedButton(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !busy) { Icon(Icons.Filled.Image, null); Spacer(Modifier.width(6.dp)); Text(if (photo == null) "Photo" else "Change") }
                 if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
@@ -308,7 +308,7 @@ private fun FindPage(chat: ChatEngine, social: SocialEngine, rev: Int, open: (St
         item {
             if (!com.nizam.app.core.LocalEmbedded.current) Text("Find people", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(q, { q = it; msg = "" }, placeholder = { Text("@username or Atlas ID") }, singleLine = true, modifier = Modifier.weight(1f))
+                OutlinedTextField(q, { q = it; msg = "" }, placeholder = { Text("@username or Korū ID") }, singleLine = true, modifier = Modifier.weight(1f))
                 IconButton(onClick = { busy = true; msg = ""; scope.launch { val f = chat.find(q); if (f == null) msg = "Nobody found." else { social.profiles.putIfAbsent(f.pub, Profile(f.name, "")); open(f.pub) }; busy = false } }, enabled = q.length >= 3 && !busy) { Icon(Icons.Filled.Search, "Search") }
             }
             if (msg.isNotEmpty()) Text(msg, color = MaterialTheme.colorScheme.error)

@@ -112,7 +112,7 @@ object AgentHalo {
     fun step(text: String) { _state.update { it.copy(label = text, steps = (it.steps + text).takeLast(8)) } }
     fun end() { if (depth.updateAndGet { maxOf(0, it - 1) } == 0) { val was = _state.value.label; _state.value = State(); if (was.isNotBlank()) com.nizam.app.feature.expertise.Pulse.emit(com.nizam.app.feature.expertise.Pulse.Kind.DONE, "Done: $was") } }
     fun stop() { halted = true; step("Stopping…") }
-    fun check() { if (halted) throw IllegalStateException("Stopped from the Atlas pill.") }
+    fun check() { if (halted) throw IllegalStateException("Stopped from the Korū pill.") }
 }
 
 private fun prefs(c: Context) = c.getSharedPreferences("agentic", 0)
@@ -136,7 +136,7 @@ fun HaloHost(modifier: Modifier = Modifier) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).alpha(pulse.value).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
                 Spacer(Modifier.width(8.dp))
-                Text(st.label.ifBlank { "Atlas is working" }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                Text(st.label.ifBlank { "Korū is working" }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 Spacer(Modifier.width(14.dp))
                 Text("Stop", color = MaterialTheme.colorScheme.tertiary, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable { AgentHalo.stop() })
             }
@@ -175,7 +175,7 @@ fun HoldToConfirm(label: String = "Hold to confirm", modifier: Modifier = Modifi
 
 object Hybrid {
     enum class Mode(val label: String, val blurb: String) {
-        AUTO("Automatic", "Atlas picks: the phone's own model when offline, otherwise your best provider."),
+        AUTO("Automatic", "Korū picks: the phone's own model when offline, otherwise your best provider."),
         PREFER_LOCAL("Prefer on-device", "Try the model on this phone first, fall back to the cloud."),
         ONLY_LOCAL("Only on-device", "Nothing leaves the phone. Fails if no offline model is installed."),
         PREFER_CLOUD("Prefer cloud", "Use your online providers first, the phone's model last."),
@@ -306,7 +306,7 @@ private fun GenUiScreen(container: AppContainer, open: (String) -> Unit) {
     var title by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Ask for a view of your day, money or tasks and Atlas builds it as cards, not paragraphs.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Ask for a view of your day, money or tasks and Korū builds it as cards, not paragraphs.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(ask, { ask = it }, label = { Text("e.g. How is my week going?") }, modifier = Modifier.fillMaxWidth())
         Button(enabled = ask.isNotBlank() && !busy, onClick = {
             busy = true; err = ""
@@ -370,7 +370,7 @@ object EnergyPlanner {
             }
         }
         val head = buildString {
-            if (peaks.isNotEmpty()) append("You complete most tasks around ${peaks.joinToString(", ") { hm(it * 60) }}. ") else append("Complete a few tasks and Atlas learns your best hours. ")
+            if (peaks.isNotEmpty()) append("You complete most tasks around ${peaks.joinToString(", ") { hm(it * 60) }}. ") else append("Complete a few tasks and Korū learns your best hours. ")
             if (sleep != null) append("Last logged sleep: ${"%.1f".format(sleep)} h. ")
             if (shortSleep) append("Short sleep, so hard work is pushed later.")
         }
@@ -402,7 +402,7 @@ object ToolServer {
     fun manifest(): String {
         val arr = JSONArray()
         Nx.all.forEach { arr.put(JSONObject().put("name", it.id).put("title", it.title).put("description", it.blurb).put("open", "atlas://open/nx/${it.id}")) }
-        return JSONObject().put("app", "Atlas").put("kind", "open-screen tools").put("tools", arr).toString(2)
+        return JSONObject().put("app", "Korū").put("kind", "open-screen tools").put("tools", arr).toString(2)
     }
     /** atlas://open/nx/<id> or atlas://open/hub/<Name> → an in-app route, only for screens that exist. */
     fun routeFrom(c: Context, i: Intent?): String? {
@@ -422,7 +422,7 @@ private fun ToolServerScreen() {
     val c = LocalContext.current
     var on by remember { mutableStateOf(ToolServer.enabled(c)) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Let other assistants and apps open Atlas tools by link, for example from a note, a shortcut or another agent.", style = MaterialTheme.typography.bodyMedium)
+        Text("Let other assistants and apps open Korū tools by link, for example from a note, a shortcut or another agent.", style = MaterialTheme.typography.bodyMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Allow atlas://open links", Modifier.weight(1f)); Switch(on, { on = it; prefs(c).edit().putBoolean("deeplinks", it).apply() })
         }
@@ -433,10 +433,10 @@ private fun ToolServerScreen() {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = {
-                (c.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Atlas tools", ToolServer.manifest()))
+                (c.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Korū tools", ToolServer.manifest()))
                 com.nizam.app.ui.components.Feedback.show("Tool list copied")
             }) { Text("Copy tool list (JSON)") }
-            TextButton(onClick = { com.nizam.app.feature.nx.Share.text(c, ToolServer.manifest(), "Atlas tools") }) { Text("Share") }
+            TextButton(onClick = { com.nizam.app.feature.nx.Share.text(c, ToolServer.manifest(), "Korū tools") }) { Text("Share") }
         }
         Text("Note: this is a link-based version. Android's own AppFunctions API is not wired in yet.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -475,7 +475,7 @@ private fun WidgetSentenceScreen(container: AppContainer) {
                 MyWidget.setTitle(c, p.optString("title").ifBlank { "ATLAS" })
                 (0..3).forEach { i -> MyWidget.setLine(c, i, p.optString("l$i").takeIf { it in MyWidget.SOURCES.keys } ?: "none") }
                 scope.launch { runCatching { MyWidget.refresh(c) } }
-                msg = "Saved. Long-press your home screen › Widgets › My Atlas to place it."
+                msg = "Saved. Long-press your home screen › Widgets › My Korū to place it."
             }) { Text("Use this layout") }
         }
         if (msg.isNotBlank()) Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
@@ -491,15 +491,15 @@ private fun MemorySourcesScreen() {
     val facts = remember(tick) { PersonalModel.facts(c) }
     val recent = remember(tick) { MemorySources.recent(c) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Atlas adds what it knows about you to answers it writes for you. Here is exactly what, and you can make it forget any of it.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("What Atlas remembers (${facts.size})", style = MaterialTheme.typography.titleSmall)
+        Text("Korū adds what it knows about you to answers it writes for you. Here is exactly what, and you can make it forget any of it.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("What Korū remembers (${facts.size})", style = MaterialTheme.typography.titleSmall)
         if (facts.isEmpty()) Text("Nothing yet.", style = MaterialTheme.typography.bodySmall)
         facts.forEach { f -> Card { Row(verticalAlignment = Alignment.CenterVertically) {
             Text(f, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = { PersonalModel.forget(c, f); tick++ }) { Text("Forget") }
         } } }
         Text("Recent answers and what they used", style = MaterialTheme.typography.titleSmall)
-        if (recent.isEmpty()) Text("Ask Atlas something and the facts it used will be listed here.", style = MaterialTheme.typography.bodySmall)
+        if (recent.isEmpty()) Text("Ask Korū something and the facts it used will be listed here.", style = MaterialTheme.typography.bodySmall)
         recent.take(12).forEach { r ->
             var open by remember { mutableStateOf(false) }
             Card(Modifier.clickable { open = !open }) {
@@ -523,7 +523,7 @@ private fun HybridScreen() {
     val c = LocalContext.current
     var cur by remember { mutableStateOf(Hybrid.mode(c, null)) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Choose where Atlas sends AI requests. Individual agents can override this in Agent ledger.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Choose where Korū sends AI requests. Individual agents can override this in Agent ledger.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Hybrid.Mode.values().forEach { m ->
             Card(Modifier.clickable { cur = m; Hybrid.set(c, null, m) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -533,7 +533,7 @@ private fun HybridScreen() {
                 Text(m.blurb, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Text("Sensitive prompts still stay on the phone when Atlas detects them, whatever you pick here.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Sensitive prompts still stay on the phone when Korū detects them, whatever you pick here.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -545,16 +545,16 @@ private fun AgentLedgerScreen() {
     var halo by remember { mutableStateOf(prefs(c).getBoolean("halo", true)) }
     var barge by remember { mutableStateOf(prefs(c).getBoolean("barge_in", true)) }
     var tick by remember { mutableStateOf(0) }
-    val names = remember(tick) { (AgentMeter.names(c) + "Atlas").sorted() }
+    val names = remember(tick) { (AgentMeter.names(c) + "Korū").sorted() }
     val acts = remember(tick) { Activity.all(c).sortedByDescending { it.optLong("t") }.take(25) }
     val perms = remember(tick) { PermLog.all(c).take(15) }
     val fmt = remember { java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault()) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Card {
             Text("Controls", style = MaterialTheme.typography.titleSmall)
-            Row(verticalAlignment = Alignment.CenterVertically) { Text("Show the live pill while Atlas works (restart to apply)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium); Switch(halo, { halo = it; prefs(c).edit().putBoolean("halo", it).apply() }) }
+            Row(verticalAlignment = Alignment.CenterVertically) { Text("Show the live pill while Korū works (restart to apply)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium); Switch(halo, { halo = it; prefs(c).edit().putBoolean("halo", it).apply() }) }
             Text("Prompt compaction has saved about ${Compact.savedTokens(c)} tokens so far", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(verticalAlignment = Alignment.CenterVertically) { Text("Talk over Atlas in live voice", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium); Switch(barge, { barge = it; prefs(c).edit().putBoolean("barge_in", it).apply() }) }
+            Row(verticalAlignment = Alignment.CenterVertically) { Text("Talk over Korū in live voice", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium); Switch(barge, { barge = it; prefs(c).edit().putBoolean("barge_in", it).apply() }) }
         }
         Text("Agents", style = MaterialTheme.typography.titleSmall)
         names.forEach { n ->
@@ -588,11 +588,11 @@ object AgenticSpecs {
             "generative ui cards answer dashboard on demand") { c, open -> GenUiScreen(c, open) },
         ScreenSpec("energyplan", "Energy-aware planner", "Finds your best focus blocks from when you finish tasks, your sleep and your prayers", Icons.Outlined.Bolt, Hub.Work,
             "energy planner focus best time deep work sleep rhythm") { c, open -> EnergyPlanScreen(c, open) },
-        ScreenSpec("toolserver", "Atlas tools for other agents", "Open any Atlas tool by link, or copy the full tool list for another assistant", Icons.Outlined.Extension, Hub.Tools,
+        ScreenSpec("toolserver", "Korū tools for other agents", "Open any Korū tool by link, or copy the full tool list for another assistant", Icons.Outlined.Extension, Hub.Tools,
             "mcp appfunctions deep link tools agents share manifest") { _, _ -> ToolServerScreen() },
-        ScreenSpec("widgetsentence", "Widget from a sentence", "Say what you want on your home screen and Atlas lays the widget out", Icons.Outlined.Widgets, Hub.Tools,
+        ScreenSpec("widgetsentence", "Widget from a sentence", "Say what you want on your home screen and Korū lays the widget out", Icons.Outlined.Widgets, Hub.Tools,
             "create my widget sentence home screen design") { c, _ -> WidgetSentenceScreen(c) },
-        ScreenSpec("memorysources", "Why this answer?", "See exactly which remembered facts shape Atlas's answers, and make it forget any", Icons.Outlined.Memory, Hub.Memory,
+        ScreenSpec("memorysources", "Why this answer?", "See exactly which remembered facts shape Korū's answers, and make it forget any", Icons.Outlined.Memory, Hub.Memory,
             "memory sources why answer remembered forget privacy facts") { _, _ -> MemorySourcesScreen() },
         ScreenSpec("hybridrouter", "AI routing", "On-device, cloud or cheapest first: choose where requests go", Icons.Outlined.Tune, Hub.Tools,
             "hybrid router on device cloud offline cheapest model routing") { _, _ -> HybridScreen() },

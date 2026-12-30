@@ -172,7 +172,7 @@ object Gecko {
         return withContext(Dispatchers.Main) {
             runCatching {
                 val ext = r.webExtensionController.install(url).await()
-                "Added ${ext?.metaData?.name ?: "the add-on"} to Atlas's browser."
+                "Added ${ext?.metaData?.name ?: "the add-on"} to Korū's browser."
             }.getOrElse { "Firefox couldn't add that add-on: ${it.message ?: "it was refused"}" }
         }
     }

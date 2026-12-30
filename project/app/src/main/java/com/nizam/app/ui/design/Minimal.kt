@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
  * your messages sit in soft bubbles.
  */
 object Minimal {
-    const val KIT = "Atlas Cream"
+    const val KIT = "Korū Cream"
     val STYLE = Style.S(kit = KIT, corners = "Round", card = "Solid", glass = 0f, bg = "Plain", cornerScale = 0.9f,
         expressive = false, glow = false, nav = "Minimal", tilt = false, art = false, island = false, hubIcons = "Flat", motion = "Calm")
 

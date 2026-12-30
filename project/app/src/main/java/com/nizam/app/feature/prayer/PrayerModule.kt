@@ -343,7 +343,7 @@ fun PrayerScreen(container: AppContainer) {
                     lm.getProviders(true).mapNotNull { p -> lm.getLastKnownLocation(p) }.maxByOrNull { it.time }
                 }.getOrNull()
                 if (last == null) com.nizam.app.ui.components.Feedback.show(
-                    if (!granted) "Allow location for Atlas in Phone control first" else "No recent location yet — open Maps once, then try again")
+                    if (!granted) "Allow location for Korū in Phone control first" else "No recent location yet — open Maps once, then try again")
                 else {
                     vm.setLocation(last.latitude, last.longitude)
                     latText = "%.4f".format(last.latitude); lngText = "%.4f".format(last.longitude)

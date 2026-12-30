@@ -174,7 +174,7 @@ private fun PetFriendsScreen() {
     var meeting by remember { mutableStateOf<JSONObject?>(null) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!me.hatched) { Text("Hatch your pet first.", style = MaterialTheme.typography.bodyMedium); return@Column }
-        TextButton(onClick = { Share.text(c, "Let our pets meet! Open Atlas › Pet playdates and paste:\n${PetFriends.card(c)}", "${me.name} wants a playdate") }) {
+        TextButton(onClick = { Share.text(c, "Let our pets meet! Open Korū › Pet playdates and paste:\n${PetFriends.card(c)}", "${me.name} wants a playdate") }) {
             Text("Send ${me.name}'s card to a friend") }
         OutlinedTextField(paste, { paste = it }, label = { Text("Paste a friend's pet card") }, modifier = Modifier.fillMaxWidth())
         val other = PetFriends.parse(paste)

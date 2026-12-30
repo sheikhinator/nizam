@@ -115,7 +115,7 @@ fun LookBody(modifier: Modifier = Modifier) {
         }
         com.nizam.app.ui.harmony.FontRow()
         Spacer(Modifier.height(4.dp))
-        Text("How Atlas draws things", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
+        Text("How Korū draws things", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
         AtlasRules.RULES.forEachIndexed { i, r ->
             Row(verticalAlignment = Alignment.Top) {
                 Box(Modifier.size(26.dp).clip(CircleShape).background(cs.tertiaryContainer), contentAlignment = Alignment.Center) {

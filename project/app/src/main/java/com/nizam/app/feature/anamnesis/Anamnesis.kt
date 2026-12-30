@@ -77,7 +77,7 @@ fun AnamnesisScreen() {
                 Text("THIS CHAPTER", color = Ascend.reactorIce, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    chapter.ifBlank { "Atlas can write the chapter you are living now, from what you actually recorded: no invented feelings, no flattery." },
+                    chapter.ifBlank { "Korū can write the chapter you are living now, from what you actually recorded: no invented feelings, no flattery." },
                     color = if (chapter.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     fontSize = 14.sp, lineHeight = 23.sp
                 )
@@ -116,7 +116,7 @@ fun AnamnesisScreen() {
             Chapter(
                 title = "The people in it",
                 body = if (people.isEmpty()) {
-                    "No one has been written in yet. Atlas only keeps what you choose to bring."
+                    "No one has been written in yet. Korū only keeps what you choose to bring."
                 } else {
                     people.map { it.label }.distinct().joinToString(", ") + " keep appearing in your days. That is usually how love shows up in a log."
                 },
@@ -136,7 +136,7 @@ fun AnamnesisScreen() {
             Chapter(
                 title = "The honest part",
                 body = if (neurons.size < 25) {
-                    "There is not enough here yet to tell you anything true about yourself, and Atlas will not pretend otherwise. Keep living; the book fills slowly."
+                    "There is not enough here yet to tell you anything true about yourself, and Korū will not pretend otherwise. Keep living; the book fills slowly."
                 } else {
                     "The record says you have " + neurons.size.toString() + " things worth keeping. It does not say whether you were brave. Only you know that, and you already know the answer."
                 },

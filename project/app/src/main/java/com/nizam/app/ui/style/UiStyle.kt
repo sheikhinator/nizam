@@ -23,9 +23,9 @@ import androidx.compose.material.icons.outlined.AutoAwesome
  * Classic is the look you already have and is never changed by the others.
  */
 enum class UiStyle(val title: String, val blurb: String, val emoji: String, val sci: Boolean = false) {
-    ATLAS("Atlas", "The new Atlas: one place to ask, do and find anything, in your theme", "✦"),
-    CLASSIC("Classic", "The Atlas you know, exactly as it is", "◐"),
-    LAB("Atlas Lab", "A scientific dashboard on every screen: KPIs, live charts, flat panels", "⌬", true)
+    ATLAS("Korū", "The new Korū: one place to ask, do and find anything, in your theme", "✦"),
+    CLASSIC("Classic", "The Korū you know, exactly as it is", "◐"),
+    LAB("Korū Lab", "A scientific dashboard on every screen: KPIs, live charts, flat panels", "⌬", true)
 }
 
 object UiStyles {
@@ -77,7 +77,7 @@ fun StylePickerScreen() {
     val c = androidx.compose.ui.platform.LocalContext.current
     val now = UiStyles.now()
     androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxWidth(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-        androidx.compose.material3.Text("Same Atlas, same places — drawn your way. Switch any time.", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+        androidx.compose.material3.Text("Same Korū, same places — drawn your way. Switch any time.", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
         UiStyle.values().forEach { s ->
             val on = s == now
@@ -94,7 +94,7 @@ fun StylePickerScreen() {
                 }
             }
         }
-        androidx.compose.material3.Text("Tip: the Atlas mark in the dock has its own studio — shapes, surfaces, colours and moods.",
+        androidx.compose.material3.Text("Tip: the Korū mark in the dock has its own studio — shapes, surfaces, colours and moods.",
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -119,10 +119,10 @@ private fun StylePreview(s: UiStyle) {
 }
 
 val StyleSpecs: List<com.nizam.app.feature.nx.Spec> get() = listOf(
-    com.nizam.app.feature.nx.ScreenSpec("styles", "Atlas styles", "Classic, Living Deck, Command Bridge, Magazine or Living Layers: the same Atlas, drawn your way",
+    com.nizam.app.feature.nx.ScreenSpec("styles", "Korū styles", "Classic, Living Deck, Command Bridge, Magazine or Living Layers: the same Korū, drawn your way",
         androidx.compose.material.icons.Icons.Outlined.Palette, com.nizam.app.ui.design.Hub.Tools,
         "style look ui layout design deck bridge magazine layers theme appearance new ui skin") { _, _ -> StylePickerScreen() },
-    com.nizam.app.feature.nx.ScreenSpec("logostudio", "Logo Studio", "Shape, surface, colour and moods of the Atlas mark, plus the home-screen icon",
+    com.nizam.app.feature.nx.ScreenSpec("logostudio", "Logo Studio", "Shape, surface, colour and moods of the Korū mark, plus the home-screen icon",
         androidx.compose.material.icons.Icons.Outlined.AutoAwesome, com.nizam.app.ui.design.Hub.Tools,
         "logo orb gem icon mark shape customize atlas logo reactor monogram") { _, _ -> LogoStudioScreen() },
 )

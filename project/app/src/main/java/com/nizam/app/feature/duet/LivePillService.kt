@@ -52,7 +52,7 @@ class LivePillService : Service() {
         val stop = PendingIntent.getService(this, 3, Intent(this, LivePillService::class.java).setAction("stop"), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, "live_pill")
             .setSmallIcon(android.R.drawable.ic_menu_recent_history)
-            .setContentTitle("Atlas live pill is on")
+            .setContentTitle("Korū live pill is on")
             .setContentText("It floats over your apps. Drag it to the bottom edge to turn it off.")
             .addAction(Notification.Action.Builder(null, "Turn off", stop).build())
             .setOngoing(true).build()
@@ -68,7 +68,7 @@ class LivePillService : Service() {
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END; maxWidth = dp(220)
             setPadding(dp(14), dp(8), dp(14), dp(8))
             background = GradientDrawable().apply { cornerRadius = dp(40).toFloat(); setColor(0xF22B2A28.toInt()) }
-            elevation = dp(8).toFloat(); contentDescription = "Atlas live pill"
+            elevation = dp(8).toFloat(); contentDescription = "Korū live pill"
         }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
@@ -110,7 +110,7 @@ class LivePillService : Service() {
         v.text = when {
             small -> if (badge != 0) "" else top?.icon ?: "✦"
             top != null -> "${top.icon}  ${top.label}"
-            else -> "Atlas"
+            else -> "Korū"
         }
     }
 

@@ -340,7 +340,7 @@ object WonderUi {
         DisposableEffect(Unit) { onDispose { runCatching { rec.value?.destroy() } } }
         fun startListen(from: Body.Lang, to: Body.Lang) {
             if (!SpeechRecognizer.isRecognitionAvailable(ctx)) { heard = "This phone has no speech engine."; return }
-            if (!com.nizam.app.feature.voice.Dictate.hasMic(ctx)) { heard = "I need microphone access. Allow it in Atlas's app info."; return }
+            if (!com.nizam.app.feature.voice.Dictate.hasMic(ctx)) { heard = "I need microphone access. Allow it in Korū's app info."; return }
             val r = rec.value ?: SpeechRecognizer.createSpeechRecognizer(ctx).also { rec.value = it }
             who = from.name; heard = "Listening…"; said = ""
             r.setRecognitionListener(object : RecognitionListener {

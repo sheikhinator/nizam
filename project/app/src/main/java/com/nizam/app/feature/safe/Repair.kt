@@ -147,7 +147,7 @@ object Repair {
         check = "Checking the relay…"
         val body = "{\"jsonrpc\":\"2.0\",\"id\":\"self\",\"method\":\"ping\"}".toRequestBody("application/json".toMediaType())
         val r = runCatching { http.newCall(okhttp3.Request.Builder().url(address).post(body).build()).execute().use { it.code to it.body?.string().orEmpty() } }
-        check = if (r.getOrNull()?.first == 200 && r.getOrNull()?.second?.contains("result") == true) "Relay works: Claude can reach Atlas at this address."
+        check = if (r.getOrNull()?.first == 200 && r.getOrNull()?.second?.contains("result") == true) "Relay works: Claude can reach Korū at this address."
             else "The relay didn't pass a test request (${r.exceptionOrNull()?.message ?: r.getOrNull()?.first}). Turn Repair mode off and on."
         last = ""
         Reports.crumb("repair relay check: $check")
@@ -194,15 +194,15 @@ object Repair {
         "initialize" -> JSONObject().put("protocolVersion", p.optString("protocolVersion").ifBlank { "2025-06-18" })
             .put("capabilities", JSONObject().put("tools", JSONObject()))
             .put("serverInfo", JSONObject().put("name", "atlas-repair").put("version", com.nizam.app.BuildConfig.VERSION_NAME))
-            .put("instructions", "Repair mode for the Atlas app on the owner's phone. Only Atlas's own window is reachable. Call see_screen first; tap and swipe use that picture's pixel coordinates.")
+            .put("instructions", "Repair mode for the Korū app on the owner's phone. Only Korū's own window is reachable. Call see_screen first; tap and swipe use that picture's pixel coordinates.")
         "ping" -> JSONObject()
         "tools/list" -> JSONObject().put("tools", JSONArray(listOf(
-            tool("see_screen", "A picture of Atlas's screen right now, with the screen's route and size."),
-            tool("tap", "Tap Atlas's screen at a point in the last see_screen picture.", JSONObject().put("x", num("x in picture pixels")).put("y", num("y in picture pixels")), listOf("x", "y")),
+            tool("see_screen", "A picture of Korū's screen right now, with the screen's route and size."),
+            tool("tap", "Tap Korū's screen at a point in the last see_screen picture.", JSONObject().put("x", num("x in picture pixels")).put("y", num("y in picture pixels")), listOf("x", "y")),
             tool("swipe", "Drag from one point to another (scroll), in picture pixels.", JSONObject().put("x1", num("start x")).put("y1", num("start y")).put("x2", num("end x")).put("y2", num("end y")), listOf("x1", "y1", "x2", "y2")),
             tool("type", "Type text into the field that has focus.", JSONObject().put("text", str("text to type")), listOf("text")),
             tool("key", "Press a key: back, enter or delete.", JSONObject().put("name", str("back, enter or delete")), listOf("name")),
-            tool("read_logs", "Atlas's recent logs, crash log and the last steps."),
+            tool("read_logs", "Korū's recent logs, crash log and the last steps."),
         )))
         "tools/call" -> call(p.optString("name"), p.optJSONObject("arguments") ?: JSONObject())
         else -> throw IllegalArgumentException("Unknown method $method")
@@ -311,12 +311,12 @@ object Repair {
         Reports.crumb("repair: $name")
         if (name != "read_logs" && name != "see_screen") bringToFront()
         val act = activity?.get()
-        if (act == null && name != "read_logs") return text("Atlas isn't on screen. Ask the owner to open Atlas.", true)
+        if (act == null && name != "read_logs") return text("Korū isn't on screen. Ask the owner to open Korū.", true)
         return when (name) {
             "see_screen" -> {
                 bringToFront()
                 val shot = onMain { shot() }
-                if (shot?.first == null) text("Couldn't take the picture. Atlas may be closed: ask the owner to open it.", true)
+                if (shot?.first == null) text("Couldn't take the picture. Korū may be closed: ask the owner to open it.", true)
                 else JSONObject().put("content", JSONArray()
                     .put(JSONObject().put("type", "image").put("mimeType", "image/jpeg").put("data", Base64.encodeToString(shot.first, Base64.NO_WRAP)))
                     .put(JSONObject().put("type", "text").put("text", "Screen: ${Reports.route ?: "unknown"}. Picture size ${shot.second}. Pop-ups, menus and sheets are in the picture; the keyboard isn't.")))
@@ -361,7 +361,7 @@ class RepairService : Service() {
             val until = if (Repair.endsAt > 0) java.time.Instant.ofEpochMilli(Repair.endsAt).atZone(java.time.ZoneId.systemDefault()).toLocalTime().withSecond(0).withNano(0).toString() else ""
             val n = Notification.Builder(this, "atlas_repair").setSmallIcon(android.R.drawable.ic_menu_manage)
                 .setContentTitle(if (Repair.state == "on") "Repair mode is on" else "Starting Repair mode…")
-                .setContentText(if (Repair.state == "on") "Claude can see and use Atlas until $until. Tap the flag in Atlas to turn it off." else "Atlas is connecting to its relay")
+                .setContentText(if (Repair.state == "on") "Claude can see and use Korū until $until. Tap the flag in Korū to turn it off." else "Korū is connecting to its relay")
                 .setContentIntent(open).setOngoing(true).build()
             if (Build.VERSION.SDK_INT >= 34) startForeground(5711, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(5711, n)
         }

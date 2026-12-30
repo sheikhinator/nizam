@@ -257,7 +257,7 @@ fun ZakatTab(container: AppContainer) {
     }
     OutlinedTextField(hawl, { hawl = it; Zakat.set(c, "hawl", it) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
         label = { Text("Your zakat year began (YYYY-MM-DD)") })
-    Zakat.dueDate(c)?.let { Text("Due on $it — Atlas will remind you three days before.", style = MaterialTheme.typography.bodySmall,
+    Zakat.dueDate(c)?.let { Text("Due on $it — Korū will remind you three days before.", style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant) }
     if (owes) Button(modifier = Modifier.padding(top = 10.dp), onClick = {
         scope.launch {
@@ -295,7 +295,7 @@ fun AskTab(container: AppContainer) {
     var verses by remember { mutableStateOf<List<Verse>>(emptyList()) }
     var answer by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    Hint("Ask about something in the Quran. Atlas finds the verses first and only explains what they say — it never invents " +
+    Hint("Ask about something in the Quran. Korū finds the verses first and only explains what they say — it never invents " +
         "a verse, a hadith or a ruling.")
     OutlinedTextField(q, { q = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, placeholder = { Text("What does the Quran say about patience?") })
     Button(enabled = q.isNotBlank() && !busy, modifier = Modifier.padding(top = 6.dp), onClick = {

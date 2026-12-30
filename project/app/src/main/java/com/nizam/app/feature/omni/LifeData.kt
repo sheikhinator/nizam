@@ -112,7 +112,7 @@ fun LifeGitScreen() {
     LaunchedEffect(v) { com.nizam.app.ui.design.guard { hist = LifeGit.history(c, 60) } }
     val branches = remember(v) { LifeGit.branches(c).all().sortedByDescending { it.optLong("t") } }
     Column {
-        OCard { OTitle("git branch  ·  try a new routine"); OMuted("Run an experiment on your own life. Atlas compares the branch with your normal life and tells you to merge (keep it) or revert.")
+        OCard { OTitle("git branch  ·  try a new routine"); OMuted("Run an experiment on your own life. Korū compares the branch with your normal life and tells you to merge (keep it) or revert.")
             OField(name, "Branch name (e.g. no-phone-after-isha)") { name = it.replace(' ', '-') }
             OField(change, "What changes", 2) { change = it }; OField(days, "Days") { days = it.filter(Char::isDigit) }
             OBtn("git checkout -b", name.isNotBlank() && change.isNotBlank()) { LifeGit.branches(c).add(JSONObject().put("t", System.currentTimeMillis()).put("name", name).put("change", change)
@@ -188,7 +188,7 @@ fun ParallelYouScreen() {
     LaunchedEffect(Unit) { com.nizam.app.ui.design.guard { hist = LifeGit.history(c, 45) } }
     val h = hist
     Column {
-        OCard { OTitle("Parallel you"); OMuted("Thousands of simulated futures from your real last 45 days. Each branch is one small change; pick the you you want and Atlas builds the steps.")
+        OCard { OTitle("Parallel you"); OMuted("Thousands of simulated futures from your real last 45 days. Each branch is one small change; pick the you you want and Korū builds the steps.")
             OChips(listOf("30 days", "90 days", "365 days"), horizon) { horizon = it } }
         if (h == null) { OBusy(true, "Simulating…"); return@Column }
         val days = horizon.substringBefore(' ').toInt()
@@ -228,7 +228,7 @@ fun CounterfactualScreen() {
     var date by remember { mutableStateOf(LocalDate.now().minusDays(3).toString()) }
     var whatIf by remember { mutableStateOf("") }; var out by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
     Column {
-        OCard { OTitle("What if…"); OMuted("Pick a past day and change one thing. Atlas replays that day and the week after it from your real numbers.")
+        OCard { OTitle("What if…"); OMuted("Pick a past day and change one thing. Korū replays that day and the week after it from your real numbers.")
             OField(date, "Day (YYYY-MM-DD)") { date = it }
             OChips((1..7).map { LocalDate.now().minusDays(it.toLong()).toString() }, date) { date = it }
             OField(whatIf, "What if I had… (e.g. slept at 11, skipped the mall)", 2) { whatIf = it }
@@ -259,7 +259,7 @@ fun DoneListScreen() {
         if (O.num(d, "habits") > 0) l += "🔁 ${d.optInt("habits")} habits ticked"
         if (O.num(d, "diary_words") > 0) l += "📓 Wrote ${d.optInt("diary_words")} words"
         if (O.num(d, "spent") + O.num(d, "income") > 0) l += "💰 Kept track of your money"
-        Journal.store(c).all().filter { it.optLong("t") >= start && it.optBoolean("ok") && it.optString("source") == "Atlas" }.take(10).forEach { l += "✦ ${it.optString("result").take(80)}" }
+        Journal.store(c).all().filter { it.optLong("t") >= start && it.optBoolean("ok") && it.optString("source") in setOf("Korū", "Atlas") }.take(10).forEach { l += "✦ ${it.optString("result").take(80)}" }
         items = l } }
     Column {
         OCard { OTitle("Done today"); OMuted("Not your plans. What you actually did, for the days that feel empty.") }

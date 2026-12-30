@@ -9,7 +9,7 @@ data class Kind(val type: String, val label: String, val blurb: String, val para
 object FlowKinds {
     val steps = listOf(
         Kind("ai", "Ask the AI", "Write, summarise, extract or decide with AI",
-            listOf(Param("prompt", "What to ask", "You can use {{trigger.text}} or {{last}}", true), Param("data", "Use my Atlas data? (yes or no)", "no"), Param("out", "Save the answer as", "answer"))),
+            listOf(Param("prompt", "What to ask", "You can use {{trigger.text}} or {{last}}", true), Param("data", "Use my Korū data? (yes or no)", "no"), Param("out", "Save the answer as", "answer"))),
         Kind("notify", "Notify me", "Show a notification",
             listOf(Param("title", "Title"), Param("body", "Message", "", true))),
         Kind("ask", "Ask my OK first", "Pause until you approve in the inbox",
@@ -18,8 +18,8 @@ object FlowKinds {
             listOf(Param("method", "Method", "GET"), Param("url", "Web address"), Param("headers", "Headers, one per line", "Authorization: Bearer ...", true), Param("body", "Body", "", true), Param("out", "Save the reply as", "reply"))),
         Kind("connector", "Use a connected app", "Any app you connected in Connectors",
             listOf(Param("service", "App (name or id)"), Param("method", "Method", "GET"), Param("path", "Path", "/v1/things"), Param("query", "Query, one per line as name=value", "", true), Param("body", "Body", "", true), Param("out", "Save the reply as", "reply"))),
-        Kind("atlas", "Tell Atlas to do something", "Atlas's own assistant carries it out",
-            listOf(Param("text", "What should Atlas do?", "", true))),
+        Kind("atlas", "Tell Korū to do something", "Korū's own assistant carries it out",
+            listOf(Param("text", "What should Korū do?", "", true))),
         Kind("roads", "Remember in Roads", "Add a line to your shared data so insights can use it",
             listOf(Param("source", "Source name", "Flows"), Param("text", "What to remember", "", true))),
         Kind("set", "Set a value", "Keep a value to use in later steps",
@@ -40,7 +40,7 @@ object FlowKinds {
             listOf(Param("topic", "Channel name"))),
         Kind("notification", "A notification arrives", "From any app on this phone",
             listOf(Param("app", "App name contains"), Param("contains", "Text contains"))),
-        Kind("notice", "Atlas notices something", "When one of Atlas's hints appears",
+        Kind("notice", "Korū notices something", "When one of Korū's hints appears",
             listOf(Param("contains", "Hint title contains"))),
     )
 

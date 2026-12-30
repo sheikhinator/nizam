@@ -83,7 +83,7 @@ fun LifeScreen(container: AppContainer, onOpen: (String) -> Unit) {
     val results = remember(query) { HubRegistry.search(query) }
     val cols = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.let { w -> if (w >= 840) 4 else if (w >= 600) 3 else 2 }
 
-    AtlasScreen(title = "All of Atlas", subtitle = "Every tool in one place. Search finds any of them.",
+    AtlasScreen(title = "All of Korū", subtitle = "Every tool in one place. Search finds any of them.",
         actions = {
             Icon(Icons.Outlined.Tune, "Arrange modules", tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clip(Radius.chip).pressable { onOpen(Routes.MODULES_CLASSIC) }.padding(Space.s))
@@ -93,7 +93,7 @@ fun LifeScreen(container: AppContainer, onOpen: (String) -> Unit) {
         if (query.isNotBlank()) {
             if (results.isEmpty()) item("none") {
                 EmptyState(EmptySpec(Icons.Outlined.SearchOff, "Nothing called that yet",
-                    "Try another word, or ask Atlas: it can reach every feature.", "Ask Atlas") { onOpen(Routes.ASSISTANT) })
+                    "Try another word, or ask Korū: it can reach every feature.", "Ask Korū") { onOpen(Routes.ASSISTANT) })
             }
             results.forEachIndexed { i, f ->
                 item("r-${f.route}") {
@@ -103,7 +103,7 @@ fun LifeScreen(container: AppContainer, onOpen: (String) -> Unit) {
             return@AtlasScreen
         }
 
-        item("new-h") { SectionHeader("New in Atlas") }
+        item("new-h") { SectionHeader("New in Korū") }
         NEW_IN_ATLAS.forEachIndexed { i, (route, title, line) ->
             item("new-$route") { ListRow(title, Modifier.arrive(i), supporting = line, icon = androidx.compose.material.icons.Icons.Outlined.AutoAwesome) { onOpen(route) } }
         }
@@ -159,7 +159,7 @@ fun LifeScreen(container: AppContainer, onOpen: (String) -> Unit) {
 
         item("trackers-h") { SectionHeader("Your trackers", action = "Manage") { onOpen(Routes.MODULES_CLASSIC) } }
         if (specs.isEmpty()) item("trackers-empty") {
-            ListRow("Create a tracker", supporting = "Anything you want to count or log: ask Atlas to build one",
+            ListRow("Create a tracker", supporting = "Anything you want to count or log: ask Korū to build one",
                 icon = Icons.Outlined.Add) { onOpen(Routes.ASSISTANT) }
         }
         if (specs.isNotEmpty()) {
@@ -279,7 +279,7 @@ fun HubPage(hubName: String, container: AppContainer, onOpen: (String) -> Unit) 
         }
         if (q.isNotBlank()) {
             val hits = HubRegistry.of(hub).filter { f -> listOf(f.title, f.blurb, f.words).any { it.contains(q.trim(), true) } }
-            if (hits.isEmpty()) item("none") { ListRow("Nothing here called that", supporting = "Search all of Atlas instead", icon = Icons.Outlined.Search) { onOpen(Routes.SEARCH) } }
+            if (hits.isEmpty()) item("none") { ListRow("Nothing here called that", supporting = "Search all of Korū instead", icon = Icons.Outlined.Search) { onOpen(Routes.SEARCH) } }
             hits.forEach { f -> item("h-${f.route}") { ListRow(f.title, supporting = f.blurb, icon = f.icon, tint = hub.tint()) { onOpen(f.route) } } }
             return@AtlasScreen
         }
@@ -328,11 +328,11 @@ fun HubPage(hubName: String, container: AppContainer, onOpen: (String) -> Unit) 
 
 /** The newest parts of Atlas, so they can be found without asking. */
 private val NEW_IN_ATLAS = listOf(
-    Triple("repos", "Your repos", "Take in any public GitHub repo and use it inside Atlas"),
+    Triple("repos", "Your repos", "Take in any public GitHub repo and use it inside Korū"),
     Triple("atlas/moments", "When the moment comes", "Reminders that wait for an app, a person or words"),
-    Triple("atlas/quiet", "Kept quiet", "Nudges Atlas held back because they could wait"),
+    Triple("atlas/quiet", "Kept quiet", "Nudges Korū held back because they could wait"),
     Triple("atlas/twins", "Talking things", "Ask your car, plant or bike what it needs"),
     Triple("atlas/values", "Time and what matters", "Your week set against what you said matters"),
     Triple("atlas/hands", "Hidden hands", "What acted for you, and which AI saw what"),
-    Triple("atlas/lessons", "What Atlas learned", "Lessons from its own mistakes"),
+    Triple("atlas/lessons", "What Korū learned", "Lessons from its own mistakes"),
 )

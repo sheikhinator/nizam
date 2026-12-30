@@ -143,7 +143,7 @@ object Downloads {
         val f = unique(c, job0.name)
         part.renameTo(f)
         val v = Shield.check(c, f)
-        val job = if (!v.safe) job0.copy(path = "", state = "blocked", note = "Atlas's shield stopped it: ${v.why}.")
+        val job = if (!v.safe) job0.copy(path = "", state = "blocked", note = "Korū's shield stopped it: ${v.why}.")
         else job0.copy(path = f.path, state = "done", note = if (job0.kind == "apk") "Saved. Apps are never installed without your yes." else "")
         upsert(job)
         Vault.of(c).let { vault ->

@@ -104,7 +104,7 @@ private fun ReadLaterTab() {
         }
     }) { Text("Save") }
     status?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
-    Text("Tip: share any link into Atlas from your browser, too. Saved articles are searchable in your second brain.",
+    Text("Tip: share any link into Korū from your browser, too. Saved articles are searchable in your second brain.",
         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     list.forEach { a ->
         Card {

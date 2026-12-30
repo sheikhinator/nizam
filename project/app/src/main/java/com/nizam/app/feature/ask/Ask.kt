@@ -128,7 +128,7 @@ private fun DoPane(container: AppContainer, onOpen: (String) -> Unit) {
     val recent = remember { mutableStateOf(listOf<String>()) }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text("Tell Atlas what to do", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
+            Text("Tell Korū what to do", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
             Text("Try: spent 800 on lunch · add task call Ali tomorrow · received 50000 salary · open pantry", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item {

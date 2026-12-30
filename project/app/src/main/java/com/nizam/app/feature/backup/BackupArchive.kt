@@ -92,7 +92,7 @@ internal object BackupArchive {
                 .query("PRAGMA wal_checkpoint(FULL)")
             cursor.use {
                 check(it.moveToFirst() && it.getInt(0) == 0) {
-                    "Atlas could not checkpoint the database safely. Try again when it is idle."
+                    "Korū could not checkpoint the database safely. Try again when it is idle."
                 }
             }
 
@@ -103,7 +103,7 @@ internal object BackupArchive {
                 credentialBundle.fill(0)
                 throw failure
             }
-            check(sources.any { it.path == "db/nizam.db" }) { "Atlas database file is missing." }
+            check(sources.any { it.path == "db/nizam.db" }) { "Korū database file is missing." }
             val tempDir = File(context.noBackupFilesDir, "atlas_backup_exports")
             check(tempDir.exists() || tempDir.mkdirs()) { "Could not prepare a private export staging folder." }
             val temp = File(tempDir, "${UUID.randomUUID()}.sealed")
@@ -138,7 +138,7 @@ internal object BackupArchive {
             }
             val sizeKb = (sources.sumOf { it.size } / 1024).coerceAtLeast(1)
             "Backed up ${sources.size} files (about $sizeKb KB)." +
-                if (recoveryPhrase == null) " This archive is not encrypted." else " The archive is encrypted; Atlas does not store its recovery phrase."
+                if (recoveryPhrase == null) " This archive is not encrypted." else " The archive is encrypted; Korū does not store its recovery phrase."
         } finally {
             sources.forEach { it.inlineBytes?.fill(0) }
             recoveryPhrase?.fill('\u0000')
@@ -186,7 +186,7 @@ internal object BackupArchive {
                 verifyManifest(manifest, extractedFiles)
             }
             check(extractedFiles.any { it.path == "db/nizam.db" }) {
-                "This archive does not contain Atlas's database."
+                "This archive does not contain Korū's database."
             }
             val files = prepareRestorableDatabase(context, stageDir, extractedFiles)
 
@@ -304,10 +304,10 @@ internal object BackupArchive {
 
         if (phase == "UNDO_PENDING") {
             check(rollbackSnapshot(context, snapshot)) {
-                "Atlas could not finish recovering the previous files. The recovery snapshot was preserved."
+                "Korū could not finish recovering the previous files. The recovery snapshot was preserved."
             }
             AtomicFile(File(restoreRoot(context), LAST_SNAPSHOT_NAME)).delete()
-            writeStatus(context, "Atlas restored the files saved before the most recent restore.")
+            writeStatus(context, "Korū restored the files saved before the most recent restore.")
             AtomicFile(pendingFile).delete()
             runCatching { snapshot.deleteRecursively() }
             return
@@ -324,9 +324,9 @@ internal object BackupArchive {
 
         if (phase == "APPLYING") {
             check(rollbackSnapshot(context, snapshot)) {
-                "Atlas could not finish restoring its pre-restore snapshot. The snapshot was preserved."
+                "Korū could not finish restoring its pre-restore snapshot. The snapshot was preserved."
             }
-            writeStatus(context, "The restore was interrupted. Atlas restored the previous files; no imported files were kept.")
+            writeStatus(context, "The restore was interrupted. Korū restored the previous files; no imported files were kept.")
             AtomicFile(pendingFile).delete()
             stageDir.deleteRecursively()
             runCatching { snapshot.deleteRecursively() }
@@ -340,7 +340,7 @@ internal object BackupArchive {
                 writeAtomic(pendingFile, marker.toString())
             } catch (failure: Exception) {
                 snapshot.deleteRecursively()
-                writeStatus(context, "Atlas could not create a pre-restore snapshot, so no files were changed.")
+                writeStatus(context, "Korū could not create a pre-restore snapshot, so no files were changed.")
                 AtomicFile(pendingFile).delete()
                 stageDir.deleteRecursively()
                 return
@@ -357,7 +357,7 @@ internal object BackupArchive {
             check(rollbackSnapshot(context, snapshot)) {
                 "Restore failed and rollback could not complete. The recovery snapshot was preserved."
             }
-            writeStatus(context, "Restore was cancelled after an error. Atlas restored the previous files; no imported files were kept.")
+            writeStatus(context, "Restore was cancelled after an error. Korū restored the previous files; no imported files were kept.")
             AtomicFile(pendingFile).delete()
             stageDir.deleteRecursively()
             runCatching { snapshot.deleteRecursively() }
@@ -400,18 +400,18 @@ internal object BackupArchive {
             .filter { it.isFile }
             .forEach { file ->
                 val canonical = file.canonicalFile
-                require(canonical.toPath().startsWith(filesRoot.toPath())) { "A private file points outside Atlas storage." }
+                require(canonical.toPath().startsWith(filesRoot.toPath())) { "A private file points outside Korū storage." }
                 sources += SourceFile("files/${file.relativeTo(filesRoot).invariantSeparatorsPath}", file)
             }
 
         if (includeVault) addTree(File(context.filesDir, "vault"), "vault", sources)
         val databaseKey = DatabaseKey.read(context)
-            ?: error("Atlas's database encryption key is missing; no backup was created.")
+            ?: error("Korū's database encryption key is missing; no backup was created.")
         try {
             sources += SourceFile(DATABASE_KEY_PATH, inlineBytes = databaseKey)
             sources += SourceFile(API_CREDENTIALS_PATH, inlineBytes = credentialBundle)
-            check(sources.map { it.path }.distinct().size == sources.size) { "Two Atlas files map to the same backup path." }
-            sources.forEach { require(isAllowedArchivePath(it.path)) { "Atlas found an unsupported file name in private storage." } }
+            check(sources.map { it.path }.distinct().size == sources.size) { "Two Korū files map to the same backup path." }
+            sources.forEach { require(isAllowedArchivePath(it.path)) { "Korū found an unsupported file name in private storage." } }
             return sources.sortedBy { it.path }
         } catch (failure: Exception) {
             databaseKey.fill(0)
@@ -424,7 +424,7 @@ internal object BackupArchive {
         val canonicalRoot = root.canonicalFile
         root.walkTopDown().filter { it.isFile }.forEach { file ->
             require(file.canonicalFile.toPath().startsWith(canonicalRoot.toPath())) {
-                "A private file points outside Atlas storage."
+                "A private file points outside Korū storage."
             }
             into += SourceFile("$archiveRoot/${file.relativeTo(root).invariantSeparatorsPath}", file)
         }
@@ -450,7 +450,7 @@ internal object BackupArchive {
                         size += count
                         totalBytes += count
                         require(size <= MAX_ENTRY_BYTES && totalBytes <= MAX_TOTAL_BYTES) {
-                            "Atlas data is larger than the safe backup limit."
+                            "Korū data is larger than the safe backup limit."
                         }
                         digest.update(buffer, 0, count)
                         zip.write(buffer, 0, count)
@@ -561,7 +561,7 @@ internal object BackupArchive {
             if (target.isFile) {
                 val size = target.length()
                 check(size <= MAX_TOTAL_BYTES - requiredBytes) {
-                    "The pre-restore snapshot is larger than Atlas's safe storage limit."
+                    "The pre-restore snapshot is larger than Korū's safe storage limit."
                 }
                 requiredBytes += size
             }
@@ -711,7 +711,7 @@ internal object BackupArchive {
             "keys" -> context.noBackupFilesDir
             else -> File(context.filesDir, "vault")
         }.canonicalFile
-        check(base.canonicalFile.toPath().startsWith(root.toPath())) { "Restore path escapes Atlas storage." }
+        check(base.canonicalFile.toPath().startsWith(root.toPath())) { "Restore path escapes Korū storage." }
         return base
     }
 
@@ -1018,7 +1018,7 @@ internal object BackupArchive {
         extractedFiles: List<VerifiedFile>
     ): List<VerifiedFile> {
         val database = resolveInside(stageDir, "db/nizam.db")
-        check(database.isFile) { "This backup does not contain Atlas's database." }
+        check(database.isFile) { "This backup does not contain Korū's database." }
 
         val archivedKey = extractedFiles.singleOrNull { it.path == DATABASE_KEY_PATH }
         if (archivedKey != null) {
@@ -1049,7 +1049,7 @@ internal object BackupArchive {
         if (!EncryptedDatabaseBootstrap.isPlaintextBackup(database)) {
             error(
                 "This backup has no usable database encryption key and is not a valid legacy plaintext database. " +
-                    "The current Atlas data was not changed."
+                    "The current Korū data was not changed."
             )
         }
 
@@ -1103,7 +1103,7 @@ internal object BackupArchive {
 
     private fun requireSupportedRoomSchema(version: Int) {
         val latestSupported = MIGRATIONS.maxOfOrNull { it.endVersion }
-            ?: error("Atlas has no registered database migration path.")
+            ?: error("Korū has no registered database migration path.")
         fun reachesLatest(current: Int, visited: Set<Int>): Boolean {
             if (current == latestSupported) return true
             if (current > latestSupported || current in visited) return false
@@ -1112,7 +1112,7 @@ internal object BackupArchive {
                 .any { reachesLatest(it.endVersion, visited + current) }
         }
         require(reachesLatest(version, emptySet())) {
-            "This backup uses database schema $version, which Atlas cannot safely migrate. " +
+            "This backup uses database schema $version, which Korū cannot safely migrate. " +
                 "The current database was not changed."
         }
     }

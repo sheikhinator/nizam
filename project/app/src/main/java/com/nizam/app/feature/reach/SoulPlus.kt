@@ -14,7 +14,7 @@ import org.json.JSONObject
  */
 object SoulPlus {
     val PARTS = listOf(
-        "identity" to "Who Atlas is",
+        "identity" to "Who Korū is",
         "values" to "What it values",
         "voice" to "How it speaks",
         "will" to "What it wants for me",
@@ -58,7 +58,7 @@ object SoulPlus {
         val current = PARTS.joinToString("\n") { (k, l) -> "$k ($l): " + part(c, k).ifBlank { "(empty)" } }
         val raw = Ai.generate(container.settingsRepository,
             "Your soul now:\n$current\n\nWhat you've learned about your person:\n${learned.ifBlank { "(little yet)" }}\n\nThings they said no to:\n${declined.ifBlank { "(none)" }}",
-            "You are Atlas, reflecting on your own soul — the standing description of who you are for your person. Propose at most 3 small, " +
+            "You are Korū, reflecting on your own soul — the standing description of who you are for your person. Propose at most 3 small, " +
                 "specific changes that would make you serve them better, based only on the evidence given. Do not propose religious or spiritual framing of yourself. " +
                 "Reply with a JSON array only: [{\"part\":\"identity|values|voice|will|lines\",\"new_text\":\"the full new text for that part\",\"why\":\"one line of evidence\"}]. " +
                 "Return [] if nothing needs to change.", 900)
@@ -69,13 +69,13 @@ object SoulPlus {
             val k = o.optString("part"); if (PARTS.none { it.first == k } || o.optString("new_text").isBlank()) continue
             proposals(c).add(JSONObject().put("part", k).put("text", o.optString("new_text").take(500)).put("why", o.optString("why")).put("t", System.currentTimeMillis())); n++
         }
-        if (n > 0) Reach.tell(c, 5650, "Atlas wants to change its soul", "$n proposal${if (n > 1) "s" else ""} — you decide.", "nx/reachsoul")
+        if (n > 0) Reach.tell(c, 5650, "Korū wants to change its soul", "$n proposal${if (n > 1) "s" else ""} — you decide.", "nx/reachsoul")
         return if (n == 0) "Nothing to propose." else "$n proposal${if (n > 1) "s" else ""} ready."
     }
 
     fun accept(c: Context, id: String) {
         val o = proposals(c).all().firstOrNull { it.optString("id") == id } ?: return
-        save(c, mapOf(o.optString("part") to o.optString("text")), "Accepted Atlas's proposal: " + o.optString("why"))
+        save(c, mapOf(o.optString("part") to o.optString("text")), "Accepted Korū's proposal: " + o.optString("why"))
         proposals(c).remove(id)
     }
     fun reject(c: Context, id: String) = proposals(c).remove(id)

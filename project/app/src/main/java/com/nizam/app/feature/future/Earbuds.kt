@@ -95,7 +95,7 @@ fun EarbudsScreen(container: AppContainer) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Whisper my messages", style = MaterialTheme.typography.titleSmall)
-                    Text("WhatsApp, SMS, Telegram, Gmail… read into your earbuds only — never on the speaker. Needs Atlas's notification access.",
+                    Text("WhatsApp, SMS, Telegram, Gmail… read into your earbuds only — never on the speaker. Needs Korū's notification access.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(on, { on = it; Earbuds.set(c, it); if (it) Feedback.show("Earbud mode on") })
@@ -105,7 +105,7 @@ fun EarbudsScreen(container: AppContainer) {
         }
         Label("Hands-free")
         Group {
-            Text("Say “Hey Atlas” (turn on the wake word in Jarvis) or use Live voice for a real conversation through your earbuds.",
+            Text("Say “Hey Korū” (turn on the wake word in Jarvis) or use Live voice for a real conversation through your earbuds.",
                 style = MaterialTheme.typography.bodyMedium)
             Button(onClick = {
                 scope.launch {

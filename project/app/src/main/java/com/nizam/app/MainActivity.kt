@@ -174,7 +174,7 @@ class MainActivity : ComponentActivity() {
             }.isSuccess else false
             if (!fallback) android.widget.Toast.makeText(this, "No app on this phone can open that.", android.widget.Toast.LENGTH_SHORT).show()
         } catch (e: SecurityException) {
-            android.widget.Toast.makeText(this, "Android didn't allow Atlas to open that.", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, "Android didn't allow Korū to open that.", android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -91,7 +91,7 @@ object Vitals {
             su.groupBy { it.optString("when") }.forEach { (w, l) -> appendLine("$w average: ${l.map { it.optDouble("val") }.average().toInt()} (${l.size} readings)") }
             su.takeLast(40).forEach { appendLine("${it.optString("date")}   ${it.optDouble("val").toInt()}   ${it.optString("when")}   ${sugar(it.optDouble("val"), it.optString("when")).first}") }
         }
-        appendLine(); append("Self-recorded in Atlas. Ranges are the standard adult ones and are not a diagnosis.")
+        appendLine(); append("Self-recorded in Korū. Ranges are the standard adult ones and are not a diagnosis.")
     }
 }
 

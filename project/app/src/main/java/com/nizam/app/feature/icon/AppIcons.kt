@@ -15,8 +15,9 @@ data class IconVariant(val key: String, val name: String, val ink: Long, val bac
 
 object AppIcons {
     val VARIANTS = listOf(
-        // The six Atlas marks: charcoal badge, cream lines, a terracotta touch. Ship is the default icon.
-        IconVariant("default", "Ship", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "ship"),
+        // The Korū marks: charcoal badge, cream lines, a terracotta touch. Dawn is the default icon (Ship was, before the rename).
+        IconVariant("default", "Dawn", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "dawn"),
+        IconVariant("ship", "Ship", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "ship"),
         IconVariant("floating", "Floating", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "floating"),
         IconVariant("ring", "Ring", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "ring"),
         IconVariant("peak", "Peak and star", AtlasGlyphs.CREAM, AtlasGlyphs.CHARCOAL, "peak"),
@@ -56,14 +57,15 @@ object AppIcons {
 
     fun current(c: Context) = c.getSharedPreferences("icon", 0).getString("variant", "default")!!
 
-    /** The six marks, in the order they're shown. */
-    val MARKS: List<IconVariant> get() = VARIANTS.filter { it.shape != "diamond" }.sortedBy { listOf("floating", "ring", "peak", "layers", "ship", "halo").indexOf(it.shape) }
+    /** The marks, in the order they're shown. */
+    val MARKS: List<IconVariant> get() = VARIANTS.filter { it.shape != "diamond" }.sortedBy { listOf("dawn", "floating", "ring", "peak", "layers", "ship", "halo").indexOf(it.shape) }
 
-    /** The mark Atlas draws for itself in the app: the home-screen one, or Ship when the icon is a coloured diamond. */
-    fun shape(c: Context): String = find(current(c))?.shape?.takeIf { it != "diamond" } ?: "ship"
+    /** The mark Atlas draws for itself in the app: the home-screen one, or Dawn when the icon is a coloured diamond. */
+    fun shape(c: Context): String = find(current(c))?.shape?.takeIf { it != "diamond" } ?: "dawn"
 
     private val SHAPE_WORDS = mapOf(
-        "ship" to "default", "arrow" to "default", "rocket" to "default", "floating" to "floating", "float" to "floating", "shadow" to "floating",
+        "dawn" to "default", "sun" to "default", "sunrise" to "default", "horizon" to "default",
+        "ship" to "ship", "arrow" to "ship", "rocket" to "ship", "floating" to "floating", "float" to "floating", "shadow" to "floating",
         "ring" to "ring", "circle" to "ring", "peak" to "peak", "star" to "peak", "mountain" to "peak", "layers" to "layers",
         "layer" to "layers", "stack" to "layers", "chevrons" to "layers", "halo" to "halo", "arc" to "halo",
         "original" to "classic", "classic" to "classic", "diamond" to "classic", "old" to "classic")

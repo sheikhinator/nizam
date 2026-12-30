@@ -121,7 +121,7 @@ object Documents {
             if (days in listOf(30L, 7L, 1L, 0L) && !p.getBoolean(mark, false)) {
                 com.nizam.app.feature.notify.Notifications.post(c, com.nizam.app.feature.notify.Notifications.CHANNEL_NUDGE, 700 + (d.id.hashCode() and 0xFF),
                     "${d.title.ifBlank { d.type }} ${if (days == 0L) "expires today" else "expires in $days day${if (days == 1L) "" else "s"}"}",
-                    "Open Atlas › Documents for the renewal steps.")
+                    "Open Korū › Documents for the renewal steps.")
                 p.edit().putBoolean(mark, true).apply()
             }
         }
@@ -157,7 +157,7 @@ fun DocumentsScreen(container: AppContainer) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         ModuleTitle("Documents", "Sealed on this phone — reminders before anything expires")
         Button(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("Add a document") }
-        Text("Take photos of both sides first, then add them here — Atlas reads the number and expiry for you.",
+        Text("Take photos of both sides first, then add them here — Korū reads the number and expiry for you.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
 
         editing?.let { d ->

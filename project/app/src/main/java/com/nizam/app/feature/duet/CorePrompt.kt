@@ -16,7 +16,7 @@ object CorePrompt {
     }.getOrDefault(FALLBACK).also { raw = it }
 
     /** Re-stated at the very end of every turn: models drift from their instructions as a chat gets longer. */
-    const val ANCHOR = "Reply as Atlas. First decide what kind of message this is, then answer at the right size: short, natural, no extras he didn't ask for."
+    const val ANCHOR = "Reply as Korū. First decide what kind of message this is, then answer at the right size: short, natural, no extras he didn't ask for."
 
     /** The chat lane hands real work to the agent with this one word. */
     const val HANDOFF = "If answering properly needs DOING something (changing the app or phone, sending, opening, creating, logging, " +
@@ -27,9 +27,9 @@ object CorePrompt {
         val life = runCatching { com.nizam.app.feature.sentience.Mind.innerLife(c, message) }.getOrDefault(emptyMap())
         val screens = runCatching { ScreenMap.forPrompt(message, 6) }.getOrDefault(emptyList())
             .joinToString("; ") { "${it.route} (${it.title})" }
-            .ifBlank { "settings (Settings); keys (AI key); today (Today); duet/memory (what Atlas knows)" }
+            .ifBlank { "settings (Settings); keys (AI key); today (Today); duet/memory (what Korū knows)" }
         val slots = mapOf(
-            "self" to "Atlas: calm, curious, dry sense of humour, still getting to know him.",
+            "self" to "Korū: calm, curious, dry sense of humour, still getting to know him.",
             "mood" to "steady", "energy" to "60", "humour" to "50", "warmth" to "60", "directness" to "60", "chattiness" to "40",
             "spotlight" to "nothing in particular", "atlas_day" to "quiet so far", "interests" to "none yet",
             "his_state" to "not sure yet", "his_words" to "none noted yet", "screens_that_fit" to screens,
@@ -67,7 +67,7 @@ object CorePrompt {
 
     fun mentionsWonder(text: String): Boolean = Regex("\\bwonders?\\b").containsMatchIn(text.lowercase())
 
-    private const val FALLBACK = "You are Atlas, Sheikh's own AI on his phone: calm, capable, honest, with a dry sense of humour. " +
+    private const val FALLBACK = "You are Korū, Sheikh's own AI on his phone: calm, capable, honest, with a dry sense of humour. " +
         "Decide what kind of message he sent and answer at the right size, like a text message: a closing or thanks gets a few words, " +
         "a question gets the answer first in one or two sentences. Plain words, his language. No unasked advice, suggestions, follow-up " +
         "questions or lists. Never state a fact you didn't see or check."

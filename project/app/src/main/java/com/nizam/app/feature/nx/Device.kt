@@ -311,7 +311,7 @@ fun StorageScreen() {
             }
             Text("${(used * 100).toInt()}% used" + if (used > 0.9f) " — the phone slows down past 90%" else "", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = Space.s))
         } }
-        item("cache") { ListRow("Atlas's own cache", supporting = mb(cache), icon = Icons.Outlined.CleaningServices, trailing = {
+        item("cache") { ListRow("Korū's own cache", supporting = mb(cache), icon = Icons.Outlined.CleaningServices, trailing = {
             Text("Clear", Modifier.padding(Space.s).pressable { scope.launch { withContext(Dispatchers.IO) { ctx.cacheDir.listFiles().orEmpty().forEach { it.deleteRecursively() } }; cache = 0; Feedback.show("Cleared") } }, color = Hub.Tools.tint())
         }) }
         item("sys") { ListRow("Other apps' caches and junk", supporting = "Open Android's storage settings", icon = Icons.Outlined.Settings) {
@@ -618,7 +618,7 @@ fun DataGuardScreen() {
     val list = rows
     AtlasScreen(title = "Data guard", subtitle = list?.let { l -> "This month: ${mb(l.sumOf { it.second })} mobile · ${mb(l.sumOf { it.third })} Wi-Fi" } ?: "Counting…", hub = Hub.Tools, loading = list == null) {
         if (needs) item("p") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
-            Text("Atlas needs Usage access to read data use per app.", style = MaterialTheme.typography.bodyMedium)
+            Text("Korū needs Usage access to read data use per app.", style = MaterialTheme.typography.bodyMedium)
             Button(onClick = { ctx.startActivity(Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }, modifier = Modifier.padding(top = Space.s)) { Text("Allow") }
             OutlinedButton(onClick = { reload++ }, modifier = Modifier.padding(top = Space.s)) { Text("I've allowed it") }
         } }

@@ -166,7 +166,7 @@ fun ReadinessScreen(container: AppContainer) {
             if (granted.contains(HealthTemperatureLink.readPermission)) {
                 scope.launch {
                     container.settingsRepository.setHealthReadSkinTemperature(true)
-                    skinTemperatureStatus = "Enabled. Atlas won't read anything until you tap Sync skin-temperature trend."
+                    skinTemperatureStatus = "Enabled. Korū won't read anything until you tap Sync skin-temperature trend."
                 }
             } else {
                 skinTemperatureStatus = "Skin-temperature access stays off because permission wasn't granted."
@@ -179,7 +179,7 @@ fun ReadinessScreen(container: AppContainer) {
                 container.settingsRepository.setHealthReadSkinTemperature(false)
                 skinTemperatureCache.clear()
                 skinTemperatureDeltas = emptyMap()
-                skinTemperatureStatus = "Trend use is off and Atlas's encrypted local cache was cleared. Health Connect data and its permission are unchanged."
+                skinTemperatureStatus = "Trend use is off and Korū's encrypted local cache was cleared. Health Connect data and its permission are unchanged."
             }
             return
         }
@@ -194,7 +194,7 @@ fun ReadinessScreen(container: AppContainer) {
         scope.launch {
             if (HealthTemperatureLink.hasReadPermission(context)) {
                 container.settingsRepository.setHealthReadSkinTemperature(true)
-                skinTemperatureStatus = "Enabled. Atlas won't read anything until you tap Sync skin-temperature trend."
+                skinTemperatureStatus = "Enabled. Korū won't read anything until you tap Sync skin-temperature trend."
             } else {
                 skinTemperaturePermissionRequest.launch(setOf(HealthTemperatureLink.readPermission))
             }
@@ -224,7 +224,7 @@ fun ReadinessScreen(container: AppContainer) {
         item("readiness-safety") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 Text(
-                    "This is not medical advice or a diagnosis. Atlas compares your check-in with your own past 28 days; it does not use population averages. Check-ins stay encrypted on this phone.",
+                    "This is not medical advice or a diagnosis. Korū compares your check-in with your own past 28 days; it does not use population averages. Check-ins stay encrypted on this phone.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -263,7 +263,7 @@ fun ReadinessScreen(container: AppContainer) {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 Text("Optional skin-temperature trend", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "If supported, Health Connect can provide peripheral skin-temperature changes from a wearable. Atlas compares a daily average only with your own preceding 28-day median; it shows no absolute temperature and does not diagnose or change the readiness suggestion.",
+                    "If supported, Health Connect can provide peripheral skin-temperature changes from a wearable. Korū compares a daily average only with your own preceding 28-day median; it shows no absolute temperature and does not diagnose or change the readiness suggestion.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -286,7 +286,7 @@ fun ReadinessScreen(container: AppContainer) {
                 }
                 when (skinTemperatureSupported) {
                     false -> Text(
-                        "This Health Connect provider doesn't support skin temperature; Atlas won't request access.",
+                        "This Health Connect provider doesn't support skin temperature; Korū won't request access.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -306,7 +306,7 @@ fun ReadinessScreen(container: AppContainer) {
                         )
                     } else {
                         Text(
-                            "No personal comparison yet. Atlas needs a reading today or yesterday and at least 7 earlier measured days.",
+                            "No personal comparison yet. Korū needs a reading today or yesterday and at least 7 earlier measured days.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -323,7 +323,7 @@ fun ReadinessScreen(container: AppContainer) {
                     Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
                 Text(
-                    "Turning this off clears Atlas's encrypted trend cache. It does not revoke Health Connect permission or remove source records.",
+                    "Turning this off clears Korū's encrypted trend cache. It does not revoke Health Connect permission or remove source records.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -426,7 +426,7 @@ fun ReadinessScreen(container: AppContainer) {
                     }
                     if (report.level == null) {
                         Text(
-                            "Keep saving daily check-ins or sync Health Connect. Atlas will wait for your own history instead of guessing from a general standard.",
+                            "Keep saving daily check-ins or sync Health Connect. Korū will wait for your own history instead of guessing from a general standard.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

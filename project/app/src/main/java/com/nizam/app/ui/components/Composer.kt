@@ -231,7 +231,7 @@ fun Composer(
                     }
                 }
                 if (apps.isNotEmpty()) {
-                    Text("Apps Atlas can use: " + apps.joinToString { "${it.emoji} ${it.name}" }, style = MaterialTheme.typography.bodySmall,
+                    Text("Apps Korū can use: " + apps.joinToString { "${it.emoji} ${it.name}" }, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
                 }
                 Text("Manage connectors →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,

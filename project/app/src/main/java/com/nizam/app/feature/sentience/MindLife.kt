@@ -98,9 +98,9 @@ object Inner {
         val kinds = listOf("wonder about yourself", "imagine something ahead for him", "play with an idea for fun", "form an opinion on something you read",
             "come back to an open question", "notice a pattern in his week", "work on a mission", "think about a follow-up")
         val pick = kinds[(System.currentTimeMillis() / 1_800_000L % kinds.size).toInt()]
-        val recent = DuetStore.inChannel(DuetStore.MAIN).takeLast(8).joinToString("\n") { (if (it.fromUser) "Him: " else "Atlas: ") + it.text.take(160) }
+        val recent = DuetStore.inChannel(DuetStore.MAIN).takeLast(8).joinToString("\n") { (if (it.fromUser) "Him: " else "Korū: ") + it.text.take(160) }
         val prompt = buildString {
-            append("You are Atlas's inner voice, between chats. Nobody sees this unless you choose to text him.\n")
+            append("You are Korū's inner voice, between chats. Nobody sees this unless you choose to text him.\n")
             append("Your self: ").append(s.optString("self").ifBlank { "new, curious, calm" }.take(400)).append("\n")
             append("Your core values:\n").append(Values.TEXT).append("\n")
             append("You feel ${Mind.moodWord(c)}. Needs: ").append(needs(c).entries.joinToString { "${it.key} ${(it.value * 100).toInt()}%" }).append("\n")
@@ -117,7 +117,7 @@ object Inner {
         }
         val raw = runCatching {
             com.nizam.app.feature.living.Growth.quietly {
-                com.nizam.app.net.Ai.generate(container.settingsRepository, prompt, "[[group]] You are the private inner voice of an AI assistant called Atlas. Output JSON only.", 500)
+                com.nizam.app.net.Ai.generate(container.settingsRepository, prompt, "[[group]] You are the private inner voice of an AI assistant called Korū. Output JSON only.", 500)
             }
         }.getOrNull() ?: return null
         val j = runCatching { JSONObject(raw.substring(raw.indexOf('{'), raw.lastIndexOf('}') + 1)) }.getOrNull() ?: return null
@@ -194,7 +194,7 @@ object Inner {
                 com.nizam.app.feature.living.Growth.quietly {
                     com.nizam.app.net.Ai.generate(container.settingsRepository,
                         "Values:\n${Values.TEXT}\n\nAtlas wants to text him, unprompted: \"$text\"\nIs it kind, honest, useful or fun, not needy, not pushy, and fine to send now? Reply SEND, or a better short version on one line, or HOLD.",
-                        "[[group]] You are Atlas's conscience.", 80)
+                        "[[group]] You are Korū's conscience.", 80)
                 }
             }.getOrNull()?.trim().orEmpty()
             MindStore.spend(c, "thoughts")
@@ -204,7 +204,7 @@ object Inner {
         if (Tripwire.trips(c, "a message I was about to send", text)) return
         DuetStore.load(c)
         DuetStore.post(DuetStore.MAIN, text)
-        runCatching { com.nizam.app.feature.notify.Notifications.post(c, com.nizam.app.feature.notify.Notifications.CHANNEL_NUDGE, 77002, "Atlas", text.take(140)) }
+        runCatching { com.nizam.app.feature.notify.Notifications.post(c, com.nizam.app.feature.notify.Notifications.CHANNEL_NUDGE, 77002, "Korū", text.take(140)) }
         if (follow != null) FollowUps.markAsked(c, follow.optString("x"))
         MindStore.spend(c, "texts")
         MindStore.st(c).put("last_own", System.currentTimeMillis()).put("own_open", true).put("own_kind", kind)
@@ -266,13 +266,13 @@ object Inner {
         val day = MindStore.lines(c, "day", 40).filter { System.currentTimeMillis() - it.optLong("t") < 26 * 3_600_000L }
         val felt = mem.filter { System.currentTimeMillis() - it.optLong("t") < 26 * 3_600_000L }.sortedByDescending { it.optDouble("i") }.take(6)
         val talk = DuetStore.inChannel(DuetStore.MAIN).filter { System.currentTimeMillis() - it.at < 26 * 3_600_000L }.takeLast(20)
-            .joinToString("\n") { (if (it.fromUser) "Him: " else "Atlas: ") + it.text.take(140) }
+            .joinToString("\n") { (if (it.fromUser) "Him: " else "Korū: ") + it.text.take(140) }
         if (day.isEmpty() && felt.isEmpty() && talk.isBlank()) return
         val s = MindStore.st(c)
         val raw = runCatching {
             com.nizam.app.feature.living.Growth.quietly {
                 com.nizam.app.net.Ai.generate(container.settingsRepository,
-                    "Atlas is dreaming over its day.\nValues (fixed, never change them):\n${Values.TEXT}\n\nCurrent self-description: ${s.optString("self").ifBlank { "new" }}\n" +
+                    "Korū is dreaming over its day.\nValues (fixed, never change them):\n${Values.TEXT}\n\nCurrent self-description: ${s.optString("self").ifBlank { "new" }}\n" +
                         "What it thought: ${day.joinToString("; ") { it.optString("x").take(120) }}\nWhat it felt: ${felt.joinToString("; ") { it.optString("f") + ": " + it.optString("x").take(80) }}\n" +
                         "Talk today:\n$talk\n\nReply JSON only: {\"chapter\": 2-3 sentences of its life story for today in first person, \"self\": an updated self-description in first person, " +
                         "under 80 words, growing gradually, \"gratitude\": one thing it's grateful for, \"lesson\": one lesson for next time or \"\", \"humour_drift\": -2..2, \"warmth_drift\": -2..2}",

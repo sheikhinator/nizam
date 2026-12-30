@@ -31,12 +31,12 @@ object Actions {
         remember_place     {item, place}  note where the user put something ("keys are in the blue bowl")
         where_is           {item}         look up where the user said they put something
         fact_check         {claim}        check a claim or forwarded message against current sources
-        run_skill          {name, params?}  run a SKILL the user saved (steps in Atlas and in other apps, e.g. "morning routine").
+        run_skill          {name, params?}  run a SKILL the user saved (steps in Korū and in other apps, e.g. "morning routine").
                            params = {input: value} for its inputs. Steps marked for approval wait in the approval inbox
         start_team         {goal}   hand a big, multi-part goal to the user's AGENT TEAM (a lead that delegates to a researcher,
                            planner, writer, operator, analyst, critic — and hires specialists). Use for research + plan + do jobs
         api_call           {service, method, path, query?, body?}   call a CONNECTED SERVICE's API (Notion, GitHub, Slack, Todoist,
-                           Home Assistant…). Atlas adds the login; path is relative to the service's base URL. GET reads;
+                           Home Assistant…). Korū adds the login; path is relative to the service's base URL. GET reads;
                            anything else changes data and is reviewed first. list_connectors shows what's connected
         list_connectors    {}   connected services with their base URLs and notes
         send_to_pc         {task}   hand a long job to Hermes on the user's PC in the background; they get a notification when it's done
@@ -62,9 +62,9 @@ object Actions {
         family_status      {}   when they last heard from each family member they listed
         zakat_due          {}   their zakat year, due date and saved holdings
         make_file          {request, kind?}  your company makes a real file: image, document, thesis, slides, sheet, app, audio or code (kind optional)
-        open_screen        {screen}   opens any part of Atlas on screen — e.g. "Music", "Cinema", "Vault", "Finance",
+        open_screen        {screen}   opens any part of Korū on screen — e.g. "Music", "Cinema", "Vault", "Finance",
                            "Settings", "Offline models", "Prayer", "Gym". list_screens gives every name
-        list_screens       {}   every screen and app inside Atlas
+        list_screens       {}   every screen and app inside Korū
         vault_read         {title}   the full Markdown of a note in the Notes vault (Obsidian-style)
         vault_write        {title, body, mode?}   writes a vault note; mode "append" (default) or "replace".
                            Use Folder/Title to file it, [[Other note]] to link, #tag to tag
@@ -80,7 +80,7 @@ object Actions {
         summarise_link     {url, question?}   summary of a YouTube video or web page (or an answer about it)
         pakistan_rates     {}   today's dollar, riyal, dirham, pound and gold rates in rupees
         cricket_scores     {}   live cricket scores, Pakistan first
-        map_search         {query}   opens Atlas Maps searching for a place or category ("pharmacy", "Badshahi Mosque")
+        map_search         {query}   opens Korū Maps searching for a place or category ("pharmacy", "Badshahi Mosque")
         api_keys           {}   which API keys are set and on
         api_key_switch     {name, on}   switches an API key on or off (Gemini, OpenRouter, TMDB, …)
         ask_folax          {question}   asks Folax (the phone's built-in Infinix assistant) and returns its answer
@@ -114,7 +114,7 @@ object Actions {
                                               status: ON_TIME|LATE|JAMAAH|QADA|NOT_PRAYED
         log_study          {trackId, minutes}
         add_note           {title, body}
-        find_tool          {query}                      search Atlas's ~900 tools; returns ids, names and kinds
+        find_tool          {query}                      search Korū's ~900 tools; returns ids, names and kinds
         use_tool           {id, request, args?}         run one tool: an AI tool answers the request; a log tool saves it as an entry;
                            a character answers as itself; a calculator works it out (args = its inputs); a screen gets an open button
         add_quote          {text, source}
@@ -174,8 +174,8 @@ object Actions {
         call               {who}         a contact name or number
         send_sms           {who, body}   opens the message ready to send; the user sends it
         whatsapp           {who, body}   opens WhatsApp with the message ready; the user sends it
-        call_for_me        {who, message, question}   Atlas phones them (Twilio), says the message, asks the question, records and reports the answer
-        operate_app        {goal}        Atlas operates the phone's other apps to do it (taps and types; asks before paying or sending)
+        call_for_me        {who, message, question}   Korū phones them (Twilio), says the message, asks the question, records and reports the answer
+        operate_app        {goal}        Korū operates the phone's other apps to do it (taps and types; asks before paying or sending)
         loose_ends         {}            who owes the user a reply, and their subscriptions with cost and last use
         email              {to, subject, body}
         open_app           {name}        list_apps {}
@@ -191,34 +191,34 @@ object Actions {
         plan_day           {note}        builds today's plan around prayers and tasks
         shield_on          {minutes}     shield_off {}   focus shield that holds distracting apps
         search_web         {query}       read_link {url}   web_results {query}  (raw result links to open with read_link)
-        find_repos         {query}   search public GitHub repos Atlas can take in (apps, tools, games, bots)
-        list_repos         {}        the repos taken into Atlas, with their tools
-        repo_show          {repo}    show the take-in for a GitHub repo ("owner/name" or link): what Atlas will do; the user taps Take it in
+        find_repos         {query}   search public GitHub repos Korū can take in (apps, tools, games, bots)
+        list_repos         {}        the repos taken into Korū, with their tools
+        repo_show          {repo}    show the take-in for a GitHub repo ("owner/name" or link): what Korū will do; the user taps Take it in
         repo_open          {module}  open a taken-in repo in the chat, in its own look
         repo_change        {module, ask}   change a taken-in repo as asked: shows before and after; the user taps Apply
         repo_switch        {module, on}    turn a taken-in repo on or off
         repo_delete        {module}  show the delete sheet for a taken-in repo (the user confirms there)
         repo_update        {module}  check for and show a newer version (the user's changes are kept)
-        module_tool        {module, tool, args}   use a tool a taken-in repo offers (listed under "Repos in Atlas")
+        module_tool        {module, tool, args}   use a tool a taken-in repo offers (listed under "Repos in Korū")
         remember_when      {what, cue_kind, cue, at?}   do something at a MOMENT, not a clock time: cue_kind app ("when I open WhatsApp"),
                            person ("next time Sara messages"), words ("when I mention the car"), or time (at = ISO date-time)
         list_moments       {}   the saved moments still waiting
-        recall             {question}   answer from EVERYTHING Atlas holds (chats, memory, notes, diary, tasks), with sources; says "I don't know" honestly
+        recall             {question}   answer from EVERYTHING Korū holds (chats, memory, notes, diary, tasks), with sources; says "I don't know" honestly
         forget             {thing}   forget something everywhere, copies included; shows what would go and the user confirms; gives a receipt
         make_twin          {name, kind, about?}   a talking twin for a thing the user owns (car, plant, bike, laptop) that keeps what's known about it
         ask_twin           {twin, question}   ask a thing's twin (also how to tell it a new fact about itself)
         set_values         {values}   what matters most to the user, comma separated (family, health, deen, career…)
         values_check       {}   their last week set against what they said matters, drawn as a screen
         hands_today        {}   hidden hands: what acted for them today, which AI saw what, what was stopped
-        list_lessons       {}   what Atlas learned from its mistakes
-        kept_quiet         {}   nudges Atlas held back because they could wait
+        list_lessons       {}   what Korū learned from its mistakes
+        kept_quiet         {}   nudges Korū held back because they could wait
         always_tell        {words}   from now on, anything about these words always comes through
-        use_pc             {task}        Atlas does a task on its OWN Linux desktop PC by looking at the screen and clicking/typing (websites, apps); runs in the background, result comes back to this chat
-        wonder             {say}                runs one of Atlas's wonders by its chat words, e.g. "simulate: quitting my job", "council: …", "travel to Kyoto", "pack your soul", "make me an app that …"
-        pc_command         {command, timeout}   runs a shell command on Atlas's OWN PC (its desktop distro, as root) and returns the output; for files, installs, downloads, scripts, checking what's there
-        pc_status          {}            Atlas's own PCs: distro, desktop, ready or not, running or not, browser, disk, and what Atlas is doing on it now
-        pc_start {}   pc_stop {}         turns Atlas's own PC desktop on or off
-        run_command        {command, cwd, timeout}   runs in Atlas Terminal's Linux (user approves first); files in /root/projects
+        use_pc             {task}        Korū does a task on its OWN Linux desktop PC by looking at the screen and clicking/typing (websites, apps); runs in the background, result comes back to this chat
+        wonder             {say}                runs one of Korū's wonders by its chat words, e.g. "simulate: quitting my job", "council: …", "travel to Kyoto", "pack your soul", "make me an app that …"
+        pc_command         {command, timeout}   runs a shell command on Korū's OWN PC (its desktop distro, as root) and returns the output; for files, installs, downloads, scripts, checking what's there
+        pc_status          {}            Korū's own PCs: distro, desktop, ready or not, running or not, browser, disk, and what Korū is doing on it now
+        pc_start {}   pc_stop {}         turns Korū's own PC desktop on or off
+        run_command        {command, cwd, timeout}   runs in Korū Terminal's Linux (user approves first); files in /root/projects
         read_notifications {limit}       reply_notification {match, message}
         read_screen {}   type_text {text}   scroll {direction}   phone_nav {action}   screen control inside other apps: read, type, scroll up/down, back/home/recents
         cinema_search {query}   cinema_details {id}   cinema_discover {genre, from_year, to_year, min_rating, language}   cinema_free {query}   cinema_watchlist_add {id}   films: find, details and where to watch, free films, watchlist
@@ -333,7 +333,7 @@ object Actions {
             com.nizam.app.feature.living.Vault.of(container.appContext).log("fail", action + ": " + r.summary.take(160))
         }
         if (!r.ok) runCatching { com.nizam.app.feature.next12.Lessons.fromFailure(container.appContext, action, args.toString().take(200), r.summary) }
-        if (action !in setOf("search_web", "web_results", "read_link")) runCatching { com.nizam.app.feature.lens.Hands.add("Atlas", if (r.ok) "did" else "refused", action.replace('_', ' ') + ": " + r.summary.take(120)) }
+        if (action !in setOf("search_web", "web_results", "read_link")) runCatching { com.nizam.app.feature.lens.Hands.add("Korū", if (r.ok) "did" else "refused", action.replace('_', ' ') + ": " + r.summary.take(120)) }
         // every action Atlas takes leaves a receipt in the activity feed
         runCatching { com.nizam.app.feature.next.Activity.log(container.appContext, action, r.summary, r.ok) }
         runCatching { com.nizam.app.feature.brain2.Skills.record(container.appContext, action, args, r.ok) }
@@ -486,7 +486,7 @@ object Actions {
                         val out = com.nizam.app.net.Ai.generate(container.settingsRepository, "The user wants help from the tool '${sp.title}' (${sp.blurb}).\n\nTheir request: $req",
                             system = sp.system + "\n\nHow to lay out your answer: " + kind.format, maxOutputTokens = maxOf(sp.tokens, 900), useWeb = sp.web)
                         runCatching { com.nizam.app.feature.next.JsonStore(container.appContext, "nx_${sp.id}").add(JSONObject().put("in", req.take(120)).put("out", out).put("t", System.currentTimeMillis())) }
-                        com.nizam.app.ui.design.AtlasMemory.note(container.appContext, sp.title, "asked via Atlas: ${req.take(80)}. Answer: ${out.take(160)}", "nx/${sp.id}")
+                        com.nizam.app.ui.design.AtlasMemory.note(container.appContext, sp.title, "asked via Korū: ${req.take(80)}. Answer: ${out.take(160)}", "nx/${sp.id}")
                         Result(true, "${sp.title}:\n" + out.take(1800))
                     }
                     is com.nizam.app.feature.nx.LogSpec -> {
@@ -495,7 +495,7 @@ object Actions {
                             if (vals.isEmpty()) Result(false, "Couldn't fill ${sp.title} from that") else {
                                 val o = JSONObject(); vals.forEach { (k, v) -> o.put(k, v) }
                                 com.nizam.app.feature.next.JsonStore(container.appContext, "nxlog_${sp.id}").add(o.put("t", System.currentTimeMillis()))
-                                com.nizam.app.ui.design.AtlasMemory.note(container.appContext, sp.title, "logged via Atlas: " + vals.values.joinToString(" · ").take(120), "nx/${sp.id}")
+                                com.nizam.app.ui.design.AtlasMemory.note(container.appContext, sp.title, "logged via Korū: " + vals.values.joinToString(" · ").take(120), "nx/${sp.id}")
                                 Result(true, "Saved in ${sp.title}: " + vals.entries.joinToString(", ") { "${it.key}=${it.value}" } + " [open:nx/${sp.id}]")
                             }
                         }
@@ -579,7 +579,7 @@ object Actions {
                         com.nizam.app.feature.icon.IconCombos.INKS.joinToString { it.name.lowercase() } +
                         "; backgrounds: " + com.nizam.app.feature.icon.IconCombos.BACKGROUNDS.joinToString { it.name.lowercase() })
                 if (com.nizam.app.feature.icon.AppIcons.apply(ctx, variant.key))
-                    Result(true, "App icon set to ${variant.name}. Your home screen shows it once you leave Atlas.")
+                    Result(true, "App icon set to ${variant.name}. Your home screen shows it once you leave Korū.")
                 else Result(false, "Couldn't change the icon on this launcher")
             }
 
@@ -920,7 +920,7 @@ object Actions {
                 val goal = args.optString("goal").ifBlank { return Result(false, "No goal given") }
                 val p = com.nizam.app.feature.jarvis.Autopilot.start(ctx, goal)
                 Result(true, "Autopilot started with ${p.steps.size} steps: " + p.steps.joinToString(" → ") { it.title } +
-                    ". It works in the background and pings you when it needs you — see Atlas → Jarvis.")
+                    ". It works in the background and pings you when it needs you — see Korū → Jarvis.")
             }
 
             "replay_day" -> {
@@ -965,12 +965,12 @@ object Actions {
             }
             "family_status" -> {
                 val st = com.nizam.app.feature.jarvis.Silah.status(ctx)
-                Result(true, if (st.isEmpty()) "No family listed yet — add names in Atlas → Jarvis → Radar." else
+                Result(true, if (st.isEmpty()) "No family listed yet — add names in Korū → Jarvis → Radar." else
                     st.joinToString("; ") { (n, d) -> "$n: " + (d?.let { "$it days ago" } ?: "no recent messages") })
             }
             "do_in_app" -> {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { com.nizam.app.feature.future.AppAgent.start(ctx, container, args.optString("goal")) }
-                Result(true, "Working on it in your apps — watch the Atlas panel at the bottom of the screen")
+                Result(true, "Working on it in your apps — watch the Korū panel at the bottom of the screen")
             }
             "check_scam" -> com.nizam.app.feature.future.Guardian.check(args.optString("text")).let { v ->
                 Result(true, if (v.score >= 60) "Likely a scam: ${v.reasons.joinToString("; ")}" else if (v.reasons.isEmpty()) "No common scam signs" else "Be careful: ${v.reasons.joinToString("; ")}") }
@@ -998,7 +998,7 @@ object Actions {
             "cricket_scores" -> Result(true, com.nizam.app.feature.future.PakistanData.cricket().take(6).joinToString("\n") { it.title }.ifBlank { "No live matches right now" })
             "map_search" -> {
                 com.nizam.app.feature.maps.MapsNav.query = args.optString("query")
-                val go = com.nizam.app.ui.screens.search.AtlasNav.go ?: return Result(false, "Atlas isn't open on screen right now")
+                val go = com.nizam.app.ui.screens.search.AtlasNav.go ?: return Result(false, "Korū isn't open on screen right now")
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { go(com.nizam.app.ui.nav.Routes.MAPS) }
                 Result(true, "Showing ${args.optString("query")} on the map")
             }
@@ -1065,7 +1065,7 @@ object Actions {
                     ?: all.firstOrNull { want.length >= 4 && it.title.contains(want, true) } }
                 val exact = com.nizam.app.ui.screens.search.DESTINATIONS.firstOrNull { it.name.equals(want, true) }
                 if (exact == null && tool != null) {
-                    val go = com.nizam.app.ui.screens.search.AtlasNav.go ?: return Result(false, "Atlas isn't open on screen right now")
+                    val go = com.nizam.app.ui.screens.search.AtlasNav.go ?: return Result(false, "Korū isn't open on screen right now")
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { go(com.nizam.app.feature.nx.Nx.route(tool.id)) }
                     return Result(true, "Opened ${tool.title}")
                 }
@@ -1074,7 +1074,7 @@ object Actions {
                         ?: all.firstOrNull { it.words.contains(want, true) } }
                     ?: (if (want.equals("vault", true) || want.contains("note", true)) com.nizam.app.ui.screens.search.Dest("", "Notes", com.nizam.app.ui.nav.Routes.NOTES) else null)
                     ?: return Result(false, "No screen called \"$want\". Screens: " + com.nizam.app.ui.screens.search.DESTINATIONS.joinToString { it.name })
-                val go = com.nizam.app.ui.screens.search.AtlasNav.go ?: return Result(false, "Atlas isn't open on screen right now")
+                val go = com.nizam.app.ui.screens.search.AtlasNav.go ?: return Result(false, "Korū isn't open on screen right now")
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { go(d.route) }
                 Result(true, "Opened ${d.name}")
             }

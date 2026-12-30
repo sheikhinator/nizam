@@ -89,7 +89,7 @@ object Noticer {
         runCatching { com.nizam.app.feature.pro.Promises.notices(c).forEach { (id, text, level) -> out += Notice("promise_$id", if (level == 2) "A promise is due" else "Time to follow up", text, "nx/promises", level) } }
         // once a week, a look-back on what Atlas has learned, to be corrected
         if (LocalDate.now().dayOfWeek == java.time.DayOfWeek.SUNDAY) out += Notice("weekly", "Your weekly look-back is ready",
-            "See what Atlas has learned about you this week and correct anything it got wrong.", "nx/atlaslearned", 1)
+            "See what Korū has learned about you this week and correct anything it got wrong.", "nx/atlaslearned", 1)
         // everything gone quiet
         val last = items.maxOf { it.ts }
         if (last > 0 && ageDays(last) >= 4) out += Notice("quiet", "Nothing recorded for ${ageDays(last)} days",

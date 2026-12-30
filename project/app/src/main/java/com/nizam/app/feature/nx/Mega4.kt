@@ -88,7 +88,7 @@ object Mega4 {
             line = { o -> "${o.optString("item")} · ${o.optString("what")}" to "${o.optString("d")}${if (o.optString("cost").isNotBlank()) " · ${rs(num(o.optString("cost")))}" else ""}${if (o.optString("next").isNotBlank()) " · next ${o.optString("next")}" else ""}" },
             summary = { l -> l.groupBy { it.optString("item").trim() }.map { (i, e) -> "$i: ${e.size} jobs, ${rs(e.sumOf { num(it.optString("cost")) })} total" }.take(6) +
                 l.filter { d(it, "next")?.let { n -> ChronoUnit.DAYS.between(LocalDate.now(), n) in 0..14 } == true }.map { "Due soon: ${it.optString("item")} (${it.optString("next")})" } }),
-        ScreenSpec("trust", "Trust Center", "What Atlas can access, what it keeps, and what it's done for you", Icons.Outlined.VerifiedUser, Hub.Tools,
+        ScreenSpec("trust", "Trust Center", "What Korū can access, what it keeps, and what it's done for you", Icons.Outlined.VerifiedUser, Hub.Tools,
             "trust privacy permissions data stored ai keys approvals audit") { c, open -> TrustCenter(open) },
     ) }
 }

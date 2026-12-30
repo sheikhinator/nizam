@@ -60,7 +60,7 @@ fun TerminalScreen() {
     val c = LocalContext.current
     val scope = com.nizam.app.ui.design.rememberSafeScope()
     var cmd by remember { mutableStateOf("") }
-    var lines by remember { mutableStateOf(listOf("Atlas terminal — runs what the phone already has, plus a real Java compiler and dexer bundled in below.")) }
+    var lines by remember { mutableStateOf(listOf("Korū terminal — runs what the phone already has, plus a real Java compiler and dexer bundled in below.")) }
     var busy by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val workDir = remember { java.io.File("/sdcard") }

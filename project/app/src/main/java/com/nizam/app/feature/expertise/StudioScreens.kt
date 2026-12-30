@@ -51,7 +51,7 @@ fun ExpertiseStudio(container: AppContainer) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
         OutlinedTextField(role, { role = it }, Modifier.fillMaxWidth(), label = { Text("What it's for") }, minLines = 2)
-        OutlinedTextField(prompt, { prompt = it }, Modifier.fillMaxWidth(), label = { Text("How Atlas should think") }, minLines = 6)
+        OutlinedTextField(prompt, { prompt = it }, Modifier.fillMaxWidth(), label = { Text("How Korū should think") }, minLines = 6)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Needs deep thinking", style = MaterialTheme.typography.titleSmall)
@@ -66,17 +66,17 @@ fun ExpertiseStudio(container: AppContainer) {
                     runCatching {
                         Ai.generate(container.settingsRepository,
                             "Expertise name: $name\nWhat it's for: $role",
-                            system = "${Expertise.MARK}\nWrite the instructions for one kind of expertise Atlas can think with. Second person, 120 to 200 words: " +
+                            system = "${Expertise.MARK}\nWrite the instructions for one kind of expertise Korū can think with. Second person, 120 to 200 words: " +
                                 "the role, four or five concrete capabilities, how to structure answers, when to flag risk, and to reply in the user's language. " +
-                                "Atlas stays Atlas: never give it another name. Output only the instructions.",
+                                "Korū stays Korū: never give it another name. Output only the instructions.",
                             maxOutputTokens = 600)
                     }.onSuccess { prompt = it.trim() }.onFailure { Feedback.show(it.message ?: "Couldn't draft it") }
                     drafting = false
                 }
-            }, enabled = !drafting && name.isNotBlank() && role.isNotBlank()) { Text(if (drafting) "Writing…" else "Write with Atlas") }
+            }, enabled = !drafting && name.isNotBlank() && role.isNotBlank()) { Text(if (drafting) "Writing…" else "Write with Korū") }
             Button(onClick = {
                 Expertise.saveCustom(ctx, editing, name, role, prompt, heavy)
-                Feedback.show("Saved. Atlas can now think as $name.")
+                Feedback.show("Saved. Korū can now think as $name.")
                 editing = null; name = ""; role = ""; prompt = ""; heavy = false; version++
             }, enabled = name.isNotBlank() && role.isNotBlank()) { Text(if (editing == null) "Save" else "Update") }
         }
@@ -124,11 +124,11 @@ fun EngineRoom() {
             }
         }
         if (top.isNotEmpty()) {
-            Text("Expertise Atlas uses most", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Space.m))
+            Text("Expertise Korū uses most", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Space.m))
             top.forEach { (e, n) -> Text("${e.name} · $n", style = MaterialTheme.typography.bodyMedium) }
         }
         Text("Recent model calls", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Space.m))
-        if (calls.isEmpty()) Text("No calls since Atlas opened.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (calls.isEmpty()) Text("No calls since Korū opened.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         calls.take(40).forEach { cl ->
             Text("${fmt.format(Date(cl.at))}  ${if (cl.ok) "✓" else "✕"}  ${cl.provider} · ${cl.model.substringAfterLast('/')} · ${"%.1f s".format(cl.ms / 1000.0)}" +
                 (cl.error?.let { "\n   $it" } ?: ""),

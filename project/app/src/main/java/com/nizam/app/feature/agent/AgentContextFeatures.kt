@@ -119,7 +119,7 @@ object ContextReceipts {
 
     fun record(c: Context, request: String, snapshot: String) {
         recordParts(c, request, listOf(RunContextPart(
-            id = "app_snapshot", title = "App snapshot", source = "Local Atlas databases",
+            id = "app_snapshot", title = "App snapshot", source = "Local Korū databases",
             freshness = "Captured ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(System.currentTimeMillis()))}",
             content = snapshot
         )))
@@ -214,7 +214,7 @@ object RunContextPreview {
                 "Read from this device now", memories, included = memories.isNotBlank())
         )
         snapshotGroups(snapshot).forEachIndexed { index, (title, content) ->
-            parts += RunContextPart("snapshot_$index", title, "Local Atlas database snapshot", freshness, content)
+            parts += RunContextPart("snapshot_$index", title, "Local Korū database snapshot", freshness, content)
         }
         knowledgeSearch?.let { content ->
             val failed = content.startsWith("Saved-record search failed:")
@@ -262,7 +262,7 @@ fun RunContextPreviewDialog(
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Only included sections enter the request. Edit sensitive text or switch a section off before Atlas sends anything.",
+                Text("Only included sections enter the request. Edit sensitive text or switch a section off before Korū sends anything.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 parts.forEach { part ->
                     Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(12.dp))
@@ -289,7 +289,7 @@ fun RunContextPreviewDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onContinue) { Text("Continue to Atlas") } },
+        confirmButton = { TextButton(onClick = onContinue) { Text("Continue to Korū") } },
         dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } }
     )
 }
@@ -352,7 +352,7 @@ fun RunContextReceiptScreen() {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (!com.nizam.app.core.LocalEmbedded.current) Text("Run context receipt", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text("Review what Atlas included in recent agent requests. Receipts are encrypted on this device and the last 20 are kept.",
+        Text("Review what Korū included in recent agent requests. Receipts are encrypted on this device and the last 20 are kept.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {

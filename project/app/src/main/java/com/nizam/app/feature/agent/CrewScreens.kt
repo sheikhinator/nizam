@@ -304,7 +304,7 @@ private fun ApprovalsTab(container: AppContainer) {
         item {
             Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(20.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)).padding(14.dp)) {
                 Text("Auto-review", style = MaterialTheme.typography.titleSmall)
-                Text("A reviewer model checks every action that changes something outside Atlas. Choose what may run without asking:",
+                Text("A reviewer model checks every action that changes something outside Korū. Choose what may run without asking:",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("ask" to "Always ask", "auto_low" to "Low-risk alone", "auto_all" to "Reviewer-approved low/medium").forEach { (k, l) ->
@@ -336,7 +336,7 @@ private fun TeamTab(container: AppContainer) {
         item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { edit = Crew.Agent("a" + System.currentTimeMillis(), "", "✨", "", "", setOf("web"), Crew.newColor(c), false) }) { Text("+ New agent") }
             OutlinedButton(onClick = { Crew.resetTeam(c) }) { Text("Reset team") }
-            OutlinedButton(onClick = { com.nizam.app.feature.nx.Share.text(c, "My Atlas agent team — open Atlas → Atlas-to-Atlas → Receive:\n" + Crew.exportTeam(c)) }) { Text("Share team") }
+            OutlinedButton(onClick = { com.nizam.app.feature.nx.Share.text(c, "My Korū agent team — open Korū → Korū-to-Korū → Receive:\n" + Crew.exportTeam(c)) }) { Text("Share team") }
         } }
         item { Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(20.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)).padding(14.dp)) {
             Text("Hire specialists for a kind of work", style = MaterialTheme.typography.titleSmall)
@@ -352,7 +352,7 @@ private fun TeamTab(container: AppContainer) {
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(a.name + if (a.lead) "  · lead" else "", style = MaterialTheme.typography.titleSmall)
                     Text(a.role, style = MaterialTheme.typography.labelMedium, color = Color(a.color))
-                    Text(a.tools.joinToString(" · ").ifBlank { "drafts only" } + if (a.createdBy != "you" && a.createdBy != "Atlas") " · hired by ${a.createdBy}" else "",
+                    Text(a.tools.joinToString(" · ").ifBlank { "drafts only" } + if (a.createdBy != "you" && a.createdBy != "Korū") " · hired by ${a.createdBy}" else "",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

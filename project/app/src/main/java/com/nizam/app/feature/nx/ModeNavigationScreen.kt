@@ -100,7 +100,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
             if (!com.nizam.app.core.LocalEmbedded.current) Text(
                 when (state.language) {
                     "Urdu" -> "اٹلس موڈز اور نیویگیشن"
-                    "Roman Urdu" -> "Atlas modes aur navigation"
+                    "Roman Urdu" -> "Korū modes aur navigation"
                     else -> "Modes & navigation"
                 },
                 style = MaterialTheme.typography.headlineMedium
@@ -109,7 +109,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
                 when (state.language) {
                     "Urdu" -> "کام، آرام اور سفر کے لیے اپنی ترجیحات بنائیں۔"
                     "Roman Urdu" -> "Kaam, aaram aur safar ke liye apni settings banayein."
-                    else -> "Set up Atlas for work, rest, travel, and the way you find things."
+                    else -> "Set up Korū for work, rest, travel, and the way you find things."
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -120,7 +120,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
                 Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
             Button(onClick = { open(Routes.TODAY) }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (state.language == "Urdu") "مکمل Atlas پر واپس جائیں" else "Return to the full Atlas")
+                Text(if (state.language == "Urdu") "مکمل Korū پر واپس جائیں" else "Return to the full Korū")
             }
 
             SectionTitle("Modes", "اپنا موڈ منتخب کریں")
@@ -141,7 +141,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
                         Column(Modifier.weight(1f)) {
                             Text(mode.name, style = MaterialTheme.typography.titleSmall)
                             Text("${mode.missionIntensity.lowercase().replaceFirstChar { it.uppercase() }} missions · " +
-                                if (mode.notificationsEnabled == null) "Atlas notification setting" else
+                                if (mode.notificationsEnabled == null) "Korū notification setting" else
                                     if (mode.notificationsEnabled) "notifications on" else "notifications quiet",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -210,7 +210,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
             }
             Text("Notification behavior", style = MaterialTheme.typography.titleSmall)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("Follow Atlas", "Quiet", "Allow").forEachIndexed { index, label ->
+                listOf("Follow Korū", "Quiet", "Allow").forEachIndexed { index, label ->
                     val value = when (index) { 0 -> null; 1 -> false; else -> true }
                     FilterChip(
                         selected = activeMode.notificationsEnabled == value,
@@ -368,7 +368,7 @@ fun ModeNavigationScreen(container: AppContainer, open: (String) -> Unit) {
                 Text("Low-cognitive-load layout")
             }
 
-            SectionTitle("More Atlas tools", "Existing experiences remain available")
+            SectionTitle("More Korū tools", "Existing experiences remain available")
             OutlinedButton(onClick = { open(Routes.SEARCH) }, modifier = Modifier.fillMaxWidth()) {
                 Text("Open full-record search and saved views")
             }

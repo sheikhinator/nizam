@@ -41,9 +41,9 @@ class AtlasAccessibilityService : AccessibilityService() {
         )
 
         fun ready(): String? = when {
-            instance == null -> "Screen control isn't switched on. Enable Atlas in Settings > " +
+            instance == null -> "Screen control isn't switched on. Enable Korū in Settings > " +
                 "Accessibility > Installed apps."
-            !enabledByUser -> "Screen control is turned off in Atlas settings."
+            !enabledByUser -> "Screen control is turned off in Korū settings."
             else -> null
         }
     }
@@ -190,7 +190,7 @@ class AtlasAccessibilityService : AccessibilityService() {
         val root = win?.root ?: rootInActiveWindow ?: return "" to "Nothing readable on screen right now."
         val pkg = root.packageName?.toString().orEmpty()
         if (forbidden.any { pkg.lowercase().contains(it) })
-            return pkg to "This is a banking, payment or password app — Atlas doesn't read or act inside those."
+            return pkg to "This is a banking, payment or password app — Korū doesn't read or act inside those."
         val lines = mutableListOf<String>()
         fun walk(node: AccessibilityNodeInfo?, depth: Int) {
             if (node == null || lines.size > 160 || depth > 28) return

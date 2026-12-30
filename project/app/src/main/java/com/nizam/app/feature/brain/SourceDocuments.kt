@@ -51,7 +51,7 @@ object SourceDocuments {
         require(records.size < MAX_DOCUMENTS) { "The source shelf is full. Remove a source before adding another." }
 
         val attachment = Attachments.fromUri(context, uri)
-            ?: throw IllegalArgumentException("Atlas could not read this file. Choose a text-based file under 20 MB.")
+            ?: throw IllegalArgumentException("Korū could not read this file. Choose a text-based file under 20 MB.")
         try {
             require(attachment.isText) {
                 "This source type is not text-searchable. Choose a text, Markdown, CSV, JSON, or similar text file."

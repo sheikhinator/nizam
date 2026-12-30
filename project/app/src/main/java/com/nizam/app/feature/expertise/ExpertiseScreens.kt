@@ -54,15 +54,15 @@ object ExpertiseSpecs {
     val all = listOf(
         ScreenSpec("find", "Find", "Records, screens, your phone and the web, with quick filters", Icons.Outlined.Search, Hub.Tools,
             "find search records sleep focus wins azkar everything") { c, open -> com.nizam.app.ui.screens.search.SearchScreen(c, open) },
-        ScreenSpec("atlastalk", "Talk to Atlas", "Ask, plan or get things done in one conversation", Icons.Outlined.AutoAwesome, Hub.Tools,
+        ScreenSpec("atlastalk", "Talk to Korū", "Ask, plan or get things done in one conversation", Icons.Outlined.AutoAwesome, Hub.Tools,
             "talk chat ask atlas curator assistant do powers command") { c, _ -> com.nizam.app.feature.agent.CuratorScreen(c) },
-        ScreenSpec("expertise", "Atlas expertise", "378 kinds of expert thinking, all one Atlas", Icons.Outlined.Psychology, Hub.Work,
+        ScreenSpec("expertise", "Korū expertise", "378 kinds of expert thinking, all one Korū", Icons.Outlined.Psychology, Hub.Work,
             "agents expertise expert specialist lawyer accountant coach consultant advisor lycho workforce think as") { c, open -> ExpertiseScreen(c, open) },
-        ScreenSpec("expertisestudio", "Expertise Studio", "Write a kind of expertise of your own for Atlas to think with", Icons.Outlined.EditNote, Hub.Work,
+        ScreenSpec("expertisestudio", "Expertise Studio", "Write a kind of expertise of your own for Korū to think with", Icons.Outlined.EditNote, Hub.Work,
             "agent studio create agent custom expertise build my own expert persona lycho") { c, _ -> ExpertiseStudio(c) },
-        ScreenSpec("engineroom", "Engine room", "Atlas's machinery: model calls, providers, expertise use", Icons.Outlined.Memory, Hub.Tools,
+        ScreenSpec("engineroom", "Engine room", "Korū's machinery: model calls, providers, expertise use", Icons.Outlined.Memory, Hub.Tools,
             "master panel engine room router log model calls providers ai usage lycho owner") { _, _ -> EngineRoom() },
-        ScreenSpec("pulse", "Atlas Pulse", "Everything Atlas is thinking and doing, live", Icons.Outlined.MonitorHeart, Hub.Tools,
+        ScreenSpec("pulse", "Korū Pulse", "Everything Korū is thinking and doing, live", Icons.Outlined.MonitorHeart, Hub.Tools,
             "pulse activity live events nervous system what is atlas doing lycho") { _, _ -> PulseScreen() },
     )
 }
@@ -83,7 +83,7 @@ fun ExpertiseScreen(container: AppContainer, open: (String) -> Unit = {}) {
     }
 
     val list = remember(q, sector) { Expertise.search(ctx, q, sector) }
-    AtlasScreen(title = "Atlas expertise", subtitle = "One Atlas, thinking like the expert each question needs", hub = Hub.Work,
+    AtlasScreen(title = "Korū expertise", subtitle = "One Korū, thinking like the expert each question needs", hub = Hub.Work,
         actions = { IconButton(onClick = { open(com.nizam.app.feature.nx.Nx.route("expertisestudio")) }) { Icon(Icons.Outlined.Add, "Write your own expertise") } },
         empty = if (list.isEmpty()) EmptySpec(Icons.Outlined.Search, "Nothing matches", "Try a different word, or clear the sector.") else null) {
         item("engines") {
@@ -106,7 +106,7 @@ fun ExpertiseScreen(container: AppContainer, open: (String) -> Unit = {}) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Choose expertise on its own", style = MaterialTheme.typography.titleMedium)
-                        Text("Off by default for the fastest replies. When on, Atlas thinks like the right expert and tells you which. Also in the chat box as Expert.",
+                        Text("Off by default for the fastest replies. When on, Korū thinks like the right expert and tells you which. Also in the chat box as Expert.",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(auto, { auto = it; Expertise.setAuto(ctx, it) })
@@ -139,9 +139,9 @@ fun PulseScreen() {
     val halo by AgentHalo.state.collectAsState()
     val thinking by Expertise.current.collectAsState()
     val fmt = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
-    AtlasScreen(title = "Atlas Pulse", subtitle = "What Atlas is thinking and doing, everywhere, as it happens", hub = Hub.Tools,
+    AtlasScreen(title = "Korū Pulse", subtitle = "What Korū is thinking and doing, everywhere, as it happens", hub = Hub.Tools,
         empty = if (events.isEmpty() && !halo.active) EmptySpec(Icons.Outlined.MonitorHeart, "All quiet",
-            "Ask Atlas something or let a routine run, and its activity appears here live.") else null) {
+            "Ask Korū something or let a routine run, and its activity appears here live.") else null) {
         if (halo.active) item("now") {
             Group(Modifier.padding(horizontal = Space.page)) {
                 Text("Now", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

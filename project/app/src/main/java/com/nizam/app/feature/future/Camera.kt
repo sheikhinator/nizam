@@ -49,7 +49,7 @@ fun CameraView(modifier: Modifier, back: Boolean = true, grab: FrameGrab? = null
     LaunchedEffect(Unit) { com.nizam.app.ui.design.guard { if (!granted) ask.launch(Manifest.permission.CAMERA) } }
     if (!granted) {
         Column(modifier.padding(24.dp)) {
-            Text("Atlas needs the camera for this.", style = MaterialTheme.typography.bodyLarge)
+            Text("Korū needs the camera for this.", style = MaterialTheme.typography.bodyLarge)
             Button(onClick = { ask.launch(Manifest.permission.CAMERA) }, modifier = Modifier.padding(top = 10.dp)) { Text("Allow camera") }
         }
         return

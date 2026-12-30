@@ -124,7 +124,7 @@ object VideoDownloads {
                     .takeIf { it.length in 2..4 && it.all(Char::isLetterOrDigit) } ?: "mp4"
                 val name = "${safe(d.id)}.$ext"
                 val req = DownloadManager.Request(Uri.parse(d.source))
-                    .setTitle(d.label).setDescription("Atlas · saving for offline")
+                    .setTitle(d.label).setDescription("Korū · saving for offline")
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalFilesDir(c, Environment.DIRECTORY_MOVIES, "atlas/$name")
                     .setAllowedOverMetered(true).setAllowedOverRoaming(true)

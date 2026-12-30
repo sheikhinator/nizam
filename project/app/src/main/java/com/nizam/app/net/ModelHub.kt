@@ -218,7 +218,7 @@ object ModelHub {
                 part.renameTo(final)
                 LocalModel.setActive(app, name)
                 _download.value = Download(name, final.length(), final.length(), "done")
-                Transfers.done(app, "model", "Offline AI", "$name is installed and active. Atlas now answers without internet.")
+                Transfers.done(app, "model", "Offline AI", "$name is installed and active. Korū now answers without internet.")
                 scope.launch { runCatching { LocalModel.warm(app) } }        // load it now so the first answer is quick
             } catch (e: kotlinx.coroutines.CancellationException) {
                 Transfers.cancelled("model")

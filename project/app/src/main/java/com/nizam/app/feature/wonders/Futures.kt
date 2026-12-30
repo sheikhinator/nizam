@@ -16,7 +16,7 @@ object Futures {
 
     suspend fun simulate(container: AppContainer, decision: String): String {
         val about = runCatching { com.nizam.app.feature.agent.Snapshot.of(container) }.getOrDefault("").take(3500)
-        val j = aiJson(container, "His decision: $decision\nWhat Atlas knows about his life (money in PKR):\n$about\n\n" +
+        val j = aiJson(container, "His decision: $decision\nWhat Korū knows about his life (money in PKR):\n$about\n\n" +
             "Simulate the next 5 years down each realistic path (2 or 3 paths). For each year give money (net position change, short, e.g. \"+Rs 1.2M\"), " +
             "time (free hours a week), stress (0-10) and one line of what that year is like. JSON: {\"paths\": [{\"name\":..., \"years\": [{\"y\":1, \"money\":..., " +
             "\"time\":..., \"stress\":0, \"note\":...}], \"best_case\":..., \"worst_case\":...}], \"guesses\": what you assumed, \"lean\": which path fits what he values and why, one sentence}",
@@ -57,7 +57,7 @@ object Futures {
         val about = runCatching { com.nizam.app.feature.agent.Snapshot.of(container) }.getOrDefault("").take(2500)
         val first = SEATS.map { s ->
             async {
-                s to (aiJson(container, "You are ${s.name}, one of five Atlas minds on his council. Your lens: ${s.voice}.\nQuestion: $question\nWhat Atlas knows of him:\n$about\n\n" +
+                s to (aiJson(container, "You are ${s.name}, one of five Korū minds on his council. Your lens: ${s.voice}.\nQuestion: $question\nWhat Korū knows of him:\n$about\n\n" +
                     "Give your opening argument. JSON: {\"argue\": 2-3 sentences, \"lean\": a short answer}", SYS, 300, quiet = false) ?: JSONObject())
             }
         }.awaitAll()

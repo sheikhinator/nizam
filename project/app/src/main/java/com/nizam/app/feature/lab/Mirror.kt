@@ -168,7 +168,7 @@ fun MirrorScreen(container: AppContainer) {
             // 6 ── the stories you tell before you quit
             "Excuses" -> Card {
                 Text("Excuse detector", style = MaterialTheme.typography.titleMedium)
-                Text("Atlas reads your diary entries from the days before you dropped a streak, and names the phrases that " +
+                Text("Korū reads your diary entries from the days before you dropped a streak, and names the phrases that " +
                     "reliably show up first.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(enabled = !busy, onClick = {
                     scope.launch {

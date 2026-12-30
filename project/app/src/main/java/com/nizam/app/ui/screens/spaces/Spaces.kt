@@ -173,11 +173,11 @@ private fun SpacesHomeBody(container: AppContainer, open: (String) -> Unit) {
             }
             }
             if (searching) {
-                OutlinedTextField(q, { q = it }, singleLine = true, placeholder = { Text("Search every tool in Atlas") },
+                OutlinedTextField(q, { q = it }, singleLine = true, placeholder = { Text("Search every tool in Korū") },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                 val found = remember(q) { HubRegistry.search(q).take(40) }
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (q.isNotBlank() && found.isEmpty()) item { Text("Nothing matches that. Try another word, or ask Atlas.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    if (q.isNotBlank() && found.isEmpty()) item { Text("Nothing matches that. Try another word, or ask Korū.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     items(found, key = { it.route }) { f -> Wide(f) { searching = false; q = ""; openOrPeek(f.route) } }
                 }
             } else {
@@ -214,7 +214,7 @@ private fun SpacesHomeBody(container: AppContainer, open: (String) -> Unit) {
 
 private fun subtitle(s: Space) = when (s) {
     Space.Today -> "Your day, in one place"
-    Space.You -> "Settings, look and what Atlas knows"
+    Space.You -> "Settings, look and what Korū knows"
     is Space.Life -> "${HubRegistry.of(s.hub).size} tools · swipe for the next space"
 }
 

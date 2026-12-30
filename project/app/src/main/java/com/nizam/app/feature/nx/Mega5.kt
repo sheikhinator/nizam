@@ -80,7 +80,7 @@ object Sensitivity {
         if (c == null || !on(c) || reason(c, prompt) == null) return list
         val local = list.filter { it.kind == "LOCAL" || it.kind == "FOLAX" }
         if (local.isNotEmpty()) return local
-        if (strict(c)) throw IllegalStateException("This looks private, and you've asked Atlas to keep private topics on the phone. Download an offline model in Settings › AI models.")
+        if (strict(c)) throw IllegalStateException("This looks private, and you've asked Korū to keep private topics on the phone. Download an offline model in Settings › AI models.")
         return list
     }
 }
@@ -258,7 +258,7 @@ private fun SensitivityScreen() {
     var words by remember { mutableStateOf(Sensitivity.extra(c).joinToString(", ")) }
     var test by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("When a question touches health, money, passwords or family matters, Atlas answers it with the offline model on this phone. Numbers and IDs are already masked for online models either way.", style = MaterialTheme.typography.bodyMedium)
+        Text("When a question touches health, money, passwords or family matters, Korū answers it with the offline model on this phone. Numbers and IDs are already masked for online models either way.", style = MaterialTheme.typography.bodyMedium)
         Row(verticalAlignment = Alignment.CenterVertically) { Switch(on, { on = it; Sensitivity.set(c, on, strict) }); Text("  Keep private topics on the phone") }
         Row(verticalAlignment = Alignment.CenterVertically) { Switch(strict, { strict = it; Sensitivity.set(c, on, strict) }, enabled = on)
             Text("  Never send them online, even with no offline model") }
@@ -276,7 +276,7 @@ private fun DayLineScreen() {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Entries you make after midnight but before this hour count toward the previous day — so a 1 am expense or journal belongs to the evening you were living.", style = MaterialTheme.typography.bodyMedium)
         Row(Modifier.horizontalScroll(rememberScrollState())) { (0..6).forEach { v -> TextButton(onClick = { h = v; LocalDay.setEndHour(c, v) }) { Text(if (v == 0) "Midnight" else "${v}am", fontWeight = if (v == h) FontWeight.Bold else FontWeight.Normal) } } }
-        Text("Right now it's ${LocalDay.today(c)} for Atlas.", style = MaterialTheme.typography.bodySmall)
+        Text("Right now it's ${LocalDay.today(c)} for Korū.", style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -289,7 +289,7 @@ private fun AllowancesScreen() {
     LaunchedEffect(granted) { com.nizam.app.ui.design.guard { if (granted) used = withContext(Dispatchers.IO) { Allowances.usedToday(c) } } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (!granted) {
-            Text("Atlas needs Usage access to see how long you've used each app today. Nothing leaves the phone.", style = MaterialTheme.typography.bodyMedium)
+            Text("Korū needs Usage access to see how long you've used each app today. Nothing leaves the phone.", style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = { c.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }) { Text("Allow usage access") }
             TextButton(onClick = { granted = Allowances.granted(c) }) { Text("I've allowed it") }
             return@Column

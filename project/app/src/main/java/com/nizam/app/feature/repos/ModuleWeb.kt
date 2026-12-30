@@ -156,11 +156,11 @@ object ModuleWeb {
         @JavascriptInterface fun ask(callId: String, q: String) {
             val m = mod()
             fun back(v: String) = main.post { web?.evaluateJavascript("atlas._done(${JSONObject.quote(callId)}, ${JSONObject.quote(v)})", null) }
-            if (m == null || !m.allowed("ai")) { m?.let { Hands.refused(it, "use your AI") }; back("(Atlas's AI isn't allowed for this module. You can allow it on its page.)"); return }
+            if (m == null || !m.allowed("ai")) { m?.let { Hands.refused(it, "use your AI") }; back("(Korū's AI isn't allowed for this module. You can allow it on its page.)"); return }
             io.launch {
                 val a = runCatching { com.nizam.app.net.Ai.generate((c.applicationContext as com.nizam.app.NizamApplication).container.settingsRepository, q.take(6000),
-                    system = "You answer for the ${m.name} module inside Atlas. Keep to what it asks. [[group]]", maxOutputTokens = 900) }.getOrElse { "(No answer: ${it.message?.take(80)})" }
-                Hands.note(m, "Asked Atlas's AI")
+                    system = "You answer for the ${m.name} module inside Korū. Keep to what it asks. [[group]]", maxOutputTokens = 900) }.getOrElse { "(No answer: ${it.message?.take(80)})" }
+                Hands.note(m, "Asked Korū's AI")
                 back(a)
             }
         }

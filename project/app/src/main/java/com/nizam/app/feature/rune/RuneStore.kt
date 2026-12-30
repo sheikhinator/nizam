@@ -82,7 +82,7 @@ object RuneDesigns {
 }
 
 val RuneSpecs: List<Spec> get() = listOf(
-    ScreenSpec("rune", "Atlas Rune", "Design your own screens, themes and animations: unlimited", Icons.Outlined.AutoAwesome, Hub.Tools,
+    ScreenSpec("rune", "Korū Rune", "Design your own screens, themes and animations: unlimited", Icons.Outlined.AutoAwesome, Hub.Tools,
         "rune studio design ui layout theme animation custom builder gradient aurora glass motion widgets screens") { _, open -> RuneStudioScreen(open) }
 )
 

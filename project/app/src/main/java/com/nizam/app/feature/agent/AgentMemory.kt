@@ -97,6 +97,6 @@ class AgentMemory(private val dao: AgentDao) {
 
     suspend fun history(limit: Int = 14): String {
         val turns = dao.observeTurns().first().takeLast(limit)
-        return turns.joinToString("\n") { (if (it.fromUser) "User: " else "Atlas: ") + it.text }
+        return turns.joinToString("\n") { (if (it.fromUser) "User: " else "Korū: ") + it.text }
     }
 }

@@ -66,7 +66,7 @@ object WonderStore {
 
     fun recentChat(n: Int = 20, hours: Int = 26): String = DuetStore.inChannel(DuetStore.MAIN)
         .filter { System.currentTimeMillis() - it.at < hours * 3_600_000L }.takeLast(n)
-        .joinToString("\n") { (if (it.fromUser) "Him: " else "Atlas: ") + it.text.take(160) }
+        .joinToString("\n") { (if (it.fromUser) "Him: " else "Korū: ") + it.text.take(160) }
 
     /** A small screen in the chat: blocks as GenUi draws them (text, image, audio, chips, and "wonder" blocks drawn by WonderUi). */
     fun card(title: String, vararg blocks: JSONObject, channel: String = DuetStore.MAIN) {

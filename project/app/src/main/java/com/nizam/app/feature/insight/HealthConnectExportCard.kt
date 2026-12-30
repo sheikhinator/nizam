@@ -93,7 +93,7 @@ fun HealthConnectExportCard(container: AppContainer) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text("Send Atlas records to Health Connect", style = MaterialTheme.typography.titleMedium)
+            Text("Send Korū records to Health Connect", style = MaterialTheme.typography.titleMedium)
             Text(
                 "Nothing is sent automatically. Choose each type, grant its Health Connect permission, then send selected records when you choose.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -103,7 +103,7 @@ fun HealthConnectExportCard(container: AppContainer) {
 
             ConsentRow(
                 title = "Workouts",
-                detail = "Strength sets are grouped by their logged times. Cardio isn't sent because Atlas doesn't store its start time.",
+                detail = "Strength sets are grouped by their logged times. Cardio isn't sent because Korū doesn't store its start time.",
                 checked = workouts,
                 enabled = !sending,
                 onCheckedChange = { changeConsent(Type.WORKOUTS, it) }
@@ -124,7 +124,7 @@ fun HealthConnectExportCard(container: AppContainer) {
             )
 
             Text(
-                "Atlas marks these as manual entries from this phone. Turning a type off stops future Atlas writes, but doesn't delete existing records or revoke Android's Health Connect permission.",
+                "Korū marks these as manual entries from this phone. Turning a type off stops future Korū writes, but doesn't delete existing records or revoke Android's Health Connect permission.",
                 modifier = Modifier.padding(top = 6.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -145,7 +145,7 @@ fun HealthConnectExportCard(container: AppContainer) {
                         } catch (error: Exception) {
                             status = when (error) {
                                 is SecurityException -> "Health Connect access changed. Turn the affected type off and on to request its permission again."
-                                else -> "Couldn't send Atlas records: ${com.nizam.app.ui.components.Feedback.friendly(error)}"
+                                else -> "Couldn't send Korū records: ${com.nizam.app.ui.components.Feedback.friendly(error)}"
                             }
                         } finally {
                             sending = false

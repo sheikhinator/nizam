@@ -68,7 +68,7 @@ internal fun CareerPage(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
         Text("Career evidence and interview stories", style = MaterialTheme.typography.titleLarge)
         Text(
-            "Career wins, skills, projects, and attached files stay in their existing Atlas records. This workspace links to the records you select.",
+            "Career wins, skills, projects, and attached files stay in their existing Korū records. This workspace links to the records you select.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -298,7 +298,7 @@ private fun buildCareerPacket(
 ): String = buildString {
     appendLine("# Career evidence packet")
     appendLine("Prepared ${LocalDate.now()}. Review all statements and source links before sharing.")
-    appendLine("Only the records selected in Atlas are included.")
+    appendLine("Only the records selected in Korū are included.")
     selected.forEach { entry ->
         appendLine()
         appendLine("## ${dynamicTitle(entry)}")
@@ -376,7 +376,7 @@ internal fun ClientsPage(
         OutlinedTextField(clientName, { clientName = it }, singleLine = true, label = { Text("Client / client name") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(organization, { organization = it }, singleLine = true, label = { Text("Organization") }, modifier = Modifier.fillMaxWidth())
         RecordPicker(
-            "Optional linked Atlas contact",
+            "Optional linked Korū contact",
             listOf("" to "No contact linked") + people.map { it.id.toString() to it.title },
             contactPersonId,
             { contactPersonId = it }
@@ -434,7 +434,7 @@ internal fun ClientsPage(
             { engagementClientId = it }
         )
         RecordPicker(
-            "Optional linked Atlas project",
+            "Optional linked Korū project",
             listOf("" to "No project linked") + projects.map { it.id.toString() to dynamicTitle(it) },
             projectId,
             { projectId = it }
@@ -611,7 +611,7 @@ internal fun ClaimsPage(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
         Text("Reimbursement packets", style = MaterialTheme.typography.titleLarge)
         Text(
-            "Select recorded work expenses and receipt documents. A partial claim is allowed; Atlas never submits a packet or sends it to an employer.",
+            "Select recorded work expenses and receipt documents. A partial claim is allowed; Korū never submits a packet or sends it to an employer.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -822,7 +822,7 @@ private fun buildClaimPacket(
     appendLine("# Reimbursement packet — ${packet.optString("title")}")
     appendLine("Recipient: ${packet.optString("employer")}")
     appendLine("Period: ${packet.optString("period").ifBlank { "not specified" }}")
-    appendLine("Status recorded in Atlas: ${packet.optString("status")} (manual status only; nothing was submitted)")
+    appendLine("Status recorded in Korū: ${packet.optString("status")} (manual status only; nothing was submitted)")
     appendLine("Requested total: ${money(packet.optDouble("requestedTotal"))}")
     appendLine()
     appendLine("## Expense lines")

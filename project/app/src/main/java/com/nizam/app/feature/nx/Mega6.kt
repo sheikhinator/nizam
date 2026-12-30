@@ -80,7 +80,7 @@ object Mega6 {
             "habit genome correlation best days patterns experiment") { c, open -> HabitGenome() },
         ScreenSpec("prayerclock", "Prayer-anchored time", "Plan with \"Asr + 40\" or \"before Maghrib\"", Icons.Outlined.Schedule, Hub.Deen,
             "prayer anchored time asr maghrib reminder schedule") { c, open -> PrayerClockScreen(c) },
-        ScreenSpec("paperatlas", "Paper Atlas", "A printable weekly sheet for your tasks and habits", Icons.Outlined.Print, Hub.Work,
+        ScreenSpec("paperatlas", "Paper Korū", "A printable weekly sheet for your tasks and habits", Icons.Outlined.Print, Hub.Work,
             "paper printable weekly sheet tick boxes offline planner") { c, open -> PaperAtlas(c) },
         ScreenSpec("effortreceipt", "Proof-of-effort receipts", "Signed receipts of habits kept, for an accountability partner", Icons.Outlined.Verified, Hub.Social,
             "proof effort receipt accountability partner streak signed") { c, open -> EffortReceipts() },
@@ -102,7 +102,7 @@ private fun UnlockIntent(open: (String) -> Unit) {
     fun add(w: String) { store.add(JSONObject().put("d", day).put("t", System.currentTimeMillis()).put("w", w)); list = store.all() }
     val used = remember { if (Allowances.granted(c)) Allowances.usedToday(c) else emptyMap() }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("One tap, no judgement. At night Atlas puts what you meant beside what you did.", style = MaterialTheme.typography.bodyMedium)
+        Text("One tap, no judgement. At night Korū puts what you meant beside what you did.", style = MaterialTheme.typography.bodyMedium)
         listOf("Reply to someone", "Check the time", "Look something up", "Pay / money", "Work", "Bored", "Habit, no reason").chunked(3).forEach { row ->
             Row(Modifier.horizontalScroll(rememberScrollState())) { row.forEach { w -> TextButton(onClick = { add(w) }) { Text(w) } } } }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -138,7 +138,7 @@ private fun HabitGenome() {
     fun dateOf(o: JSONObject): String? = listOf("d", "date", "day").map { o.optString(it) }.firstOrNull { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }
         ?: o.optString("id").take(13).toLongOrNull()?.let { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString() }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Pick the log that measures a good day (mood, energy, readiness…) and the number in it. Atlas checks which other logs tend to appear the day before or on your best days.", style = MaterialTheme.typography.bodyMedium)
+        Text("Pick the log that measures a good day (mood, energy, readiness…) and the number in it. Korū checks which other logs tend to appear the day before or on your best days.", style = MaterialTheme.typography.bodyMedium)
         if (logs.size < 2) { Text("Keep at least two logs for a couple of weeks first (for example Mood and Sleep).", style = MaterialTheme.typography.bodySmall); return@Column }
         Sub("Good-day log")
         logs.chunked(3).forEach { r -> Row(Modifier.horizontalScroll(rememberScrollState())) { r.forEach { id -> TextButton(onClick = { outcome = id; field = null; result = emptyList() }) {
@@ -204,7 +204,7 @@ private fun PaperAtlas(container: AppContainer) {
     var habits by remember { mutableStateOf("Fajr on time, Quran 1 page, Walk 20 min, No phone after 11") }
     var status by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("A one-page sheet for the fridge or your desk: this week's open tasks with boxes, and a 7-day grid for your habits. Tick by pen, then mark the same ticks here in Atlas.", style = MaterialTheme.typography.bodyMedium)
+        Text("A one-page sheet for the fridge or your desk: this week's open tasks with boxes, and a 7-day grid for your habits. Tick by pen, then mark the same ticks here in Korū.", style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(habits, { habits = it }, label = { Text("Habits (comma separated)") }, modifier = Modifier.fillMaxWidth())
         TextButton(onClick = { scope.launch {
             status = runCatching { withContext(Dispatchers.IO) {

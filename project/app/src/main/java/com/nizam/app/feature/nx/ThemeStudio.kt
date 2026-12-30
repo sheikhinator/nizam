@@ -92,7 +92,7 @@ fun ThemeStudioScreen(container: AppContainer) {
     val custom = remember { mutableStateOf(mapOf("surface" to floatArrayOf(250f, 0.45f, 0.14f), "card" to floatArrayOf(250f, 0.40f, 0.22f), "ink" to floatArrayOf(250f, 0.05f, 0.97f),
         "inkMuted" to floatArrayOf(250f, 0.15f, 0.70f), "primary" to floatArrayOf(270f, 0.45f, 0.96f), "accent" to floatArrayOf(30f, 0.60f, 1f))) }
     fun hsv(a: FloatArray) = Color.hsv(a[0], a[1], a[2])
-    AtlasScreen(title = "Theme studio", subtitle = "Everything about how Atlas looks. Changes apply instantly.", hub = Hub.Tools) {
+    AtlasScreen(title = "Theme studio", subtitle = "Everything about how Korū looks. Changes apply instantly.", hub = Hub.Tools) {
         item("preview") {
             Box(Modifier.fillMaxWidth().padding(horizontal = Space.page, vertical = Space.s).styledCard(Radius.card).padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -177,6 +177,6 @@ fun ThemeStudioScreen(container: AppContainer) {
         item("glow") { Toggle("Glow accents", "Soft light behind highlights", st.glow) { v -> up { it.copy(glow = v) } } }
         item("island") { Toggle("Island", "Live pill at the top for timer, music, prayer, recording", st.island) { v -> up { it.copy(island = v) } } }
         item("sounds") { Toggle("Tap sounds", "A soft tick on every tap", st.sounds) { v -> up { it.copy(sounds = v) } } }
-        item("reset") { OutlinedButton(onClick = { Style.set(ctx, Style.S()) }, modifier = Modifier.padding(Space.page)) { Text("Reset to Atlas Glass") } }
+        item("reset") { OutlinedButton(onClick = { Style.set(ctx, Style.S()) }, modifier = Modifier.padding(Space.page)) { Text("Reset to Korū Glass") } }
     }
 }

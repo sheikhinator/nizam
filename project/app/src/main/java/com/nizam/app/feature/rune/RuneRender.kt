@@ -184,7 +184,7 @@ object RuneActions {
         when (head) {
             "open" -> if (arg.isNotBlank()) env.open(if (arg.contains('/')) arg else "nx/$arg")
             "url" -> com.nizam.app.feature.nx.Share.open(c, arg)
-            "copy" -> runCatching { (c.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Atlas", arg)); toast(c, "Copied") }
+            "copy" -> runCatching { (c.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Korū", arg)); toast(c, "Copied") }
             "share" -> com.nizam.app.feature.nx.Share.text(c, arg)
             "set" -> env.vars[arg.substringBefore('=').trim()] = arg.substringAfter('=', "")
             "toggle" -> env.vars[arg.trim()] = if (RuneBind.truthy(env.vars[arg.trim()].orEmpty())) "0" else "1"

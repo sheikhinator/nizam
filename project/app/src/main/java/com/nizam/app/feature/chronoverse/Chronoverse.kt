@@ -150,7 +150,7 @@ private fun EmptyTimeline() {
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            "As you talk to Atlas, write, pray, spend and move, the timeline writes itself. Nothing leaves this phone.",
+            "As you talk to Korū, write, pray, spend and move, the timeline writes itself. Nothing leaves this phone.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center

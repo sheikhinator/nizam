@@ -87,7 +87,7 @@ fun PreMortemScreen() {
     var plan by remember { mutableStateOf("") }; var res by remember { mutableStateOf<JSONObject?>(null) }; var busy by remember { mutableStateOf(false) }
     val picked = remember { mutableStateListOf<Int>() }
     Column {
-        OCard { OTitle("Pre-mortem"); OMuted("Before you start: imagine it's six months later and it failed. Atlas writes the obituary, then turns every cause into a guard.")
+        OCard { OTitle("Pre-mortem"); OMuted("Before you start: imagine it's six months later and it failed. Korū writes the obituary, then turns every cause into a guard.")
             OField(plan, "The plan or goal", 3) { plan = it }
             OBtn(if (busy) "Imagining the failure…" else "Run the pre-mortem", plan.isNotBlank() && !busy) { busy = true; picked.clear(); scope.launch {
                 res = O.aiJson(c, "Pre-mortem. Plan: \"$plan\". It is six months later and this plan FAILED. Using what you know about this person, explain why, specifically. " +
@@ -117,7 +117,7 @@ fun RankerScreen() {
     var open by remember { mutableStateOf<String?>(null) }
     val lists = remember(v) { Ranker.lists(c).all() }
     Column {
-        OCard { OTitle("Pairwise ranker"); OMuted("Never give star ratings again. Pick between two at a time and Atlas builds your true ranking: restaurants, movies, books, even job offers.")
+        OCard { OTitle("Pairwise ranker"); OMuted("Never give star ratings again. Pick between two at a time and Korū builds your true ranking: restaurants, movies, books, even job offers.")
             OField(name, "New list (e.g. Biryani in Lahore)") { name = it }
             OBtn("Create", name.isNotBlank()) { open = Ranker.lists(c).add(JSONObject().put("name", name).put("items", JSONObject())).optString("id"); name = ""; v++ } }
         lists.forEach { l -> OCard(onClick = { open = l.optString("id") }) { OText("🏆 ${l.optString("name")}"); OMuted("${l.optJSONObject("items")?.length() ?: 0} items") } }
@@ -166,7 +166,7 @@ fun HoldForMeScreen() {
         holding = System.currentTimeMillis()
         if (saved.all().none { it.optString("number") == number && it.optString("menu") == menu }) { saved.add(JSONObject().put("number", number).put("menu", menu)); v++ } }
     Column {
-        OCard { OTitle("Hold for me"); OMuted("Atlas dials the helpline and presses the menu digits for you (a 2-second pause between each), so you just wait. Android doesn't let apps hear calls, so it can't tell when a person answers; it keeps the timer.")
+        OCard { OTitle("Hold for me"); OMuted("Korū dials the helpline and presses the menu digits for you (a 2-second pause between each), so you just wait. Android doesn't let apps hear calls, so it can't tell when a person answers; it keeps the timer.")
             OChips(HELPLINES.map { it.first }, HELPLINES.firstOrNull { it.second == number }?.first ?: "") { n -> number = HELPLINES.first { it.first == n }.second }
             OField(number, "Number") { number = it }
             OField(menu, "Menu presses, e.g. 1 3 0 (Urdu=1, complaint=3, agent=0)") { menu = it }
@@ -223,7 +223,7 @@ fun LifeBugsScreen() {
     var text by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }; var v by remember { mutableIntStateOf(0) }
     val bugs = remember(v) { LifeBugs.store(c).all().sortedWith(compareBy<JSONObject> { if (it.optString("state") == "open") 0 else 1 }.thenBy { it.optString("priority") }) }
     Column {
-        OCard { OTitle("🐞 Life bug report"); OMuted("Something broken or annoying? Say it once. Atlas files it with a priority and a fix plan, and chases it until it's closed.")
+        OCard { OTitle("🐞 Life bug report"); OMuted("Something broken or annoying? Say it once. Korū files it with a priority and a fix plan, and chases it until it's closed.")
             OField(text, "What's wrong (e.g. kitchen tap leaking, bank charged me twice)", 2) { text = it }
             OBtn(if (busy) "Filing…" else "File it", text.isNotBlank() && !busy) { busy = true; scope.launch {
                 val o = O.aiJson(c, "File this life issue like a bug ticket: \"$text\". Output only JSON {\"title\":\"short\",\"priority\":\"P1|P2|P3\",\"plan\":[\"3-5 concrete fix steps, Pakistan context\"],\"next\":\"the very next step\",\"who\":\"who can fix it (plumber, bank helpline…)\"}", 500)
@@ -391,7 +391,7 @@ fun NotificationJarScreen() {
                 com.nizam.app.ui.components.Feedback.show("Shook out the light stuff") } }; override fun onAccuracyChanged(s: Sensor?, a: Int) {} }
         sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(l, it, SensorManager.SENSOR_DELAY_UI) }; onDispose { runCatching { sm?.unregisterListener(l) } } }
     Column {
-        if (!com.nizam.app.feature.phone.AtlasNotificationListener.connected) OCard { OText("Turn on notification access for Atlas to fill the jar.")
+        if (!com.nizam.app.feature.phone.AtlasNotificationListener.connected) OCard { OText("Turn on notification access for Korū to fill the jar.")
             OBtn("Open settings") { runCatching { c.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } }
         OMuted("Heavy (people, calls, money, deliveries) sinks. Junk floats and fades. Shake to clear the light stuff. Tap a drop to open it.")
         BoxWithConstraints(Modifier.fillMaxWidth().height(460.dp).clip(RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp, bottomStart = 60.dp, bottomEnd = 60.dp))

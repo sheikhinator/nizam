@@ -68,11 +68,11 @@ object Ai {
         val expert = if (expertise.isBlank()) null else com.nizam.app.feature.expertise.Expertise.current.value
         val heavy = !bg && (codeAgent || com.nizam.app.feature.expertise.Tiers.isHeavy(prompt, expert?.heavy == true))
         com.nizam.app.feature.agentic.AgentHalo.begin(tag?.let { "$it is working" } ?: if (bg) "Working in the background"
-            else expert?.let { "Atlas is thinking as ${it.name}" } ?: "Atlas is thinking")
+            else expert?.let { "Korū is thinking as ${it.name}" } ?: "Korū is thinking")
         if (!lean) com.nizam.app.feature.agentic.MemorySources.record(Router.appContext, prompt)
         try { return AnswerCache.get(AnswerCache.key(prompt, system, maxOutputTokens, useWeb), if (bg) 30 * 60_000L else if (useWeb) 60_000L else 3 * 60_000L) {
             com.nizam.app.feature.agentic.AgentHalo.check()
-            if (bg && !Budget.allowBackground()) throw IllegalStateException("Atlas has used today's background AI allowance — it resets at midnight.")
+            if (bg && !Budget.allowBackground()) throw IllegalStateException("Korū has used today's background AI allowance — it resets at midnight.")
             withContext(if (heavy) com.nizam.app.feature.expertise.Tiers.Heavy() else kotlin.coroutines.EmptyCoroutineContext) { Engine.limited {
                 val list = com.nizam.app.feature.expertise.ZeroCost.filter(Router.appContext, com.nizam.app.feature.agentic.Hybrid.apply(com.nizam.app.feature.nx.Sensitivity.route(Router.appContext, prompt, Router.endpoints(settings, Router.appContext, Router.Lane.ACT)),
                     com.nizam.app.feature.agentic.Hybrid.mode(Router.appContext, tag)))
@@ -102,7 +102,7 @@ object Ai {
         val q = (prompt.substringAfterLast("Search:", "").ifBlank { prompt.substringAfterLast("Question:", "") }.ifBlank { prompt })
             .lines().map { it.trim() }.filter { it.isNotBlank() }.joinToString(" ").take(180)
         val pages = runCatching { kotlinx.coroutines.withTimeout(25_000) { WebSearch.gather(q, pages = 3, perPage = 1800) } }.getOrNull() ?: return prompt
-        return "$prompt\n\nWeb pages Atlas read just now for this (cite them as [1], [2]; say if they don't answer it):\n$pages"
+        return "$prompt\n\nWeb pages Korū read just now for this (cite them as [1], [2]; say if they don't answer it):\n$pages"
     }
 
     private fun tooManyTokens(e: Exception) = e.message.orEmpty().let { it.contains("token", true) && (it.contains("max", true) || it.contains("limit", true)) }
@@ -119,7 +119,7 @@ object Ai {
         // hidden hands: every request that leaves the phone for an AI service is written down, on the phone
         if (e.kind != "LOCAL") runCatching {
             com.nizam.app.feature.lens.Hands.sent(e.name, e.model, prompt.length + (system?.length ?: 0),
-                when { system?.contains("[[being]]") == true -> "Atlas's inner life"; Engine.isBackground() -> "Background work"; else -> "Your request" })
+                when { system?.contains("[[being]]") == true -> "Korū's inner life"; Engine.isBackground() -> "Background work"; else -> "Your request" })
         }
         return callRaw0(e, prompt, system, maxOutputTokens, useWeb)
     }
@@ -156,7 +156,7 @@ object Ai {
         return when {
             message.contains("503") || message.contains("UNAVAILABLE", true) ->
                 Exception(
-                    "Every source is busy right now — Atlas tried each key and model you have. Wait a minute, " +
+                    "Every source is busy right now — Korū tried each key and model you have. Wait a minute, " +
                         "or add another free provider in Settings › API keys."
                 )
             message.contains("429") ->
@@ -175,10 +175,10 @@ object Ai {
                 Exception("OpenRouter says this model needs credits. Pick a model ending in :free.")
             message.contains("token", true) && message.contains("max", true) ->
                 Exception("The request asked for more output than this model allows$tag. " +
-                    "Atlas retries smaller automatically — if you see this, the retry failed too.")
+                    "Korū retries smaller automatically — if you see this, the retry failed too.")
             message.isBlank() -> Exception(
                 "${error?.javaClass?.simpleName ?: "Unknown error"}$tag — no message. " +
-                    "If this says NetworkOnMainThreadException, it is a bug in Atlas, not your key."
+                    "If this says NetworkOnMainThreadException, it is a bug in Korū, not your key."
             )
             // Show the provider's own words. Guessing at causes is what sent us chasing ghosts.
             else -> Exception("$tag ${message.take(400)}")

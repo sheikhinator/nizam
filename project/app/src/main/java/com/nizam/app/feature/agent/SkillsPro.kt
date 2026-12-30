@@ -249,8 +249,8 @@ object SkillsPro {
     /** Writes a skill from a plain description, using Atlas's actions where possible. */
     suspend fun write(container: AppContainer, description: String): JSONObject {
         val text = Ai.generate(container.settingsRepository, description,
-            "You write automations for the Atlas assistant. Prefer Atlas actions (below) over tapping in apps; use {\"k\":\"agent\"} for fuzzy parts.\n" +
-                "Atlas actions:\n${Actions.CATALOGUE.take(7000)}\n\n$SHAPE", 2500)
+            "You write automations for the Korū assistant. Prefer Korū actions (below) over tapping in apps; use {\"k\":\"agent\"} for fuzzy parts.\n" +
+                "Korū actions:\n${Actions.CATALOGUE.take(7000)}\n\n$SHAPE", 2500)
         return JSONObject(Ai.cleanJson(text)).put("source", "written").put("created", System.currentTimeMillis())
     }
 
@@ -288,7 +288,7 @@ object DemoRecorder {
         "binance", "authenticator", "password", "bitwarden", "1password", "lastpass")
 
     fun start(c: Context): String? {
-        val svc = AtlasAccessibilityService.instance ?: return AtlasAccessibilityService.ready() ?: "Turn on Atlas screen control first."
+        val svc = AtlasAccessibilityService.instance ?: return AtlasAccessibilityService.ready() ?: "Turn on Korū screen control first."
         steps.clear(); count = 0; lastPkg = ""
         runCatching {
             val info = svc.serviceInfo

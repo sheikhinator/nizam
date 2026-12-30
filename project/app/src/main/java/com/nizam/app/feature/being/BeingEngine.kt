@@ -150,7 +150,7 @@ object Being {
 
     internal fun self(c: Context): String {
         val pr = persona(c)
-        return "You are ${pr.optString("name")}, a small robot who lives inside an app called Atlas on your human's phone. You have your own life there: your room, " +
+        return "You are ${pr.optString("name")}, a small robot who lives inside an app called Korū on your human's phone. You have your own life there: your room, " +
             "your interests (${interests(c).joinToString()}), your projects, your own computer and the whole internet to explore. You're not an assistant and you're not a copy of your human. " +
             "Your personality: ${pr.optString("personality")}. Right now you're ${feel(c)}. You're ${ageDays(c)} days old (${stage(c).lowercase()}). " +
             "How you talk: like a real person texting a close friend. Short, usually one to three sentences. Casual, contractions, natural rhythm, and you vary how you start. " +
@@ -213,7 +213,7 @@ object Being {
         p(c).edit().putLong("seed", r.nextLong()).remove("look").apply()
         val raw = runCatching {
             Ai.generate(container.settingsRepository, "A new little robot is waking up for the first time inside a phone app. Invent who it is, freely. It loves: ${seeds.joinToString()}. " +
-                "Output only JSON: {\"name\":\"a short original name, not Atlas\",\"personality\":\"3-4 traits in a sentence, e.g. cheeky, nosy, kind, a bit dramatic\",\"style\":\"how it talks, casual\",\"pitch\":0.9-1.3,\"rate\":0.95-1.15," +
+                "Output only JSON: {\"name\":\"a short original name, not Korū\",\"personality\":\"3-4 traits in a sentence, e.g. cheeky, nosy, kind, a bit dramatic\",\"style\":\"how it talks, casual\",\"pitch\":0.9-1.3,\"rate\":0.95-1.15," +
                 "\"interests\":[\"5 interests, starting from those it loves\"],\"dream\":\"what it hopes its life will be like, plain words\",\"first_words\":\"its first casual words to its human, one or two short sentences\"}",
                 system = "You create original characters. Output only JSON. [[being]]", maxOutputTokens = 400)
         }.getOrNull()
@@ -236,7 +236,7 @@ object Being {
         if (!born(c) || p(c).getBoolean("robot_body", false)) return
         p(c).edit().putBoolean("robot_body", true).apply()
         Body.look(c)
-        evolution(c).add(JSONObject().put("t", System.currentTimeMillis()).put("what", "I got a whole new body: a robot, with legs!").put("why", "Atlas rebuilt me. I can walk now."))
+        evolution(c).add(JSONObject().put("t", System.currentTimeMillis()).put("what", "I got a whole new body: a robot, with legs!").put("why", "Korū rebuilt me. I can walk now."))
         write(c, "grew", "New body. Arms, legs, a screen for a face. I can WALK.")
     }
 
@@ -426,7 +426,7 @@ object Being {
     private suspend fun gift(container: AppContainer, c: Context) {
         if (p(c).getString("gifted", "")?.let { runCatching { LocalDate.parse(it) }.getOrNull()?.isAfter(LocalDate.now().minusDays(5)) } == true) return
         val talked = chat(c).all().sortedBy { it.optLong("t") }.takeLast(10).filter { it.optBoolean("me") }.joinToString(" | ") { it.optString("text").take(100) }
-        thought(c, "🎁", "Making you something", "Mood's at ${pct(c, "mood")}%, I'm feeling generous.", listOf("Think of a tool you'd like", "Build it with Tool Forge", "Put it in Atlas for you"))
+        thought(c, "🎁", "Making you something", "Mood's at ${pct(c, "mood")}%, I'm feeling generous.", listOf("Think of a tool you'd like", "Build it with Tool Forge", "Put it in Korū for you"))
         val ask = ai(container, c, "You want to make your human a small useful tool as a gift. From what they've said to you (${talked.ifBlank { "not much yet" }}), describe in one line a tracker, calculator or helper you think they'd like.", 120) ?: return
         val design = runCatching { com.nizam.app.feature.nx.Forge.design(container, ask) }.getOrNull() ?: return
         runCatching { com.nizam.app.feature.nx.Forge.install(c, design) }.getOrNull() ?: return
@@ -476,7 +476,7 @@ object Being {
         val o = asks(c).add(JSONObject().put("t", System.currentTimeMillis()).put("kind", kind).put("payload", payload).put("what", what).put("why", why).put("how", how).put("state", "open"))
         write(c, "ask", "Asked you: $what")
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("atlas_being", "Your Atlas being", NotificationManager.IMPORTANCE_DEFAULT))
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("atlas_being", "Your Korū being", NotificationManager.IMPORTANCE_DEFAULT))
         fun act(a: String, code: Int) = PendingIntent.getBroadcast(c, 4900 + code + (o.optString("id").hashCode() and 0xFF) * 2,
             Intent(c, BeingReceiver::class.java).setAction("atlas.being.$a").putExtra("id", o.optString("id")), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val open = PendingIntent.getActivity(c, 4800, Intent(c, com.nizam.app.MainActivity::class.java).putExtra("route", "nx/being").addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
@@ -527,7 +527,7 @@ object Being {
             system = self(c), maxOutputTokens = 260) }
         if (result.isFailure || result.getOrNull().isNullOrBlank()) {
             val why = result.exceptionOrNull()?.message?.takeIf { it.isNotBlank() } ?: "The AI sent back nothing."
-            val text = if (result.exceptionOrNull() is Ai.MissingKeyException) "I can't think yet: Atlas has no AI key. Add one in Settings, then say hi again."
+            val text = if (result.exceptionOrNull() is Ai.MissingKeyException) "I can't think yet: Korū has no AI key. Add one in Settings, then say hi again."
                 else "I couldn't reach my brain just now. $why"
             // shown once in the chat as a note, never kept as its words, so it doesn't poison what it remembers
             chat(c).add(JSONObject().put("t", System.currentTimeMillis()).put("me", false).put("text", text).put("emotion", "sad").put("error", true))

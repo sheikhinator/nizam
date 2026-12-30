@@ -125,7 +125,7 @@ object McpAuth {
             val tokenUrl = meta?.optString("token_endpoint").orEmpty().ifBlank { "${origin(issuer)}/token" }
             val register = meta?.optString("registration_endpoint").orEmpty().ifBlank { if (meta == null) "${origin(issuer)}/register" else "" }
             if (register.isBlank()) return@withContext Start.Failed("$name doesn't let new apps sign in by themselves yet, so it needs a key pasted instead.")
-            val clientId = registerClient(register) ?: return@withContext Start.Failed("$name didn't accept Atlas as a new app.")
+            val clientId = registerClient(register) ?: return@withContext Start.Failed("$name didn't accept Korū as a new app.")
             val verifier = b64(ByteArray(48).also { rnd.nextBytes(it) })
             val challenge = b64(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray()))
             val state = b64(ByteArray(24).also { rnd.nextBytes(it) })
@@ -165,7 +165,7 @@ object McpAuth {
         val p = pending(c)
         val all = p.all()
         val mine = all.firstOrNull { it.optString("state") == state && state.isNotBlank() }
-            ?: return@withContext Result.failure(IllegalStateException("That sign-in link didn't come from Atlas, so I ignored it."))
+            ?: return@withContext Result.failure(IllegalStateException("That sign-in link didn't come from Korū, so I ignored it."))
         p.save(all.filter { it !== mine })
         val name = mine.optString("name")
         uri.getQueryParameter("error")?.let { return@withContext Result.failure(IllegalStateException("$name sign-in was cancelled.")) }
@@ -200,7 +200,7 @@ object McpAuth {
     /** Asks the server to start. first = it answered without a sign-in; second = where its sign-in details live. */
     private fun probe(url: String): Pair<Boolean, String?> {
         val body = JSONObject().put("jsonrpc", "2.0").put("id", 1).put("method", "initialize").put("params", JSONObject()
-            .put("protocolVersion", "2025-06-18").put("capabilities", JSONObject()).put("clientInfo", JSONObject().put("name", "Atlas").put("version", "1.0")))
+            .put("protocolVersion", "2025-06-18").put("capabilities", JSONObject()).put("clientInfo", JSONObject().put("name", "Korū").put("version", "1.0")))
         return runCatching {
             val req = Request.Builder().url(url).post(body.toString().toRequestBody(JSON))
                 .header("Accept", "application/json, text/event-stream").build()
@@ -238,7 +238,7 @@ object McpAuth {
 
     /** Dynamic client registration: Atlas introduces itself as a public app with no secret. */
     private fun registerClient(endpoint: String): String? = runCatching {
-        val body = JSONObject().put("client_name", "Atlas").put("redirect_uris", JSONArray().put(REDIRECT))
+        val body = JSONObject().put("client_name", "Korū").put("redirect_uris", JSONArray().put(REDIRECT))
             .put("grant_types", JSONArray().put("authorization_code").put("refresh_token"))
             .put("response_types", JSONArray().put("code")).put("token_endpoint_auth_method", "none")
         http.newCall(Request.Builder().url(endpoint).post(body.toString().toRequestBody(JSON)).header("Accept", "application/json").build()).execute().use { r ->

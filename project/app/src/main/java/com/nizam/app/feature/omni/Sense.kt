@@ -90,7 +90,7 @@ object Aura {
         // the right moment: deep in a feed for a long time, fast, late
         if (feedSince > 0 && now - feedSince > 25 * 60_000L && now - p(c).getLong("nudged", 0) > 90 * 60_000L) {
             p(c).edit().putLong("nudged", now).apply()
-            O.notify(c, 5850, "You've been scrolling for ${(now - feedSince) / 60_000} minutes", if (LocalTime.now().hour >= 23) "It's late. Your future self says sleep." else "A 5-minute walk would reset you. Atlas will be here.", "nx/aura")
+            O.notify(c, 5850, "You've been scrolling for ${(now - feedSince) / 60_000} minutes", if (LocalTime.now().hour >= 23) "It's late. Your future self says sleep." else "A 5-minute walk would reset you. Korū will be here.", "nx/aura")
         }
     }
 
@@ -125,7 +125,7 @@ fun ScreenMemoryScreen() {
     var q by remember { mutableStateOf("") }; var ans by remember { mutableStateOf("") }; var hits by remember { mutableStateOf<List<JSONObject>>(emptyList()) }; var busy by remember { mutableStateOf(false) }
     Column {
         OCard { OTitle("Screen memory")
-            OMuted("When on, Atlas privately remembers the text on screens you look at in other apps, encrypted on this phone, for 14 days. Banking, payment, password apps, chats, email and keyboards are never recorded. Needs Atlas screen control on.")
+            OMuted("When on, Korū privately remembers the text on screens you look at in other apps, encrypted on this phone, for 14 days. Banking, payment, password apps, chats, email and keyboards are never recorded. Needs Korū screen control on.")
             androidx.compose.foundation.layout.Row { OText("Remember what I see  "); Switch(on, { on = it; ScreenMemory.setOn(c, it) }) }
             OField(ex, "Also never record (app names, comma separated)") { ex = it; ScreenMemory.setExcluded(c, it) }
             OMuted("${ScreenMemory.store(c).all().size} moments remembered")

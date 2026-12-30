@@ -284,7 +284,7 @@ private fun VideoPlayer(url: String, torrent: Torrents.Live?, torrentStatus: () 
                 }) { Icon(Icons.Outlined.AspectRatio, "Picture fit", tint = Color.White) }
                 IconButton(onClick = {
                     Pip.arm(activity, true, player.videoSize.width, player.videoSize.height)
-                    if (!Pip.enter(activity)) Feedback.show("Picture-in-picture is off for Atlas in system settings")
+                    if (!Pip.enter(activity)) Feedback.show("Picture-in-picture is off for Korū in system settings")
                 }) { Icon(Icons.Outlined.PictureInPictureAlt, "Picture in picture", tint = Color.White) }
                 if (next != null) TextButton(onClick = ::playNext) {
                     Icon(Icons.Filled.SkipNext, null, tint = Color.White)

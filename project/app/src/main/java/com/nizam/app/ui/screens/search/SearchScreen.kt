@@ -115,7 +115,7 @@ val DESTINATIONS = listOf(
     Dest("🐣", "Companion", Routes.COMPANION, "buddy pet creature customise"),
     Dest("🔒", "Privacy & security", Routes.SECURITY, "lock encrypt privacy screenshot"),
     Dest("🧘", "Mind", Routes.CALM, "meditate meditation calm breathe sleep sounds"),
-    Dest("💬", "Chat with Atlas", Routes.ASSISTANT, "ask ai assistant think deepsearch imagine contemplate"),
+    Dest("💬", "Chat with Korū", Routes.ASSISTANT, "ask ai assistant think deepsearch imagine contemplate"),
     Dest("🤖", "Jarvis", Routes.JARVIS, "standing orders autopilot routines replay hands-free"),
     Dest("🔎", "Search", Routes.SEARCH, "find"),
     Dest("🎛️", "Modes & Navigation", "nx/modesnavigation",
@@ -263,7 +263,7 @@ fun SearchScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
                 // the only door to the private vault: its secret code, typed here — never saved to recent searches
                 if (it.trim() == com.nizam.app.feature.hidden.Hv.code(c)) { query = ""; onOpen("hv") } else query = it
             },
-            placeholder = { Text("Search Atlas, your phone, the web") }, singleLine = true,
+            placeholder = { Text("Search Korū, your phone, the web") }, singleLine = true,
             leadingIcon = { Icon(Icons.Outlined.Search, null) },
             trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = ""; prefs.edit().putString("last", "").apply() }) {
                 Icon(Icons.Outlined.Close, "Clear") } },
@@ -323,7 +323,7 @@ fun SearchScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
                     Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(12.dp)); Text(r, style = MaterialTheme.typography.bodyLarge)
                 } }
-            } else Text("Screens, tasks, notes, diary, music, films, the apps on your phone — or ask Atlas anything.",
+            } else Text("Screens, tasks, notes, diary, music, films, the apps on your phone — or ask Korū anything.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
             Spacer(Modifier.height(96.dp))
             return@Column
@@ -347,7 +347,7 @@ fun SearchScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
         // always there: hand it to Atlas, or to the web
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             com.nizam.app.ui.design.OutlinedButton(onClick = { keep(q); com.nizam.app.feature.agent.AskAtlas.put(q); onOpen(Routes.ASSISTANT) }) {
-                Text("Ask Atlas") }
+                Text("Ask Korū") }
             com.nizam.app.ui.design.OutlinedButton(onClick = { keep(q)
                 runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(q)))) } }) {
                 Text("Search the web") }
@@ -368,7 +368,7 @@ fun SearchScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
                 }
             }
         }
-        if (resultGroups.isEmpty()) Text("Nothing in Atlas matches \"$q\" — ask Atlas or search the web above.",
+        if (resultGroups.isEmpty()) Text("Nothing in Korū matches \"$q\" — ask Korū or search the web above.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
         Spacer(Modifier.height(96.dp))
     }

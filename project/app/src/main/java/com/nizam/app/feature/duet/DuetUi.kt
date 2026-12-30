@@ -264,7 +264,7 @@ fun TypingBubble() {
 @Composable
 fun CardView(card: DCard, modifier: Modifier = Modifier, onButton: (DButton) -> Unit) {
     // the preview look: an off-white card on the cream page, a hairline edge, one terracotta action
-    com.nizam.app.ui.harmony.FlipCard(card.header + (if (card.fields.isNotEmpty()) "\n\n" + card.fields.joinToString("\n") { "${it.first}: ${it.second}" }.take(300) else "") + "\n\nFrom Atlas, " +
+    com.nizam.app.ui.harmony.FlipCard(card.header + (if (card.fields.isNotEmpty()) "\n\n" + card.fields.joinToString("\n") { "${it.first}: ${it.second}" }.take(300) else "") + "\n\nFrom Korū, " +
         java.text.SimpleDateFormat("EEE d MMM, h:mm a", java.util.Locale.getDefault()).format(java.util.Date()), modifier.widthIn(max = 360.dp)) {
     Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -383,7 +383,7 @@ fun DuetComposer(draft: String, onDraft: (String) -> Unit, placeholder: String, 
                         }
                     }) {
                     Box(contentAlignment = Alignment.Center) {
-                        if (empty) Icon(Icons.Outlined.GraphicEq, contentDescription = "Talk with Atlas")
+                        if (empty) Icon(Icons.Outlined.GraphicEq, contentDescription = "Talk with Korū")
                         else Icon(Icons.Filled.ArrowUpward, contentDescription = "Send", modifier = Modifier.graphicsLayer {
                             translationY = -lift.value * 22.dp.toPx(); alpha = 1f - kotlin.math.abs(lift.value) * 0.9f })
                     }

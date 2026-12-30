@@ -164,7 +164,7 @@ object Connectors {
     fun promptBlock(c: Context): String {
         val l = connected(c).filter { it.kind == "api" }
         if (l.isEmpty()) return "\n\nNo services are connected yet. If the user asks for one, use connector_help {service}."
-        return "\n\nConnected services (use api_call; Atlas adds the login):\n" + l.joinToString("\n") { s ->
+        return "\n\nConnected services (use api_call; Korū adds the login):\n" + l.joinToString("\n") { s ->
             "- ${s.id} (${s.name}) base ${fill(s.base, values(c, s.id).orEmpty().mapValues { if (it.key == "token") "…" else it.value })}" +
                 if (s.notes.isNotBlank()) " — ${s.notes.take(260)}" else ""
         }

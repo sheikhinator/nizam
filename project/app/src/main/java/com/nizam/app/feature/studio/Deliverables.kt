@@ -48,7 +48,7 @@ import kotlin.coroutines.resume
 object Deliverables {
 
     enum class Kind(val emoji: String, val label: String, val hint: String) {
-        AUTO("✨", "Anything", "Atlas decides the best format"),
+        AUTO("✨", "Anything", "Korū decides the best format"),
         IMAGE("🖼️", "Image", "Pictures, posters, logos, art"),
         DOCUMENT("📄", "Document", "Essays, reports, letters, CVs, guides"),
         THESIS("🎓", "Thesis", "Long researched work in chapters with references"),
@@ -301,7 +301,7 @@ object Deliverables {
                 append("## References\n\n")
                 if (refs.isEmpty()) append("_No verifiable references were produced. Add your sources here._\n")
                 refs.sorted().forEach { append("- ").append(it).append('\n') }
-                append("\n---\n_Drafted by your Atlas company. Check every citation and any [source needed] before submitting._\n")
+                append("\n---\n_Drafted by your Korū company. Check every citation and any [source needed] before submitting._\n")
             }
             File(dir, "thesis.md").writeText(md)
             step("Typesetting with cover and contents", 0.93f, "design")
@@ -363,7 +363,7 @@ object Deliverables {
             if (!final.contains("<")) throw IllegalStateException("The engineer didn't return an app. Try again.")
             File(dir, "app.html").writeText(final)
             val title = Regex("<title>(.*?)</title>", RegexOption.IGNORE_CASE).find(final)?.groupValues?.get(1)?.trim() ?: request.take(40)
-            return item(title, listOf("app.html"), "Opens inside Atlas. Works offline.")
+            return item(title, listOf("app.html"), "Opens inside Korū. Works offline.")
         }
 
         // ---- audio: a script, then a narrated WAV

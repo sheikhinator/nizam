@@ -139,7 +139,7 @@ object ChatHistory {
         val st = store(c); val now = System.currentTimeMillis()
         val arr = JSONArray().apply { msgs.takeLast(200).forEach { (u, t) -> put(JSONObject().put("u", u).put("t", t.take(8000))) } }
         val existing = st.all().firstOrNull { it.optString("id") == id }
-        if (existing == null) st.add(JSONObject().put("id", id).put("source", "code:$sessionId").put("agent", "Atlas Code · $project").put("title", quickTitle(msgs.first { it.first }.second))
+        if (existing == null) st.add(JSONObject().put("id", id).put("source", "code:$sessionId").put("agent", "Korū Code · $project").put("title", quickTitle(msgs.first { it.first }.second))
             .put("label", "Code").put("labelSet", true).put("created", now).put("updated", now).put("msgs", arr).put("titled", false))
         else st.update(id) { it.put("msgs", arr).put("updated", now) }
         changed()

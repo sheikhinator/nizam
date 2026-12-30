@@ -180,14 +180,14 @@ fun ForgetScreen(container: AppContainer, thing: String) {
         if (done != null) {
             Lead("Forgotten", "${done.total} ${if (done.total == 1) "thing" else "things"} removed, copies included.")
             done.lines.forEach { Text("✓ $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 3.dp)) }
-            Text("Atlas kept no note of what it was.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
+            Text("Korū kept no note of what it was.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
             return@Column
         }
-        Lead("Forget \"$thing\"", "Everything below goes for good, including copies Atlas made of it.")
+        Lead("Forget \"$thing\"", "Everything below goes for good, including copies Korū made of it.")
         val r = receipt
         when {
             r == null -> CircularProgressIndicator(Modifier.size(24.dp))
-            r.total == 0 -> Empty("Nothing Atlas holds mentions that.")
+            r.total == 0 -> Empty("Nothing Korū holds mentions that.")
             else -> {
                 r.lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 3.dp)) }
                 Spacer(Modifier.height(14.dp))
@@ -272,7 +272,7 @@ fun ValuesScreen(container: AppContainer) {
     var week by remember { mutableStateOf<List<String>?>(null) }
     LaunchedEffect(Unit) { week = withContext(Dispatchers.IO) { runCatching { Values.week(c) }.getOrDefault(emptyList()) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
-        item { Lead("Time and what matters", "Name what matters most. Atlas sets your week against it, honestly.") }
+        item { Lead("Time and what matters", "Name what matters most. Korū sets your week against it, honestly.") }
         item {
             Card {
                 if (list.isEmpty()) Text("Nothing named yet.", style = MaterialTheme.typography.bodyMedium)
@@ -293,12 +293,12 @@ fun ValuesScreen(container: AppContainer) {
         val w = week
         when {
             w == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-            w.isEmpty() -> item { Empty("Atlas couldn't read your calendar, app use or tasks. Allow calendar or usage access to see this.") }
+            w.isEmpty() -> item { Empty("Korū couldn't read your calendar, app use or tasks. Allow calendar or usage access to see this.") }
             else -> items(w) { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 2.dp)) }
         }
         if (list.isNotEmpty()) item {
             Spacer(Modifier.height(12.dp))
-            OutlinedButton(onClick = { say(c, "Check my week against what matters to me") }) { Text("Ask Atlas for an honest read") }
+            OutlinedButton(onClick = { say(c, "Check my week against what matters to me") }) { Text("Ask Korū for an honest read") }
         }
     }
 }
@@ -310,8 +310,8 @@ fun LessonsScreen() {
     LaunchedEffect(Unit) { Lessons.load(c) }
     val all by Lessons.items.collectAsState()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
-        item { Lead("What Atlas learned", "When something fails or you correct Atlas, the lesson is kept and used next time.") }
-        if (all.isEmpty()) item { Empty("No lessons yet. Say \"no, I meant…\" when Atlas gets it wrong.") }
+        item { Lead("What Korū learned", "When something fails or you correct Korū, the lesson is kept and used next time.") }
+        if (all.isEmpty()) item { Empty("No lessons yet. Say \"no, I meant…\" when Korū gets it wrong.") }
         items(all, key = { it.optString("id") }) { l ->
             Card {
                 Text(l.optString("when"), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)

@@ -142,7 +142,7 @@ fun Sphere3DMark(modifier: Modifier = Modifier, diameter: Dp = 200.dp) {
     val k = Iso.set()
     val t = rememberInfiniteTransition(label = "sphere")
     val bob by t.animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Reverse), label = "bob")
-    Canvas(modifier.size(diameter, diameter * 1.25f).semantics { contentDescription = "Atlas" }) {
+    Canvas(modifier.size(diameter, diameter * 1.25f).semantics { contentDescription = "Korū" }) {
         val r = size.width * 0.42f
         val c = Offset(size.width / 2, r + size.width * 0.06f - bob * 4.dp.toPx())
         drawCircle(Brush.radialGradient(listOf(k.accentColor.copy(alpha = 0.18f), Color.Transparent), c, r * 1.45f), r * 1.45f, c)

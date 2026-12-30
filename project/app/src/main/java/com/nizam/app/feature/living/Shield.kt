@@ -122,7 +122,7 @@ object Shield {
             val latest = runCatching { Regex("<release>([^<]+)</release>").find(get(url))?.groupValues?.get(1) }.getOrNull() ?: return@mapNotNull null
             if (latest != have) "$name $have → $latest" else null
         }
-        val text = if (out.isEmpty()) "Atlas's libraries are up to date." else "Newer versions of libraries Atlas is built on: " + out.joinToString("; ") + ". They go in with the next build."
+        val text = if (out.isEmpty()) "Korū's libraries are up to date." else "Newer versions of libraries Korū is built on: " + out.joinToString("; ") + ". They go in with the next build."
         Vault.of(c).log("shield", text)
         text
     }

@@ -143,7 +143,7 @@ private fun LifeGraphBody(snap: LifeGraph.Snapshot?, open: (String) -> Unit) {
         } else Column {
             M("${n} nodes · ${links.size} links. Tap a node to see what it is linked to; drag nodes or the space.", 11, p.dim, mono = false)
             Row { M("── ", 10, p.g); M("move together  ", 10, p.dim); M("- - ", 10, p.r); M("move opposite  ", 10, p.dim); M("● ", 10, p.v); M("task ", 10, p.dim); M("● ", 10, p.w); M("promise ", 10, p.dim); M("● ", 10, p.g); M("person", 10, p.dim) }
-            if (snap.corr.isEmpty()) M("No links between areas yet: Atlas draws one only after ${LifeGraph.MIN_DAYS} days where both areas have numbers.", 10, p.dim, mono = false)
+            if (snap.corr.isEmpty()) M("No links between areas yet: Korū draws one only after ${LifeGraph.MIN_DAYS} days where both areas have numbers.", 10, p.dim, mono = false)
         }
         Row { Act("zoom +") { scale = (scale * 1.25f).coerceAtMost(3f) }; Act("zoom −") { scale = (scale / 1.25f).coerceAtLeast(0.4f) }; Act("centre") { pan = Offset.Zero; scale = 1f } }
         Spacer(Modifier.height(24.dp))

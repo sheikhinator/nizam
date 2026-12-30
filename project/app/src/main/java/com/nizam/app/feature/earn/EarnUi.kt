@@ -167,13 +167,13 @@ private fun Header(c: android.content.Context, tick: Int) {
     val feed = remember(tick) { Earn.feed(c).all().sortedByDescending { it.optLong("t") }.take(8) }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.Bottom) {
-            Text("Atlas", color = T.text, fontFamily = T.serif, fontSize = 30.sp)
+            Text("Korū", color = T.text, fontFamily = T.serif, fontSize = 30.sp)
             Text(" Earn", color = T.gold, fontFamily = T.serif, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             Text("$1 = Rs ${"%.1f".format(Earn.rate(c))}", color = T.dim, fontFamily = T.mono, fontSize = 12.sp)
         }
         // the live ticker of everything Atlas did for you
-        val line = if (feed.isEmpty()) "Your earning engine is ready · Tonight Atlas hunts gigs, writes proposals, does work and builds products · You wake up to the report ·"
+        val line = if (feed.isEmpty()) "Your earning engine is ready · Tonight Korū hunts gigs, writes proposals, does work and builds products · You wake up to the report ·"
             else feed.joinToString("   ◆   ") { "${it.optString("icon")} ${it.optString("text")} · ${ago(it.optLong("t"))}" }
         Text(line, Modifier.fillMaxWidth().padding(top = 8.dp).background(T.panel).padding(vertical = 6.dp).basicMarquee(iterations = Int.MAX_VALUE),
             color = T.gold, fontFamily = T.mono, fontSize = 12.sp, maxLines = 1)
@@ -221,7 +221,7 @@ private fun Hq(c: android.content.Context, tick: Int, go: (String) -> Unit) {
     val night = remember(tick) { Earn.feed(c).all().filter { it.optLong("t") > since }.sortedByDescending { it.optLong("t") } }
     Panel {
         Label(if (java.time.LocalTime.now().hour < 13) "While you slept" else "Last 16 hours")
-        if (night.isEmpty()) Text("Nothing yet. Tonight between 1 and 5am Atlas hunts gigs, writes proposals, does accepted work and builds a product.", color = T.dim, fontSize = 13.sp)
+        if (night.isEmpty()) Text("Nothing yet. Tonight between 1 and 5am Korū hunts gigs, writes proposals, does accepted work and builds a product.", color = T.dim, fontSize = 13.sp)
         night.take(8).forEach { e ->
             Row { Text(e.optString("icon"), Modifier.width(26.dp)); Text(e.optString("text"), color = T.text, fontSize = 13.sp, modifier = Modifier.weight(1f)); Text(ago(e.optLong("t")), color = T.dim, fontSize = 11.sp, fontFamily = T.mono) }
         }
@@ -235,7 +235,7 @@ private fun Hq(c: android.content.Context, tick: Int, go: (String) -> Unit) {
     val publish = pr.count { it.optString("stage") == "built" }
     Panel {
         Label("Needs your tap")
-        if (props + ready + publish + unsorted == 0) Text("All clear. Atlas is on it.", color = T.dim, fontSize = 13.sp)
+        if (props + ready + publish + unsorted == 0) Text("All clear. Korū is on it.", color = T.dim, fontSize = 13.sp)
         if (ready > 0) TapRow("✅", "$ready finished deliverable${if (ready > 1) "s" else ""} to check and send") { go("Work") }
         if (props > 0) TapRow("✍", "$props proposal${if (props > 1) "s" else ""} written, one tap to send") { go("Work") }
         if (publish > 0) TapRow("📦", "$publish product${if (publish > 1) "s" else ""} built, ready to publish") { go("Shop") }
@@ -321,7 +321,7 @@ private fun WorkTab(container: AppContainer, tick: Int, refresh: () -> Unit) {
         }
     }
     val shown = all.filter { it.optString("stage") == stage }.sortedWith(compareByDescending<JSONObject> { it.optInt("score") }.thenByDescending { it.optLong("t") })
-    if (shown.isEmpty()) Text(when (stage) { "lead" -> "No leads yet. Tap Hunt, or wait for tonight's hunt."; "working" -> "Move a won job here and Atlas works on it tonight."
+    if (shown.isEmpty()) Text(when (stage) { "lead" -> "No leads yet. Tap Hunt, or wait for tonight's hunt."; "working" -> "Move a won job here and Korū works on it tonight."
         else -> "Nothing here." }, color = T.dim, fontSize = 13.sp)
     shown.forEach { j -> JobCard(c, j) { openJob = j.optString("id") } }
     openJob?.let { id -> all.firstOrNull { it.optString("id") == id }?.let { j -> JobSheet(container, j, refresh) { openJob = null } } }
@@ -407,14 +407,14 @@ private fun JobSheet(container: AppContainer, j: JSONObject, refresh: () -> Unit
 }
 
 private fun copy(c: android.content.Context, t: String) {
-    (c.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Atlas Earn", t))
+    (c.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Korū Earn", t))
     Feedback.show("Copied")
 }
 
 private fun shareFile(c: android.content.Context, title: String, body: String) = runCatching {
     val html = body.contains("<html", true) || body.contains("<!doctype", true)
     val raw = if (html) body.substring(body.indexOf('<').coerceAtLeast(0)).let { it.substring(0, (it.lastIndexOf("</html>", ignoreCase = true).takeIf { i -> i > 0 }?.plus(7)) ?: it.length) } else body
-    val f = com.nizam.app.feature.nx.Share.out(c, title.replace(Regex("[^A-Za-z0-9 _-]"), "").trim().take(40).ifBlank { "Atlas" } + if (html) ".html" else ".txt")
+    val f = com.nizam.app.feature.nx.Share.out(c, title.replace(Regex("[^A-Za-z0-9 _-]"), "").trim().take(40).ifBlank { "Korū" } + if (html) ".html" else ".txt")
     f.writeText(raw)
     com.nizam.app.feature.nx.Share.file(c, f, if (html) "text/html" else "text/plain")
 }.onFailure { Feedback.show("Couldn't save the file") }
@@ -436,7 +436,7 @@ private fun ShopTab(container: AppContainer, tick: Int, refresh: () -> Unit) {
     val all = remember(tick) { Earn.products(c).all().sortedByDescending { it.optLong("t") } }
     Panel {
         Label("Product factory")
-        Text("Atlas builds a complete product: the file itself, the store listing, keywords, price and launch posts. You publish with one tap.", color = T.dim, fontSize = 12.sp)
+        Text("Korū builds a complete product: the file itself, the store listing, keywords, price and launch posts. You publish with one tap.", color = T.dim, fontSize = 12.sp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { Earn.PRODUCT_TYPES.forEach { t -> Pill(t, type == t) { type = t } } }
         Field(idea, { idea = it }, "Your idea (optional)")
         GoldButton(if (busy) "Building… (a minute)" else "📦 Build it", !busy) {
@@ -524,7 +524,7 @@ private fun MoneyTab(container: AppContainer, tick: Int, refresh: () -> Unit) {
     val unsorted = all.filter { it.optString("status") == "unsorted" }
     if (unsorted.isNotEmpty()) Panel {
         Label("To sort (${unsorted.size})")
-        Text("Credits Atlas noticed but can't be sure are earnings (it never counts salary).", color = T.dim, fontSize = 12.sp)
+        Text("Credits Korū noticed but can't be sure are earnings (it never counts salary).", color = T.dim, fontSize = 12.sp)
         unsorted.take(10).forEach { u ->
             Text("${Earn.fmt(u.optDouble("pkr"))} · ${u.optString("source")}", color = T.text, fontFamily = T.mono, fontSize = 13.sp)
             Text(u.optString("note").take(120), color = T.dim, fontSize = 11.sp)
@@ -585,12 +585,12 @@ private fun MoneyTab(container: AppContainer, tick: Int, refresh: () -> Unit) {
             if (v && ContextCompat.checkSelfPermission(c, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) runCatching { askSms.launch(Manifest.permission.READ_SMS) }
             else { sms = v; Earn.setRadarSms(c, v) } }
         val listening = remember(tick) { NotificationManagerCompat.getEnabledListenerPackages(c).contains(c.packageName) }
-        Toggle("Read payment notifications", if (listening) "Payoneer, Fiverr, Upwork, Gumroad, Etsy, Wise… sales and payouts" else "Needs notification access for Atlas", notif) { v -> notif = v; Earn.setRadarNotif(c, v) }
+        Toggle("Read payment notifications", if (listening) "Payoneer, Fiverr, Upwork, Gumroad, Etsy, Wise… sales and payouts" else "Needs notification access for Korū", notif) { v -> notif = v; Earn.setRadarNotif(c, v) }
         if (!listening) Ghost("Allow notification access ↗") { runCatching { c.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
         Toggle("Also add to Money", "Every credit shows in your Money module as income", toMoney) { v -> toMoney = v; Earn.setToMoney(c, v) }
         Label("Gumroad sales (optional)")
         Field(token, { token = it; Earn.setGumroad(c, it) }, "Gumroad access token")
-        Text("Gumroad → Settings → Advanced → Applications → generate a token. Atlas only reads sales.", color = T.dim, fontSize = 11.sp)
+        Text("Gumroad → Settings → Advanced → Applications → generate a token. Korū only reads sales.", color = T.dim, fontSize = 11.sp)
         if (token.isNotBlank()) Ghost("Sync sales now") { scope.launch { runCatching { Earn.syncGumroad(c, container) }.onSuccess { Feedback.show("$it new sales") }.onFailure { Feedback.show("Couldn't reach Gumroad") }; refresh() } }
         Text("Rate: $1 = Rs ${"%.2f".format(Earn.rate(c))} (updates every few hours)", color = T.dim, fontSize = 11.sp, fontFamily = T.mono)
     }
@@ -618,7 +618,7 @@ private fun GrowTab(tick: Int, refresh: () -> Unit) {
     }
     Panel {
         Label("Your money, earning too")
-        Text("Put a share of what you earn into a savings or Shariah-compliant money market fund so it earns while you sleep. Atlas tracks it; it never moves money.",
+        Text("Put a share of what you earn into a savings or Shariah-compliant money market fund so it earns while you sleep. Korū tracks it; it never moves money.",
             color = T.dim, fontSize = 12.sp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(10, 20, 30, 50).forEach { pct -> Pill("$pct%", sweep == pct) { Earn.p(c).edit().putInt("sweep", pct).apply(); refresh() } }
@@ -650,13 +650,13 @@ private fun CoachTab(container: AppContainer, tick: Int, refresh: () -> Unit) {
     val text = Earn.p(c).getString("coach", "").orEmpty()
     Panel {
         Label("Your earning coach")
-        if (text.isBlank()) Text("Every Sunday night Atlas reviews your numbers and tells you what to double down on. Or ask now.", color = T.dim, fontSize = 13.sp)
+        if (text.isBlank()) Text("Every Sunday night Korū reviews your numbers and tells you what to double down on. Or ask now.", color = T.dim, fontSize = 13.sp)
         else { Text("Updated ${ago(Earn.p(c).getLong("coach_t", 0))} ago", color = T.dim, fontSize = 11.sp); com.nizam.app.feature.nx.Md(text) }
         GoldButton(if (busy) "Thinking…" else "🧭 Coach me now", !busy) { busy = true; scope.launch { runCatching { Earn.coach(container, c) }.onFailure { Feedback.show(it.message ?: "Couldn't coach now") }; busy = false; refresh() } }
     }
     Panel {
         Label("What you can sell")
-        Field(skills, { skills = it; Earn.setSkills(c, it) }, "Your skills (Atlas hunts and builds around these)", lines = 3)
+        Field(skills, { skills = it; Earn.setSkills(c, it) }, "Your skills (Korū hunts and builds around these)", lines = 3)
     }
 }
 
@@ -670,7 +670,7 @@ private val ACCOUNTS = listOf(
     Triple("Upwork", "Bigger client jobs", "https://www.upwork.com/"),
     Triple("Adobe Stock", "AI image sets (label them as AI)", "https://contributor.stock.adobe.com/"),
     Triple("Amazon KDP", "Planners and books (disclose AI content)", "https://kdp.amazon.com/"),
-    Triple("Google Play Console", "Publish apps Atlas builds", "https://play.google.com/console"),
+    Triple("Google Play Console", "Publish apps Korū builds", "https://play.google.com/console"),
     Triple("RapidAPI", "Sell API subscriptions", "https://rapidapi.com/provider"),
     Triple("Daraz affiliate", "Commission on products you recommend", "https://www.daraz.pk/"),
     Triple("Printify", "Print-on-demand, no stock", "https://printify.com/"))
@@ -697,7 +697,7 @@ private fun SetupTab(tick: Int, refresh: () -> Unit) {
         }
     }
     Panel {
-        Label("Atlas's promises")
+        Label("Korū's promises")
         listOf("Nothing is sent, posted, published or paid without your tap.", "No bots on Fiverr, Upwork, survey or ad sites: that gets accounts banned.",
             "No trading with your money.", "Salary and personal credits never count as earnings; unclear ones wait for you.",
             "Your passwords are never asked for. Credits come from messages you allow.").forEach { Text("◆ $it", color = T.text, fontSize = 13.sp) }
@@ -705,6 +705,6 @@ private fun SetupTab(tick: Int, refresh: () -> Unit) {
 }
 
 val EarnSpecs: List<com.nizam.app.feature.nx.Spec> get() = listOf(
-    com.nizam.app.feature.nx.ScreenSpec("earn", "Atlas Earn", "Your earning platform: gigs, products, apps and money in PKR and USD, worked on while you sleep",
+    com.nizam.app.feature.nx.ScreenSpec("earn", "Korū Earn", "Your earning platform: gigs, products, apps and money in PKR and USD, worked on while you sleep",
         androidx.compose.material.icons.Icons.Outlined.Paid, com.nizam.app.ui.design.Hub.Money,
         "earn money income freelance gigs products sell passive side income dollars payoneer fiverr upwork gumroad earnings") { container, open -> EarnScreen(container, open) })

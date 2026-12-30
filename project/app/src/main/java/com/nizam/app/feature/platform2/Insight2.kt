@@ -109,7 +109,7 @@ fun GoalsScreen(container: AppContainer) {
     var title by remember { mutableStateOf("") }; var metric by remember { mutableStateOf("Manual number") }; var target by remember { mutableStateOf("") }; var deadline by remember { mutableStateOf(LocalDate.now().plusDays(30).toString()) }
     LaunchedEffect(list.size) { com.nizam.app.ui.design.guard { val d = Dash.load(container); data = d; prog = list.associate { it.optString("id") to Goals.progress(container, d, it) } } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("A goal reads its progress from your real data (tasks, prayers, study, savings…) so you don't update it by hand. Atlas checks weekly whether you're on track.", style = MaterialTheme.typography.bodyMedium)
+        Text("A goal reads its progress from your real data (tasks, prayers, study, savings…) so you don't update it by hand. Korū checks weekly whether you're on track.", style = MaterialTheme.typography.bodyMedium)
         list.forEach { g ->
             val id = g.optString("id"); val p = prog[id] ?: 0.0; val t = g.optDouble("target", 1.0).coerceAtLeast(1e-9)
             val start = LocalDate.parse(g.optString("start")); val end = runCatching { LocalDate.parse(g.optString("deadline")) }.getOrDefault(start.plusDays(30))
@@ -156,7 +156,7 @@ fun TimeLedgerScreen(container: AppContainer) {
             Slice("Prayer", prayersH, Color(0xFF3DDC97)), Slice("Screens", screenH, Color(0xFFFFB454))).filter { it.value > 0.05 }
         parts = sl
         val known = sl.sumOf { it.value }; val free = (7 * 24 - known).coerceAtLeast(0.0)
-        note = if (sl.isEmpty()) "Log some sleep, study or events and this fills in." else "Of 168 hours this week, ${"%.0f".format(known)} are accounted for. The rest (${"%.0f".format(free)} h) is open, commuting, meals or things Atlas can't see."
+        note = if (sl.isEmpty()) "Log some sleep, study or events and this fills in." else "Of 168 hours this week, ${"%.0f".format(known)} are accounted for. The rest (${"%.0f".format(free)} h) is open, commuting, meals or things Korū can't see."
     } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Where your last seven days went, built from your calendar, study log, prayers, sleep log and screen time (if allowed).", style = MaterialTheme.typography.bodyMedium)
@@ -194,7 +194,7 @@ fun CauseEffectScreen(container: AppContainer) {
         pairs = sa.entries.mapNotNull { (day, v) -> val next = LocalDate.parse(day).plusDays(lag.toLong()).toString(); sb[next]?.let { v to it } }
     } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Pick two things Atlas tracks and see whether they move together. Choose 'next day' to ask whether today's value shows up in tomorrow's.", style = MaterialTheme.typography.bodyMedium)
+        Text("Pick two things Korū tracks and see whether they move together. Choose 'next day' to ask whether today's value shows up in tomorrow's.", style = MaterialTheme.typography.bodyMedium)
         Text("A", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { items(Metrics.NAMES) { m -> androidx.compose.material3.FilterChip(selected = a == m, onClick = { a = m }, label = { Text(m) }) } }
         Text("B", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)

@@ -134,7 +134,7 @@ private fun Wrapped(days: List<DayVector>, s: ProgressSummary?) {
             ("Study" to Slide("${(sum("study") / 60).toInt()}h", "spent studying", Color(0xFF7A5BA8))),
             ("Study" to Slide("${(sum("focus") / 60).toInt()}h", "of deep focus", Color(0xFF3E7C8A))),
             best?.values?.get("mood")?.let { "Mood" to Slide(best.date.toString().takeLast(5), "your happiest day (mood ${"%.0f".format(it)}/5)", Color(0xFFB57F4A)) },
-            ("Films" to Slide("$films", "films watched in Atlas", Color(0xFF8A4F6B))),
+            ("Films" to Slide("$films", "films watched in Korū", Color(0xFF8A4F6B))),
             ("Progress" to Slide("${window.count { d -> d.values.values.any { it != null } }}", "days you showed up", Color(0xFF6E8E4E)))
         ).filter { it.first in sources }.map { it.second }.ifEmpty { listOf(Slide("—", "pick at least one source above", Color(0xFF5B6BA8))) }
     }
@@ -158,7 +158,7 @@ private fun Wrapped(days: List<DayVector>, s: ProgressSummary?) {
                 Text(sl.line, color = Color.White, fontSize = 20.sp, textAlign = TextAlign.Center)
             }
         }
-        Button(onClick = { shareCard(c, "My $span in Atlas", slides.map { it.big + "  " + it.line }) }, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = { shareCard(c, "My $span in Korū", slides.map { it.big + "  " + it.line }) }, modifier = Modifier.fillMaxWidth()) {
             Text("Share as image")
         }
     }
@@ -174,7 +174,7 @@ fun shareCard(c: Context, title: String, lines: List<String>) {
     val a = Paint().apply { color = android.graphics.Color.rgb(79, 195, 161); textSize = 40f; isAntiAlias = true }
     cv.drawText(title, 90f, 260f, t)
     lines.take(10).forEachIndexed { i, l -> cv.drawText(l.take(38), 90f, 460f + i * 120f, b) }
-    cv.drawText("✦ made with Atlas", 90f, h - 140f, a)
+    cv.drawText("✦ made with Korū", 90f, h - 140f, a)
     val f = File(c.cacheDir, "atlas_card.png"); f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     val uri = FileProvider.getUriForFile(c, "${c.packageName}.fileprovider", f)
     c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
@@ -211,7 +211,7 @@ private fun Newspaper(container: AppContainer, days: List<DayVector>) {
                 Spacer(Modifier.height(10.dp))
                 Text(paper, color = Color(0xFF1A1814), style = MaterialTheme.typography.bodyLarge.copy(fontFamily = DisplayFamily))
             }
-            OutlinedButton(onClick = { shareCard(c, "The Atlas Gazette", paper.lines().filter { it.isNotBlank() }) }) { Text("Share") }
+            OutlinedButton(onClick = { shareCard(c, "The Korū Gazette", paper.lines().filter { it.isNotBlank() }) }) { Text("Share") }
         }
     }
 }
@@ -279,7 +279,7 @@ private fun BlackBox(container: AppContainer, days: List<DayVector>) {
         if (base == 0.0) null else Triple(k, recent, (recent - base) / kotlin.math.abs(base) * 100)
     }.filter { kotlin.math.abs(it.third) >= 20 }.sortedByDescending { kotlin.math.abs(it.third) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Text("Pick a day that went badly. Atlas replays the 72 hours before it against your normal.", style = MaterialTheme.typography.bodyMedium)
+        Text("Pick a day that went badly. Korū replays the 72 hours before it against your normal.", style = MaterialTheme.typography.bodyMedium)
         ChipRow((1..7).map { LocalDate.now().minusDays(it.toLong()).toString() }, target.toString(), { target = LocalDate.parse(it) },
             labels = { it.takeLast(5) })
         if (deviations.isEmpty()) Text("Nothing stood out in the 72 hours before — or there isn't enough data yet.", modifier = Modifier.padding(top = 8.dp))

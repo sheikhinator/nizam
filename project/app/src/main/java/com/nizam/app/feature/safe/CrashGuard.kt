@@ -67,13 +67,13 @@ fun SafeModeScreen(container: AppContainer, onContinue: () -> Unit) {
     LaunchedEffect(Unit) { com.nizam.app.ui.design.guard { findings = runCatching { SelfCheck.run(container) }.getOrNull() } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Safe mode", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text("Atlas stopped unexpectedly twice in a row, so it opened here instead of crashing again. Your data is untouched.", style = MaterialTheme.typography.bodyMedium)
+        Text("Korū stopped unexpectedly twice in a row, so it opened here instead of crashing again. Your data is untouched.", style = MaterialTheme.typography.bodyMedium)
         Text("Check results", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         val f = findings
         if (f == null) Text("Checking…") else f.filter { it.level != SelfCheck.Level.OK }.ifEmpty { listOf(SelfCheck.Finding("All", SelfCheck.Level.OK, "Nothing wrong found in your saved data.")) }
             .forEach { Text("${if (it.level == SelfCheck.Level.BAD) "🔴" else if (it.level == SelfCheck.Level.WARN) "🟡" else "🟢"} ${it.area}: ${it.text}") }
-        Button(onClick = { CrashGuard.skip(c); onContinue() }) { Text("Open Atlas anyway") }
-        TextButton(onClick = { Share.text(c, CrashGuard.report(c), "Atlas crash report") }) { Text("Share crash report") }
+        Button(onClick = { CrashGuard.skip(c); onContinue() }) { Text("Open Korū anyway") }
+        TextButton(onClick = { Share.text(c, CrashGuard.report(c), "Korū crash report") }) { Text("Share crash report") }
         TextButton(onClick = { CrashGuard.clear(c); onContinue() }) { Text("Clear the report and continue") }
         Text(CrashGuard.report(c).take(900), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -78,7 +78,7 @@ fun IconPicker() {
     fun choose(v: IconVariant) {
         if (AppIcons.apply(context, v.key)) {
             current = v.key
-            Feedback.show("Icon set to ${v.name}. Your home screen shows it once you leave Atlas.")
+            Feedback.show("Icon set to ${v.name}. Your home screen shows it once you leave Korū.")
         } else Feedback.show("This launcher wouldn't accept the change")
     }
 
@@ -149,7 +149,7 @@ fun IconPicker() {
     SwatchRow(IconCombos.INKS.map { Triple(it.key, it.name, Color(it.color)) }, ink) { ink = it }
     Text("Background", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     SwatchRow(IconCombos.BACKGROUNDS.map { Triple(it.key, it.name, Color(it.color)) }, bg) { bg = it }
-    Text("${AppIcons.ALL.size} icons in all. Or just ask Atlas: \"change the icon to halo\" or \"make the icon gold on navy\".",
+    Text("${AppIcons.ALL.size} icons in all. Or just ask Korū: \"change the icon to halo\" or \"make the icon gold on navy\".",
         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 4.dp))
 }
@@ -184,7 +184,7 @@ private fun SwatchRow(options: List<Triple<String, String, Color>>, selected: St
 fun AppIconScreen() {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text("App icon", style = MaterialTheme.typography.titleLarge)
-        Text("Pick how Atlas looks on your home screen. The mark at the top of the chat follows it.",
+        Text("Pick how Korū looks on your home screen. The mark at the top of the chat follows it.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         IconPicker()
     }

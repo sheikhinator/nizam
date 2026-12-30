@@ -116,7 +116,7 @@ object LiveBar {
         }
         runCatching {
             com.nizam.app.feature.living.Gecko.live.value?.let { l ->
-                out += Item("browser", "◎", "Atlas is browsing", l.step.ifBlank { l.url.substringAfter("://").substringBefore('/') }.take(80), "living/browser?tab=${l.tab}", busy = true)
+                out += Item("browser", "◎", "Korū is browsing", l.step.ifBlank { l.url.substringAfter("://").substringBefore('/') }.take(80), "living/browser?tab=${l.tab}", busy = true)
             }
             val dl = com.nizam.app.feature.living.Downloads.jobs.value.filter { it.state == "running" }
             if (dl.isNotEmpty()) {
@@ -126,7 +126,7 @@ object LiveBar {
         }
         val ready = tasks.filter { it.readyForYou }
         if (ready.isNotEmpty()) out += Item("ready", "✋", "${ready.size} ready for you", ready.take(3).joinToString(" · ") { it.title.take(30) }, "duet/tasks")
-        runCatching { com.nizam.app.ui.design.Island.agentBusy }.getOrNull()?.let { out += Item("agent", "✦", it.take(34), "Atlas is working", Routes.DUET, busy = true) }
+        runCatching { com.nizam.app.ui.design.Island.agentBusy }.getOrNull()?.let { out += Item("agent", "✦", it.take(34), "Korū is working", Routes.DUET, busy = true) }
         val timerEnds = runCatching { com.nizam.app.ui.design.FocusTimer.endsAt }.getOrDefault(0L)
         if (timerEnds > now) {
             val left = timerEnds - now

@@ -93,13 +93,13 @@ class SafeArrivalWorker(context: Context, params: WorkerParameters) : Worker(con
         val b = NotificationCompat.Builder(c, com.nizam.app.feature.notify.Notifications.CHANNEL_PRAYER)
             .setSmallIcon(android.R.drawable.ic_dialog_alert).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).setContentIntent(open)
         if (stage == 1) {
-            b.setContentTitle("Are you safe?").setContentText("Your arrival timer ran out. Open Atlas and tap I'm safe.")
+            b.setContentTitle("Are you safe?").setContentText("Your arrival timer ran out. Open Korū and tap I'm safe.")
             WorkManager.getInstance(c).enqueueUniqueWork("safe_arrival", ExistingWorkPolicy.REPLACE,
                 OneTimeWorkRequestBuilder<SafeArrivalWorker>().setInitialDelay(10, TimeUnit.MINUTES).setInputData(workDataOf("stage" to 2)).build())
         } else {
             val sms = SafeArrival.smsIntent(c)
             val (name, _) = SafeArrival.contact(c)
-            b.setContentTitle("Still no check-in").setContentText(if (sms != null) "Tap to send your prepared message to $name." else "Open Atlas to check in.")
+            b.setContentTitle("Still no check-in").setContentText(if (sms != null) "Tap to send your prepared message to $name." else "Open Korū to check in.")
             if (sms != null) b.setContentIntent(PendingIntent.getActivity(c, 7312, sms, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         }
         runCatching { NotificationManagerCompat.from(c).notify(SafeArrival.NOTE, b.build()) }
@@ -145,7 +145,7 @@ private fun SafeArrivalScreen() {
             OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(), label = { Text("Their number") }, singleLine = true)
             OutlinedTextField(msg, { msg = it }, Modifier.fillMaxWidth(), label = { Text("Message offered if you don't check in") }, minLines = 2)
             Button(onClick = { SafeArrival.arm(c, mins, name, phone, msg); until = SafeArrival.armedUntil(c) }, modifier = Modifier.fillMaxWidth()) { Text("Start the timer") }
-            Text("When time's up, Atlas asks you first. Ten minutes later, if you still haven't checked in, it offers your message in your SMS app for you to send. Nothing is sent on its own and your location isn't tracked.",
+            Text("When time's up, Korū asks you first. Ten minutes later, if you still haven't checked in, it offers your message in your SMS app for you to send. Nothing is sent on its own and your location isn't tracked.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

@@ -33,7 +33,7 @@ fun WidgetSetupScreen() {
     var lines by remember { mutableStateOf(MyWidget.lines(ctx)) }
     var title by remember { mutableStateOf(MyWidget.title(ctx)) }
     fun push() { scope.launch { runCatching { MyWidget.refresh(ctx) } } }
-    AtlasScreen(title = "My widget", subtitle = "Add \"My Atlas\" from your home screen's widget list, then pick what it shows.") {
+    AtlasScreen(title = "My widget", subtitle = "Add \"My Korū\" from your home screen's widget list, then pick what it shows.") {
         item("t") {
             OutlinedTextField(title, { title = it; MyWidget.setTitle(ctx, it); push() }, Modifier.fillMaxWidth().padding(horizontal = Space.page),
                 label = { Text("Heading") }, singleLine = true)
@@ -50,7 +50,7 @@ fun WidgetSetupScreen() {
         }
         item("note") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.l)) {
-                Text("The widget refreshes every half hour and whenever you leave Atlas.", style = MaterialTheme.typography.bodySmall,
+                Text("The widget refreshes every half hour and whenever you leave Korū.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

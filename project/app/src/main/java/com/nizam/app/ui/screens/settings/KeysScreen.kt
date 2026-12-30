@@ -47,12 +47,12 @@ fun KeysScreen(container: AppContainer) {
     val scope = rememberWorkScope()
     var refresh by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("API keys", "Switch any key off to stop Atlas using it — it's kept, not deleted")
+        ModuleTitle("API keys", "Switch any key off to stop Korū using it — it's kept, not deleted")
         ClipboardKey(container) { refresh++ }
         var paste by remember { mutableStateOf("") }
         Group(Modifier.padding(vertical = 5.dp)) {
             Text("Paste all your keys at once", style = MaterialTheme.typography.titleSmall)
-            Text("Gemini, OpenRouter, Groq, Hugging Face, Hadith — in any order. Atlas recognises each one and sets itself up for speed.",
+            Text("Gemini, OpenRouter, Groq, Hugging Face, Hadith — in any order. Korū recognises each one and sets itself up for speed.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(paste, { paste = it }, modifier = Modifier.fillMaxWidth(), minLines = 3, placeholder = { Text("Paste here") })
             Button(enabled = paste.isNotBlank(), onClick = { scope.launch {
@@ -60,7 +60,7 @@ fun KeysScreen(container: AppContainer) {
                 Feedback.show(if (got.isEmpty()) "No keys recognised in that text" else "Set up: ${got.joinToString()} ✓")
             } }) { Text("Import keys") }
         }
-        Text("Tip: put several keys in one slot, separated by commas — Atlas rotates through them, and when a key or model " +
+        Text("Tip: put several keys in one slot, separated by commas — Korū rotates through them, and when a key or model " +
             "hits its limit it moves to the next one on its own.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp))
         EngineStatus(container, refresh)
@@ -113,7 +113,7 @@ fun KeysScreen(container: AppContainer) {
                 }
             }
         }
-        com.nizam.app.ui.design.Label("More free AI — Atlas falls back on these", Modifier.padding(top = 18.dp))
+        com.nizam.app.ui.design.Label("More free AI — Korū falls back on these", Modifier.padding(top = 18.dp))
         Text("Stacked free tiers mean there's nearly always one with room. Only a model you run yourself (offline model, Ollama) is truly unlimited.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Providers.PRESETS.forEach { pr -> ProviderRow(pr) }

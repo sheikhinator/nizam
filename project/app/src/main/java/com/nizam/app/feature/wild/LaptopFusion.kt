@@ -45,7 +45,7 @@ internal object LaptopFusion {
         val requestedJudge = config.optString("judge").trim().takeIf { it.isNotEmpty() && !it.equals("auto", true) }
         val exposePanel = config.optBoolean("expose_panel", false)
         val app = context.applicationContext as? NizamApplication
-            ?: throw IllegalStateException("Atlas is not ready.")
+            ?: throw IllegalStateException("Korū is not ready.")
 
         val ordered = Health.order(runBlocking {
             Router.endpoints(app.container.settingsRepository, context.applicationContext, Router.Lane.CHAT)
@@ -56,7 +56,7 @@ internal object LaptopFusion {
         if (ordered.isEmpty()) throw IllegalStateException("Fusion needs at least one configured remote chat model.")
 
         val selected = choosePanel(ordered, requestedModels, k)
-        if (selected.isEmpty()) throw IllegalArgumentException("No requested fusion panel models are available in Atlas.")
+        if (selected.isEmpty()) throw IllegalArgumentException("No requested fusion panel models are available in Korū.")
 
         val memberSystem = listOf(
             system,
@@ -175,7 +175,7 @@ internal object LaptopFusion {
     ): List<Router.Endpoint> {
         if (requestedModels.isNotEmpty()) {
             val missing = requestedModels.filter { model -> ordered.none { it.model.equals(model, true) || it.name.equals(model, true) } }
-            require(missing.isEmpty()) { "Fusion model(s) are not available in Atlas: ${missing.joinToString(", ")}." }
+            require(missing.isEmpty()) { "Fusion model(s) are not available in Korū: ${missing.joinToString(", ")}." }
             val requested = requestedModels.flatMap { model ->
                 ordered.filter { it.model.equals(model, true) || it.name.equals(model, true) }
             }
@@ -206,7 +206,7 @@ internal object LaptopFusion {
         if (requestedJudge != null) {
             return ordered.firstOrNull {
                 it.model.equals(requestedJudge, true) || it.name.equals(requestedJudge, true)
-            } ?: throw IllegalArgumentException("Fusion judge model “$requestedJudge” is not available in Atlas.")
+            } ?: throw IllegalArgumentException("Fusion judge model “$requestedJudge” is not available in Korū.")
         }
         val panelKeys = panel.map(::endpointKey).toSet()
         return ordered.firstOrNull { endpointKey(it) !in panelKeys } ?: ordered.first()

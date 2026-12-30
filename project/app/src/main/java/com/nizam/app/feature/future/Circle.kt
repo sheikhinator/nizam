@@ -229,14 +229,14 @@ fun CircleSetupScreen() {
         com.nizam.app.core.ModuleTitle("Circle to Search", "Circle anything on screen, in any app")
         com.nizam.app.ui.design.Group {
             Text("Way 1 · Long-press the power button", style = MaterialTheme.typography.titleSmall)
-            Text("Make Atlas your digital assistant (Settings › Apps › Default apps › Digital assistant app › Atlas), and allow “Use screenshot”. " +
+            Text("Make Korū your digital assistant (Settings › Apps › Default apps › Digital assistant app › Korū), and allow “Use screenshot”. " +
                 "Then hold the power button anywhere — the screen freezes and you circle what you want.", style = MaterialTheme.typography.bodyMedium)
             com.nizam.app.ui.design.Button(onClick = { runCatching { c.startActivity(Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
                 .onFailure { runCatching { c.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } } },
                 modifier = Modifier.padding(top = 8.dp)) { Text("Open assistant settings") }
         }
         com.nizam.app.ui.design.Group(Modifier.padding(top = 10.dp)) {
-            Text("Way 2 · Hold the Atlas bubble", style = MaterialTheme.typography.titleSmall)
+            Text("Way 2 · Hold the Korū bubble", style = MaterialTheme.typography.titleSmall)
             Text("Turn on the floating bubble and screen control; then press and hold the bubble over any app.", style = MaterialTheme.typography.bodyMedium)
             com.nizam.app.ui.design.Button(onClick = {
                 if (android.provider.Settings.canDrawOverlays(c)) { com.nizam.app.feature.presence.BubbleService.start(c); com.nizam.app.ui.components.Feedback.show("Bubble on") }

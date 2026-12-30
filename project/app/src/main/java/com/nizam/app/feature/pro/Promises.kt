@@ -218,7 +218,7 @@ fun PromisesScreen(container: AppContainer) {
                 if (scanOpen) {
                     OutlinedTextField(scanText, { scanText = it }, Modifier.fillMaxWidth(), label = { Text("Paste a chat, email or meeting notes") }, minLines = 4, maxLines = 10)
                     Button({ scanning = true; msg = ""; scope.launch { val r = Promises.scan(c, scanText); found.clear(); found.addAll(r); picked.clear(); picked.addAll(r.indices); scanning = false; if (r.isEmpty()) msg = "No promises found in that text." } },
-                        enabled = !scanning && scanText.isNotBlank()) { Text(if (scanning) "Reading…" else "Scan with Atlas") }
+                        enabled = !scanning && scanText.isNotBlank()) { Text(if (scanning) "Reading…" else "Scan with Korū") }
                     found.forEachIndexed { i, f ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(i in picked, { on -> if (on) picked.add(i) else picked.remove(i) })
@@ -341,6 +341,6 @@ val ProSpecs: List<Spec> get() = listOf(
         "sadaqah charity giving donation fitrana fidya gift khairat record goal") { _, _ -> GivingScreen() },
     ScreenSpec("fasts", "Fasts", "Log fasts in one tap, qaza fasts left, the next sunnah fasts, and a sehri and iftar plan", androidx.compose.material.icons.Icons.Outlined.DarkMode, Hub.Deen,
         "fast fasting roza ramadan sehri iftar qaza nafl monday thursday white days arafah ashura shawwal hydration") { _, _ -> FastsScreen() },
-    ScreenSpec("tooldesigner", "Tool Designer", "Give every tool in Atlas its own screen: presets, sections, buttons and tips", androidx.compose.material.icons.Icons.Outlined.Build, Hub.Tools,
+    ScreenSpec("tooldesigner", "Tool Designer", "Give every tool in Korū its own screen: presets, sections, buttons and tips", androidx.compose.material.icons.Icons.Outlined.Build, Hub.Tools,
         "design tools screens customise layout blueprint every tool designer") { ct, _ -> com.nizam.app.feature.nx.ToolDesignerScreen(ct) }
 )

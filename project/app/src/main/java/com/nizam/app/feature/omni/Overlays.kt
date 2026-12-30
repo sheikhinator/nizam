@@ -100,7 +100,7 @@ fun XRayOverlay(route: String?) {
                         com.google.mlkit.vision.text.TextRecognition.getClient(com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS).process(com.google.mlkit.vision.common.InputImage.fromBitmap(b, 0))
                             .addOnSuccessListener { cont.resume(it.text) }.addOnFailureListener { cont.resume("") } } } }.orEmpty()
                     out = if (text.isBlank()) "Nothing readable under the lens. Drop it right on a number or word." else O.ai(c,
-                        "The user dropped an X-ray lens on this part of their Atlas app screen (${route?.let { com.nizam.app.ui.design.Feel.label(it) } ?: "a screen"}): \"$text\".\n" +
+                        "The user dropped an X-ray lens on this part of their Korū app screen (${route?.let { com.nizam.app.ui.design.Feel.label(it) } ?: "a screen"}): \"$text\".\n" +
                             "Explain in under 80 words: what this is, where the number or word comes from in their own records, how it has changed lately, and what it means for them.", "Be specific to their data. Plain text.", 300)
                     busy = false } }) { ch, d -> ch.consume(); x += d.x; y += d.y; out = "" } }, contentAlignment = Alignment.Center) { Text("🔍", fontSize = 26.sp) }
         if (busy || out.isNotBlank()) Column(Modifier.align(Alignment.BottomCenter).padding(16.dp, 16.dp, 16.dp, 110.dp).widthIn(max = 420.dp).clip(com.nizam.app.ui.design.labShape(18.dp)).background(Color(0xF0101422)).padding(14.dp)) {
@@ -114,7 +114,7 @@ private fun Modifier.androidxClick(f: () -> Unit) = this.then(Modifier.pointerIn
 @Composable
 fun XRayScreen() {
     Column {
-        OCard { OTitle("X-ray lens"); OMuted("Turn it on, then drag the lens over any number or word anywhere in Atlas and let go. Atlas reads what's under it and explains where it came from and what it means for you.")
+        OCard { OTitle("X-ray lens"); OMuted("Turn it on, then drag the lens over any number or word anywhere in Korū and let go. Korū reads what's under it and explains where it came from and what it means for you.")
             Row { OText("Lens on  "); Switch(XRay.on, { XRay.on = it }) } }
     }
 }
@@ -164,8 +164,8 @@ fun BreathingScreen() {
     val c = LocalContext.current
     var on by remember { mutableStateOf(Breathing.on(c)) }
     Column {
-        OCard { OTitle("Breathing interface"); OMuted("Atlas slowly changes shape with you: softer, rounder and calmer when you're stressed, sharper and denser when you're focused, warm around Maghrib, dim late at night, cool before Fajr. No theme switching.")
-            Row { OText("Let Atlas breathe  "); Switch(on, { on = it; Breathing.setOn(c, it); Breathing.adapt(c) }) }
+        OCard { OTitle("Breathing interface"); OMuted("Korū slowly changes shape with you: softer, rounder and calmer when you're stressed, sharper and denser when you're focused, warm around Maghrib, dim late at night, cool before Fajr. No theme switching.")
+            Row { OText("Let Korū breathe  "); Switch(on, { on = it; Breathing.setOn(c, it); Breathing.adapt(c) }) }
             OMuted("Right now: ${Breathing.mood}. It reads the Phone aura sense (turn that on too for the stress part).") }
     }
 }
@@ -185,7 +185,7 @@ object Link {
             val c = app ?: return
             val o = runCatching { JSONObject(String(p.asBytes() ?: return)) }.getOrNull() ?: return
             inbox(c).add(o.put("t", System.currentTimeMillis()).put("peer", peers[id] ?: "nearby"))
-            val from = peers[id] ?: "a nearby Atlas"
+            val from = peers[id] ?: "a nearby Korū"
             when (o.optString("type")) {
                 "note" -> kotlinx.coroutines.MainScope().launch { runCatching { O.container(c).noteRepository.createFull("📡 ${o.optString("title")}", o.optString("body")) } }
                 "tool" -> runCatching { o.optJSONObject("def")?.let { com.nizam.app.feature.nx.Forge.install(c, it) } }
@@ -206,8 +206,8 @@ object Link {
         override fun onEndpointFound(id: String, info: DiscoveredEndpointInfo) { app?.let { Nearby.getConnectionsClient(it).requestConnection(name, id, life) } }
         override fun onEndpointLost(id: String) {}
     }
-    private var name = "Atlas"
-    fun start(c: Context, me: String) { app = c.applicationContext; name = me.ifBlank { "Atlas" }
+    private var name = "Korū"
+    fun start(c: Context, me: String) { app = c.applicationContext; name = me.ifBlank { "Korū" }
         val cl = Nearby.getConnectionsClient(c)
         cl.startAdvertising(name, SERVICE, life, AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
         cl.startDiscovery(SERVICE, disc, DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build()); on = true }
@@ -228,7 +228,7 @@ fun LinkScreen() {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r -> if (r.values.all { it }) runCatching { Link.start(c, me) }.onFailure { com.nizam.app.ui.components.Feedback.show("Couldn't start: ${it.message}") }
         else com.nizam.app.ui.components.Feedback.show("Nearby permissions are needed") }
     Column {
-        OCard { OTitle("Atlas Link"); OMuted("Two phones with Atlas talk directly over Bluetooth and Wi-Fi, no internet. Share notes, lists and your Forge tools, and send your being to visit.")
+        OCard { OTitle("Korū Link"); OMuted("Two phones with Korū talk directly over Bluetooth and Wi-Fi, no internet. Share notes, lists and your Forge tools, and send your being to visit.")
             OField(me, "Your name on the link") { me = it; c.getSharedPreferences("omni_link", 0).edit().putString("me", it).apply() }
             if (!Link.on) OBtn("Start linking") { ask.launch(perms) } else ORow { OText("🔗 ${Link.peers.values.joinToString().ifBlank { "Looking for nearby Atlas…" }}"); OBtn2("Stop") { Link.stop(c) } } }
         if (Link.on) {

@@ -100,7 +100,7 @@ private fun CapsuleScreen() {
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(5)) { l -> media = media + l.map { it to "image" } }
     val pickAudio = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u -> if (u != null) media = media + (u to "audio") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Everything is encrypted with this phone's secure key. Atlas won't open a capsule before its day — not even for you.", style = MaterialTheme.typography.bodyMedium)
+        Text("Everything is encrypted with this phone's secure key. Korū won't open a capsule before its day — not even for you.", style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(text, { text = it }, label = { Text("Your letter") }, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {

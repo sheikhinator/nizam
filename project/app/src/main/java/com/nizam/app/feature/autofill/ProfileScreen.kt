@@ -27,7 +27,7 @@ fun AutofillProfileScreen() {
     val ctx = LocalContext.current
     AtlasScreen(title = "Autofill", subtitle = "Fill forms in any app from these details. They never leave your phone.") {
         item("enable") {
-            ListRow("Make Atlas your autofill service", supporting = "Android asks once. Passwords are never touched.",
+            ListRow("Make Korū your autofill service", supporting = "Android asks once. Passwords are never touched.",
                 icon = Icons.Outlined.EditNote) {
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, Uri.parse("package:${ctx.packageName}"))) }
             }

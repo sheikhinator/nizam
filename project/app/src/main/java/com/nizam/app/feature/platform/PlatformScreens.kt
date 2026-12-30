@@ -121,7 +121,7 @@ private fun ScreenshotInbox(container: AppContainer) {
     var busy by remember { mutableStateOf(false) }
     val prefs = c.getSharedPreferences("shots", 0)
 
-    Text("Atlas reads your recent screenshots on the phone and files each one where it belongs.",
+    Text("Korū reads your recent screenshots on the phone and files each one where it belongs.",
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (!granted) Button(onClick = { ask.launch(perm) }) { Text("Allow access to screenshots") }
     else Button(enabled = !busy, onClick = {
@@ -314,7 +314,7 @@ private fun SketchTab(container: AppContainer) {
                 val uri = FileProvider.getUriForFile(c, "${c.packageName}.fileprovider", file)
                 val saved = container.dynamicRepository.spec("gallery") != null
                 if (saved) container.dynamicRepository.addEntry("gallery", "Sketch ${LocalDate.now()}", mapOf("file" to "$uri|${file.name}|image/png"))
-                status = if (saved) "Saved to Gallery." else "Saved to Atlas storage."
+                status = if (saved) "Saved to Gallery." else "Saved to Korū storage."
                 strokes.clear()
             }
         }) { Text("Save") }
@@ -348,16 +348,16 @@ private fun DesktopTab(container: AppContainer) {
                 .joinToString("") { k -> "<td>${d.values[k]?.let { v -> if (v % 1.0 == 0.0) v.toInt().toString() else "%.1f".format(v) } ?: ""}</td>" } + "</tr>"
         }
         val esc = { s: String -> s.replace("&", "&amp;").replace("<", "&lt;") }
-        return """<!doctype html><html><head><meta charset=utf-8><meta http-equiv=refresh content=60><title>Atlas</title>
+        return """<!doctype html><html><head><meta charset=utf-8><meta http-equiv=refresh content=60><title>Korū</title>
 <style>body{font:15px system-ui;background:#0B0F1A;color:#EDEFF5;max-width:1100px;margin:30px auto;padding:0 20px}
 h1{font-family:Georgia,serif;font-weight:400}pre{white-space:pre-wrap;background:#141A28;padding:18px;border-radius:16px;line-height:1.5}
 table{border-collapse:collapse;width:100%;background:#141A28;border-radius:16px;overflow:hidden}td,th{padding:7px 10px;text-align:right;border-bottom:1px solid #1f2638}
 th{color:#8C96AC;font-weight:500}td:first-child,th:first-child{text-align:left}</style></head><body>
-<h1>Atlas</h1><pre>${esc(snap)}</pre><h2>Last 30 days</h2><table><tr><th>Date</th><th>Mood</th><th>Sleep</th><th>Steps</th><th>Sets</th>
+<h1>Korū</h1><pre>${esc(snap)}</pre><h2>Last 30 days</h2><table><tr><th>Date</th><th>Mood</th><th>Sleep</th><th>Steps</th><th>Sets</th>
 <th>Study</th><th>Prayers</th><th>Spend</th><th>Focus</th></tr>$rows</table><p style=color:#8C96AC>Refreshes every minute · served from your phone</p></body></html>"""
     }
 
-    Text("See your Atlas dashboard in a laptop browser on the same Wi-Fi. Nothing goes to the internet — it's served straight " +
+    Text("See your Korū dashboard in a laptop browser on the same Wi-Fi. Nothing goes to the internet — it's served straight " +
         "from your phone, only while this screen is open.", style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (!running) Button(onClick = {
@@ -370,7 +370,7 @@ th{color:#8C96AC;font-weight:500}td:first-child,th:first-child{text-align:left}<
                         sock.use { so ->
                             val req = so.getInputStream().bufferedReader().readLine().orEmpty()
                             val ok = req.contains("t=$token")
-                            val body = if (ok) page() else "<h1>Atlas</h1><p>Wrong or missing link token.</p>"
+                            val body = if (ok) page() else "<h1>Korū</h1><p>Wrong or missing link token.</p>"
                             val bytes = body.toByteArray()
                             so.getOutputStream().apply {
                                 write(("HTTP/1.1 ${if (ok) "200 OK" else "403 Forbidden"}\r\nContent-Type: text/html; charset=utf-8\r\n" +
@@ -441,12 +441,12 @@ private fun PlacesTab() {
     val askFine = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val lm = c.getSystemService(LocationManager::class.java)
 
-    Text("Save places like your gym, masjid or office. Atlas notes when you arrive and leave, so time there counts on its own.",
+    Text("Save places like your gym, masjid or office. Korū notes when you arrive and leave, so time there counts on its own.",
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     when {
         !fine -> Button(onClick = { askFine.launch(Manifest.permission.ACCESS_FINE_LOCATION) }) { Text("Allow location") }
         !background -> {
-            Text("To notice arrivals while Atlas is closed, set Location to “Allow all the time”.", style = MaterialTheme.typography.bodyMedium)
+            Text("To notice arrivals while Korū is closed, set Location to “Allow all the time”.", style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(onClick = {
                 c.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

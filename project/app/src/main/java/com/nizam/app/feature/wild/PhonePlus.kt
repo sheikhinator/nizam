@@ -97,9 +97,9 @@ object PhonePlus {
         ScreenSpec("triggers", "NFC, Bluetooth & Wi-Fi triggers", "Tap a sticker to open a context or run a skill", Icons.Outlined.Nfc, Hub.Tools, "nfc tag sticker bluetooth car wifi home trigger automation context key") { c, _ -> TriggersScreen(c) },
         ScreenSpec("simdata", "SIM & data manager", "Bundles, balance and expiry for Jazz, Zong, Telenor, Ufone", Icons.Outlined.SimCard, Hub.Tools, "sim data bundle balance jazz zong telenor ufone mb gb expiry ussd") { c, _ -> SimScreen(c) },
         ScreenSpec("outage", "Load-shedding prep", "Before the power goes: charge, download, save battery", Icons.Outlined.PowerOff, Hub.Home, "load shedding outage power cut prepare charge download") { c, _ -> OutageScreen(c) },
-        ScreenSpec("warranty", "Warranty vault", "Photograph a receipt; Atlas tracks the warranty", Icons.Outlined.VerifiedUser, Hub.Money, "warranty receipt guarantee expiry claim bill") { c, _ -> WarrantyScreen(c) },
+        ScreenSpec("warranty", "Warranty vault", "Photograph a receipt; Korū tracks the warranty", Icons.Outlined.VerifiedUser, Hub.Money, "warranty receipt guarantee expiry claim bill") { c, _ -> WarrantyScreen(c) },
         ScreenSpec("callscreen", "Call screening", "Unknown callers silenced and explained", Icons.Outlined.PhoneCallback, Hub.Social, "call screening spam unknown caller block silence") { _, _ -> CallScreenScreen() },
-        ScreenSpec("watch", "Watch companion", "Ask Atlas and see prayers from any smartwatch", Icons.Outlined.Watch, Hub.Tools, "watch wear os smartwatch wrist companion") { _, _ -> WatchScreen() },
+        ScreenSpec("watch", "Watch companion", "Ask Korū and see prayers from any smartwatch", Icons.Outlined.Watch, Hub.Tools, "watch wear os smartwatch wrist companion") { _, _ -> WatchScreen() },
     )
 }
 
@@ -217,7 +217,7 @@ fun TriggersScreen(container: AppContainer) {
         }, NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V, null)
         onDispose { if (act != null) runCatching { nfc?.disableReaderMode(act) } }
     }
-    AtlasScreen(title = "Triggers", subtitle = "Things in the real world that make Atlas act", hub = Hub.Tools) {
+    AtlasScreen(title = "Triggers", subtitle = "Things in the real world that make Korū act", hub = Hub.Tools) {
         item("k") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("nfc" to "📇 NFC tag", "bt" to "🔵 Bluetooth", "wifi" to "📶 Wi-Fi").forEach { (k, l) -> Capsule(l, kind == k) {
                 kind = k; match = ""; if (k != "nfc") actionMode = "command"
@@ -245,7 +245,7 @@ fun TriggersScreen(container: AppContainer) {
             }
             if (kind == "nfc" && actionMode == "context") {
                 OutlinedTextField(contextQuery, { contextQuery = it; contextRoute = "" },
-                    Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("Find an Atlas screen") },
+                    Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("Find an Korū screen") },
                     placeholder = { Text("Search by screen or module name") }, singleLine = true)
                 if (contextRoute.isNotBlank()) {
                     val selectedTitle = contextDestinations.firstOrNull { it.first == contextRoute }?.second ?: contextRoute
@@ -308,7 +308,7 @@ object SimData {
 
     /** Reads recent operator texts and pulls out bundles, remaining data and expiry dates. */
     suspend fun scan(c: Context, container: AppContainer): Int {
-        if (ContextCompat.checkSelfPermission(c, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) throw IllegalStateException("Atlas needs SMS permission to read operator messages")
+        if (ContextCompat.checkSelfPermission(c, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) throw IllegalStateException("Korū needs SMS permission to read operator messages")
         val texts = mutableListOf<String>()
         c.contentResolver.query(Uri.parse("content://sms/inbox"), arrayOf("address", "body", "date"), null, null, "date DESC")?.use { cur ->
             while (cur.moveToNext() && texts.size < 25) {
@@ -356,7 +356,7 @@ fun SimScreen(container: AppContainer) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(ussd, { ussd = it; c.getSharedPreferences("sim", 0).edit().putString("ussd", it).apply() }, Modifier.weight(1f), singleLine = true, label = { Text("Your operator's balance code") })
                 Button(onClick = {
-                    if (ContextCompat.checkSelfPermission(c, Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) { Feedback.show("Allow phone calls for Atlas to dial USSD"); return@Button }
+                    if (ContextCompat.checkSelfPermission(c, Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) { Feedback.show("Allow phone calls for Korū to dial USSD"); return@Button }
                     reply = "Dialling…"
                     runCatching { c.getSystemService(TelephonyManager::class.java).sendUssdRequest(ussd, object : TelephonyManager.UssdResponseCallback() {
                         override fun onReceiveUssdResponse(t: TelephonyManager, req: String, res: CharSequence) { reply = res.toString() }
@@ -412,7 +412,7 @@ fun OutageScreen(container: AppContainer) {
     var busy by remember { mutableStateOf(false) }
     AtlasScreen(title = "Load-shedding prep", subtitle = next?.let { "Next cut ${it.first}–${it.second}" } ?: "Set your schedule in Load-shedding", hub = Hub.Home) {
         item("a") { Column(Modifier.padding(horizontal = Space.page)) {
-            Text("An hour before each cut, Atlas reminds you what to charge and downloads the newest episodes of your podcasts so you have something to listen to.",
+            Text("An hour before each cut, Korū reminds you what to charge and downloads the newest episodes of your podcasts so you have something to listen to.",
                 style = MaterialTheme.typography.bodyMedium)
             OutlinedTextField(devices, { devices = it; Outage.setDevices(c, it.split(',').map { d -> d.trim() }) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Things to charge") })
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -459,7 +459,7 @@ fun WarrantyScreen(container: AppContainer) {
                 val o = JSONObject(com.nizam.app.net.Ai.cleanJson(raw))
                 val until = runCatching { LocalDate.parse(o.optString("bought")).plusMonths(o.optLong("months", 12)).toString() }.getOrDefault("")
                 Warranty.store(c).add(o.put("until", until).put("photo", file.absolutePath))
-            }.onSuccess { Feedback.show("Saved — Atlas will remind you a month before it ends") }.onFailure { Feedback.failed("Reading the receipt", it) }
+            }.onSuccess { Feedback.show("Saved — Korū will remind you a month before it ends") }.onFailure { Feedback.failed("Reading the receipt", it) }
             busy = false; tick++
         }
     }
@@ -518,13 +518,13 @@ fun CallScreenScreen() {
     val blocked = remember(tick) { (p.getStringSet("blocked", emptySet()) ?: emptySet()).toList() }
     val role = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { tick++ }
     val held = remember(tick) { Build.VERSION.SDK_INT >= 29 && c.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true }
-    AtlasScreen(title = "Call screening", subtitle = if (held) "Atlas screens your calls" else "Make Atlas your call screener", hub = Hub.Social) {
+    AtlasScreen(title = "Call screening", subtitle = if (held) "Korū screens your calls" else "Make Korū your call screener", hub = Hub.Social) {
         item("r") { Column(Modifier.padding(horizontal = Space.page)) {
             if (!held && Build.VERSION.SDK_INT >= 29) Button(onClick = { runCatching { role.launch(c.getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)) } }) {
-                Text("Let Atlas screen calls") }
+                Text("Let Korū screen calls") }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                 Switch(silence, { silence = it; p.edit().putBoolean("silence", it).apply() }); Text("  Ring silently for numbers not in my contacts") }
-            Text("Contacts always ring. Android doesn't let apps talk to callers for you, so Atlas silences and explains instead.", style = MaterialTheme.typography.labelSmall,
+            Text("Contacts always ring. Android doesn't let apps talk to callers for you, so Korū silences and explains instead.", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         } }
         item("b") { Column(Modifier.padding(Space.page)) {
@@ -553,11 +553,11 @@ object WatchBridge {
         val nm = c.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, "Watch companion", NotificationManager.IMPORTANCE_LOW))
         val reply = PendingIntent.getBroadcast(c, 5501, Intent(c, WatchReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
-        val action = NotificationCompat.Action.Builder(android.R.drawable.ic_btn_speak_now, "Ask Atlas", reply)
-            .addRemoteInput(RemoteInput.Builder(KEY).setLabel("Ask Atlas").build()).setAllowGeneratedReplies(true).build()
-        val nextPrayer = com.nizam.app.ui.design.Island.nextPrayer?.let { "${it.first} in ${if (it.second >= 60) "${it.second / 60}h ${it.second % 60}m" else "${it.second} min"}" } ?: "Atlas"
+        val action = NotificationCompat.Action.Builder(android.R.drawable.ic_btn_speak_now, "Ask Korū", reply)
+            .addRemoteInput(RemoteInput.Builder(KEY).setLabel("Ask Korū").build()).setAllowGeneratedReplies(true).build()
+        val nextPrayer = com.nizam.app.ui.design.Island.nextPrayer?.let { "${it.first} in ${if (it.second >= 60) "${it.second / 60}h ${it.second % 60}m" else "${it.second} min"}" } ?: "Korū"
         val n = NotificationCompat.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(nextPrayer)
-            .setContentText(answer ?: "Reply to ask Atlas anything").setStyle(NotificationCompat.BigTextStyle().bigText(answer ?: "Reply to ask Atlas anything"))
+            .setContentText(answer ?: "Reply to ask Korū anything").setStyle(NotificationCompat.BigTextStyle().bigText(answer ?: "Reply to ask Korū anything"))
             .setOngoing(answer == null).setOnlyAlertOnce(answer == null).addAction(action).build()
         nm.notify(5500, n)
     }
@@ -585,8 +585,8 @@ fun WatchScreen() {
     var on by remember { mutableStateOf(WatchBridge.on(c)) }
     AtlasScreen(title = "Watch companion", subtitle = "Works with any watch that shows phone notifications", hub = Hub.Tools) {
         item("a") { Column(Modifier.padding(horizontal = Space.page)) {
-            Row(verticalAlignment = Alignment.CenterVertically) { Switch(on, { on = it; WatchBridge.setOn(c, it) }); Text("  Show the Atlas card on my watch") }
-            Text("The card shows your next prayer. Reply to it by voice or keyboard on the watch and Atlas answers right there. Risky actions wait in the approval inbox.",
+            Row(verticalAlignment = Alignment.CenterVertically) { Switch(on, { on = it; WatchBridge.setOn(c, it) }); Text("  Show the Korū card on my watch") }
+            Text("The card shows your next prayer. Reply to it by voice or keyboard on the watch and Korū answers right there. Risky actions wait in the approval inbox.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         } }
     }

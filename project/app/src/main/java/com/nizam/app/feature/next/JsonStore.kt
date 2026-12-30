@@ -42,7 +42,7 @@ class JsonStore(private val c: Context, private val name: String, private val se
             lastReadError = null
             records
         }.getOrElse { failure ->
-            lastReadError = failure.message ?: "This Atlas store could not be read."
+            lastReadError = failure.message ?: "This Korū store could not be read."
             emptyList()
         }
     }
@@ -57,8 +57,8 @@ class JsonStore(private val c: Context, private val name: String, private val se
             try {
                 readPrimaryBytes().also { decode(it) }
             } catch (failure: Exception) {
-                lastReadError = failure.message ?: "This Atlas store could not be read."
-                throw IllegalStateException("Recover this Atlas store before saving new data.", failure)
+                lastReadError = failure.message ?: "This Korū store could not be read."
+                throw IllegalStateException("Recover this Korū store before saving new data.", failure)
             }
         } else null
         val plain = FILE_HEADER + JSONArray().apply { list.forEach { put(it) } }.toString()
@@ -114,7 +114,7 @@ class JsonStore(private val c: Context, private val name: String, private val se
             target.finishWrite(stream)
         } catch (failure: Exception) {
             stream?.let(target::failWrite)
-            throw IllegalStateException("This Atlas store could not be saved.", failure)
+            throw IllegalStateException("This Korū store could not be saved.", failure)
         }
     }
 

@@ -107,7 +107,7 @@ object Mega10 {
             "seasonal reskin theme monsoon winter ramadan eid calm") { c, open -> SeasonsScreen() },
         ScreenSpec("apprentice", "Agent apprenticeship", "New bots shadow a senior bot before they're trusted with tools", Icons.Outlined.School, Hub.Work,
             "agent apprentice mentor trust tools bot shadow supervised") { c, open -> ApprenticeScreen(open) },
-        ScreenSpec("carepack", "Care pack", "Set up an elder's Atlas from your phone — they see and accept every change", Icons.Outlined.Elderly, Hub.Social,
+        ScreenSpec("carepack", "Care pack", "Set up an elder's Korū from your phone — they see and accept every change", Icons.Outlined.Elderly, Hub.Social,
             "elder remote caregiver family setup simplified medicine reminders consent") { c, open -> CarePackScreen(c) },
     ) }
 }
@@ -191,7 +191,7 @@ private fun CarePackScreen(container: AppContainer) {
                         put(JSONObject().put("what", m.groupValues[1]).put("at", m.groupValues[2].padStart(5, '0'))) } } })
                     o.put("contacts", JSONArray().apply { contacts.lines().mapNotNull { l -> Regex("(.+?)\\s+(\\+?[0-9 -]{7,})$").find(l.trim())?.let { m ->
                         put(JSONObject().put("name", m.groupValues[1]).put("phone", m.groupValues[2].trim())) } } })
-                    Share.text(c, "Open Atlas › Care pack › I received one, and paste this:\n\n" + CarePack.encode(o), "Atlas care pack")
+                    Share.text(c, "Open Korū › Care pack › I received one, and paste this:\n\n" + CarePack.encode(o), "Korū care pack")
                 }) { Text("Send care pack") }
                 Text("Nothing changes on their phone until they read the list and tap Accept.", style = MaterialTheme.typography.bodySmall)
             }

@@ -43,7 +43,7 @@ private class Bridge(
         val now = LocalTime.now()
         val wants = JSONArray()
         if (Being.drive(c, "hunger") > 0.65f) wants.put("learn something new")
-        if (Being.drive(c, "curiosity") > 0.7f) wants.put("try one of Atlas's tools")
+        if (Being.drive(c, "curiosity") > 0.7f) wants.put("try one of Korū's tools")
         if (Being.drive(c, "missing") > 0.4f) wants.put("hear about your day")
         if (Being.drive(c, "mood") > 0.7f) wants.put("show you what it made")
         if (Being.drive(c, "energy") < 0.3f) wants.put("rest for a bit")

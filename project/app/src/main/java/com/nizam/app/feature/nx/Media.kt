@@ -88,13 +88,13 @@ import java.util.zip.ZipOutputStream
 object Media {
     val all: List<Spec> = listOf(
         ScreenSpec("docchat", "Chat with a document", "PDFs, photos of pages, text files: ask anything", Icons.Outlined.FileOpen, Hub.Learn, "pdf document ask chat file ocr scan book table handwriting") { c, _ -> DocChatScreen(c) },
-        ScreenSpec("roomscan", "Room scan", "Photo a room; Atlas remembers what's in it", Icons.Outlined.CameraAlt, Hub.Home, "scan room objects inventory where") { _, _ -> RoomScanScreen() },
+        ScreenSpec("roomscan", "Room scan", "Photo a room; Korū remembers what's in it", Icons.Outlined.CameraAlt, Hub.Home, "scan room objects inventory where") { _, _ -> RoomScanScreen() },
         ScreenSpec("scrub", "Photo privacy scrub", "Remove location and camera details before sharing", Icons.Outlined.LocationOff, Hub.Tools, "exif metadata gps privacy photo") { _, _ -> ScrubScreen() },
         ScreenSpec("passport", "Passport photo", "35×45 mm, single or a 4×6 print sheet", Icons.Outlined.Face, Hub.Tools, "passport photo id visa cnic picture") { _, _ -> PassportScreen() },
         ScreenSpec("whiteboard", "Whiteboard & signature", "Sketch, explain, or sign; save as image", Icons.Outlined.Draw, Hub.Create, "draw sketch signature whiteboard") { _, _ -> WhiteboardScreen() },
         ScreenSpec("voicefx", "Voice changer", "Record, then play back as chipmunk, giant, slow-mo", Icons.Outlined.GraphicEq, Hub.Create, "voice changer funny meme pitch") { _, _ -> VoiceFxScreen() },
         ScreenSpec("food", "Food scanner", "Barcode to ingredients, additives and nutrition", Icons.Outlined.QrCodeScanner, Hub.Health, "barcode food nutrition open food facts halal") { c, _ -> FoodScreen(c) },
-        ScreenSpec("export", "Portable Atlas", "Take your data with you as one file", Icons.Outlined.Archive, Hub.Tools, "export data backup portable life os") { _, _ -> ExportScreen() },
+        ScreenSpec("export", "Portable Korū", "Take your data with you as one file", Icons.Outlined.Archive, Hub.Tools, "export data backup portable life os") { _, _ -> ExportScreen() },
         ScreenSpec("livesubs", "Live subtitles", "Translated subtitles over any video or call audio", Icons.Outlined.Subtitles, Hub.Media, "subtitles translate chinese video captions live") { c, _ -> LiveSubsScreen(c) },
     )
 }
@@ -456,7 +456,7 @@ fun ExportScreen() {
     val ctx = LocalContext.current
     val scope = com.nizam.app.ui.design.rememberSafeScope()
     var busy by remember { mutableStateOf(false) }
-    AtlasScreen(title = "Portable Atlas", subtitle = "Your lists, logs and notes in one zip you own", hub = Hub.Tools) {
+    AtlasScreen(title = "Portable Korū", subtitle = "Your lists, logs and notes in one zip you own", hub = Hub.Tools) {
         item("what") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
             Text("Included: ledgers, trackers, places, cards, goals, read-later and other everyday data as readable JSON.", style = MaterialTheme.typography.bodyMedium)
             Text("Never included: the hidden vault, the private browser, passwords, encrypted items and API keys.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = Space.s))
@@ -496,7 +496,7 @@ fun LiveSubsScreen(container: AppContainer) {
     val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val langs = listOf("zh-CN" to "Chinese", "ja-JP" to "Japanese", "ko-KR" to "Korean", "hi-IN" to "Hindi", "ar-SA" to "Arabic", "tr-TR" to "Turkish",
         "es-ES" to "Spanish", "fr-FR" to "French", "de-DE" to "German", "ru-RU" to "Russian", "en-US" to "English", "ur-PK" to "Urdu")
-    AtlasScreen(title = "Live subtitles", subtitle = "Play a video in any app. Atlas listens and shows translated subtitles on top.", hub = Hub.Media) {
+    AtlasScreen(title = "Live subtitles", subtitle = "Play a video in any app. Korū listens and shows translated subtitles on top.", hub = Hub.Media) {
         item("fh") { SectionHeader("They speak") }
         item("f") { androidx.compose.foundation.lazy.LazyRow(Modifier.padding(horizontal = Space.page), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             items(langs.size) { i -> val (code, n) = langs[i]; Capsule(n, from == code) { from = code; p.edit().putString("from", code).apply() } } } }

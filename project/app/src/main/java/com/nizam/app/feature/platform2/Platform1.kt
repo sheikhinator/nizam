@@ -179,7 +179,7 @@ private fun ProfilesScreen() {
     var name by remember { mutableStateOf("") }; var emoji by remember { mutableStateOf("🧒") }
     var picked by remember { mutableStateOf(setOf(Hub.Learn, Hub.Deen)) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("A restricted profile lets someone use Atlas on your phone with only the suites you choose. Leaving it needs your fingerprint or screen lock. Profiles change what is visible; everyone still shares this phone's data store.", style = MaterialTheme.typography.bodyMedium)
+        Text("A restricted profile lets someone use Korū on your phone with only the suites you choose. Leaving it needs your fingerprint or screen lock. Profiles change what is visible; everyone still shares this phone's data store.", style = MaterialTheme.typography.bodyMedium)
         Text(if (active.isBlank()) "Now: you (full access)" else "Now: ${Profiles.active(c)?.name}", fontWeight = FontWeight.SemiBold)
         if (active.isNotBlank()) TextButton(onClick = { Profiles.leave(c) { active = "" } }) { Text("Switch back to me") }
         list.forEach { pr -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -215,7 +215,7 @@ private fun PermTimeline() {
     val log = remember { PermLog.all(c) }
     val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM, h:mm a")
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("What Atlas is allowed to use right now, and when it last did.", style = MaterialTheme.typography.bodyMedium)
+        Text("What Korū is allowed to use right now, and when it last did.", style = MaterialTheme.typography.bodyMedium)
         perms.forEach { (n, p) -> val ok = ContextCompat.checkSelfPermission(c, p) == PackageManager.PERMISSION_GRANTED
             val last = log.firstOrNull { it.optString("kind").equals(n, true) }
             Text("${if (ok) "🟢" else "⚪"} $n · ${if (ok) "allowed" else "not allowed"}${last?.let { " · last used ${java.time.Instant.ofEpochMilli(it.optLong("t")).atZone(java.time.ZoneId.systemDefault()).format(fmt)} (${it.optString("why")})" } ?: ""}", style = MaterialTheme.typography.bodySmall) }
@@ -230,6 +230,6 @@ object Platform1Specs {
     val all = listOf(
         ScreenSpec("profiles", "Profiles on this phone", "Child, elder or guest profiles that see only the suites you allow", Icons.Outlined.SupervisedUserCircle, Hub.Social, "profiles child elder guest family restricted parental controls kids mode share phone") { _, _ -> ProfilesScreen() },
         ScreenSpec("labs", "Labs & privacy switches", "Beta features, proactive suggestions and hide-amounts mode", Icons.Outlined.Science, Hub.Tools, "labs beta experimental proactive suggestions hide amounts privacy dots") { _, _ -> LabsScreen() },
-        ScreenSpec("permtimeline", "Permission timeline", "What Atlas may use, and when it last did", Icons.Outlined.History, Hub.Tools, "permission timeline privacy camera microphone location sms contacts calendar audit") { _, _ -> PermTimeline() },
+        ScreenSpec("permtimeline", "Permission timeline", "What Korū may use, and when it last did", Icons.Outlined.History, Hub.Tools, "permission timeline privacy camera microphone location sms contacts calendar audit") { _, _ -> PermTimeline() },
     )
 }

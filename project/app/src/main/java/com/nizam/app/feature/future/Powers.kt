@@ -32,7 +32,7 @@ object Powers {
         Power("ar", "🧭", "AR view", "The Qibla and your places, floating where they really are", "ar augmented reality qibla direction camera compass places", "Senses", 0xFF4F8A6B),
         Power("photos", "🖼", "Photo search", "Find any photo by describing it", "photo search gallery find picture receipt cnic screenshot", "Senses", 0xFFD4A24C),
         Power("earbuds", "🎧", "Earbud mode", "Messages whispered into your earbuds, hands-free", "earbuds headphones whisper read messages hands free ambient", "Senses", 0xFF9B8CD6),
-        Power("agent", "🤖", "App agent", "Say it — Atlas does it inside your other apps", "app agent do it for me operate apps automate whatsapp youtube careem daraz", "Agent", 0xFF1A73E8),
+        Power("agent", "🤖", "App agent", "Say it — Korū does it inside your other apps", "app agent do it for me operate apps automate whatsapp youtube careem daraz", "Agent", 0xFF1A73E8),
         Power("twin", "💬", "Digital twin", "Replies in your own words; answers for you while busy", "digital twin reply whatsapp auto reply busy style catch up missed", "Agent", 0xFF25D366),
         Power("guardian", "🛡", "Guardian", "Scam shield, SOS, crash & fall detection, family alerts", "guardian sos emergency scam fraud crash fall safety family", "Agent", 0xFFD93025),
         Power("money", "📈", "Money autopilot", "Payments logged as they happen; month-end forecast", "money autopilot expenses forecast budget subscriptions bills jazzcash easypaisa", "Agent", 0xFF0F9D58),
@@ -41,7 +41,7 @@ object Powers {
         Power("authenticator", "🔐", "Authenticator", "Your 2FA codes, sealed in the phone's secure chip", "2fa otp totp codes authenticator login two factor", "Protect", 0xFF3D8BD9),
         Power("documents", "🪪", "Documents", "CNIC, licence, passport, papers — with expiry reminders", "documents cnic id license licence passport degree warranty papers wallet", "Protect", 0xFF4F8A6B),
         Power("pakistan", "🇵🇰", "Pakistan today", "Dollar, gold, petrol, cricket, bills and load-shedding", "dollar rate gold price petrol cricket score psl bill lesco sngpl k-electric load shedding", "Everyday", 0xFF0B7A45),
-        Power("chess", "♟", "Chess", "Play Atlas at three levels", "chess game play", "Play", 0xFF6B5B4F),
+        Power("chess", "♟", "Chess", "Play Korū at three levels", "chess game play", "Play", 0xFF6B5B4F),
         Power("quiz", "🧠", "Quiz", "Endless quizzes on any subject, made for you", "quiz trivia test mcq questions learn", "Play", 0xFFD9573D),
         Power("booster", "🎮", "Game booster", "One tap: memory freed, calls silenced, stats on screen", "game booster gaming mode fps performance free ram", "Play", 0xFFE8115B),
     )
@@ -55,7 +55,7 @@ fun PowersScreen(onOpen: (String) -> Unit) {
         item {
             Column(Modifier.padding(top = 18.dp, bottom = 4.dp)) {
                 if (!com.nizam.app.core.LocalEmbedded.current) Text("Superpowers", style = MaterialTheme.typography.displaySmall.copy(fontFamily = DisplayFamily))
-                Text("The newest things Atlas can do", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("The newest things Korū can do", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item { PowerSettings() }
@@ -103,7 +103,7 @@ private fun PowerSettings() {
     var lang by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(Lang.mode(c)) }
     var shield by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(Privacy.on()) }
     com.nizam.app.ui.design.Group(Modifier.padding(top = 12.dp)) {
-        Text("Atlas speaks", style = MaterialTheme.typography.titleSmall)
+        Text("Korū speaks", style = MaterialTheme.typography.titleSmall)
         com.nizam.app.core.ChipRow(Lang.MODES.values.toList(), Lang.MODES[lang], { v -> lang = Lang.MODES.entries.first { it.value == v }.key; Lang.set(c, lang) })
         Text("Replies, voice and listening follow this. Mixed Urdu-English is understood either way.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

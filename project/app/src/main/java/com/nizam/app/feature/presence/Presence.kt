@@ -38,8 +38,9 @@ object Presence {
     fun setSpeakAloud(c: Context, v: Boolean) = p(c).edit().putBoolean("aloud", v).apply()
 
     // ── how it addresses you, and what it's called ──
-    fun atlasName(c: Context) = p(c).getString("name", "Atlas")!!
-    fun setAtlasName(c: Context, n: String) = p(c).edit().putString("name", n.ifBlank { "Atlas" }).apply()
+    // "Atlas" was the old built-in name; a saved "Atlas" from before the rename reads as Korū
+    fun atlasName(c: Context) = p(c).getString("name", "Korū")!!.let { if (it == "Atlas") "Korū" else it }
+    fun setAtlasName(c: Context, n: String) = p(c).edit().putString("name", n.ifBlank { "Korū" }).apply()
 
     // ── standing intentions: stated once, pursued indefinitely ──
     fun intentions(c: Context): List<String> = runCatching { JSONArray(f(c, "intentions.json").readText()) }

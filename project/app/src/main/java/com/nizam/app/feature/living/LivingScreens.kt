@@ -78,7 +78,7 @@ private fun Row2(title: String, detail: String, lead: @Composable () -> Unit = {
 @Composable
 fun LiveBrowserScreen(tab: String) {
     val ctx = LocalContext.current
-    if (!Gecko.supported()) { Hint("Atlas's browser runs on the phone itself."); return }
+    if (!Gecko.supported()) { Hint("Korū's browser runs on the phone itself."); return }
     val live by Gecko.live.collectAsState()
     var ready by remember(tab) { mutableStateOf(Gecko.session(tab) != null) }
     LaunchedEffect(tab) { if (!ready) ready = Gecko.tab(ctx, tab) != null }
@@ -124,7 +124,7 @@ fun DownloadsScreen() {
             Row2(f.name, "${Downloads.kindOf(f.name)} · ${size(f.length())}", onClick = { if (!Downloads.open(ctx, f)) note = "Nothing on this phone opens ${f.extension} files." },
                 trail = { OutlinedButton(onClick = { note = if (Downloads.toPhone(ctx, f)) "Copied to Downloads/Atlas." else "Android didn't allow the copy." }) { Text("Save") } })
         }
-        if (running.isEmpty() && files.isEmpty()) item { Hint("Nothing downloaded yet. Ask Atlas for any free file.") }
+        if (running.isEmpty() && files.isEmpty()) item { Hint("Nothing downloaded yet. Ask Korū for any free file.") }
         if (note.isNotBlank()) item { Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(8.dp)) }
     }
 }
@@ -140,7 +140,7 @@ fun AppLibraryScreen(container: AppContainer, go: (String) -> Unit) {
     var busy by remember { mutableStateOf("") }
     var open by remember { mutableStateOf<String?>(null) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp)) {
-        if (list.isEmpty()) item { Hint("Send Atlas an APK in chat and it reads it, checks it and keeps it here.") }
+        if (list.isEmpty()) item { Hint("Send Korū an APK in chat and it reads it, checks it and keeps it here.") }
         items(list, key = { it.pkg }) { e ->
             val icon = remember(e.icon) { runCatching { BitmapFactory.decodeFile(e.icon)?.asImageBitmap() }.getOrNull() }
             Row2(e.label, if (open == e.pkg) e.summary else "Version ${e.version} · ${e.screens.size} screens",
@@ -150,7 +150,7 @@ fun AppLibraryScreen(container: AppContainer, go: (String) -> Unit) {
                 if (AppLibrary.installed(ctx, e.pkg)) OutlinedButton(onClick = { AppLibrary.launch(ctx, e.pkg) }) { Text("Open") }
                 else OutlinedButton(onClick = { busy = AppLibrary.install(ctx, e) }) { Text("Install") }
                 Button(onClick = {
-                    busy = "Making Atlas's own version…"
+                    busy = "Making Korū's own version…"
                     scope.launch { busy = AppLibrary.inspired(container, e.label); list = AppLibrary.all(ctx) }
                 }) { Text("Make my own") }
             }
@@ -166,9 +166,9 @@ fun AddonScreen(url: String, done: () -> Unit) {
     val scope = rememberCoroutineScope()
     var result by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Add this add-on to Atlas's browser?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Add this add-on to Korū's browser?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(url.substringAfter("://").take(120), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("It runs only inside Atlas's own browser, never in your other apps.", style = MaterialTheme.typography.bodyMedium)
+        Text("It runs only inside Korū's own browser, never in your other apps.", style = MaterialTheme.typography.bodyMedium)
         if (result.isNotBlank()) Text(result, color = MaterialTheme.colorScheme.primary)
         else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { scope.launch { result = Gecko.installAddon(ctx, url) } }) { Text("Add it") }

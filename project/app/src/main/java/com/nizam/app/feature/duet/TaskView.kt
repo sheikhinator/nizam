@@ -201,7 +201,7 @@ fun DuetTaskPage(container: AppContainer, id: String, open: (String) -> Unit, ba
             TaskDetails(t,
                 onRefresh = {
                     if (t.state in setOf("upnext", "stopped")) DuetBrain.resume(container, id)
-                    else Toast.makeText(ctx, if (t.state == "working") "Atlas is on it right now" else "This is up to date", Toast.LENGTH_SHORT).show()
+                    else Toast.makeText(ctx, if (t.state == "working") "Korū is on it right now" else "This is up to date", Toast.LENGTH_SHORT).show()
                 },
                 onClose = { details = false },
                 menu = { close ->
@@ -306,8 +306,8 @@ fun TaskDetails(t: DTask, onRefresh: () -> Unit, onClose: () -> Unit, menu: @Com
             Text("Last updated " + lastUpdated(t.updatedAt), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
 
-            Text("What Atlas is doing", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 26.dp, bottom = 8.dp))
-            if (t.steps.isEmpty()) Text("Atlas hasn't laid out the steps yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("What Korū is doing", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 26.dp, bottom = 8.dp))
+            if (t.steps.isEmpty()) Text("Korū hasn't laid out the steps yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             t.steps.forEach { s -> ChecklistRow(s) }
 
             WavyLine(Modifier.fillMaxWidth().padding(vertical = 22.dp).height(10.dp))

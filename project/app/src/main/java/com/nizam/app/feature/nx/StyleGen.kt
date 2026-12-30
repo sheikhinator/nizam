@@ -125,7 +125,7 @@ fun StyleGenScreen(container: AppContainer, open: (String) -> Unit) {
         }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Describe any look, or pick a photo. Atlas builds a whole theme from it.", style = MaterialTheme.typography.bodyMedium,
+        Text("Describe any look, or pick a photo. Korū builds a whole theme from it.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(words, { words = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Ferrari cockpit, old Lahore at dusk…") },
             trailingIcon = { MicButton({ heard -> words = heard }) })
@@ -149,7 +149,7 @@ fun StyleGenScreen(container: AppContainer, open: (String) -> Unit) {
                         Box(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(14.dp)).background(StyleGen.color(o.optString("card"))).padding(12.dp)) {
                             Column {
                                 Text("Assalam o alaikum", color = StyleGen.color(o.optString("ink")), style = MaterialTheme.typography.titleMedium)
-                                Text("This is how your Atlas will look.", color = StyleGen.color(o.optString("inkMuted")), style = MaterialTheme.typography.bodySmall)
+                                Text("This is how your Korū will look.", color = StyleGen.color(o.optString("inkMuted")), style = MaterialTheme.typography.bodySmall)
                                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Box(Modifier.clip(RoundedCornerShape(50)).background(StyleGen.color(o.optString("primary"))).padding(horizontal = 14.dp, vertical = 6.dp)) {
                                         Text("Primary", color = StyleGen.color(o.optString("surface")), style = MaterialTheme.typography.labelLarge) }
@@ -172,5 +172,5 @@ fun StyleGenScreen(container: AppContainer, open: (String) -> Unit) {
 }
 
 val StyleGenSpecs: List<Spec> get() = listOf(
-    ScreenSpec("stylegen", "Style generator", "Describe a look or pick a photo: Atlas makes a whole theme from it",
+    ScreenSpec("stylegen", "Style generator", "Describe a look or pick a photo: Korū makes a whole theme from it",
         Icons.Outlined.ColorLens, Hub.Tools, "style generator theme from words photo generate design look colours palette ai theme") { container, open -> StyleGenScreen(container, open) })

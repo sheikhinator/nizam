@@ -215,11 +215,11 @@ internal fun RoadsScreen(container: AppContainer, open: (String) -> Unit) {
     var report by remember { mutableStateOf("") }
     val scope = com.nizam.app.ui.design.rememberSafeScope()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Everything you record in Atlas feeds one network. Insight tools use it, so their answers come from your whole picture, not one tracker.",
+        Text("Everything you record in Korū feeds one network. Insight tools use it, so their answers come from your whole picture, not one tracker.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Atlas points things out", fontWeight = FontWeight.SemiBold)
+                Text("Korū points things out", fontWeight = FontWeight.SemiBold)
                 Text("It only suggests, never acts. Each hint opens the tool that helps.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -229,7 +229,7 @@ internal fun RoadsScreen(container: AppContainer, open: (String) -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Use my data when I chat", fontWeight = FontWeight.SemiBold)
-                Text("Atlas adds the part of your own records that matches your question. It goes to your AI provider, so keep it off if you prefer.",
+                Text("Korū adds the part of your own records that matches your question. It goes to your AI provider, so keep it off if you prefer.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             androidx.compose.material3.Switch(chatOn, { v -> Roads.setChatEnabled(c, v); chatOn = v })
@@ -267,17 +267,17 @@ internal fun RoadsScreen(container: AppContainer, open: (String) -> Unit) {
                 Text("${s.count}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Text("How Atlas is doing", fontWeight = FontWeight.SemiBold)
+        Text("How Korū is doing", fontWeight = FontWeight.SemiBold)
         TextButton(onClick = {
             scope.launch {
                 val findings = SelfCheck.run(container)
-                val sb = StringBuilder("Atlas report\n")
+                val sb = StringBuilder("Korū report\n")
                 sb.append("Features: ").append(Nx.all.size).append("; connected sources: ").append(sources.size).append("\n")
                 findings.forEach { sb.append("[").append(it.level).append("] ").append(it.area).append(": ").append(it.text).append("\n") }
                 sb.append("Crashes: ").append(com.nizam.app.feature.safe.CrashGuard.report(c).take(1500))
                 report = sb.toString()
                 (c.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
-                    .setPrimaryClip(android.content.ClipData.newPlainText("Atlas report", report))
+                    .setPrimaryClip(android.content.ClipData.newPlainText("Korū report", report))
             }
         }) { Text("Check myself and copy a report") }
         if (report.isNotBlank()) Text(report.take(900), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -289,7 +289,7 @@ internal fun RoadsScreen(container: AppContainer, open: (String) -> Unit) {
 
 object RoadsSpecs {
     val all: List<Spec> = listOf(
-        ScreenSpec("roads", "Atlas Roads", "See how everything you record connects into one network", Icons.Outlined.AltRoute, Hub.Tools,
+        ScreenSpec("roads", "Korū Roads", "See how everything you record connects into one network", Icons.Outlined.AltRoute, Hub.Tools,
             "connected data network pulse sources central shared") { c, open -> RoadsScreen(c, open) },
     )
 }

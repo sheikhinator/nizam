@@ -56,7 +56,7 @@ class CodeAgent(private val container: AppContainer, val project: String, privat
     }
 
     private fun system(): String = buildString {
-        append("[[code-agent]] You are Atlas Code, an expert software engineer working in the user's project \"$project\" on their phone, like Claude Code. ")
+        append("[[code-agent]] You are Korū Code, an expert software engineer working in the user's project \"$project\" on their phone, like Claude Code. ")
         append("Work autonomously: explore before editing, keep changes minimal and correct, follow the project's existing style, and verify (run tests/builds when you can). ")
         append("Reply with exactly ONE JSON object per turn and nothing else:\n")
         append("{\"say\":\"short note to the user (optional)\",\"tool\":\"<name>\",\"args\":{...}}\n")
@@ -71,7 +71,7 @@ class CodeAgent(private val container: AppContainer, val project: String, privat
         append("- git_status(), git_diff(path=\"\")\n")
         if (!readOnly) append("- commit(message, branch=\"\"): commit all changes and push to GitHub (new branch if given)\n- pull_request(title, body)\n- sync(): bring in new commits from GitHub\n")
         append("- ci_status(): latest GitHub Actions runs\n- ci_log(run_id): failing steps and log tail\n- ask(question): ask the user and wait for the answer\n")
-        if (!readOnly) append("- atlas(action, args): use one of Atlas's own actions (tasks, reminders, notes, MCP tools…)\n")
+        if (!readOnly) append("- atlas(action, args): use one of Korū's own actions (tasks, reminders, notes, MCP tools…)\n")
         if (ui.mode == Mode.PLAN && !readOnly) append("\nPLAN MODE: only read and research. Do not write, edit, run commands that change things, or commit. Finish with done whose summary is a clear numbered plan.\n")
         append("\nRules: paths are relative to the project root. Read a file before editing it. Never print secrets. Prefer edit over write for existing files. ")
         append("If a command needs Linux and it isn't installed, tell the user to install it in Terminal. Keep 'say' to one or two sentences.\n")
@@ -295,7 +295,7 @@ class CodeAgent(private val container: AppContainer, val project: String, privat
                 }.ifBlank { "No changes." }
             }
             "commit" -> {
-                val msg = a.optString("message").ifBlank { "Update from Atlas Code" }; val br = a.optString("branch")
+                val msg = a.optString("message").ifBlank { "Update from Korū Code" }; val br = a.optString("branch")
                 val ch = Workspace.status(c, project)
                 if (!gate("commit", "commit", "Commit and push ${ch.size} file(s)" + (if (br.isNotBlank()) " to new branch $br" else "") + ":\n$msg\n\n" + ch.joinToString("\n") { "${it.kind}  ${it.path}" })) return@withContext "The user declined the commit."
                 val sha = Workspace.commit(c, project, msg, br.ifBlank { null })
@@ -315,9 +315,9 @@ class CodeAgent(private val container: AppContainer, val project: String, privat
             "ask" -> ui.askUser(a.optString("question"))
             "atlas" -> {
                 val name = a.optString("action"); val args = a.optJSONObject("args") ?: JSONObject()
-                if (!gate("atlas", name, "Use Atlas: $name $args")) return@withContext "The user declined."
+                if (!gate("atlas", name, "Use Korū: $name $args")) return@withContext "The user declined."
                 val r = com.nizam.app.feature.agent.Actions.run(container, name, args)
-                withContext(Dispatchers.Main) { ui.tool(tool, "Atlas · $name", r.summary, r.ok) }
+                withContext(Dispatchers.Main) { ui.tool(tool, "Korū · $name", r.summary, r.ok) }
                 r.summary
             }
             else -> "Unknown tool $tool. Use one of the listed tools."

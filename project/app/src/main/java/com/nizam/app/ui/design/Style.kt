@@ -94,7 +94,7 @@ import kotlin.math.sin
  */
 object Style {
     data class S(
-        val kit: String = "Atlas Glass", val corners: String = "Squircle", val card: String = "Glass", val glass: Float = 0.6f,
+        val kit: String = "Korū Glass", val corners: String = "Squircle", val card: String = "Glass", val glass: Float = 0.6f,
         val bg: String = "Aurora", val font: String = "System", val density: String = "Comfortable", val tilt: Boolean = true,
         val art: Boolean = true, val motion: String = "Full", val island: Boolean = true, val sounds: Boolean = false,
         val nav: String = "Glass", val hubIcons: String = "3D", val expressive: Boolean = true, val glow: Boolean = true,
@@ -103,8 +103,8 @@ object Style {
     data class Kit(val name: String, val blurb: String, val s: S)
 
     val KITS = listOf(
-        Kit("Atlas Cream", "Warm cream and ink, flat and quiet, like a clean messenger", Minimal.STYLE),
-        Kit("Atlas Glass", "Liquid glass over living colour, 3D art, expressive type", S()),
+        Kit("Korū Cream", "Warm cream and ink, flat and quiet, like a clean messenger", Minimal.STYLE),
+        Kit("Korū Glass", "Liquid glass over living colour, 3D art, expressive type", S()),
         Kit("Material Expressive", "Google's 2026 language: bold shapes, springy motion, tonal colour",
             S(kit = "Material Expressive", corners = "Round", card = "Tonal", glass = 0.3f, bg = "Gradient", cornerScale = 1.35f, nav = "Solid", glow = false)),
         Kit("Liquid Glass", "Apple-style clear glass: see-through layers that bend the light",

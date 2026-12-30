@@ -64,11 +64,11 @@ object Duels {
         JSONObject(String(android.util.Base64.decode(body, android.util.Base64.DEFAULT)))
     }.getOrNull()
 
-    fun invite(c: Context, d: JSONObject) = "${myName(c).ifBlank { "A friend" }} challenges you to an Atlas duel: ${label(d.optString("metric"))} for ${d.optInt("days")} days. " +
-        "Open Atlas → Duels → paste this:\n" + enc("ATLAS-DUEL:", JSONObject().put("duel", d.optString("duel")).put("metric", d.optString("metric"))
+    fun invite(c: Context, d: JSONObject) = "${myName(c).ifBlank { "A friend" }} challenges you to an Korū duel: ${label(d.optString("metric"))} for ${d.optInt("days")} days. " +
+        "Open Korū → Duels → paste this:\n" + enc("ATLAS-DUEL:", JSONObject().put("duel", d.optString("duel")).put("metric", d.optString("metric"))
             .put("days", d.optInt("days")).put("start", d.optString("start")).put("from", myName(c).ifBlank { "Friend" }))
 
-    fun scoreCode(c: Context, d: JSONObject, scores: Map<String, Double>) = "My ${label(d.optString("metric"))} so far. Paste in Atlas → Duels:\n" +
+    fun scoreCode(c: Context, d: JSONObject, scores: Map<String, Double>) = "My ${label(d.optString("metric"))} so far. Paste in Korū → Duels:\n" +
         enc("ATLAS-DUELSCORE:", JSONObject().put("duel", d.optString("duel")).put("name", myName(c).ifBlank { "Friend" }).put("scores", JSONObject(scores.mapValues { it.value })))
 
     /** Accepts either an invite or a score code. Returns a message for the user. */
@@ -135,7 +135,7 @@ fun DuelsScreen(container: AppContainer) {
                 }
                 Button(onClick = {
                     val d = Duels.create(c, metric, days); tick++
-                    Share.text(c, Duels.invite(c, d), "Atlas duel")
+                    Share.text(c, Duels.invite(c, d), "Korū duel")
                 }, enabled = name.isNotBlank()) { Text("Create & send invite") }
             }
         }
@@ -169,7 +169,7 @@ fun DuelsScreen(container: AppContainer) {
                         fontWeight = FontWeight.Medium)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TextButton(onClick = { Share.text(c, Duels.scoreCode(c, d, mine), "My duel score") }) { Text("Send my score") }
-                        if (d.optString("them").isBlank()) TextButton(onClick = { Share.text(c, Duels.invite(c, d), "Atlas duel") }) { Text("Resend invite") }
+                        if (d.optString("them").isBlank()) TextButton(onClick = { Share.text(c, Duels.invite(c, d), "Korū duel") }) { Text("Resend invite") }
                         TextButton(onClick = { Duels.remove(c, d.optString("id")); tick++ }) { Text("Remove") }
                     }
                 }

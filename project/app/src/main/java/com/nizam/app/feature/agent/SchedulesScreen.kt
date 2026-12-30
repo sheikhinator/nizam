@@ -168,7 +168,7 @@ private fun RoutineEditor(j0: AgentJob, onSave: (AgentJob) -> Unit, onCancel: ()
         item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Schedules.KINDS.forEach { (k, l) -> Capsule(l, j.kind == k) { j = j.copy(kind = k) } } } }
         item { Text(when (j.kind) { "watcher" -> "Checks a condition and only tells you when it becomes yes."; "skill" -> "Runs one of your saved skills."
-            "crew" -> "Hands a goal to your agent team, which delegates and reports back."; else -> "Atlas does it and reports back." },
+            "crew" -> "Hands a goal to your agent team, which delegates and reports back."; else -> "Korū does it and reports back." },
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (j.kind == "skill") item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (skills.isEmpty()) Text("No skills saved yet.") else skills.forEach { n -> Capsule(n, j.prompt == n) { j = j.copy(prompt = n) } } } }

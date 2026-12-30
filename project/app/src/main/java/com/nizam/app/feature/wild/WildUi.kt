@@ -101,7 +101,7 @@ object Haptics {
         "family" to ("Family" to longArrayOf(0, 90, 120, 90, 500, 90, 120, 90)),
         "urgent" to ("Urgent" to longArrayOf(0, 70, 50, 70, 50, 70, 50, 70, 50, 70)),
         "done" to ("Done" to longArrayOf(0, 35)),
-        "agent" to ("Atlas needs you" to longArrayOf(0, 200, 100, 60, 100, 60)))
+        "agent" to ("Korū needs you" to longArrayOf(0, 200, 100, 60, 100, 60)))
     private fun p(c: Context) = c.getSharedPreferences("haptics", 0)
     fun on(c: Context) = p(c).getBoolean("on", true)
     fun setOn(c: Context, v: Boolean) = p(c).edit().putBoolean("on", v).apply()
@@ -186,13 +186,13 @@ fun HoloCard(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> 
 
 object WildUi {
     val all: List<Spec> = listOf(
-        ScreenSpec("canvas", "Atlas Canvas", "Your whole life on one zoomable space", Icons.Outlined.Dashboard, Hub.Tools, "canvas zoom map all features overview space") { _, o -> CanvasScreen(o) },
+        ScreenSpec("canvas", "Korū Canvas", "Your whole life on one zoomable space", Icons.Outlined.Dashboard, Hub.Tools, "canvas zoom map all features overview space") { _, o -> CanvasScreen(o) },
         ScreenSpec("timemachine", "Time machine", "Scrub back to any day: money, tasks, notes, moods", Icons.Outlined.History, Hub.Memory, "time machine rewind past day history scrub") { c, _ -> TimeMachineScreen(c) },
         ScreenSpec("haptics", "Haptic language", "A vibration for each kind of news", Icons.Outlined.Vibration, Hub.Tools, "vibration haptic pattern feel notification") { _, _ -> HapticsScreen() },
         ScreenSpec("focuslens", "Focus lens", "Dim everything except what you're doing", Icons.Outlined.CenterFocusStrong, Hub.Work, "focus lens concentrate one thing dim") { _, _ -> FocusLensScreen() },
-        ScreenSpec("atlasid", "Atlas ID", "Your holographic card: level, streaks, badges", Icons.Outlined.Badge, Hub.Memory, "id card holographic profile level badges") { c, _ -> AtlasIdScreen(c) },
+        ScreenSpec("atlasid", "Korū ID", "Your holographic card: level, streaks, badges", Icons.Outlined.Badge, Hub.Memory, "id card holographic profile level badges") { c, _ -> AtlasIdScreen(c) },
         ScreenSpec("talk", "Conversation mode", "Just talk — interrupt any time", Icons.Outlined.RecordVoiceOver, Hub.Tools, "talk conversation voice mode call chat speak") { c, o -> TalkScreen(c, o) },
-        ScreenSpec("drawcmd", "Draw to command", "Swipe from the edge, draw a shape, Atlas acts", Icons.Outlined.Gesture, Hub.Tools, "draw gesture shape command edge swipe shortcut") { c, _ -> DrawCommandScreen(c) },
+        ScreenSpec("drawcmd", "Draw to command", "Swipe from the edge, draw a shape, Korū acts", Icons.Outlined.Gesture, Hub.Tools, "draw gesture shape command edge swipe shortcut") { c, _ -> DrawCommandScreen(c) },
         ScreenSpec("livewall", "Living wallpaper", "Your day painted on the home screen", Icons.Outlined.Wallpaper, Hub.Create, "wallpaper live home screen prayer arc sky pet") { _, _ -> LiveWallpaperScreen() },
     )
 }
@@ -203,7 +203,7 @@ fun HapticsScreen() {
     var on by remember { mutableStateOf(Haptics.on(c)) }
     AtlasScreen(title = "Haptic language", subtitle = "Feel what happened without looking", hub = Hub.Tools) {
         item("t") { Row(Modifier.padding(horizontal = Space.page), verticalAlignment = Alignment.CenterVertically) {
-            Switch(on, { on = it; Haptics.setOn(c, it) }); Text("  Use patterns for Atlas notifications") } }
+            Switch(on, { on = it; Haptics.setOn(c, it) }); Text("  Use patterns for Korū notifications") } }
         Haptics.KINDS.forEach { (k, v) -> item(k) { ListRow(v.first, supporting = "Tap to feel it", icon = Icons.Outlined.Vibration) { Haptics.play(c, k, force = true) } } }
     }
 }
@@ -231,7 +231,7 @@ fun AtlasIdScreen(container: AppContainer) {
     val c = LocalContext.current
     val x by androidx.compose.runtime.produceState<com.nizam.app.feature.progress.ProgressSummary?>(null) { value = runCatching { com.nizam.app.feature.progress.Xp.summarise(container) }.getOrNull() }
     val name by container.settingsRepository.displayName.collectAsState(initial = "")
-    AtlasScreen(title = "Atlas ID", subtitle = "Tilt your phone", hub = Hub.Memory) {
+    AtlasScreen(title = "Korū ID", subtitle = "Tilt your phone", hub = Hub.Memory) {
         item("card") { HoloCard(Modifier.padding(Space.page).fillMaxWidth().aspectRatio(1.586f)) {
             Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF1E1B4B), Color(0xFF312E81), Color(0xFF0F766E)))).padding(20.dp)) {
                 Column {
@@ -353,7 +353,7 @@ fun TimeMachineScreen(container: AppContainer) {
                 made.take(6).forEach { Text("• ${it.title}", style = MaterialTheme.typography.bodySmall) }
             } }
             if (acts.isNotEmpty()) item("a") { Group(Modifier.padding(horizontal = Space.page, vertical = 6.dp)) {
-                Text("🤖 What Atlas did (${acts.size})", style = MaterialTheme.typography.titleSmall)
+                Text("🤖 What Korū did (${acts.size})", style = MaterialTheme.typography.titleSmall)
                 acts.take(8).forEach { Text("• ${it.optString("s").take(80)}", style = MaterialTheme.typography.bodySmall) }
             } }
         }

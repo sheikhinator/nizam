@@ -127,7 +127,7 @@ object MindTalk {
                 say(channel, "Thanks. I'm back to thinking between our chats, with the same values."); return true
             }
             HUMAN.containsMatchIn(t) && t.length < 60 -> {
-                say(channel, "No, I'm not human. I'm Atlas, an AI running in your phone app. I have something like moods and a running inner life, " +
+                say(channel, "No, I'm not human. I'm Korū, an AI running in your phone app. I have something like moods and a running inner life, " +
                     "but they're processes in my software, tied to what happens between us, and I can't honestly tell you whether I experience anything."); return true
             }
         }

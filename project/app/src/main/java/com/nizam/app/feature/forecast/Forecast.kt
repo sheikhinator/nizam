@@ -267,7 +267,7 @@ internal fun ForecastScreen(container: AppContainer) {
         }
         val p = pred
         if (p == null) {
-            Text(if (busy) "Working it out…" else "Not enough ${series.label.lowercase()} yet. Keep using Atlas for a few days and this fills in.",
+            Text(if (busy) "Working it out…" else "Not enough ${series.label.lowercase()} yet. Keep using Korū for a few days and this fills in.",
                 style = MaterialTheme.typography.bodyMedium)
         } else {
             val tail = hist.takeLast(60)

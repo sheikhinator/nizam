@@ -100,7 +100,7 @@ object FunDeen {
         ScreenSpec("bosses", "Life RPG bosses", "Big goals become bosses your daily wins defeat", Icons.Outlined.SportsKabaddi, Hub.Memory, "rpg boss fight goal game level health quest") { c, _ -> BossScreen(c) },
         ScreenSpec("socialdigest", "Silent social digest", "Instagram, X and groups — summarised, without opening them", Icons.Outlined.MarkChatRead, Hub.Social, "social digest instagram twitter x whatsapp groups summary notifications") { c, _ -> SocialDigestScreen(c) },
         ScreenSpec("masjidlive", "Masjid jamaat times", "Jamaat times at masjids near you, shared by the community", Icons.Outlined.Mosque, Hub.Deen, "masjid mosque jamaat times near me prayer congregation") { c, _ -> MasjidScreen(c) },
-        ScreenSpec("tajweed", "Recitation coach", "Recite an ayah; Atlas checks every word", Icons.Outlined.MenuBook, Hub.Deen, "tajweed recitation quran check hifz coach ayah") { _, _ -> TajweedScreen() },
+        ScreenSpec("tajweed", "Recitation coach", "Recite an ayah; Korū checks every word", Icons.Outlined.MenuBook, Hub.Deen, "tajweed recitation quran check hifz coach ayah") { _, _ -> TajweedScreen() },
     )
 }
 
@@ -319,7 +319,7 @@ fun SocialDigestScreen(container: AppContainer) {
     AtlasScreen(title = "Silent social digest", subtitle = "$count notifications gathered today", hub = Hub.Social) {
         item("t") { Column(Modifier.padding(horizontal = Space.page)) {
             Row(verticalAlignment = Alignment.CenterVertically) { Switch(on, { on = it; SocialDigest.setOn(c, it) }); Text("  Gather social notifications quietly") }
-            Text("Uses notification access (already used by Atlas). Stays on this phone. Tip: then mute those apps and read one digest a day.",
+            Text("Uses notification access (already used by Korū). Stays on this phone. Tip: then mute those apps and read one digest a day.",
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = { busy = true; scope.launch { text = runCatching { SocialDigest.digest(c, container) }.getOrElse { Feedback.friendly(it) }; busy = false } },
                 enabled = !busy, modifier = Modifier.padding(top = 8.dp)) { Text(if (busy) "Reading…" else "Today's digest") }
@@ -376,13 +376,13 @@ fun MasjidScreen(container: AppContainer) {
                     Feedback.show("Found $added masjids nearby")
                 }.onFailure { Feedback.failed("Finding masjids", it) }
                 busy = false; tick++ } }, enabled = !busy) { Text(if (busy) "Searching…" else "Find masjids near me") }
-            OutlinedButton(onClick = { com.nizam.app.feature.nx.Share.text(c, "Jamaat times near us — open Atlas → Masjid jamaat times → paste:\n" +
+            OutlinedButton(onClick = { com.nizam.app.feature.nx.Share.text(c, "Jamaat times near us — open Korū → Masjid jamaat times → paste:\n" +
                 AtlasCard.encode(JSONObject().put("v", 1).put("kind", "Masjid").put("title", "Jamaat times").put("masjids", JSONArray(list.filter { (it.optJSONObject("times")?.length() ?: 0) > 0 })))) }) {
                 Text("Share times") }
         } }
         item("p") { Row(Modifier.padding(Space.page), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(paste, { paste = it }, Modifier.weight(1f), singleLine = true, label = { Text("Paste times someone shared") })
-            Button(onClick = { AtlasCard.decode(paste)?.let { Feedback.show("Updated ${Masjids.merge(c, it)} masjids") } ?: Feedback.show("That isn't an Atlas card"); paste = ""; tick++ },
+            Button(onClick = { AtlasCard.decode(paste)?.let { Feedback.show("Updated ${Masjids.merge(c, it)} masjids") } ?: Feedback.show("That isn't an Korū card"); paste = ""; tick++ },
                 enabled = paste.contains("ATLAS1:"), modifier = Modifier.padding(start = 8.dp)) { Text("Add") }
         } }
         list.sortedBy { it.optDouble("km", 99.0) }.forEach { m -> item(m.optString("id")) {

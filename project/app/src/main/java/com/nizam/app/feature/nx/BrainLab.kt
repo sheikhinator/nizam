@@ -85,15 +85,15 @@ import kotlin.math.sqrt
 /** Atlas thinking about its own thinking: repairs, second opinions, confidence, answers before you ask, and a map of what it knows. */
 object BrainLab {
     val all: List<Spec> = listOf(
-        ScreenSpec("selfrepair", "Self-repair", "Atlas checks itself and fixes what's broken", Icons.Outlined.Healing, Hub.Tools, "self repair fix doctor broken diagnose health check permissions") { c, _ -> SelfRepairScreen(c) },
+        ScreenSpec("selfrepair", "Self-repair", "Korū checks itself and fixes what's broken", Icons.Outlined.Healing, Hub.Tools, "self repair fix doctor broken diagnose health check permissions") { c, _ -> SelfRepairScreen(c) },
         ScreenSpec("splitthink", "Split thinking", "A quick take and a careful one, side by side", Icons.Outlined.CallSplit, Hub.Memory, "split thinking second opinion careful quick reasoning") { c, _ -> SplitThinkScreen(c) },
         ScreenSpec("confident", "Confidence answers", "Every answer rated; unsure ones get checked on the web", Icons.Outlined.Verified, Hub.Memory, "confidence routing sure unsure verify fact check") { c, _ -> ConfidentScreen(c) },
         ScreenSpec("receipts", "Evidence Receipts", "Review dated source references, search coverage, and uncertainty", Icons.Outlined.Description, Hub.Learn, "evidence receipts sources coverage uncertainty provenance") { _, _ -> com.nizam.app.feature.brain2.EvidenceReceiptsScreen() },
         ScreenSpec("quickask", "Instant ask", "Starts answering while you type", Icons.Outlined.Bolt, Hub.Memory, "speculative fast instant answer prefetch") { c, _ -> QuickAskScreen(c) },
         ScreenSpec("kgraph", "Knowledge graph", "People, places and ideas from your notes — connected", Icons.Outlined.Hub, Hub.Memory, "knowledge graph map connections people ideas notes") { c, _ -> GraphScreen(c) },
-        ScreenSpec("genscreen", "Make a screen", "Describe a tracker or checklist; Atlas builds it", Icons.Outlined.Dashboard, Hub.Create, "generative screen build app tracker checklist counter custom") { c, _ -> GenScreen(c) },
-        ScreenSpec("atlascard", "Atlas-to-Atlas", "Send a task, plan or list to someone else's Atlas", Icons.Outlined.SwapHoriz, Hub.Social, "atlas protocol share send receive card qr task plan") { c, _ -> AtlasCardScreen(c) },
-        ScreenSpec("zeroui", "Zero-UI mode", "No screens — just talk to Atlas", Icons.Outlined.GraphicEq, Hub.Tools, "zero ui voice only hands free talk") { c, o -> ZeroUiScreen(c, o) },
+        ScreenSpec("genscreen", "Make a screen", "Describe a tracker or checklist; Korū builds it", Icons.Outlined.Dashboard, Hub.Create, "generative screen build app tracker checklist counter custom") { c, _ -> GenScreen(c) },
+        ScreenSpec("atlascard", "Korū-to-Korū", "Send a task, plan or list to someone else's Korū", Icons.Outlined.SwapHoriz, Hub.Social, "atlas protocol share send receive card qr task plan") { c, _ -> AtlasCardScreen(c) },
+        ScreenSpec("zeroui", "Zero-UI mode", "No screens — just talk to Korū", Icons.Outlined.GraphicEq, Hub.Tools, "zero ui voice only hands free talk") { c, o -> ZeroUiScreen(c, o) },
     )
 }
 
@@ -129,7 +129,7 @@ fun SelfRepairScreen(container: AppContainer) {
             if (!batt) ({ open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${c.packageName}"))) }) else null)
         if (Build.VERSION.SDK_INT >= 33) {
             val n = c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            out += Check("Notifications", n, if (n) "Allowed" else "Atlas can't alert you", if (!n) ({
+            out += Check("Notifications", n, if (n) "Allowed" else "Korū can't alert you", if (!n) ({
                 open(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, c.packageName)) }) else null)
         }
         if (Build.VERSION.SDK_INT >= 31) {
@@ -161,7 +161,7 @@ fun SelfRepairScreen(container: AppContainer) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Art3D(if (bad == 0 && !running) "check_mark_button" else "hammer_and_wrench", 64.dp)
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                    Text(if (running) "Running a check-up" else if (bad == 0) "Atlas is in good shape" else "Found $bad problems",
+                    Text(if (running) "Running a check-up" else if (bad == 0) "Korū is in good shape" else "Found $bad problems",
                         style = MaterialTheme.typography.titleMedium)
                     Text("Connection, permissions, damaged data, storage.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -249,7 +249,7 @@ fun ConfidentScreen(container: AppContainer) {
                     Text("$conf", fontWeight = FontWeight.Bold, color = col)
                 }
                 Column(Modifier.padding(start = 12.dp)) {
-                    Text(if (checked) "Checked on the web" else "From what Atlas knows", style = MaterialTheme.typography.labelLarge)
+                    Text(if (checked) "Checked on the web" else "From what Korū knows", style = MaterialTheme.typography.labelLarge)
                     Text(why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -390,7 +390,7 @@ fun GenScreen(container: AppContainer) {
     val cur = list.firstOrNull { it.optString("id") == openId }
     if (cur != null) { GenView(cur, onChange = { o -> store.save(list.map { if (it.optString("id") == o.optString("id")) o else it }); list = store.all() }, onBack = { openId = null },
         onDelete = { store.save(list.filter { it.optString("id") != openId }); list = store.all(); openId = null }); return }
-    AtlasScreen(title = "Make a screen", subtitle = "Say what you want to track; Atlas builds the screen", hub = Hub.Create) {
+    AtlasScreen(title = "Make a screen", subtitle = "Say what you want to track; Korū builds the screen", hub = Hub.Create) {
         item("in") { Column(Modifier.padding(horizontal = Space.page)) {
             OutlinedTextField(ask, { ask = it }, Modifier.fillMaxWidth(), minLines = 2,
                 placeholder = { Text("A Ramadan tracker: fasts, taraweeh, Quran pages, and a checklist for Eid shopping") })
@@ -478,7 +478,7 @@ fun AtlasCardScreen(container: AppContainer) {
     var made by remember { mutableStateOf<String?>(null) }
     var incoming by remember { mutableStateOf("") }
     val parsed = remember(incoming) { AtlasCard.decode(incoming) }
-    AtlasScreen(title = "Atlas-to-Atlas", subtitle = "Cards another Atlas understands", hub = Hub.Social) {
+    AtlasScreen(title = "Korū-to-Korū", subtitle = "Cards another Korū understands", hub = Hub.Social) {
         item("s") { SectionHeader("Send") }
         item("f") { Column(Modifier.padding(horizontal = Space.page)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Task", "Plan", "List", "Note", "Contact").forEach { k -> Capsule(k, k == kind) { kind = k } } }
@@ -491,8 +491,8 @@ fun AtlasCardScreen(container: AppContainer) {
         made?.let { m -> item("m") { Group(Modifier.padding(Space.page)) {
             val bmp = remember(m) { com.nizam.app.feature.next.Qr.bitmap(m, 640) }
             bmp?.let { Image(it.asImageBitmap(), "QR", Modifier.size(220.dp).align(Alignment.CenterHorizontally)) }
-            Text("Scan with their Atlas, or send the text — any chat app works.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
-            OutlinedButton(onClick = { Share.text(c, "$kind from $from: $title\n\nOpen with Atlas → Atlas-to-Atlas:\n$m") }, modifier = Modifier.padding(top = 6.dp)) { Text("Share") }
+            Text("Scan with their Korū, or send the text — any chat app works.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+            OutlinedButton(onClick = { Share.text(c, "$kind from $from: $title\n\nOpen with Korū → Korū-to-Korū:\n$m") }, modifier = Modifier.padding(top = 6.dp)) { Text("Share") }
         } } }
         item("r") { SectionHeader("Receive") }
         item("in") { Column(Modifier.padding(horizontal = Space.page)) {
@@ -512,7 +512,7 @@ fun AtlasCardScreen(container: AppContainer) {
                     "List" -> p.optString("body").lines().filter { it.isNotBlank() }.forEach { container.taskRepository.add(it.trim(), null, 0) }
                     else -> container.noteRepository.createFull("${p.optString("kind")}: ${p.optString("title")}", p.optString("body") + "\n\nFrom ${p.optString("from")}")
                 }
-                Feedback.show("Added to your Atlas"); incoming = ""
+                Feedback.show("Added to your Korū"); incoming = ""
             }.onFailure { Feedback.failed("Adding", it) } } }, modifier = Modifier.padding(top = 8.dp)) {
                 Text(when (p.optString("kind")) { "Team" -> "Add these agents"; "Masjid" -> "Update masjid times"; "Task" -> "Add task"; "List" -> "Add items as tasks"; else -> "Save to notes" }) }
         } } }
@@ -528,7 +528,7 @@ fun ZeroUiScreen(container: AppContainer, open: (String) -> Unit) {
             com.nizam.app.ui.design.Island.agentBusy != null)
         Column(Modifier.align(Alignment.TopCenter).padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Just talk.", color = Color.White, style = MaterialTheme.typography.headlineMedium)
-            Text("Tap the mic. Atlas answers out loud.", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyMedium)
+            Text("Tap the mic. Korū answers out loud.", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyMedium)
         }
         com.nizam.app.feature.agent.VoiceCommandBar(container, open, Modifier.align(Alignment.BottomCenter).padding(16.dp).padding(bottom = 24.dp))
     }

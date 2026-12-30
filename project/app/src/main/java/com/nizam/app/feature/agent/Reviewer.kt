@@ -31,7 +31,7 @@ object Reviewer {
     suspend fun review(container: AppContainer, action: String, args: JSONObject, purpose: String): Verdict {
         if (isReadOnly(action)) return Verdict("low", "approve", "Only reads information.")
         if (action == "module_tool" && Regex("^(read|get|list|find|search|show|look|check|read_screen|find_text)", RegexOption.IGNORE_CASE).containsMatchIn(args.optString("tool")))
-            return Verdict("low", "approve", "Only reads from a repo inside Atlas.")
+            return Verdict("low", "approve", "Only reads from a repo inside Korū.")
         val argText = Secrets.redact(args.toString()).take(1500)
         val forcedHigh = alwaysHigh.containsMatchIn(action) || (action == "api_call" && args.optString("method", "GET").uppercase() != "GET" &&
             alwaysHigh.containsMatchIn(args.optString("path")))

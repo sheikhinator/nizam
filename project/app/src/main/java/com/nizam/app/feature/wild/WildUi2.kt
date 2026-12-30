@@ -284,7 +284,7 @@ fun DrawCommandScreen(container: AppContainer) {
     AtlasScreen(title = "Draw to command", subtitle = "Touch the glowing edge handle, draw, done", hub = Hub.Tools) {
         item("on") { Column(Modifier.padding(horizontal = Space.page)) {
             Row(verticalAlignment = Alignment.CenterVertically) { Switch(on, { on = it; DrawCommand.setEnabled(c, it) }); Text("  Show the edge handle over every app") }
-            if (AtlasAccessibilityService.instance == null) Text("Turn on Atlas screen control in Accessibility settings first.", color = MaterialTheme.colorScheme.error,
+            if (AtlasAccessibilityService.instance == null) Text("Turn on Korū screen control in Accessibility settings first.", color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall)
         } }
         item("h") { SectionHeader("Teach a shape") }
@@ -303,7 +303,7 @@ fun DrawCommandScreen(container: AppContainer) {
             }
             Button(onClick = { DrawCommand.add(c, name.trim(), last!!, cmd.trim()); name = ""; cmd = ""; last = null; tick++; Feedback.show("Shape saved — draw it twice more for accuracy") },
                 enabled = last != null && name.isNotBlank() && cmd.isNotBlank(), modifier = Modifier.padding(top = 8.dp)) { Text("Save shape") }
-            Text("Tip: save the same name 2–3 times with slightly different drawings; Atlas learns the variations.", style = MaterialTheme.typography.labelSmall,
+            Text("Tip: save the same name 2–3 times with slightly different drawings; Korū learns the variations.", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         } }
         if (list.isNotEmpty()) item("l") { SectionHeader("Your shapes") }

@@ -102,7 +102,7 @@ private fun AskChart(container: AppContainer) {
                             if (kotlin.math.abs(r) < 0.3) " — no real relationship." else if (r > 0) " — they rise together." else " — one falls as the other rises."
                     }
                 }
-                if (keys.isEmpty()) note = "I couldn't match that to anything Atlas tracks."
+                if (keys.isEmpty()) note = "I couldn't match that to anything Korū tracks."
             }.onFailure { note = "Couldn't build it: ${com.nizam.app.ui.components.Feedback.friendly(it)}" }
             busy = false
         }

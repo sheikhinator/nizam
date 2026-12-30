@@ -81,7 +81,7 @@ object SyncBundle {
     /** Adds records the other device has that this one lacks (matched by id); never deletes or overwrites. Returns records added. */
     fun import(c: Context, uri: Uri, pass: String): Int {
         val raw = c.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Couldn't open the file.")
-        require(raw.size > MAGIC.length + 28 && String(raw, 0, MAGIC.length) == MAGIC) { "That isn't an Atlas sync file." }
+        require(raw.size > MAGIC.length + 28 && String(raw, 0, MAGIC.length) == MAGIC) { "That isn't an Korū sync file." }
         val salt = raw.copyOfRange(MAGIC.length, MAGIC.length + 16); val iv = raw.copyOfRange(MAGIC.length + 16, MAGIC.length + 28)
         val plain = runCatching { Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, key(pass, salt), GCMParameterSpec(128, iv)) }.doFinal(raw, MAGIC.length + 28, raw.size - MAGIC.length - 28) }.getOrElse { error("Wrong passphrase or damaged file.") }
         val o = JSONObject(String(plain)); var added = 0
@@ -118,7 +118,7 @@ object Updater {
         val why = api.exceptionOrNull()?.message.orEmpty()
         lastProblem = when {
             why.contains("403") || why.contains("429") || why.contains("rate limit", true) -> "GitHub's check limit for your network was used up, so I read the release page instead."
-            why.contains("401") -> "The GitHub token saved in Atlas was refused, so I read the public release page instead."
+            why.contains("401") -> "The GitHub token saved in Korū was refused, so I read the public release page instead."
             why.isNotBlank() -> "GitHub's API didn't answer (${why.take(80)}), so I read the release page instead."
             else -> ""
         }
@@ -138,7 +138,7 @@ object Updater {
         conn.disconnect()
         val tag = loc.substringAfter("/releases/tag/", "").substringBefore('?').trim()
         if (tag.isBlank()) throw IllegalStateException("GitHub $code: no newest build found")
-        val apk = "$base/download/$tag/Atlas.apk"
+        val apk = "$base/download/$tag/Koru.apk"
         // size and publish time, best effort
         val size = runCatching { (URL(apk).openConnection() as HttpURLConnection).run {
             requestMethod = "HEAD"; instanceFollowRedirects = true; connectTimeout = 15_000; readTimeout = 30_000; setRequestProperty("User-Agent", "Atlas/1.0")
@@ -175,7 +175,7 @@ object Updater {
 
     suspend fun download(c: Context, i: Info, progress: (Int) -> Unit): File = withContext(Dispatchers.IO) {
         val dir = File(c.cacheDir, "update").apply { mkdirs() }
-        val f = File(dir, "Atlas-${i.tag.ifBlank { "latest" }}.apk")
+        val f = File(dir, "Koru-${i.tag.ifBlank { "latest" }}.apk")
         // already fetched this exact build: no need to download it again
         if (i.size > 0 && f.length() == i.size) { progress(100); return@withContext f }
         dir.listFiles().orEmpty().filter { it != f }.forEach { it.delete() }
@@ -211,7 +211,7 @@ object Updater {
         if (p.getString("day", "") == today) return; p.edit().putString("day", today).apply()
         val i = runCatching { latest(c) }.getOrNull() ?: return
         if (newer(c, i) && p.getString("told", "") != i.tag) { p.edit().putString("told", i.tag).apply()
-            Notifications.post(c, Notifications.CHANNEL_NUDGE, 7800, "New Atlas version ready", "${i.tag} is out. Open You › Updates to install.") }
+            Notifications.post(c, Notifications.CHANNEL_NUDGE, 7800, "New Korū version ready", "${i.tag} is out. Open You › Updates to install.") }
     }
 }
 
@@ -285,7 +285,7 @@ private fun UpdatesScreen() {
             color = if (isNew) cs.primaryContainer else cs.surfaceVariant.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(status, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                if (latest != null) Text(if (isNew) "build-${Updater.myBuild.takeIf { it > 0 } ?: "?"} → ${latest.tag}" else "Atlas ${latest.tag} is the newest build",
+                if (latest != null) Text(if (isNew) "build-${Updater.myBuild.takeIf { it > 0 } ?: "?"} → ${latest.tag}" else "Korū ${latest.tag} is the newest build",
                     style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                 if (latest != null) {
                     androidx.compose.material3.Button(enabled = !busy, onClick = { update(latest) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
@@ -367,7 +367,7 @@ private fun AppReport() {
     val total = groups.sumOf { it.second }.coerceAtLeast(1)
     val bat = remember { c.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Atlas is using ${"%.1f".format(total / 1_048_576.0)} MB on this phone.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text("Korū is using ${"%.1f".format(total / 1_048_576.0)} MB on this phone.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         groups.forEach { (n, b) -> Column { Row { Text(n, Modifier.weight(1f)); Text("${"%.1f".format(b / 1_048_576.0)} MB", style = MaterialTheme.typography.bodySmall) }; GoalRibbon(b.toFloat() / total) } }
         TextButton(onClick = { c.cacheDir.listFiles().orEmpty().forEach { it.deleteRecursively() }; tick++ }) { Text("Clear cache") }
         bat?.let { Text("Battery ${it.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)}% · ${it.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0} °C", style = MaterialTheme.typography.bodySmall) }
@@ -376,8 +376,8 @@ private fun AppReport() {
 }
 
 private val WHATS_NEW = listOf(
-    "Four tabs: Today, Ask, Life, You. Ask joins search, chat, quick commands and Atlas's powers.",
-    "Modes: Atlas switches between Morning, Work, Worship, Night and more by prayer time, calendar and charger. Change it from the strip on Today.",
+    "Four tabs: Today, Ask, Life, You. Ask joins search, chat, quick commands and Korū's powers.",
+    "Modes: Korū switches between Morning, Work, Worship, Night and more by prayer time, calendar and charger. Change it from the strip on Today.",
     "Dashboards for Today, Money, Health, Deen, Study, AI and System, with gauges, trends and heatmaps. Set sound and motion in Look & sound.",
     "Suites have an Overview and an All tools tab. Every tool is still there.",
     "New: goals, time ledger, forecasts, cause & effect, no-spend challenge, bank statement import, parcel tracker, wardrobe, insurance and many more logs.",
@@ -426,9 +426,9 @@ private fun WhatsNew() {
             }
         }
         Text("How each suite works", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
-        listOf("Tap the refresh button on any screen to tidy Atlas up and check for a new build — Update now installs it.",
+        listOf("Tap the refresh button on any screen to tidy Korū up and check for a new build — Update now installs it.",
             "Overview shows live figures and your most used tools; All tools lists everything, grouped. Tap 📍 on a tool to pin it to Today.",
-            "Hide a tool you never use from You › Tidy my tools; search still finds it.", "If Atlas ever crashes twice, it opens in Safe mode with a one-tap check.").forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+            "Hide a tool you never use from You › Tidy my tools; search still finds it.", "If Korū ever crashes twice, it opens in Safe mode with a one-tap check.").forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
     }
 }
 fun whatsNewUnseen(c: Context) = Updater.installedAt(c) > c.getSharedPreferences("whatsnew", 0).getLong("seen", 0L) + 1000L && c.getSharedPreferences("wizard", 0).getBoolean("done", false)
@@ -440,7 +440,7 @@ private fun CalendarSync(container: AppContainer) {
     var status by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { com.nizam.app.ui.design.guard { events = runCatching { PlanEngine.events(c) }.getOrDefault(emptyList()) } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Atlas reads today's events from your calendar. To put your tasks on the calendar, export them as a calendar file (opens in Google Calendar and others).", style = MaterialTheme.typography.bodyMedium)
+        Text("Korū reads today's events from your calendar. To put your tasks on the calendar, export them as a calendar file (opens in Google Calendar and others).", style = MaterialTheme.typography.bodyMedium)
         Text("Today", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         if (events.isEmpty()) Text("No events found (or calendar access isn't allowed).", style = MaterialTheme.typography.bodySmall)
         events.forEach { Text("%02d:%02d–%02d:%02d  %s".format(it.startMin / 60, it.startMin % 60, it.endMin / 60, it.endMin % 60, it.label), style = MaterialTheme.typography.bodySmall) }
@@ -464,9 +464,9 @@ private fun AtlasApps(container: AppContainer) {
     LaunchedEffect(Unit) { com.nizam.app.ui.design.guard { specs = container.dynamicRepository.specs().first().filter { !it.builtIn } } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Share a tracker you made as a single piece of text. A friend pastes it below and gets the same tracker (fields only, none of your data).", style = MaterialTheme.typography.bodyMedium)
-        if (specs.isEmpty()) Text("You haven't made any custom trackers yet. Ask Atlas to build one, then share it from here.", style = MaterialTheme.typography.bodySmall)
-        specs.forEach { s -> Row(verticalAlignment = Alignment.CenterVertically) { Text("${s.emoji} ${s.name}", Modifier.weight(1f)); TextButton(onClick = { Share.text(c, ModuleTemplateExchange.encode(s), "Atlas app: ${s.name}") }) { Text("Share") } } }
-        OutlinedTextField(paste, { paste = it }, label = { Text("Paste an Atlas app") }, modifier = Modifier.fillMaxWidth())
+        if (specs.isEmpty()) Text("You haven't made any custom trackers yet. Ask Korū to build one, then share it from here.", style = MaterialTheme.typography.bodySmall)
+        specs.forEach { s -> Row(verticalAlignment = Alignment.CenterVertically) { Text("${s.emoji} ${s.name}", Modifier.weight(1f)); TextButton(onClick = { Share.text(c, ModuleTemplateExchange.encode(s), "Korū app: ${s.name}") }) { Text("Share") } } }
+        OutlinedTextField(paste, { paste = it }, label = { Text("Paste an Korū app") }, modifier = Modifier.fillMaxWidth())
         TextButton(enabled = paste.isNotBlank(), onClick = { scope.launch { status = runCatching { val pv = ModuleTemplateExchange.parse(paste.trim()); container.dynamicRepository.addSpec(ModuleTemplateExchange.toModuleSpec(pv, 99)); paste = ""; "Added “${pv.name}”." }.getOrElse { "Couldn't import: ${it.message}" } } }) { Text("Add to my trackers") }
         if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
     }
@@ -490,7 +490,7 @@ private fun LanguagesScreen() {
     val c = LocalContext.current
     var cur by remember { mutableStateOf(com.nizam.app.feature.future.Lang.mode(c)) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("The language Atlas writes in and listens for. Mixed speech (Urdu, English and Roman Urdu together) is understood in every mode.", style = MaterialTheme.typography.bodyMedium)
+        Text("The language Korū writes in and listens for. Mixed speech (Urdu, English and Roman Urdu together) is understood in every mode.", style = MaterialTheme.typography.bodyMedium)
         com.nizam.app.feature.future.Lang.MODES.forEach { (k, l) -> TextButton(onClick = { com.nizam.app.feature.future.Lang.set(c, k); cur = k }) { Text((if (cur == k) "✓ " else "") + l, fontWeight = if (cur == k) FontWeight.Bold else FontWeight.Normal) } }
         Text("Menus and buttons stay in English or your chosen app language; AI answers and spoken replies follow this setting.", style = MaterialTheme.typography.bodySmall)
     }
@@ -499,11 +499,11 @@ private fun LanguagesScreen() {
 object Platform2Specs {
     val all = listOf(
         ScreenSpec("devicesync", "Sync between my devices", "Move logs between your phones as one encrypted file, no server", Icons.Outlined.Sync, Hub.Tools, "sync devices phone tablet laptop encrypted bundle export import merge transfer") { _, _ -> SyncScreen() },
-        ScreenSpec("updates", "Updates", "Check for a new Atlas build and install it, with Stable and Beta channels", Icons.Outlined.SystemUpdate, Hub.Tools, "update upgrade new version apk install release channel beta stable") { _, _ -> UpdatesScreen() },
-        ScreenSpec("appreport", "Speed, storage & battery", "What Atlas uses on this phone, by area, with a one-tap cache clear", Icons.Outlined.Speed, Hub.Tools, "storage battery speed report usage cache clear space size where") { _, _ -> AppReport() },
+        ScreenSpec("updates", "Updates", "Check for a new Korū build and install it, with Stable and Beta channels", Icons.Outlined.SystemUpdate, Hub.Tools, "update upgrade new version apk install release channel beta stable") { _, _ -> UpdatesScreen() },
+        ScreenSpec("appreport", "Speed, storage & battery", "What Korū uses on this phone, by area, with a one-tap cache clear", Icons.Outlined.Speed, Hub.Tools, "storage battery speed report usage cache clear space size where") { _, _ -> AppReport() },
         ScreenSpec("whatsnew", "What's new & how it works", "A short tour of this version and each suite", Icons.Outlined.NewReleases, Hub.Tools, "whats new help tour guide how it works release notes tips") { _, _ -> WhatsNew() },
         ScreenSpec("calendarsync", "Calendar & tasks", "See today's events and export your tasks to your calendar", Icons.Outlined.CalendarMonth, Hub.Work, "calendar sync events tasks export ics google calendar") { c, _ -> CalendarSync(c) },
-        ScreenSpec("atlasapps", "Atlas Apps (share trackers)", "Share a custom tracker as text, or add one a friend sent you", Icons.Outlined.Apps, Hub.Create, "atlas apps share tracker template import export module friends") { c, _ -> AtlasApps(c) },
+        ScreenSpec("atlasapps", "Korū Apps (share trackers)", "Share a custom tracker as text, or add one a friend sent you", Icons.Outlined.Apps, Hub.Create, "atlas apps share tracker template import export module friends") { c, _ -> AtlasApps(c) },
         ScreenSpec("offlinequeue", "Offline question queue", "Questions asked offline wait here and are answered when you're back online", Icons.Outlined.CloudQueue, Hub.Tools, "offline queue waiting questions ai later no internet") { _, _ -> QueueScreen() },
         ScreenSpec("languages", "Languages", "English, Urdu, Roman Urdu, Punjabi, Sindhi, Pashto, Saraiki and Arabic for AI replies and voice", Icons.Outlined.Language, Hub.Tools, "language urdu punjabi sindhi pashto saraiki arabic roman english voice translate") { _, _ -> LanguagesScreen() },
     )
@@ -517,7 +517,7 @@ private fun ExportLogs() {
     val names = remember { c.filesDir.listFiles().orEmpty().map { it.name }.filter { it.startsWith("nxlog_") && it.endsWith(".json") }.map { it.removePrefix("nxlog_").removeSuffix(".json") }.sorted() }
     var status by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("Pick a log to export as a CSV file for a spreadsheet. Sealed logs (baby, insurance) are skipped because they can only be read inside Atlas.", style = MaterialTheme.typography.bodySmall)
+        Text("Pick a log to export as a CSV file for a spreadsheet. Sealed logs (baby, insurance) are skipped because they can only be read inside Korū.", style = MaterialTheme.typography.bodySmall)
         if (names.isEmpty()) Text("No logs saved yet.")
         names.forEach { n -> TextButton(onClick = { status = runCatching {
             val s = JsonStore(c, "nxlog_$n"); val l = s.all(); require(s.lastReadError == null && l.isNotEmpty()) { "That log is empty or sealed." }

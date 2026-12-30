@@ -208,7 +208,7 @@ object Accountability {
         val done = tasks.count { t -> t.completedAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate().isAfter(LocalDate.now().minusDays(7)) } == true }
         val prayers = days.sumOf { d -> (d.parts.firstOrNull { it.key == "prayer" }?.earned ?: 0.0) * 5 }.toInt()
         val barakah = if (days.isEmpty()) 0 else days.map { it.score }.average().toInt()
-        return "My week with Atlas: $prayers/35 prayers, $done tasks finished, Barakah average $barakah/100. Hold me to it next week!"
+        return "My week with Korū: $prayers/35 prayers, $done tasks finished, Barakah average $barakah/100. Hold me to it next week!"
     }
 
     suspend fun runDue(c: Context, container: AppContainer, now: Double) {

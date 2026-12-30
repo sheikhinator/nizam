@@ -63,7 +63,7 @@ private fun peerOf(s: Service) = Peer(s.id, s.name, s.emoji.ifBlank { "💬" }, 
 private fun howItWorks(p: Peer): String = when (p.kind) {
     "api", "mcp" -> "It is connected. Use the connector tools with service \"${p.id}\" to read or act. Read freely; anything that posts, sends, deletes or spends must wait for approval."
     "app" -> "It is installed on this phone. You can open it with open_in_app, and you can read its recent notifications below. If something needs the app itself, operate it with the phone app agent."
-    "device" -> "It is built into this phone. Use Atlas's own tools for it."
+    "device" -> "It is built into this phone. Use Korū's own tools for it."
     else -> "There is no direct connection. Use its recent notifications below, open it with open_in_app if it is installed, and say plainly what you cannot do and how it could be connected."
 }
 
@@ -94,7 +94,7 @@ fun AppChatScreen(container: AppContainer, open: (String) -> Unit) {
                 ClaudeBadge(38.dp)
                 Column(Modifier.padding(start = 10.dp)) {
                     Text("Talk to my apps", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    Text("Pick an app and chat with it. Atlas's AI does the work inside it.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Pick an app and chat with it. Korū's AI does the work inside it.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             LazyColumn(Modifier.weight(1f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -134,7 +134,7 @@ fun AppChatScreen(container: AppContainer, open: (String) -> Unit) {
             }
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Through Atlas AI", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Through Korū AI", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             TextButton(onClick = { peer = null }) { Text("Switch") }
         }
@@ -180,7 +180,7 @@ fun AppChatScreen(container: AppContainer, open: (String) -> Unit) {
                 busy = true
                 scope.launch {
                     val prompt = buildString {
-                        append("You are Atlas's assistant for the app \"${p.name}\" only, speaking as that app's helper. Keep replies short and plain.\n")
+                        append("You are Korū's assistant for the app \"${p.name}\" only, speaking as that app's helper. Keep replies short and plain.\n")
                         append(howItWorks(p)).append("\n")
                         append("Never act in any other app. Anything that posts, sends, deletes, buys or changes something needs the owner's approval, which the system asks for.\n")
                         notificationsFor(p.name).takeIf { it.isNotBlank() }?.let { append("\n").append(it).append("\n") }
@@ -208,7 +208,7 @@ fun AppChatScreen(container: AppContainer, open: (String) -> Unit) {
 
 object AppChatSpecs {
     val all: List<Spec> = listOf(
-        ScreenSpec("appchat", "Talk to my apps", "Chat with any connected or installed app. Atlas's AI does the work inside it", Icons.Outlined.Forum, Hub.Tools,
+        ScreenSpec("appchat", "Talk to my apps", "Chat with any connected or installed app. Korū's AI does the work inside it", Icons.Outlined.Forum, Hub.Tools,
             "chat app instagram whatsapp talk to apps connectors assistant notifications agent") { container, open -> AppChatScreen(container, open) },
     )
 }

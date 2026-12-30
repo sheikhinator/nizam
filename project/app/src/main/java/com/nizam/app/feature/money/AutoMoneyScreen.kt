@@ -69,7 +69,7 @@ fun AutoMoneyScreen(container: AppContainer) {
                     Switch(auto, { auto = it; BankSms.setAuto(c, it) }); Spacer(Modifier.width(10.dp))
                     Column {
                         Text("Log them automatically", style = MaterialTheme.typography.bodyLarge)
-                        Text("Off: Atlas shows them here and you confirm. On: they go straight into Finance.",
+                        Text("Off: Korū shows them here and you confirm. On: they go straight into Finance.",
                             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

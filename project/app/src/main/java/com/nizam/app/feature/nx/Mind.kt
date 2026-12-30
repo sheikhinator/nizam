@@ -181,7 +181,7 @@ internal fun MindDock(spec: Spec, open: (String) -> Unit, modifier: Modifier = M
                     Text(power.what, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick = { RouteDockState.open = false; lensOpen = true }) { Text("✦ ${power.title}") }
                 }
-                Text("What Atlas knows here", fontWeight = FontWeight.SemiBold)
+                Text("What Korū knows here", fontWeight = FontWeight.SemiBold)
                 if (learned.isEmpty() && next.isEmpty() && related.isEmpty()) Text("Still learning how you use this. Use it a few times and I will have more to say.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 learned.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -234,7 +234,7 @@ fun ScreenPowersFor(key: String, route: String, title: String, blurb: String, wo
             if (next < 0) remindPrefs.edit().remove(key).apply() else remindPrefs.edit().putInt(key, next).apply()
             com.nizam.app.ui.components.Feedback.show(if (next < 0) "Reminder off" else "I'll remind you daily at ${if (next > 12) next - 12 else next}${if (next >= 12) "pm" else "am"}")
         }) { Text(if (remind < 0) "⏰ Remind me" else "⏰ ${if (remind > 12) remind - 12 else remind}${if (remind >= 12) "pm" else "am"}") }
-        TextButton(onClick = { Share.text(c, "${title}: ${blurb}\nIn Atlas: search \"${title}\".", title) }) { Text("↗ Share") }
+        TextButton(onClick = { Share.text(c, "${title}: ${blurb}\nIn Korū: search \"${title}\".", title) }) { Text("↗ Share") }
     }
     val container = remember { (c.applicationContext as? com.nizam.app.NizamApplication)?.container }
     if (container != null) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -245,10 +245,10 @@ fun ScreenPowersFor(key: String, route: String, title: String, blurb: String, wo
             scope.launch {
                 runCatching {
                     val known = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Roads.relevant(c, q + " " + title + " " + words, 3000) }
-                    Ai.generate(container.settingsRepository, "The user is on the \"${title}\" screen of their Atlas app (${blurb}).\n" +
+                    Ai.generate(container.settingsRepository, "The user is on the \"${title}\" screen of their Korū app (${blurb}).\n" +
                         (if (known.isNotBlank()) "The user's own recorded data, shared by them for this question (private, use only to answer):\n$known\n\n" else "") +
                         "Question: $q\nAnswer briefly and practically, using their data where it helps.",
-                        system = "You are Atlas, a practical personal assistant inside the user's own app.", maxOutputTokens = 700)
+                        system = "You are Korū, a practical personal assistant inside the user's own app.", maxOutputTokens = 700)
                 }.onSuccess { answer = it }.onFailure { com.nizam.app.ui.components.Feedback.show(it.message ?: "Couldn't answer") }
                 busy = false
             }

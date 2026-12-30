@@ -47,7 +47,7 @@ object Folax {
     suspend fun ask(c: Context, question: String): String {
         val p = pkg(c) ?: throw IllegalStateException("Folax isn't on this phone (it comes with Infinix, Tecno and itel phones).")
         val svc = AtlasAccessibilityService.instance
-            ?: throw IllegalStateException("Turn on Atlas in Settings › Accessibility so it can read Folax's answer.")
+            ?: throw IllegalStateException("Turn on Korū in Settings › Accessibility so it can read Folax's answer.")
         c.packageManager.getLaunchIntentForPackage(p)?.let { c.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             ?: throw IllegalStateException("Folax can't be opened from another app on this phone.")
 

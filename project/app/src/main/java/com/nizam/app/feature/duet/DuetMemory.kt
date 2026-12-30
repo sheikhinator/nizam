@@ -61,7 +61,7 @@ fun DuetMemoryScreen(container: AppContainer, back: () -> Unit, showHeader: Bool
         "What I worked out" to notes.filter { it.kind !in setOf("stated", "procedural") }
     )
     Column(Modifier.fillMaxSize()) {
-        if (showHeader) DuetHeader("What Atlas knows", back)
+        if (showHeader) DuetHeader("What Korū knows", back)
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item(key = "intro") {
                 Column {

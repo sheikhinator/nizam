@@ -42,7 +42,7 @@ object Catalog {
     // ───────────── automation hubs (thousands of apps each) ─────────────
     private val automation = listOf(
         mcp("zapier", "Zapier — 8,000+ apps", "Automation", "⚡", "{url}", "https://mcp.zapier.com",
-            "Create a Zapier MCP server, add the actions you want (Gmail, Sheets, Calendar, Outlook, LinkedIn…) and paste its URL. Every action becomes an Atlas tool.",
+            "Create a Zapier MCP server, add the actions you want (Gmail, Sheets, Calendar, Outlook, LinkedIn…) and paste its URL. Every action becomes an Korū tool.",
             listOf(Field("url", "Your Zapier MCP URL", "https://mcp.zapier.com/api/mcp/s/…", secret = true)), true),
         mcp("composio", "Composio — 250+ apps", "Automation", "🧩", "{url}", "https://mcp.composio.dev",
             "Pick apps on Composio (Gmail, Google Drive, Notion, Slack, GitHub, HubSpot…), sign in there once, and paste the MCP URL.",
@@ -464,7 +464,7 @@ object Catalog {
         dev("contacts", "Contacts", "👥", "Finds people and their numbers for calls, messages and birthdays."),
         dev("messages", "SMS & bank alerts", "💬", "Reads bank and wallet texts for the expense tracker; sends texts with your OK."),
         dev("calls", "Calls", "📞", "Places calls with your OK; call brief and call coach."),
-        dev("mail", "Email (IMAP)", "📧", "Atlas's Mail app reads any inbox with an app password — Gmail, Outlook, Yahoo."),
+        dev("mail", "Email (IMAP)", "📧", "Korū's Mail app reads any inbox with an app password — Gmail, Outlook, Yahoo."),
         dev("files", "Files, Drive, OneDrive, Dropbox", "🗂️", "Any file from any storage app through Android's file picker."),
         dev("photos", "Photos & camera", "🖼️", "Photo search, face groups, time-lapse, scanning."),
         dev("notifications", "Notifications", "🔔", "Standing orders react to notifications from any app."),

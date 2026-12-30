@@ -205,7 +205,7 @@ internal object ReadinessEngine {
             val deviation = String.format(Locale.US, "%+.1f", temperatureTrend.deviationCelsius)
             reasons += "Peripheral skin-temperature trend: ${deviation}°C versus your own preceding 28-day median (${temperatureTrend.baselineDays} measured days; latest ${temperatureTrend.date}). This is context only, not core body temperature, and it does not change the readiness level by itself."
         } else if (skinTemperatureDeltas.isNotEmpty()) {
-            reasons += "Peripheral skin temperature needs a reading today or yesterday and at least 7 earlier measured days before Atlas can compare it."
+            reasons += "Peripheral skin temperature needs a reading today or yesterday and at least 7 earlier measured days before Korū can compare it."
         }
 
         val level = when {
@@ -230,7 +230,7 @@ internal object ReadinessEngine {
             else ->
                 "No readiness comparison is ready yet. Each baseline needs at least $MIN_BASELINE_DAYS recorded days in the last 28. No population averages are used."
         }
-        val evidence = reasons + missing.map { "$it recorded; Atlas is still building that baseline." }
+        val evidence = reasons + missing.map { "$it recorded; Korū is still building that baseline." }
         return ReadinessReport(level, compared, evidence, coverage)
     }
 }

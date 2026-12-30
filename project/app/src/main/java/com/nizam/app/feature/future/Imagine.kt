@@ -104,7 +104,7 @@ fun ImagineScreen(container: AppContainer) {
         shown = u; Imagine.remember(c, u); history = Imagine.history(c)
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("Imagine", "Describe anything — Atlas paints it")
+        ModuleTitle("Imagine", "Describe anything — Korū paints it")
         OutlinedTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(), minLines = 2,
             placeholder = { Text("A misty morning at Badshahi Mosque, golden light…") })
         Label("Style"); ChipRow(Imagine.STYLES.keys.toList(), style, { style = it })

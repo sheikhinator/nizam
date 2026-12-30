@@ -71,7 +71,7 @@ internal fun TrustBoard() {
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("What Atlas has learned about you", fontWeight = FontWeight.SemiBold)
+                Text("What Korū has learned about you", fontWeight = FontWeight.SemiBold)
                 Text("$learned things it remembers to help you", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             TextButton(onClick = { wipe = true }, enabled = learned > 0) { Text("Forget all") }
@@ -99,7 +99,7 @@ internal fun TrustBoard() {
     if (wipe) {
         AlertDialog(onDismissRequest = { wipe = false },
             title = { Text("Forget everything it learned?") },
-            text = { Text("Atlas will stop using the facts and lessons it saved about you. Your logs stay.") },
+            text = { Text("Korū will stop using the facts and lessons it saved about you. Your logs stay.") },
             confirmButton = { TextButton(onClick = { PersonalModel.forgetAll(ctx); wipe = false; tick++ }) { Text("Forget") } },
             dismissButton = { TextButton(onClick = { wipe = false }) { Text("Keep") } })
     }
@@ -107,7 +107,7 @@ internal fun TrustBoard() {
 
 object Stage3 {
     val all: List<Spec> = listOf(
-        ScreenSpec("trustboard", "Trust Dashboard", "See what Atlas keeps about you and delete any of it", Icons.Outlined.PrivacyTip, Hub.Tools,
+        ScreenSpec("trustboard", "Trust Dashboard", "See what Korū keeps about you and delete any of it", Icons.Outlined.PrivacyTip, Hub.Tools,
             "privacy data delete forget what atlas knows stored receipt") { _, _ -> TrustBoard() },
     ) + Mega18.all
 }

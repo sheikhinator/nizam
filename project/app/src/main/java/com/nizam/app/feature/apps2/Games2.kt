@@ -49,7 +49,7 @@ import kotlin.math.abs
 
 object Games2 {
     val all: List<Spec> = listOf(
-        ScreenSpec("games", "Games", "Every game in Atlas: 2048, snake, tic-tac-toe, chess, quiz and more", Icons.Outlined.SportsEsports, Hub.Media, "games play 2048 snake tic tac toe arcade") { _, open -> GamesHub(open) },
+        ScreenSpec("games", "Games", "Every game in Korū: 2048, snake, tic-tac-toe, chess, quiz and more", Icons.Outlined.SportsEsports, Hub.Media, "games play 2048 snake tic tac toe arcade") { _, open -> GamesHub(open) },
         ScreenSpec("g2048", "2048", "Swipe to merge tiles", Icons.Outlined.GridView, Hub.Media, "2048 puzzle") { _, _ -> Game2048() },
         ScreenSpec("snake", "Snake", "The classic, swipe to steer", Icons.Outlined.Gesture, Hub.Media, "snake arcade nokia") { _, _ -> SnakeGame() },
         ScreenSpec("tictactoe", "Tic-tac-toe", "Against a friend or an AI that never loses", Icons.Outlined.Tag, Hub.Media, "tic tac toe zero kata") { _, _ -> TicTacToe() },

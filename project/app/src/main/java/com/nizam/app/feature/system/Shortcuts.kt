@@ -20,8 +20,8 @@ object Shortcuts {
 
     fun publish(c: Context) = runCatching {
         val list = listOf(
-            Triple("ask", "Ask Atlas", Routes.ASK) to android.R.drawable.ic_menu_help,
-            Triple("voice", "Talk to Atlas", Routes.VOICE) to android.R.drawable.ic_btn_speak_now,
+            Triple("ask", "Ask Korū", Routes.ASK) to android.R.drawable.ic_menu_help,
+            Triple("voice", "Talk to Korū", Routes.VOICE) to android.R.drawable.ic_btn_speak_now,
             Triple("prayer", "Prayer times", Routes.PRAYER) to android.R.drawable.ic_menu_view,
             Triple("money", "Add expense", Routes.FINANCE) to android.R.drawable.ic_menu_add
         ).map { (t, icon) ->
@@ -36,7 +36,7 @@ object Shortcuts {
 class AskAtlasTile : TileService() {
     override fun onStartListening() {
         qsTile?.apply {
-            label = "Ask Atlas"
+            label = "Ask Korū"
             icon = Icon.createWithResource(this@AskAtlasTile, android.R.drawable.ic_btn_speak_now)
             state = Tile.STATE_INACTIVE
             updateTile()

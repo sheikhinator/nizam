@@ -210,7 +210,7 @@ object Slash {
         "/ci" to "Check the latest CI run and fix it if it failed",
         "/explain" to "Explain how this project is put together",
         "/clear" to "Start a fresh session",
-        "/help" to "What Atlas Code can do")
+        "/help" to "What Korū Code can do")
 
     fun custom(c: Context, project: String): List<Pair<String, String>> = File(Workspace.dir(c, project), ".atlas/commands").listFiles().orEmpty()
         .filter { it.name.endsWith(".md") }.map { "/" + it.nameWithoutExtension to it.readText().lineSequence().firstOrNull().orEmpty().take(80) }
@@ -270,7 +270,7 @@ private fun Home(container: AppContainer, open: (String) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("✳", color = ACCENT, fontSize = 28.sp, modifier = Modifier.padding(end = 10.dp))
             Column(Modifier.weight(1f)) {
-                Text("Atlas Code", color = TEXT, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+                Text("Korū Code", color = TEXT, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
                 Text("Your coding agent: any repo, any language", color = MUTED, style = MaterialTheme.typography.bodySmall)
             }
             Text("❯_", color = GREEN, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
@@ -278,12 +278,12 @@ private fun Home(container: AppContainer, open: (String) -> Unit) {
         }
         if (LinuxEnv.preferred(c) == null) Card {
             Text("Linux isn't installed yet", color = TEXT, fontWeight = FontWeight.SemiBold)
-            Text("Atlas Code can read, edit, commit and follow CI without it; install Alpine or Ubuntu in Terminal to run tests, scripts and builds on the phone.", color = MUTED, style = MaterialTheme.typography.bodySmall)
+            Text("Korū Code can read, edit, commit and follow CI without it; install Alpine or Ubuntu in Terminal to run tests, scripts and builds on the phone.", color = MUTED, style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = { open(com.nizam.app.feature.nx.Nx.route("terminal")) }) { Text("Open Terminal") }
         }
         if (tokenOpen) Card {
             Text("Connect GitHub", color = TEXT, fontWeight = FontWeight.SemiBold)
-            Text("A token lets Atlas Code download your repos, push commits and open pull requests. GitHub › Settings › Developer settings › Fine-grained tokens: pick the repos, give Contents, Pull requests and Actions read & write. Stored encrypted on this phone.",
+            Text("A token lets Korū Code download your repos, push commits and open pull requests. GitHub › Settings › Developer settings › Fine-grained tokens: pick the repos, give Contents, Pull requests and Actions read & write. Stored encrypted on this phone.",
                 color = MUTED, style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(token, { token = it }, placeholder = { Text("github_pat_…") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
@@ -350,7 +350,7 @@ private fun Home(container: AppContainer, open: (String) -> Unit) {
         AlertDialog(onDismissRequest = { newRepo = false }, title = { Text("New project") }, text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it.replace(Regex("[^A-Za-z0-9._-]"), "-") }, label = { Text("Name") }, singleLine = true)
-                OutlinedTextField(desc, { desc = it }, label = { Text("What it is (Atlas Code will start from this)") }, minLines = 2)
+                OutlinedTextField(desc, { desc = it }, label = { Text("What it is (Korū Code will start from this)") }, minLines = 2)
                 Row(verticalAlignment = Alignment.CenterVertically) { Switch(github, { github = it }); Text("  Create it on GitHub") }
                 if (github) Row(verticalAlignment = Alignment.CenterVertically) { Switch(priv, { priv = it }); Text("  Private") }
             }
@@ -454,7 +454,7 @@ private fun SessionView(container: AppContainer, s: CodeSession, open: (String) 
             }
         }
         Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.Bottom) {
-            OutlinedTextField(input, { input = it }, placeholder = { Text("Ask Atlas Code… ( / for commands)") }, modifier = Modifier.weight(1f).heightIn(max = 200.dp),
+            OutlinedTextField(input, { input = it }, placeholder = { Text("Ask Korū Code… ( / for commands)") }, modifier = Modifier.weight(1f).heightIn(max = 200.dp),
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = TEXT), shape = com.nizam.app.ui.design.labShape(16.dp))
             Box(Modifier.padding(start = 8.dp).size(48.dp).clip(CircleShape).background(if (input.isBlank() || s.running) PANEL else ACCENT).clickable(enabled = input.isNotBlank() && !s.running) {
                 val t = input; input = ""; AtlasCode.send(c, s, t)
@@ -622,14 +622,14 @@ private fun ChangesSheet(container: AppContainer, s: CodeSession, close: () -> U
                     val m = msg.ifBlank { runCatching { com.nizam.app.net.Ai.generate(container.settingsRepository,
                         "Write a concise conventional commit message (subject line, optional short body) for these changes:\n" + changes.joinToString("\n") { "${it.kind} ${it.path}" } + "\n\n" +
                         changes.take(8).joinToString("\n\n") { ch -> Diff.unified(Workspace.original(c, s.project, ch.path), File(Workspace.dir(c, s.project), ch.path).takeIf { it.isFile }?.readText()).take(1500) },
-                        system = "[[code-agent]] Output only the commit message.", maxOutputTokens = 200).trim().trim('`') }.getOrDefault("Update from Atlas Code") }
+                        system = "[[code-agent]] Output only the commit message.", maxOutputTokens = 200).trim().trim('`') }.getOrDefault("Update from Korū Code") }
                     result = runCatching { "✓ Committed " + Workspace.commit(c, s.project, m, branch.ifBlank { null }) + " and pushed" }.getOrElse { "✕ " + (it.message ?: "Failed") }
                     busy = false; tick++ } }) { Text(if (msg.isBlank()) "Commit & push (AI message)" else "Commit & push") }
                 OutlinedButton(enabled = !busy, onClick = { close(); AtlasCode.send(c, s, "/pr") }) { Text("Pull request") }
             }
         }
         if (linked) TextButton(enabled = !busy, onClick = { scope.launch { busy = true; result = runCatching { Workspace.sync(c, s.project) }.getOrElse { "✕ " + it.message }; busy = false; tick++ } }) { Text("Sync from GitHub") }
-        if (!linked) Text("This folder isn't on GitHub yet. Ask Atlas Code to create a repo for it, or start a project from a repo.", color = MUTED, style = MaterialTheme.typography.bodySmall)
+        if (!linked) Text("This folder isn't on GitHub yet. Ask Korū Code to create a repo for it, or start a project from a repo.", color = MUTED, style = MaterialTheme.typography.bodySmall)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (result.isNotBlank()) Text(result, color = if (result.startsWith("✓") || result.startsWith("Brought") || result.startsWith("Already")) GREEN else RED)
     }
@@ -672,7 +672,7 @@ private fun CiSheet(s: CodeSession, close: () -> Unit) {
 }
 
 val CodeSpecs: List<com.nizam.app.feature.nx.Spec> get() = listOf(
-    com.nizam.app.feature.nx.ScreenSpec("atlascode", "Atlas Code", "A coding agent like Claude Code: any repo, edits, terminal, git, pull requests and CI",
+    com.nizam.app.feature.nx.ScreenSpec("atlascode", "Korū Code", "A coding agent like Claude Code: any repo, edits, terminal, git, pull requests and CI",
         androidx.compose.material.icons.Icons.Outlined.Code, com.nizam.app.ui.design.Hub.Work,
         "code coding developer programming github repo git commit pull request ci build app claude code agent ide") { c, o -> AtlasCodeScreen(c, o) },
     com.nizam.app.feature.nx.ScreenSpec("terminal", "Terminal", "A real Linux on your phone (Alpine or Ubuntu), no root",

@@ -21,7 +21,7 @@ object Living {
     private val PROJECT_CUE = Regex("\\b(?:project|app|build|repo|startup|company) ([A-Z][\\w-]{2,})|\\b([A-Z][\\w-]{2,}) (?:app|project|repo)\\b")
     private val CAPS = Regex("\\b([A-Z][a-z]{2,}(?: [A-Z][a-z]{2,}){0,2})\\b")
     private val COMMON = setOf("The", "This", "That", "What", "When", "Where", "Why", "How", "Who", "Can", "Could", "Would", "Should", "Please", "Yes", "Okay",
-        "Thanks", "Thank", "Hello", "Hey", "Atlas", "Also", "And", "But", "Then", "Just", "Make", "Give", "Show", "Tell", "Let", "Lets", "Done", "Here",
+        "Thanks", "Thank", "Hello", "Hey", "Korū", "Also", "And", "But", "Then", "Just", "Make", "Give", "Show", "Tell", "Let", "Lets", "Done", "Here",
         "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Today", "Tomorrow", "Yesterday", "I", "It", "If", "So", "No", "Not",
         "Open", "Send", "Find", "Search", "Download", "Read", "Write", "Build", "Use", "Did", "Do", "Does", "Is", "Are", "Was", "My", "Your", "Our")
 
@@ -88,7 +88,7 @@ object Living {
         beliefs.forEach { lines += "- (belief, ${(it.confidence * 100).toInt()}% sure) ${it.claim}" }
         if (Regex("learn|studied|study|practis|grow|improv", RegexOption.IGNORE_CASE).containsMatchIn(question))
             v.logs("learned", 6).forEach { lines += "- (learned on my own) " + it.second.take(200) }
-        if (lines.isEmpty()) "" else ("What Atlas already knows that bears on this (its own linked memory; notes, may be out of date, never mention the memory itself):\n" +
+        if (lines.isEmpty()) "" else ("What Korū already knows that bears on this (its own linked memory; notes, may be out of date, never mention the memory itself):\n" +
             lines.joinToString("\n")).take(max)
     }.getOrDefault("")
 

@@ -196,7 +196,7 @@ internal object LaptopMediaApi {
         if (text.isBlank() || text.length > 4096) throw IllegalArgumentException("input must be 1–4,096 characters.")
         val format = request.optString("response_format", "wav")
         if (!format.equals("wav", true)) {
-            throw IllegalArgumentException("Atlas local speech currently supports response_format=wav.")
+            throw IllegalArgumentException("Korū local speech currently supports response_format=wav.")
         }
         val voice = request.optString("voice", "alloy").lowercase()
         if (voice !in openAiVoices) throw IllegalArgumentException("Unsupported voice. Use an OpenAI-compatible voice name such as alloy, nova, or shimmer.")
@@ -245,7 +245,7 @@ internal object LaptopMediaApi {
                 if (hint.isNotBlank()) append(" Context: ").append(hint)
             }
             val app = context.applicationContext as? NizamApplication
-                ?: throw IllegalStateException("Atlas is not ready.")
+                ?: throw IllegalStateException("Korū is not ready.")
             val text = runBlocking {
                 Multimodal.ask(app.container.settingsRepository, instruction, mime, bytes, 8192)
             }.trim()

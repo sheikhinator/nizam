@@ -86,9 +86,9 @@ object HealthConnectWriteBack {
                     endTime = end,
                     endZoneOffset = zone.rules.getOffset(end),
                     exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
-                    title = "Atlas strength session",
+                    title = "Korū strength session",
                     notes = buildString {
-                        append("${session.size} Atlas sets")
+                        append("${session.size} Korū sets")
                         if (setDetails.isNotEmpty()) append(": $setDetails")
                         if (omittedSets > 0) append("; $omittedSets more sets")
                     },
@@ -135,7 +135,7 @@ object HealthConnectWriteBack {
 
         if (writtenRecords == 0 && processedWaterDeletions == 0) {
             return buildString {
-                append("No eligible Atlas records were found.")
+                append("No eligible Korū records were found.")
                 if (skippedUntimedWeights > 0) {
                     append(" $skippedUntimedWeights older weight entr")
                     append(if (skippedUntimedWeights == 1) "y has" else "ies have")
@@ -147,7 +147,7 @@ object HealthConnectWriteBack {
 
         return buildString {
             if (writtenRecords > 0) {
-                append("Added or updated $writtenRecords Atlas record")
+                append("Added or updated $writtenRecords Korū record")
                 if (writtenRecords != 1) append('s')
                 append(" in Health Connect.")
             }
@@ -161,7 +161,7 @@ object HealthConnectWriteBack {
                 append(if (skippedUntimedWeights == 1) "y stayed" else "ies stayed")
                 append(" local.")
             }
-            append(" Repeating this action updates Atlas's existing records instead of adding duplicates.")
+            append(" Repeating this action updates Korū's existing records instead of adding duplicates.")
         }
     }
 

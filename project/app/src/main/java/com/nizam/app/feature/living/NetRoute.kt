@@ -34,9 +34,9 @@ object NetRoute {
     /** Turns Tor on. Returns a plain line on how it went. */
     suspend fun on(c: Context, bridges: Boolean = false): String = withContext(Dispatchers.IO) {
         if (torOn && listening()) return@withContext "Private route is already on."
-        val e = Engines.find("tor") ?: return@withContext "Tor isn't available in Atlas yet."
+        val e = Engines.find("tor") ?: return@withContext "Tor isn't available in Korū yet."
         Engines.ensure(c, e)?.let { return@withContext it }
-        val d = Engines.linux(c) ?: return@withContext "Atlas's Linux computer isn't available on this phone."
+        val d = Engines.linux(c) ?: return@withContext "Korū's Linux computer isn't available on this phone."
         val conf = buildString {
             append("SocksPort 127.0.0.1:$TOR_PORT\nDataDirectory /root/.tor-data\nLog notice stdout\n")
             if (bridges) append("UseBridges 1\nClientTransportPlugin obfs4 exec /usr/bin/obfs4proxy\n")
@@ -54,7 +54,7 @@ object NetRoute {
         torOn = true
         Gecko.pushRoute()
         Vault.of(c).log("net", "Private route on")
-        "Private route is on: Atlas's browsing, downloads and research now go through Tor. Sign-ins stay direct."
+        "Private route is on: Korū's browsing, downloads and research now go through Tor. Sign-ins stay direct."
     }
 
     fun off(c: Context): String {
@@ -72,5 +72,5 @@ object NetRoute {
         caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL)
     }.getOrDefault(false)
 
-    fun status(): String = if (torOn) "Private route (Tor) is on." else "Private route is off; Atlas goes direct."
+    fun status(): String = if (torOn) "Private route (Tor) is on." else "Private route is off; Korū goes direct."
 }

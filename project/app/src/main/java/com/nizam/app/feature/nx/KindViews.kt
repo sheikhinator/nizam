@@ -122,7 +122,7 @@ private object Do {
         val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).setPackage("com.whatsapp").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { c.startActivity(i) }.onFailure { Share.text(c, text) }
     }
-    fun copy(c: Context, text: String) { (c.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Atlas", text)); Feedback.show("Copied") }
+    fun copy(c: Context, text: String) { (c.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Korū", text)); Feedback.show("Copied") }
 }
 
 /** The small line under a tool's title that says what kind of tool it is and what it can do. */
@@ -327,7 +327,7 @@ private fun RehearseView(spec: Spec, r: String, inputs: Map<String, String>, ct:
     var verdict by remember(r) { mutableStateOf<String?>(null) }
     val situation = inputs.filterKeys { it != "use" }.values.filter { it.isNotBlank() }.joinToString(". ")
     KCard("Practise it now") {
-        if (chat.isEmpty()) Text("Atlas plays the other person, realistically, so you can practise. Type what you'd say.", fontSize = 13.sp, color = m.onSurfaceVariant)
+        if (chat.isEmpty()) Text("Korū plays the other person, realistically, so you can practise. Type what you'd say.", fontSize = 13.sp, color = m.onSurfaceVariant)
         chat.forEach { (me, t) -> Box(Modifier.fillMaxWidth().padding(vertical = 3.dp), contentAlignment = if (me) Alignment.CenterEnd else Alignment.CenterStart) {
             Text(t, Modifier.clip(RoundedCornerShape(16.dp)).background(if (me) m.primary else m.surfaceVariant).padding(horizontal = 12.dp, vertical = 8.dp), color = if (me) m.onPrimary else m.onSurface, fontSize = 15.sp) } }
         OutlinedTextField(said, { said = it }, Modifier.fillMaxWidth().padding(top = 6.dp), placeholder = { Text("What you'd say…") })

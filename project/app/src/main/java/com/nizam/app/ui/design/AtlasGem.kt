@@ -46,7 +46,7 @@ fun AtlasGem(state: OrbState, modifier: Modifier = Modifier, size: Dp = 54.dp, a
     val shimmer by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4200, easing = LinearEasing)), label = "shimmer")
     val core = lerp(accent, Color(0xFFF2A65A), 0.55f)
     val busy = state != OrbState.Idle
-    Canvas(modifier.size(size).semantics { contentDescription = "Atlas" }) {
+    Canvas(modifier.size(size).semantics { contentDescription = "Korū" }) {
         val h = this.size.minDimension
         val ctr = Offset(this.size.width / 2, this.size.height / 2)
         val swell = if (still) 1f else 0.96f + breathe * (if (busy) 0.07f else 0.035f)

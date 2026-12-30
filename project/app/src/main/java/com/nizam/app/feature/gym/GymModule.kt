@@ -342,7 +342,7 @@ fun GymScreen(container: AppContainer) {
         if (sets.isEmpty()) {
             Spacer(Modifier.height(18.dp))
             Text(
-                "No sets logged yet. Log one above, or tap \"Write my session\" and Atlas builds " +
+                "No sets logged yet. Log one above, or tap \"Write my session\" and Korū builds " +
                     "the whole workout.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

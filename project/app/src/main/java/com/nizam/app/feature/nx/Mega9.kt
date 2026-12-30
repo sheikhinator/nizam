@@ -41,7 +41,7 @@ object Mega9 {
     private fun today() = LocalDay.today().toString()
 
     val all: List<Spec> by lazy { listOf(
-        ScreenSpec("speedcheck", "Speed check", "Times Atlas's own data lookups and keeps a history", Icons.Outlined.Speed, Hub.Tools,
+        ScreenSpec("speedcheck", "Speed check", "Times Korū's own data lookups and keeps a history", Icons.Outlined.Speed, Hub.Tools,
             "benchmark performance speed slow query history diagnostics") { c, open -> SpeedCheck(c) },
         LogSpec("safetymap", "Local safety map", "Your own notes on streets and places: when to go, when to avoid", Icons.Outlined.Shield, Hub.Travel,
             "safety map street area avoid night well lit women safe route",
@@ -132,7 +132,7 @@ private fun PantrySync(container: AppContainer, open: (String) -> Unit) {
     fun norm(s: String) = s.lowercase().replace(Regex("[^a-z\\u0600-\\u06FF ]"), " ").trim().removeSuffix("es").removeSuffix("s")
     fun inPantry(ing: String) = pantry.firstOrNull { p -> val a = norm(p.optString("item")); val b = norm(ing); a.isNotBlank() && b.isNotBlank() && (a.contains(b) || b.contains(a)) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Paste a meal plan (from Pantry meal plan or anywhere). Atlas lists the ingredients and checks them against your Pantry log.", style = MaterialTheme.typography.bodyMedium)
+        Text("Paste a meal plan (from Pantry meal plan or anywhere). Korū lists the ingredients and checks them against your Pantry log.", style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(plan, { plan = it }, label = { Text("Meal plan or recipe") }, modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp))
         Row {
             TextButton(enabled = plan.isNotBlank(), onClick = { scope.launch {

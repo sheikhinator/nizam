@@ -178,7 +178,7 @@ fun SyndicateScreen(container: AppContainer, open: (String) -> Unit) {
             past.forEach { r -> ListRow(r.optString("q"), icon = Icons.Outlined.Forum) {
                 thread.clear(); thread.add("Thread" to r.optString("text")); topic = r.optString("q") } }
         }
-        AlsoHere(open, "Agent teams" to "nx/crew", "Atlas HQ" to "nx/hq", "Group brain" to "nx/groupbrain")
+        AlsoHere(open, "Agent teams" to "nx/crew", "Korū HQ" to "nx/hq", "Group brain" to "nx/groupbrain")
     }
 }
 
@@ -194,7 +194,7 @@ fun NexusScreen(container: AppContainer, open: (String) -> Unit) {
     var report by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        OutlinedTextField(goal, { goal = it }, Modifier.fillMaxWidth(), label = { Text("A job for Atlas (a goal, a project, a problem)") }, minLines = 3)
+        OutlinedTextField(goal, { goal = it }, Modifier.fillMaxWidth(), label = { Text("A job for Korū (a goal, a project, a problem)") }, minLines = 3)
         Button(onClick = {
             busy = true; steps.clear(); report = null
             scope.launch {
@@ -257,7 +257,7 @@ fun SimulateScreen(container: AppContainer, open: (String) -> Unit) {
     var busy by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         ExpertPicker(chosen, 1) { chosen = it }
-        OutlinedTextField(scenarios, { scenarios = it }, Modifier.fillMaxWidth(), label = { Text("Scenarios, one per line (or leave empty and Atlas writes 3)") }, minLines = 3)
+        OutlinedTextField(scenarios, { scenarios = it }, Modifier.fillMaxWidth(), label = { Text("Scenarios, one per line (or leave empty and Korū writes 3)") }, minLines = 3)
         Button(onClick = {
             val e = chosen.firstOrNull() ?: return@Button
             busy = true; results.clear()
@@ -438,9 +438,9 @@ fun AbLabScreen(container: AppContainer, open: (String) -> Unit) {
                     } else {
                         val ea = endpoints[pickA]; val eb = endpoints[pickB]
                         val t0 = System.currentTimeMillis()
-                        val x = async0 { Ai.call(ea, q, "You are Atlas, a helpful assistant.", 700) }
+                        val x = async0 { Ai.call(ea, q, "You are Korū, a helpful assistant.", 700) }
                         val t1 = System.currentTimeMillis()
-                        val y = async0 { Ai.call(eb, q, "You are Atlas, a helpful assistant.", 700) }
+                        val y = async0 { Ai.call(eb, q, "You are Korū, a helpful assistant.", 700) }
                         val t2 = System.currentTimeMillis()
                         outA = x; outB = y
                         meta = "A took ${"%.1f".format((t1 - t0) / 1000.0)} s · B took ${"%.1f".format((t2 - t1) / 1000.0)} s"
@@ -519,7 +519,7 @@ fun SocietyScreen(container: AppContainer, open: (String) -> Unit) {
                 Expertise.openDesk(m.e.id); open("nx/expertise")
             }
         }
-        AlsoHere(open, "Atlas HQ" to "hq", "Atlas World" to "nx/atlasworld", "Town" to "town", "Agent teams" to "nx/crew")
+        AlsoHere(open, "Korū HQ" to "hq", "Korū World" to "nx/atlasworld", "Town" to "town", "Agent teams" to "nx/crew")
     }
 }
 
@@ -564,7 +564,7 @@ fun WorldScreen(container: AppContainer, open: (String) -> Unit) {
             }
             drawRect(glass.copy(alpha = 0.6f), Offset(x0 - 20f, top + floors.size * fh), Size(w + 40f, 10f))
         }
-        Hint("Tap a floor. Lit windows are expertise Atlas has used.")
+        Hint("Tap a floor. Lit windows are expertise Korū has used.")
         floor?.let { s ->
             Heading(s)
             floors.firstOrNull { it.first == s }?.second?.sortedByDescending { it.uses }?.forEach { m ->
@@ -573,7 +573,7 @@ fun WorldScreen(container: AppContainer, open: (String) -> Unit) {
                 }
             }
         }
-        AlsoHere(open, "Atlas HQ in 3D" to "hq", "Town" to "town", "Pet world" to "companion", "Society" to "nx/society")
+        AlsoHere(open, "Korū HQ in 3D" to "hq", "Town" to "town", "Pet world" to "companion", "Society" to "nx/society")
     }
 }
 
@@ -582,7 +582,7 @@ val WorkforceSpecs: List<com.nizam.app.feature.nx.Spec> get() = listOf(
         "swarm many experts council parallel synthesis multiple opinions") { c, o -> SwarmScreen(c, o) },
     ScreenSpec("syndicate", "Syndicate", "Experts consult each other in turns; read every thread", Icons.Outlined.Forum, Hub.Work,
         "syndicate experts discuss consult thread talk to each other") { c, o -> SyndicateScreen(c, o) },
-    ScreenSpec("nexus", "Nexus", "Atlas plans a job, hands each step to the right expertise, and reports back", Icons.Outlined.Hub, Hub.Work,
+    ScreenSpec("nexus", "Nexus", "Korū plans a job, hands each step to the right expertise, and reports back", Icons.Outlined.Hub, Hub.Work,
         "nexus job plan delegate steps orchestrate prime project goal") { c, o -> NexusScreen(c, o) },
     ScreenSpec("simulate", "Simulate", "Dry-run an expertise on scenarios and score it", Icons.Outlined.Science, Hub.Work,
         "simulate test scenarios score dry run evaluate") { c, o -> SimulateScreen(c, o) },
@@ -592,8 +592,8 @@ val WorkforceSpecs: List<com.nizam.app.feature.nx.Spec> get() = listOf(
         "training examples teach few shot improve expertise") { c, o -> TrainingScreen(c, o) },
     ScreenSpec("ablab", "A/B Lab", "Compare instructions or models side by side and keep the winner", Icons.Outlined.CompareArrows, Hub.Tools,
         "a/b test compare prompts models side by side lab experiment") { c, o -> AbLabScreen(c, o) },
-    ScreenSpec("society", "Society", "All of Atlas's expertise as one organisation: departments, levels, partnerships", Icons.Outlined.Groups, Hub.Work,
+    ScreenSpec("society", "Society", "All of Korū's expertise as one organisation: departments, levels, partnerships", Icons.Outlined.Groups, Hub.Work,
         "society org chart staff levels departments company") { c, o -> SocietyScreen(c, o) },
-    ScreenSpec("atlasworld", "Atlas World", "A living tower with a floor for every department; tap to walk in", Icons.Outlined.LocationCity, Hub.Work,
+    ScreenSpec("atlasworld", "Korū World", "A living tower with a floor for every department; tap to walk in", Icons.Outlined.LocationCity, Hub.Work,
         "world tower 3d building floors departments lycho world") { c, o -> WorldScreen(c, o) },
 )

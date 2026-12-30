@@ -134,9 +134,9 @@ private fun Onboarding(engine: ChatEngine) {
             Icon(Icons.Filled.Lock, null, tint = Color.White, modifier = Modifier.size(44.dp))
         }
         Spacer(Modifier.height(20.dp))
-        if (!com.nizam.app.core.LocalEmbedded.current) Text("Atlas Messenger", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        if (!com.nizam.app.core.LocalEmbedded.current) Text("Korū Messenger", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Text("Private chats with other Atlas users.\nNo phone number. No company server.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Private chats with other Korū users.\nNo phone number. No company server.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(24.dp))
         listOf(Icons.Filled.Lock to "End-to-end encrypted with the same kind of ratchet Signal uses",
             Icons.Filled.Shield to "Your keys never leave this phone",
@@ -151,7 +151,7 @@ private fun Onboarding(engine: ChatEngine) {
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None), modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         Button(onClick = { busy = true; scope.launch { err = engine.register(name).orEmpty(); busy = false } }, enabled = name.length >= 3 && !busy, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary) else Text("Create my Atlas ID")
+            if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary) else Text("Create my Korū ID")
         }
         Spacer(Modifier.height(10.dp))
         Text(if (engine.relays.isEmpty()) "" else "Network: ${relayStatus(engine, rev)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -179,7 +179,7 @@ private fun Home(engine: ChatEngine, rev: Int, go: (String) -> Unit, openChat: (
                     if (!com.nizam.app.core.LocalEmbedded.current) Text("Messenger", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("@${engine.myName}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton(onClick = { go("me") }) { Icon(Icons.Filled.QrCode, "My Atlas ID") }
+                IconButton(onClick = { go("me") }) { Icon(Icons.Filled.QrCode, "My Korū ID") }
                 IconButton(onClick = { go("settings") }) { Icon(Icons.Filled.Settings, "Settings") }
             }
             OutlinedTextField(q, { q = it }, placeholder = { Text("Search chats") }, leadingIcon = { Icon(Icons.Filled.Search, null) }, singleLine = true,
@@ -199,7 +199,7 @@ private fun Home(engine: ChatEngine, rev: Int, go: (String) -> Unit, openChat: (
                     Icon(Icons.Filled.Forum, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.outline)
                     Spacer(Modifier.height(12.dp))
                     Text(if (q.isBlank()) "No chats yet" else "Nothing found", style = MaterialTheme.typography.titleMedium)
-                    if (q.isBlank()) Text("Tap New chat and enter a friend's username, or share your Atlas ID with them.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (q.isBlank()) Text("Tap New chat and enter a friend's username, or share your Korū ID with them.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
                 items(list, key = { it.pub }) { c -> ChatRow(engine, c, rev) { openChat(c.pub) } }
@@ -405,7 +405,7 @@ private fun NewChat(engine: ChatEngine, back: () -> Unit, open: (String) -> Unit
     Column(Modifier.fillMaxSize()) {
         TopBar("New chat", back)
         Column(Modifier.padding(20.dp)) {
-            Text("Enter a username or paste an Atlas ID", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Enter a username or paste an Korū ID", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(q, { q = it; found = null; msg = "" }, label = { Text("@username or atlas:…") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 trailingIcon = { IconButton(onClick = { clip.getText()?.text?.let { q = it.trim(); found = null; msg = "" } }) { Icon(Icons.Filled.ContentPaste, "Paste") } })
@@ -478,19 +478,19 @@ private fun MyId(engine: ChatEngine, back: () -> Unit) {
     val id = engine.atlasId()
     val bmp = remember(id) { qr(id) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-        TopBar("My Atlas ID", back)
+        TopBar("My Korū ID", back)
         Spacer(Modifier.height(12.dp))
         Avatar(engine.myName, 72)
         Spacer(Modifier.height(10.dp))
         Text("@${engine.myName}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
-        Box(Modifier.clip(com.nizam.app.ui.design.labShape(20.dp)).background(Color.White).padding(14.dp)) { Image(bmp, "Your Atlas ID as a QR code", Modifier.size(230.dp)) }
+        Box(Modifier.clip(com.nizam.app.ui.design.labShape(20.dp)).background(Color.White).padding(14.dp)) { Image(bmp, "Your Korū ID as a QR code", Modifier.size(230.dp)) }
         Spacer(Modifier.height(14.dp))
         Text(id.take(14) + "…" + id.takeLast(8), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(18.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = 24.dp)) {
             OutlinedButton(onClick = { clip.setText(AnnotatedString(id)) }, modifier = Modifier.weight(1f)) { Icon(Icons.Filled.ContentCopy, null); Spacer(Modifier.width(8.dp)); Text("Copy") }
-            Button(onClick = { Share.text(ctx, "Chat with me on Atlas Messenger: @${engine.myName}\n$id", "Atlas Messenger") }, modifier = Modifier.weight(1f)) { Icon(Icons.Filled.Share, null); Spacer(Modifier.width(8.dp)); Text("Share") }
+            Button(onClick = { Share.text(ctx, "Chat with me on Korū Messenger: @${engine.myName}\n$id", "Korū Messenger") }, modifier = Modifier.weight(1f)) { Icon(Icons.Filled.Share, null); Spacer(Modifier.width(8.dp)); Text("Share") }
         }
         Text("Anyone with your ID can message you, but only you can read what is sent to you. You can block anyone at any time.", Modifier.padding(24.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
@@ -579,7 +579,7 @@ private fun SettingsPage(engine: ChatEngine, rev: Int, back: () -> Unit) {
         Card(Modifier.fillMaxWidth().padding(16.dp)) {
             Column(Modifier.padding(16.dp)) {
                 Text("Your identity", fontWeight = FontWeight.SemiBold)
-                Text("Keys are stored only on this phone, sealed by the phone's secure hardware. If you uninstall Atlas or lose the phone, the identity and chats cannot be recovered.", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Keys are stored only on this phone, sealed by the phone's secure hardware. If you uninstall Korū or lose the phone, the identity and chats cannot be recovered.", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.height(24.dp))

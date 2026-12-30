@@ -186,7 +186,7 @@ private fun MorningReveal() {
         kotlinx.coroutines.delay(1600)
         show = false
     } }
-    val name = remember { runCatching { com.nizam.app.feature.presence.Presence.atlasName(c) }.getOrDefault("Atlas") }
+    val name = remember { runCatching { com.nizam.app.feature.presence.Presence.atlasName(c) }.getOrDefault("Korū") }
     AnimatedVisibility(show, enter = fadeIn(), exit = fadeOut(tween(500))) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B1230), Color(0xFF3B2A5A), Color(0xFFF2A65A))))
             .clickable { show = false }, contentAlignment = Alignment.Center) {
@@ -216,7 +216,7 @@ object EasterEggs {
             taps = 0
             Celebrate.now()
             val lines = listOf("You found me. Bismillah, let's make today count.", "Secret unlocked: you're the kind of person who taps things seven times.",
-                "Atlas carries the world. You carry Atlas. Fair trade.", "Shh. The best features are the ones you discover.")
+                "Korū carries the world. You carry Korū. Fair trade.", "Shh. The best features are the ones you discover.")
             com.nizam.app.ui.components.Feedback.show(lines.random())
             c.getSharedPreferences("feel", 0).edit().putInt("eggs", c.getSharedPreferences("feel", 0).getInt("eggs", 0) + 1).apply()
         }
@@ -243,7 +243,7 @@ fun FeelSettingsScreen() {
                 }
             }
         }
-        Text("Also worth knowing: shake the phone to undo, swipe from the edge and draw to command (Draw to command), and the Atlas mark hides a secret if you tap it enough.",
+        Text("Also worth knowing: shake the phone to undo, swipe from the edge and draw to command (Draw to command), and the Korū mark hides a secret if you tap it enough.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (tick < 0) Text("")
     }

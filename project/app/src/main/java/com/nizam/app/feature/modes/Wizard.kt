@@ -79,17 +79,17 @@ fun WizardScreen(container: AppContainer, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Step ${step + 1} of 4", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         when (step) {
-            0 -> { Text("Who is Atlas for?", style = MaterialTheme.typography.titleLarge)
+            0 -> { Text("Who is Korū for?", style = MaterialTheme.typography.titleLarge)
                 Wizard.PERSONAS.forEach { p -> Choice("${p.emoji}  ${p.name}", p.blurb, persona.id == p.id) { persona = p } } }
             1 -> { Text("Language", style = MaterialTheme.typography.titleLarge)
                 listOf("en" to "English", "ur" to "اردو", "roman" to "Roman Urdu").forEach { (k, l) -> Choice(l, null, lang == k) { lang = k } }
-                Text("This is the language Atlas writes in. You can change it anytime.", style = MaterialTheme.typography.bodySmall) }
+                Text("This is the language Korū writes in. You can change it anytime.", style = MaterialTheme.typography.bodySmall) }
             2 -> { Text("Modes", style = MaterialTheme.typography.titleLarge)
-                Text("Atlas can switch between Morning, Work, Worship, Night and more by itself, using prayer times, your calendar and the charger. You can always override.", style = MaterialTheme.typography.bodyMedium)
+                Text("Korū can switch between Morning, Work, Worship, Night and more by itself, using prayer times, your calendar and the charger. You can always override.", style = MaterialTheme.typography.bodyMedium)
                 Choice("Switch automatically", "Recommended. You can override any time.", auto) { auto = true }
-                Choice("I'll choose", "Atlas stays in the mode you pick.", !auto) { auto = false } }
+                Choice("I'll choose", "Korū stays in the mode you pick.", !auto) { auto = false } }
             else -> { Text("Backup", style = MaterialTheme.typography.titleLarge)
-                Text("Protect your data: set a backup phrase and Atlas saves an encrypted copy every week.", style = MaterialTheme.typography.bodyMedium)
+                Text("Protect your data: set a backup phrase and Korū saves an encrypted copy every week.", style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = { onOpen("nx/autobackup") }) { Text("Set up backup") }
                 Text("You can do this later from You › Backup.", style = MaterialTheme.typography.bodySmall) }
         }
@@ -102,9 +102,9 @@ fun WizardScreen(container: AppContainer, onOpen: (String) -> Unit) {
 
 object WizardSpecs {
     val all = listOf(
-        ScreenSpec("setupwizard", "Setup wizard", "Choose who Atlas is for, language, modes and backup in one minute", Icons.Outlined.AutoFixHigh, Hub.Tools,
+        ScreenSpec("setupwizard", "Setup wizard", "Choose who Korū is for, language, modes and backup in one minute", Icons.Outlined.AutoFixHigh, Hub.Tools,
             "setup wizard persona onboarding first run personalise student parent professional elder") { c, open -> WizardScreen(c, open) },
-        ScreenSpec("inbox", "Notification inbox", "Everything Atlas told you, with optional daily digests", Icons.Outlined.Inbox, Hub.Tools,
+        ScreenSpec("inbox", "Notification inbox", "Everything Korū told you, with optional daily digests", Icons.Outlined.Inbox, Hub.Tools,
             "notification inbox digest bell reminders history") { _, open -> com.nizam.app.feature.notify.InboxScreen(open) },
         ScreenSpec("autobackup", "Automatic backup", "A weekly encrypted backup you can copy out of the phone", Icons.Outlined.Backup, Hub.Tools,
             "backup automatic weekly encrypted restore phrase copy drive") { _, _ -> com.nizam.app.feature.backup.AutoBackupScreen() },
@@ -118,7 +118,7 @@ private fun CrashLogScreen(container: AppContainer) {
     val c = LocalContext.current
     var text by remember { mutableStateOf(com.nizam.app.feature.safe.CrashGuard.report(c)) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row { TextButton(onClick = { com.nizam.app.feature.nx.Share.text(c, text, "Atlas crash report") }) { Text("Share report") }
+        Row { TextButton(onClick = { com.nizam.app.feature.nx.Share.text(c, text, "Korū crash report") }) { Text("Share report") }
             TextButton(onClick = { com.nizam.app.feature.safe.CrashGuard.clear(c); text = "No crashes recorded." }) { Text("Clear") } }
         Text(text.take(3000), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Normal)
     }

@@ -70,7 +70,7 @@ object LinuxEnv {
     suspend fun install(c: Context, d: Distro): Boolean = withContext(Dispatchers.IO) {
         val dir = root(c, d)
         try {
-            if (!available(c)) error("This build of Atlas doesn't include the Linux runtime.")
+            if (!available(c)) error("This build of Korū doesn't include the Linux runtime.")
             _progress.value = Progress(d.id, "Finding the latest ${d.title}")
             val url = rootfsUrl(d)
             dir.deleteRecursively(); dir.mkdirs()

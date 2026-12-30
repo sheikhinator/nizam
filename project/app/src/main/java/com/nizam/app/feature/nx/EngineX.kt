@@ -122,7 +122,7 @@ fun KnowsMeSwitch(id: String, modifier: Modifier = Modifier) {
     var on by remember(id) { mutableStateOf(EngineX.knows(c, id)) }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Use what Atlas knows about me", style = MaterialTheme.typography.bodyMedium)
+            Text("Use what Korū knows about me", style = MaterialTheme.typography.bodyMedium)
             Text(if (on) "Answers from your own records (private logs never included)" else "Off: a general answer",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -195,7 +195,7 @@ fun ActOnIt(container: AppContainer, source: String, text: String, modifier: Mod
             }
         } else if (!done) {
             Group(Modifier.padding(vertical = Space.s)) {
-                Text("Add to Atlas?", fontWeight = FontWeight.SemiBold)
+                Text("Add to Korū?", fontWeight = FontWeight.SemiBold)
                 Text("Tick what you want. Nothing is saved until you tap Add.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 acts.forEachIndexed { i, a ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -217,14 +217,14 @@ fun ActOnIt(container: AppContainer, source: String, text: String, modifier: Mod
                         scope.launch {
                             var ok = 0
                             chosen.forEach { a -> if (runCatching { Acts.apply(container, a, source) }.isSuccess) ok++ }
-                            Feedback.show("Added $ok to Atlas")
+                            Feedback.show("Added $ok to Korū")
                             done = true; busy = false
                         }
                     }, enabled = n > 0 && !busy) { Text(if (busy) "Adding…" else "Add $n") }
                     TextButton(onClick = { acts.clear(); picked.clear() }) { Text("Cancel") }
                 }
             }
-        } else Text("✓ Added to Atlas", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        } else Text("✓ Added to Korū", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -463,7 +463,7 @@ fun LogTools(spec: LogSpec, list: List<JSONObject>, container: AppContainer?, on
             if (list.isNotEmpty()) item("csv") {
                 Capsule("Export", false) {
                     runCatching {
-                        val f = Share.out(c, spec.title.replace(Regex("[^A-Za-z0-9 _-]"), "").trim().ifBlank { "Atlas log" } + ".csv")
+                        val f = Share.out(c, spec.title.replace(Regex("[^A-Za-z0-9 _-]"), "").trim().ifBlank { "Korū log" } + ".csv")
                         f.writeText(LogX.csv(spec, list)); Share.file(c, f, "text/csv")
                     }.onFailure { Feedback.show("Couldn't export") }
                 }

@@ -198,7 +198,7 @@ class Session private constructor(
 
         /** First message to someone: returns the session and the one-time key the other side needs to derive the same secret. */
         fun initiate(me: Identity, their: PreKeyBundle): Pair<Session, ByteArray> {
-            require(their.valid()) { "This Atlas ID's key bundle is not signed correctly" }
+            require(their.valid()) { "This Korū ID's key bundle is not signed correctly" }
             val ek = Prim.dhPrivate(); val ekPub = Prim.dhPublic(ek)
             val sk = master(Prim.dh(me.ikPriv, their.spk), Prim.dh(ek, their.ik), Prim.dh(ek, their.spk))
             val dhs = Prim.dhPrivate()

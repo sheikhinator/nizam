@@ -179,7 +179,7 @@ fun PeopleCareerRecordsScreen(container: AppContainer) {
     pendingDelete?.let { (collection, id) ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete this Atlas record?") },
+            title = { Text("Delete this Korū record?") },
             text = { Text("Only this People & Career record will be deleted. Linked source records will remain unchanged.") },
             confirmButton = {
                 TextButton(onClick = {

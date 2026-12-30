@@ -73,7 +73,7 @@ fun SolitudeScreen() {
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                if (on) "The door is closed. Atlas will not speak first."
+                if (on) "The door is closed. Korū will not speak first."
                 else "A room with the lights low and no one asking anything of you.",
                 color = Color.White.copy(alpha = 0.55f),
                 fontSize = 13.sp,

@@ -143,7 +143,7 @@ fun FinaleScreen(container: AppContainer) {
             "Teach" -> {
                 var lessons by remember { mutableStateOf(Teach.all(c)) }
                 var text by remember { mutableStateOf("") }
-                Text("Correct Atlas once and it holds forever. These sit above everything else it knows.",
+                Text("Correct Korū once and it holds forever. These sit above everything else it knows.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(text, { text = it }, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
                     label = { Text("e.g. never suggest the gym before Fajr") })
@@ -247,7 +247,7 @@ fun CommandBar(container: AppContainer, onOpenChat: () -> Unit) {
         OutlinedTextField(
             value = text, onValueChange = { text = it }, singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(if (busy) "Working on it…" else "Ask Atlas, or log anything") },
+            placeholder = { Text(if (busy) "Working on it…" else "Ask Korū, or log anything") },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = { send() })
         )

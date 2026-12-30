@@ -140,7 +140,7 @@ fun FlowsScreen(container: AppContainer) {
                 }
                 Box2 {
                     Text("Connect any app", fontWeight = FontWeight.SemiBold)
-                    Text("If an app has a web API with a personal key, Atlas can talk to it directly. Say its name and I will work out how.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("If an app has a web API with a personal key, Korū can talk to it directly. Say its name and I will work out how.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick = { view = "connect" }) { Text("Connect an app") }
                 }
                 Box2 {

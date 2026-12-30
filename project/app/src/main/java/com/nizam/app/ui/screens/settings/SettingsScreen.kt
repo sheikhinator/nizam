@@ -186,7 +186,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
         }
 
         Spacer(Modifier.height(10.dp))
-        com.nizam.app.ui.design.ListRow("Update Atlas",
+        com.nizam.app.ui.design.ListRow("Update Korū",
             supporting = "You have " + (com.nizam.app.BuildConfig.BUILD_NUMBER.takeIf { it > 0 }?.let { "build-$it" } ?: "an older build") + " · get the latest from GitHub",
             icon = androidx.compose.material.icons.Icons.Outlined.SystemUpdate) { onOpen("nx/updates") }
 
@@ -227,9 +227,9 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
             }
             Spacer(Modifier.height(8.dp))
         }
-        com.nizam.app.ui.design.ListRow("Atlas style", supporting = "Now: " + com.nizam.app.ui.style.UiStyles.now().title + " · Classic, Deck, Bridge, Magazine or Layers",
+        com.nizam.app.ui.design.ListRow("Korū style", supporting = "Now: " + com.nizam.app.ui.style.UiStyles.now().title + " · Classic, Deck, Bridge, Magazine or Layers",
             icon = androidx.compose.material.icons.Icons.Outlined.Palette) { onOpen("nx/styles") }
-        com.nizam.app.ui.design.ListRow("Logo Studio", supporting = "Shape, surface, colour and moods of the Atlas mark · app icon",
+        com.nizam.app.ui.design.ListRow("Logo Studio", supporting = "Shape, surface, colour and moods of the Korū mark · app icon",
             icon = androidx.compose.material.icons.Icons.Outlined.AutoAwesome) { onOpen("nx/logostudio") }
         com.nizam.app.ui.design.ListRow("Look & comfort", supporting = "Text size, true black, colours from wallpaper, reduce motion",
             icon = androidx.compose.material.icons.Icons.Outlined.FormatSize) { onOpen(com.nizam.app.ui.nav.Routes.APPEARANCE) }
@@ -276,7 +276,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
         // ── App icon ──
         Text("APP ICON", style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 26.dp))
-        Text("Same Atlas mark, your colours. Your launcher may take a few seconds to redraw it.",
+        Text("Same Korū mark, your colours. Your launcher may take a few seconds to redraw it.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         com.nizam.app.feature.icon.IconPicker()
         Spacer(Modifier.height(12.dp))
@@ -596,8 +596,8 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 18.dp)) {
             Column(Modifier.weight(1f)) {
                 Text("Folax as the last backup", style = MaterialTheme.typography.titleSmall)
-                Text(if (hasFolax) "If no other AI answers, Atlas asks Folax (Infinix's assistant) on screen and brings back its reply. " +
-                    "Needs Atlas's accessibility service on." else "Folax isn't on this phone — it comes with Infinix, Tecno and itel.",
+                Text(if (hasFolax) "If no other AI answers, Korū asks Folax (Infinix's assistant) on screen and brings back its reply. " +
+                    "Needs Korū's accessibility service on." else "Folax isn't on this phone — it comes with Infinix, Tecno and itel.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Switch(checked = folaxOn && hasFolax, enabled = hasFolax, onCheckedChange = { folaxOn = it; com.nizam.app.net.Router.setFolaxBackup(context, it) })
@@ -687,7 +687,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
 
         SectionHeader("BACKUP")
         Text(
-            "Create a portable copy of Atlas data and choose where to save it. The archive includes " +
+            "Create a portable copy of Korū data and choose where to save it. The archive includes " +
                 "the database encryption key and saved API credentials; encrypting it is strongly recommended.",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -721,7 +721,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
         }
         Text(
             if (encryptBackup) {
-                "Use at least 12 characters. Atlas does not store this phrase; without it, an encrypted backup cannot be opened."
+                "Use at least 12 characters. Korū does not store this phrase; without it, an encrypted backup cannot be opened."
             } else {
                 "Unencrypted: this ZIP contains the database key and saved API credentials. Anyone with the file can read them."
             },
@@ -762,7 +762,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            "Restore first verifies and stages the archive. After you review the file list, Atlas " +
+            "Restore first verifies and stages the archive. After you review the file list, Korū " +
                 "keeps a recoverable snapshot and applies the selected archive files on restart. " +
                 "Files not in the archive are left alone.",
             style = MaterialTheme.typography.labelMedium,
@@ -775,7 +775,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
                 text = {
                     Text(
                         "This ZIP will include the database encryption key and saved API credentials. " +
-                            "Anyone who gets the file can read those secrets and the selected Atlas data. " +
+                            "Anyone who gets the file can read those secrets and the selected Korū data. " +
                             "Continue only if the save location is private."
                     )
                 },
@@ -885,7 +885,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
                                 Backup.queueRestore(context, preview.id, selectedRestorePaths)
                             }
                             queued.onSuccess {
-                                backupStatus = "Restore queued. Atlas will save a pre-restore snapshot and restart."
+                                backupStatus = "Restore queued. Korū will save a pre-restore snapshot and restart."
                                 restorePreview = null
                                 selectedRestorePaths = emptySet()
                                 recoveryPhrase = ""
@@ -920,7 +920,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
                 title = { Text("Undo the last restore?") },
                 text = {
                     Text(
-                        "Atlas will replace the files touched by that restore with their saved pre-restore versions. " +
+                        "Korū will replace the files touched by that restore with their saved pre-restore versions. " +
                             "Other files will remain unchanged."
                     )
                 },
@@ -933,7 +933,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
                                 .onSuccess {
                                     showUndoRestoreConfirmation = false
                                     hasUndoRestore = false
-                                    backupStatus = "Undo queued. Atlas will restore the saved files and restart."
+                                    backupStatus = "Undo queued. Korū will restore the saved files and restart."
                                     scope.launch {
                                         kotlinx.coroutines.delay(900)
                                         android.os.Process.killProcess(android.os.Process.myPid())
@@ -956,7 +956,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
         SectionHeader("APP LOCK")
         Text(
             if (pin.isBlank()) "No PIN set — the app opens straight away."
-            else "PIN is on. Atlas asks for it every time it starts.",
+            else "PIN is on. Korū asks for it every time it starts.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -994,7 +994,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
             OutlinedButton(onClick = { resetStage = 1 }) { Text("Reset all data…") }
         } else {
             Text(
-                "This deletes every log, goal, note, course, chat and setting, and returns Atlas to a " +
+                "This deletes every log, goal, note, course, chat and setting, and returns Korū to a " +
                     "fresh install. It cannot be undone. Back up first if there's anything you want.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error
@@ -1027,7 +1027,7 @@ fun SettingsScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
 
 
         SectionHeader("ABOUT")
-        Text("Atlas V1.0 Beta", style = MaterialTheme.typography.titleMedium)
+        Text("Korū V1.0 Beta", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(6.dp))
         Text(
             "Your data stays on this device. The only network calls are Quran text (Al Quran Cloud) and Hadith (hadithapi.com), both cached after first use.",

@@ -161,7 +161,7 @@ object AppAgent {
                 .apply { gravity = Gravity.BOTTOM; y = (90 * d).toInt(); horizontalMargin = 0.04f }
             runCatching { s.getSystemService(WindowManager::class.java).addView(box, lp); panel = box; panelText = t; confirmRow = row }
         }
-        panelText?.text = "✦ Atlas · $text"
+        panelText?.text = "✦ Korū · $text"
     }
     private fun hidePanel() {
         panel?.let { v -> runCatching { svc()?.getSystemService(WindowManager::class.java)?.removeView(v) } }
@@ -212,14 +212,14 @@ Never type passwords, PINs, OTP codes or card numbers. Prefer the most direct pa
 
     fun start(c: Context, container: AppContainer, goal: String) {
         if (running) { stop("Replaced by a new task") }
-        if (svc() == null) { com.nizam.app.ui.components.Feedback.show("Turn on screen control first (Settings › Accessibility › Atlas)"); return }
+        if (svc() == null) { com.nizam.app.ui.components.Feedback.show("Turn on screen control first (Settings › Accessibility › Korū)"); return }
         running = true; log.value = emptyList()
         val app = c.applicationContext
         job = scope.launch {
             val result = runCatching { run(app, container, goal) }.getOrElse { "Stopped: ${com.nizam.app.ui.components.Feedback.friendly(it)}" }
             running = false
             showPanel(result); note("= $result")
-            com.nizam.app.feature.notify.Notifications.post(app, com.nizam.app.feature.notify.Notifications.CHANNEL_NUDGE, 950, "Atlas finished", result)
+            com.nizam.app.feature.notify.Notifications.post(app, com.nizam.app.feature.notify.Notifications.CHANNEL_NUDGE, 950, "Korū finished", result)
             delay(4000); hidePanel()
         }
     }

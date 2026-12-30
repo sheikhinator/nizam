@@ -47,7 +47,7 @@ fun HandsScreen() {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("Let Gemini ask Atlas about your life", style = MaterialTheme.typography.bodyMedium)
+                    Text("Let Gemini ask Korū about your life", style = MaterialTheme.typography.bodyMedium)
                     Text("Off: Gemini can only stage reminders and repo tools for your yes.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(recall, { recall = it; ctx.getSharedPreferences("gemini", 0).edit().putBoolean("recall", it).apply() })

@@ -268,7 +268,7 @@ private fun Setup(onDone: (Hv.Session) -> Unit) {
             }
             else -> if (pin.length < 12) pin += k
         }; Unit }
-        Text("Open it any time by typing ${Hv.code(c)} in Atlas search", color = DIM, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 24.dp))
+        Text("Open it any time by typing ${Hv.code(c)} in Korū search", color = DIM, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 24.dp))
     }
 }
 
@@ -734,14 +734,14 @@ private fun VaultSettings(s: Hv.Session, onClose: () -> Unit, onWiped: () -> Uni
             GradButton(if (Hv.hasDecoy(c)) "Replace decoy PIN" else "Set decoy PIN") {
                 if (decoy.length >= 4) { val p = decoy; scope.launch { withContext(Dispatchers.Default) { Hv.setPin(c, "b", p) }; Feedback.show("Decoy PIN set — put some harmless photos in it"); decoy = "" } } }
         }
-        Field(code, "Secret code to type in Atlas search") { code = it }
+        Field(code, "Secret code to type in Korū search") { code = it }
         GradButton("Save code") { if (code.trim().length >= 4) { Hv.setCode(c, code); Feedback.show("Type ${code.trim()} in search to open") } }
         Text("Wipe after wrong PINs", color = DIM, modifier = Modifier.padding(top = 14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp).horizontalScroll(rememberScrollState())) {
             listOf(0 to "Never", 10 to "10 tries", 20 to "20 tries").forEach { (n, l) -> Pill(l, wipe == n) { wipe = n; Hv.setWipeAfter(c, n) } }
         }
-        Text("Locks the moment you leave Atlas or turn the phone face-down. Screenshots and recording are blocked. Nothing here is ever sent anywhere, " +
-            "read by Atlas's AI, or included in backups.", color = DIM, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 10.dp))
+        Text("Locks the moment you leave Korū or turn the phone face-down. Screenshots and recording are blocked. Nothing here is ever sent anywhere, " +
+            "read by Korū's AI, or included in backups.", color = DIM, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 10.dp))
         if (!confirmWipe) Text("Erase the whole vault…", color = HOT, modifier = Modifier.clickable { confirmWipe = true }.padding(vertical = 10.dp))
         else GradButton("Yes — erase everything forever") { Hv.wipeAll(c); onWiped() }
     }

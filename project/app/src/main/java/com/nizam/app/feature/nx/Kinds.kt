@@ -15,7 +15,7 @@ enum class ToolKind(val label: String, val what: String, val format: String) {
         "Lay it out as time blocks, one per line, exactly like '07:30–08:15  what to do'. Use 24-hour times. Then two or three short tips."),
     WRITE("Draft", "Edit it, change the tone or language, and send",
         "Write only the finished text the user will send or use, ready to copy. No preamble, no explanation, no quote marks around it. If several separate pieces are needed, put a line containing only '---' between them."),
-    REHEARSE("Practice", "Rehearse it live with Atlas playing the other side, then get feedback",
+    REHEARSE("Practice", "Rehearse it live with Korū playing the other side, then get feedback",
         "Use these sections: '### The plan' (3-5 bullets), '### Opening line' (one line to say first), '### What they might say' (bullets: a likely reply, then a calm answer)."),
     DECIDE("Verdict", "A clear call, the options scored, and what to watch",
         "Start with one line 'Verdict: <the clear answer>'. Next line 'Confidence: low|medium|high'. Then a markdown table '| Option | Score /10 | Why |'. Then '### Watch out' bullets."),

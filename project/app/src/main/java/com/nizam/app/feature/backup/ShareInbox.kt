@@ -55,7 +55,7 @@ fun ShareInboxScreen(container: AppContainer, payload: SharedPayload, onDone: ()
     var status by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-        ModuleTitle("Shared to Atlas", "Where should this go?")
+        ModuleTitle("Shared to Korū", "Where should this go?")
 
         OutlinedTextField(
             value = title, onValueChange = { title = it },
@@ -127,7 +127,7 @@ fun ShareInboxScreen(container: AppContainer, payload: SharedPayload, onDone: ()
             }, modifier = Modifier.weight(1f)) { Text("🗒️  Notes") }
             Button(onClick = {
                 scope.launch {
-                    container.agentMemory.remember("Shared with Atlas: $body", "stated")
+                    container.agentMemory.remember("Shared with Korū: $body", "stated")
                     status = "Handed to the Curator"
                 }
             }, modifier = Modifier.weight(1f)) { Text("✦  Curator") }
@@ -141,7 +141,7 @@ fun ShareInboxScreen(container: AppContainer, payload: SharedPayload, onDone: ()
 
         Spacer(Modifier.height(16.dp))
         OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-            Text("Open Atlas")
+            Text("Open Korū")
         }
     }
 }

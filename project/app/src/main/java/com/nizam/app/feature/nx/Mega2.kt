@@ -94,7 +94,7 @@ object Mega2 {
             listOf(F("piece", "What you're writing"), F("aud", "For whom"), F("len", "Length", default = "1000 words")),
             "You are an editor. Produce a one-page brief: purpose, reader, key message, angle, structure with section beats, evidence needed, and a strong opening line.") { v ->
             "${v["piece"]} for ${v["aud"]}, ${v["len"]}." },
-        LogSpec("styleguide", "My style guide", "Your own writing rules Atlas follows", Icons.Outlined.Rule, Hub.Create, "style guide writing rules voice",
+        LogSpec("styleguide", "My style guide", "Your own writing rules Korū follows", Icons.Outlined.Rule, Hub.Create, "style guide writing rules voice",
             listOf(F("rule", "Rule", hint = "Say 'Pakistan', not 'Pak'; British spelling; no exclamation marks"), F("why", "Why", optional = true)),
             line = { o -> o.optString("rule") to o.optString("why") }),
         AiSpec("consistency", "Consistency pass", "Catch contradictions, names, dates and tense slips", Icons.Outlined.Spellcheck, Hub.Create, "consistency check proofread contradictions edit",

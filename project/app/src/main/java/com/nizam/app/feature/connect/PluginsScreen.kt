@@ -77,9 +77,9 @@ private tailrec fun Context.activity(): Activity? = when (this) { is Activity ->
 /** Why Google's sign-in didn't open, in plain words. */
 private fun googleWhy(e: Throwable): String {
     val code = (e as? ApiException)?.statusCode
-    if (e.message.orEmpty().contains("UNREGISTERED_ON_API_CONSOLE")) return "Google doesn't know this copy of Atlas yet. It needs a one-time Google Cloud setup with Atlas's package name and signing key."
+    if (e.message.orEmpty().contains("UNREGISTERED_ON_API_CONSOLE")) return "Google doesn't know this copy of Korū yet. It needs a one-time Google Cloud setup with Korū's package name and signing key."
     return when (code) {
-        10 -> "Google sign-in isn't set up for Atlas yet. It needs a one-time Google Cloud setup with Atlas's package name and signing key."
+        10 -> "Google sign-in isn't set up for Korū yet. It needs a one-time Google Cloud setup with Korū's package name and signing key."
         12501, 16 -> "Google sign-in was closed before it finished."
         7 -> "Couldn't reach Google. Check the connection and try again."
         else -> "Google sign-in didn't open: " + com.nizam.app.ui.components.Feedback.friendly(e).take(120)
@@ -117,7 +117,7 @@ fun PluginsScreen(container: AppContainer) {
     val googleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
         busy.remove("google"); GoogleTools.pending = false
         runCatching { Identity.getAuthorizationClient(c).getAuthorizationResultFromIntent(res.data) }
-            .onSuccess { r -> GoogleTools.accept(c, r); note = if (GoogleTools.connected(c)) "Gmail, Calendar and Drive are connected. Ask me about them in chat." else "Google didn't give Atlas access." }
+            .onSuccess { r -> GoogleTools.accept(c, r); note = if (GoogleTools.connected(c)) "Gmail, Calendar and Drive are connected. Ask me about them in chat." else "Google didn't give Korū access." }
             .onFailure { note = googleWhy(it) }
     }
 
@@ -138,7 +138,7 @@ fun PluginsScreen(container: AppContainer) {
         note = null
         when (p.kind) {
             "google" -> {
-                val act = c.activity() ?: run { note = "Open Atlas itself to sign in to Google."; return }
+                val act = c.activity() ?: run { note = "Open Korū itself to sign in to Google."; return }
                 busy.add("google")
                 scope.launch {
                     runCatching { GoogleTools.authorize(act) }.onSuccess { r ->
@@ -169,7 +169,7 @@ fun PluginsScreen(container: AppContainer) {
                     if (!com.nizam.app.core.LocalEmbedded.current) Text("Plugins", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f)) else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                     ConnectedCapsule(connected) { group = "Connected" }
                 }
-                Text("Connect your apps and Atlas can use them in chat. It asks you before it sends, pays or deletes anything.",
+                Text("Connect your apps and Korū can use them in chat. It asks you before it sends, pays or deletes anything.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
             }
             item(key = "chips") {

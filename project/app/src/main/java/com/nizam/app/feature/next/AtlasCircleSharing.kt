@@ -39,7 +39,7 @@ internal object AtlasCircleCodec {
         val payload = JSONObject()
             .put("format", FORMAT)
             .put("version", 1)
-            .put("circleName", safeText(circle.optString("name"), 60).ifBlank { "Atlas Circle" })
+            .put("circleName", safeText(circle.optString("name"), 60).ifBlank { "Korū Circle" })
             .put("circleKey", circle.optString("shareKey").ifBlank { circle.optString("id") }.take(80))
             .put("shareKey", item.optString("shareKey").ifBlank { item.optString("id") }.take(80))
             .put("kind", item.optString("kind"))

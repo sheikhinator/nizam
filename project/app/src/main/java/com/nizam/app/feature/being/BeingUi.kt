@@ -79,7 +79,7 @@ fun BeingScreen(container: AppContainer, onOpen: (String) -> Unit) {
         Column(Modifier.fillMaxSize().background(BP.bg).padding(24.dp), verticalArrangement = Arrangement.Center) {
             Card {
                 Text("🥚", fontSize = 48.sp)
-                Text("Something is about to hatch inside Atlas.", color = BP.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text("Something is about to hatch inside Korū.", color = BP.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Text("A little robot that picks its own name, personality and voice, and lives its own life here: exploring, learning and making things. It never sees your data.", color = BP.dim)
                 Text(if (busy) "Hatching…" else "Let it hatch", Modifier.clip(com.nizam.app.ui.design.labShape(12.dp)).background(BP.glow).clickable(enabled = !busy) {
                     busy = true; scope.launch { runCatching { Being.birth(container, c) }; busy = false; Being.version++ }
@@ -211,7 +211,7 @@ private fun WorldPage(tab: String, c: android.content.Context, v: Int, onOpen: (
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (listOf("all") + all.map { it.optString("kind") }.distinct()).forEach { k -> Pill(if (k == "all") "Everything" else KIND_LABEL[k] ?: k, kind == k) { kind = k } }
             }
-            if (all.isEmpty()) Text("It hasn't made anything yet. It uses Atlas's tools, paints, writes, learns and runs things on its own PC as it lives.", color = BP.dim)
+            if (all.isEmpty()) Text("It hasn't made anything yet. It uses Korū's tools, paints, writes, learns and runs things on its own PC as it lives.", color = BP.dim)
             all.filter { kind == "all" || it.optString("kind") == kind }.take(40).forEach { w -> WorkCard(w, onOpen) }
         }
         "Skills" -> {
@@ -236,7 +236,7 @@ private fun WorldPage(tab: String, c: android.content.Context, v: Int, onOpen: (
                 Small("${f.optString("source")} · while curious about ${f.optString("topic")} · ${ago(f.optLong("t"))}")
                 if (f.optString("why").isNotBlank()) Text("Why it loved it: ${f.optString("why")}", color = BP.warm, fontSize = 12.sp) } } }
         "Notes" -> { val l = remember(v) { World.notes(c).all().sortedByDescending { it.optLong("t") } }
-            if (l.isEmpty()) Text("It leaves sticky notes on Atlas's screens as it wanders. None yet.", color = BP.dim)
+            if (l.isEmpty()) Text("It leaves sticky notes on Korū's screens as it wanders. None yet.", color = BP.dim)
             l.forEach { n -> Card(onClick = { onOpen(n.optString("route")) }) { Text("📝 ${n.optString("title")}", color = BP.text, fontWeight = FontWeight.Medium)
                 Text(n.optString("text"), color = BP.dim, fontSize = 13.sp); Small(ago(n.optLong("t")) + if (n.optBoolean("seen")) " · read" else " · waiting there for you") } } }
         "Home" -> remember(v) { Being.home(c).all().sortedByDescending { it.optLong("t") } }.forEach { i ->
@@ -350,7 +350,7 @@ private fun Settings(onOpen: (String) -> Unit) {
         } }
     }
     Card {
-        Row(verticalAlignment = Alignment.CenterVertically) { Text("It walks around Atlas's screens", Modifier.weight(1f), color = BP.text, fontSize = 13.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) { Text("It walks around Korū's screens", Modifier.weight(1f), color = BP.text, fontSize = 13.sp)
             var on by remember { mutableStateOf(Being.roams(c)) }; Switch(on, { on = it; Being.setRoams(c, it) }) }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { var lv by remember { mutableStateOf(Being.roamLevel(c)) }
             listOf("Sometimes", "Often", "Always around").forEachIndexed { i, n -> Pill(n, lv == i) { lv = i; Being.setRoamLevel(c, i) } } }
@@ -361,7 +361,7 @@ private fun Settings(onOpen: (String) -> Unit) {
     }
     Card {
         Text("Its own computer", color = BP.glow, fontWeight = FontWeight.SemiBold)
-        Text("Give it one of Atlas's PCs and it lives on it: writes programs, runs experiments, downloads things, in its own folder. Anything that deletes files waits for your OK. Make a separate PC just for it so it never touches yours.", color = BP.dim, fontSize = 12.sp)
+        Text("Give it one of Korū's PCs and it lives on it: writes programs, runs experiments, downloads things, in its own folder. Anything that deletes files waits for your OK. Make a separate PC just for it so it never touches yours.", color = BP.dim, fontSize = 12.sp)
         val pcs = remember { runCatching { com.nizam.app.feature.pc.PcEnv.all(c).filter { it.optBoolean("ready") } }.getOrDefault(emptyList()) }
         var pc by remember { mutableStateOf(World.pcId(c)) }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -374,11 +374,11 @@ private fun Settings(onOpen: (String) -> Unit) {
         Text("Thinking budget a day (each thought, exploration, tool use or dream uses your AI key once)", color = BP.dim, fontSize = 12.sp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { var b by remember { mutableStateOf(Being.budget(c)) }
             listOf(8, 16, 24, 48, 96, 200).forEach { n -> Pill("$n", b == n) { b = n; Being.setBudget(c, n) } } }
-        Text(if (BeingFreedom.data(c)) "What it can use: the whole internet, every AI tool in Atlas, Tool Forge, its own PC, and (because you allowed it on the Freedom screen) your Atlas data and tools. You choose how far that goes there." else "What it can use: the whole internet, every AI tool in Atlas (for its own projects), Tool Forge to build gifts, its own PC. What it can't: your data, files, messages, contacts, photos, or anything on your phone.", color = BP.dim, fontSize = 12.sp)
+        Text(if (BeingFreedom.data(c)) "What it can use: the whole internet, every AI tool in Korū, Tool Forge, its own PC, and (because you allowed it on the Freedom screen) your Korū data and tools. You choose how far that goes there." else "What it can use: the whole internet, every AI tool in Korū (for its own projects), Tool Forge to build gifts, its own PC. What it can't: your data, files, messages, contacts, photos, or anything on your phone.", color = BP.dim, fontSize = 12.sp)
     }
 }
 
 val BeingSpecs: List<com.nizam.app.feature.nx.Spec> get() = listOf(
-    com.nizam.app.feature.nx.ScreenSpec("being", "Your Atlas being", "A little robot living inside Atlas with its own name, voice, room, skills, projects, computer and free will",
+    com.nizam.app.feature.nx.ScreenSpec("being", "Your Korū being", "A little robot living inside Korū with its own name, voice, room, skills, projects, computer and free will",
         androidx.compose.material.icons.Icons.Outlined.Pets, com.nizam.app.ui.design.Hub.Memory,
         "being creature alive living pet robot bot organism life free will autonomous companion home dreams diary") { container, open -> BeingScreen(container, open) })

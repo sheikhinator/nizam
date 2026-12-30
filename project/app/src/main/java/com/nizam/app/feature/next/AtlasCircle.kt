@@ -62,14 +62,14 @@ fun AtlasCircleScreen() {
     val today = LocalDate.now().toString()
 
     AtlasScreen(
-        title = "Atlas Circle",
+        title = "Korū Circle",
         subtitle = "A few trusted people. Share only what you choose.",
         hub = Hub.Home
     ) {
         item("circle-privacy") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 Text(
-                    "Circles and check-ins stay encrypted on this phone. Nothing syncs automatically; imports require review. Each share contains one goal or ritual and up to 30 recent check-ins with their names—never your contact list, other Circle items, or Atlas history. Anyone who receives a code can forward it.",
+                    "Circles and check-ins stay encrypted on this phone. Nothing syncs automatically; imports require review. Each share contains one goal or ritual and up to 30 recent check-ins with their names—never your contact list, other Circle items, or Korū history. Anyone who receives a code can forward it.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -290,7 +290,7 @@ fun AtlasCircleScreen() {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 Text("Import one shared item", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Paste an Atlas Circle code. Review the single item before it is added to this phone.",
+                    "Paste an Korū Circle code. Review the single item before it is added to this phone.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -301,14 +301,14 @@ fun AtlasCircleScreen() {
                         importPreview = AtlasCircleCodec.decode(importCode)
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Atlas Circle share code") },
+                    label = { Text("Korū Circle share code") },
                     minLines = 3,
                     maxLines = 6
                 )
                 val incoming = importPreview
                 if (incoming == null && importCode.isNotBlank()) {
                     Text(
-                        "That code is incomplete or not a supported Atlas Circle item.",
+                        "That code is incomplete or not a supported Korū Circle item.",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
                     )

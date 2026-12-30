@@ -66,7 +66,7 @@ object StandingOrders {
  "keywords":["lowercase words that must appear in the notification, any one is enough; empty if none"],
  "minAmount": number or 0,
  "fromHour": 0-24, "toHour": 0-24,
- "instruction":"what Atlas should do when it fires, written as a direct instruction to Atlas"}
+ "instruction":"what Korū should do when it fires, written as a direct instruction to Korū"}
 For "place": apps = the saved place name(s) in lowercase (e.g. "office", "gym", "masjid"), and keywords = ["arrived"]
 for arriving or ["left"] for leaving.
 Bank and SMS alerts arrive as notifications from the SMS app or the bank's app — use keywords like
@@ -121,7 +121,7 @@ Order: "$sentence"""",
             buildString {
                 append(out.reply.take(350))
                 if (out.pendingApproval.isNotEmpty()) append("\nNeeds your OK: " + out.pendingApproval.joinToString { it.first } +
-                    " — open Atlas to approve, or switch this order to act on its own.")
+                    " — open Korū to approve, or switch this order to act on its own.")
             }
         }.getOrElse { "Couldn't run: ${com.nizam.app.ui.components.Feedback.friendly(it)}" }
         Notifications.post(c, Notifications.CHANNEL_NUDGE, (300 + order.id % 50).toInt(), "⚡ ${order.text.take(50)}", result)

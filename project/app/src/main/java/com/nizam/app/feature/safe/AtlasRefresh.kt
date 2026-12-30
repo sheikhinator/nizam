@@ -177,7 +177,7 @@ object AtlasRefresh {
         // a tap on refresh also looks for a newer Atlas build on GitHub
         var newBuild: com.nizam.app.feature.platform2.Updater.Info? = null
         if (!quiet) {
-            s("Checking for a new Atlas build")
+            s("Checking for a new Korū build")
             newBuild = withContext(Dispatchers.IO) { runCatching { com.nizam.app.feature.platform2.Updater.recent(c).firstOrNull() }.getOrNull() }
             val isNew = newBuild != null && com.nizam.app.feature.platform2.Updater.newer(c, newBuild)
             d(when { newBuild == null -> "couldn't reach GitHub"; isNew -> "${newBuild?.tag} is out"; else -> "up to date" })
@@ -185,9 +185,9 @@ object AtlasRefresh {
         }
 
         val ms = System.currentTimeMillis() - t0
-        val summary = "Freed ${mb(freed)}" + (if (fixed > 0) " · fixed $fixed" else "") + " · Atlas is in top shape"
+        val summary = "Freed ${mb(freed)}" + (if (fixed > 0) " · fixed $fixed" else "") + " · Korū is in top shape"
         c.getSharedPreferences("refresh", 0).edit().putLong("last", System.currentTimeMillis()).putString("summary", summary).apply()
-        runCatching { com.nizam.app.feature.expertise.Pulse.emit(com.nizam.app.feature.expertise.Pulse.Kind.DONE, "Refreshed Atlas", "$summary (${ms / 100 / 10.0} s)") }
+        runCatching { com.nizam.app.feature.expertise.Pulse.emit(com.nizam.app.feature.expertise.Pulse.Kind.DONE, "Refreshed Korū", "$summary (${ms / 100 / 10.0} s)") }
         if (!quiet) {
             _state.value = _state.value.copy(running = false, summary = summary)
             if (newBuild != null) _update.value = Upd(newBuild)
@@ -236,7 +236,7 @@ fun RefreshButton(container: AppContainer, screen: String?, modifier: Modifier =
     val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "spin")
     val pulse by t.animateFloat(0.85f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "pulse")
     val accent = MaterialTheme.colorScheme.primary
-    Box(modifier.size(size).clip(CircleShape).clickable { AtlasRefresh.start(container, screen) }.semantics { contentDescription = "Refresh Atlas" },
+    Box(modifier.size(size).clip(CircleShape).clickable { AtlasRefresh.start(container, screen) }.semantics { contentDescription = "Refresh Korū" },
         contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size * 0.62f).rotate(if (st.running && !Motion.still) spin else 0f)) {
             val r = this.size.minDimension / 2 - 2f
@@ -268,7 +268,7 @@ fun RefreshOverlay(modifier: Modifier = Modifier) {
         Column(Modifier.statusBarsPadding().padding(top = 8.dp, start = 16.dp, end = 16.dp).widthIn(max = 460.dp).fillMaxWidth()
             .clip(com.nizam.app.ui.design.labShape(22.dp)).background(c.surface.copy(alpha = 0.97f)).border(1.dp, c.primary.copy(alpha = 0.3f), com.nizam.app.ui.design.labShape(22.dp))
             .clickable { AtlasRefresh.dismiss() }.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(if (st.running) "Refreshing Atlas…" else "All fresh ✨", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(if (st.running) "Refreshing Korū…" else "All fresh ✨", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             st.steps.forEach { s ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (s.done) "✓" else "•", color = if (s.done) c.primary else c.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp))
@@ -294,7 +294,7 @@ private fun UpdatePrompt(modifier: Modifier) {
         Column(Modifier.statusBarsPadding().padding(top = 8.dp, start = 16.dp, end = 16.dp).widthIn(max = 460.dp).fillMaxWidth()
             .clip(com.nizam.app.ui.design.labShape(22.dp)).background(c.surface.copy(alpha = 0.98f)).border(1.dp, c.primary.copy(alpha = 0.5f), com.nizam.app.ui.design.labShape(22.dp))
             .padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(if (up.done) "Tap Install on Android's prompt" else "Atlas ${up.info.tag} is ready", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(if (up.done) "Tap Install on Android's prompt" else "Korū ${up.info.tag} is ready", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             val mine = com.nizam.app.feature.platform2.Updater.myBuild
             val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM · h:mm a").withZone(java.time.ZoneId.systemDefault())
             Text((if (mine > 0) "You have build-$mine · " else "") + "published ${fmt.format(java.time.Instant.ofEpochMilli(up.info.published))} · ${up.info.size / 1_048_576} MB",

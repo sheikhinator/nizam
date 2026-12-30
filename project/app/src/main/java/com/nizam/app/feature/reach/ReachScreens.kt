@@ -63,23 +63,23 @@ import java.text.DateFormat
 import java.util.Date
 
 val ReachSpecs: List<Spec> get() = listOf(
-    ScreenSpec("reach", "Atlas Reach", "Atlas beyond its own screens: Telegram, your chats, phone calls, logins and limits, and how it grows", Icons.Outlined.Hub, Hub.Tools,
+    ScreenSpec("reach", "Korū Reach", "Korū beyond its own screens: Telegram, your chats, phone calls, logins and limits, and how it grows", Icons.Outlined.Hub, Hub.Tools,
         "reach agent telegram whatsapp group calls twilio keyring limits curator soul loose ends judgment") { _, open -> ReachHub(open) },
-    ScreenSpec("reachline", "Atlas line (Telegram)", "Message Atlas from Telegram like a person; approve things with a tap", Icons.Outlined.Send, Hub.Tools,
+    ScreenSpec("reachline", "Korū line (Telegram)", "Message Korū from Telegram like a person; approve things with a tap", Icons.Outlined.Send, Hub.Tools,
         "telegram bot line message atlas remote chat approve") { _, _ -> LineScreen() },
-    ScreenSpec("reachgroups", "Atlas in your chats", "Atlas answers in WhatsApp groups you choose, and in your own chats", Icons.Outlined.Groups, Hub.Social,
+    ScreenSpec("reachgroups", "Korū in your chats", "Korū answers in WhatsApp groups you choose, and in your own chats", Icons.Outlined.Groups, Hub.Social,
         "group chat whatsapp atlas lists splits plans mention") { _, _ -> GroupsScreen() },
-    ScreenSpec("reachcalls", "Atlas calls for you", "Atlas phones someone, delivers your message, asks your question and reports back", Icons.Outlined.Phone, Hub.Tools,
+    ScreenSpec("reachcalls", "Korū calls for you", "Korū phones someone, delivers your message, asks your question and reports back", Icons.Outlined.Phone, Hub.Tools,
         "call phone twilio voice ask answer tailor shop agent") { _, _ -> CallsScreen() },
     ScreenSpec("reachkeys", "Logins & spending limits", "Saved logins the app agent can sign in with, and how much it may spend", Icons.Outlined.VpnKey, Hub.Money,
         "keyring login password vault mandate limit spend budget agent pay order") { _, _ -> KeysScreen() },
-    ScreenSpec("reachcurator", "Skill curator", "Atlas reviews, fixes, merges and archives its own skills every week", Icons.Outlined.AutoFixHigh, Hub.Tools,
+    ScreenSpec("reachcurator", "Skill curator", "Korū reviews, fixes, merges and archives its own skills every week", Icons.Outlined.AutoFixHigh, Hub.Tools,
         "skills curator archive restore pin improve self learning") { ct, _ -> CuratorScreen(ct) },
-    ScreenSpec("reachsoul", "Atlas's living soul", "Who Atlas is, in five parts — versioned, and Atlas proposes its own changes", Icons.Outlined.Face, Hub.Tools,
+    ScreenSpec("reachsoul", "Korū's living soul", "Who Korū is, in five parts — versioned, and Korū proposes its own changes", Icons.Outlined.Face, Hub.Tools,
         "soul identity values voice will lines persona reflect versions") { ct, _ -> SoulPlusScreen(ct) },
     ScreenSpec("reachends", "Loose ends", "Who owes you a reply, and subscriptions you pay for but don't use", Icons.Outlined.HourglassEmpty, Hub.Home,
         "loose ends follow up waiting reply subscriptions cancel unused") { ct, _ -> EndsScreen(ct) },
-    ScreenSpec("reachjudgment", "Your judgment", "Atlas learns what you always approve, and can decide those for you", Icons.Outlined.Gavel, Hub.Tools,
+    ScreenSpec("reachjudgment", "Your judgment", "Korū learns what you always approve, and can decide those for you", Icons.Outlined.Gavel, Hub.Tools,
         "judgment approvals twin decide auto approve rules") { _, _ -> JudgmentScreen() },
 )
 
@@ -110,17 +110,17 @@ private fun ago(t: Long): String = if (t <= 0) "never" else DateFormat.getDateTi
 @Composable
 fun ReachHub(open: (String) -> Unit) {
     val c = LocalContext.current
-    AtlasScreen(title = "Atlas Reach", subtitle = "Atlas acting in the world — on Telegram, in your chats, on calls and in your apps", hub = Hub.Tools) {
+    AtlasScreen(title = "Korū Reach", subtitle = "Korū acting in the world — on Telegram, in your chats, on calls and in your apps", hub = Hub.Tools) {
         item("status") {
             Card {
                 Text("Telegram line: " + when { Reach.telegramToken(c).isBlank() -> "no bot token yet"; !Line.paired(c) -> "not paired"; Line.on(c) -> "open"; else -> "paired, off" }, fontSize = 13.sp)
-                Text("Group Atlas: " + if (GroupAtlas.on(c)) "${GroupAtlas.groups(c).size} groups" else "off", fontSize = 13.sp)
+                Text("Group Korū: " + if (GroupAtlas.on(c)) "${GroupAtlas.groups(c).size} groups" else "off", fontSize = 13.sp)
                 Text("Calls: " + if (Calls.ready(c)) "ready" else "add your Twilio key", fontSize = 13.sp)
                 Text("Waiting on replies: ${LooseEnds.waiting(c).size} · Approvals waiting: ${runCatching { com.nizam.app.feature.agent.ApprovalInbox.pending(c).size }.getOrDefault(0)}", fontSize = 13.sp)
             }
         }
         ReachSpecs.drop(1).forEach { s -> item(s.id) { ListRow(s.title, supporting = s.blurb, icon = s.icon) { open("nx/" + s.id) } } }
-        item("agent") { ListRow("The app agent", supporting = "Say what you want; Atlas operates your other apps (uses your logins and limits)", icon = Icons.Outlined.AutoFixHigh) { open("power/agent") } }
+        item("agent") { ListRow("The app agent", supporting = "Say what you want; Korū operates your other apps (uses your logins and limits)", icon = Icons.Outlined.AutoFixHigh) { open("power/agent") } }
     }
 }
 
@@ -132,7 +132,7 @@ fun LineScreen() {
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(on) { while (true) { delay(3000); tick++ } }
     val token = Reach.telegramToken(c)
-    AtlasScreen(title = "Atlas line", subtitle = "Talk to Atlas from Telegram, wherever you are") {
+    AtlasScreen(title = "Korū line", subtitle = "Talk to Korū from Telegram, wherever you are") {
         item("how") {
             Card {
                 Text("1. In Telegram, message @BotFather → /newbot → copy the token.", fontSize = 13.sp)
@@ -155,7 +155,7 @@ fun LineScreen() {
                 }
             }
         }
-        item("tips") { Muted("Try: “what's on today?”, “/do order my usual from foodpanda”, “/call tailor | | is my suit ready?”, “/pending”, “/ends”. Atlas also sends you its alerts and finished work here.") }
+        item("tips") { Muted("Try: “what's on today?”, “/do order my usual from foodpanda”, “/call tailor | | is my suit ready?”, “/pending”, “/ends”. Korū also sends you its alerts and finished work here.") }
         item("logh") { SectionHeader("Recent") }
         Line.log(c).reversed().take(30).forEachIndexed { i, o ->
             item("l$i-$tick") { Card { Text(o.optString("who"), fontWeight = FontWeight.SemiBold, fontSize = 12.sp); Text(o.optString("text"), fontSize = 13.sp, maxLines = 6) } }
@@ -173,14 +173,14 @@ fun GroupsScreen() {
     var add by remember { mutableStateOf("") }
     var tick by remember { mutableIntStateOf(0) }
     val pending = remember(tick) { GroupAtlas.pending(c).all() }
-    AtlasScreen(title = "Atlas in your chats", subtitle = "People write “Atlas, …” and it answers in the chat", hub = Hub.Social) {
-        item("on") { Toggle("Answer in chats", "Needs Atlas's notification access. Replies start with 🤖 Atlas so nobody is misled.", on) { on = it; GroupAtlas.setOn(c, it) } }
+    AtlasScreen(title = "Korū in your chats", subtitle = "People write “Korū, …” and it answers in the chat", hub = Hub.Social) {
+        item("on") { Toggle("Answer in chats", "Needs Korū's notification access. Replies start with 🤖 Korū so nobody is misled.", on) { on = it; GroupAtlas.setOn(c, it) } }
         item("na") { TextButton({ runCatching { c.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }, Modifier.padding(horizontal = Space.page)) { Text("Notification access settings") } }
         if (pending.isNotEmpty()) {
             item("ph") { SectionHeader("Waiting for your OK") }
             pending.forEach { o -> item("p" + o.optString("id")) { Card {
                 Text("${o.optString("group")} — ${o.optString("who")}: ${o.optString("ask")}", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                Text("Atlas needs: " + o.optString("question"), fontSize = 13.sp)
+                Text("Korū needs: " + o.optString("question"), fontSize = 13.sp)
                 Text("Would send: " + o.optString("draft"), fontSize = 13.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button({ Feedback.show(GroupAtlas.release(c, o.optString("id"), true)); tick++ }) { Text("Send it") }
@@ -196,7 +196,7 @@ fun GroupsScreen() {
                     Button({ if (add.isNotBlank()) { groups = (groups + add.trim()).distinct(); GroupAtlas.setGroups(c, groups); add = "" } }) { Text("As a group") }
                     OutlinedButton({ if (add.isNotBlank()) { mine = (mine + add.trim()).distinct(); GroupAtlas.setMine(c, mine); add = "" } }) { Text("As my own chat") }
                 }
-                Text("Groups get a walled-off Atlas that only knows that group. “My own chat” (e.g. your second number) gets your full personal Atlas.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Groups get a walled-off Korū that only knows that group. “My own chat” (e.g. your second number) gets your full personal Korū.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         val recent = GroupAtlas.recentChats().filter { s -> s.title !in groups && s.title !in mine }.take(8)
@@ -216,7 +216,7 @@ fun GroupsScreen() {
         } }
         item("mh") { SectionHeader("My own chats") }
         if (mine.isEmpty()) item("me") { Muted("None yet.") }
-        mine.forEach { g -> item("m$g") { ListRow(g, supporting = "Full Atlas — start a message with “Atlas,”", trailing = { TextButton({ mine = mine - g; GroupAtlas.setMine(c, mine) }) { Text("Remove") } }) } }
+        mine.forEach { g -> item("m$g") { ListRow(g, supporting = "Full Korū — start a message with “Korū,”", trailing = { TextButton({ mine = mine - g; GroupAtlas.setMine(c, mine) }) { Text("Remove") } }) } }
     }
 }
 
@@ -231,7 +231,7 @@ fun CallsScreen() {
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(4000); tick++ } }
     val calls = remember(tick) { Calls.all(c) }
-    AtlasScreen(title = "Atlas calls for you", subtitle = "It speaks your message, asks your question, and tells you the answer") {
+    AtlasScreen(title = "Korū calls for you", subtitle = "It speaks your message, asks your question, and tells you the answer") {
         if (!Calls.ready(c)) item("setup") { Card {
             Text("Set up once", fontWeight = FontWeight.SemiBold)
             Text("Make a Twilio account, buy a number, then in Settings › API keys add “Twilio” as AccountSID:AuthToken and “Twilio number” as +1… (or the ATLAS_KEY_TWILIO and ATLAS_KEY_TWILIO_FROM secrets). Calls to Pakistan are charged by Twilio per minute.", fontSize = 13.sp)
@@ -242,12 +242,12 @@ fun CallsScreen() {
                 OutlinedTextField(msg, { msg = it }, Modifier.fillMaxWidth(), placeholder = { Text("What to tell them (optional)") }, minLines = 2)
                 OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), placeholder = { Text("What to ask them (they answer after a beep)") }, minLines = 2)
                 Button({ Feedback.show(Calls.place(c, who, msg, q)); tick++ }, enabled = who.isNotBlank() && (msg.isNotBlank() || q.isNotBlank())) { Text("Call now") }
-                Text("Atlas only calls when you press this, or when you ask it to and approve.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Korū only calls when you press this, or when you ask it to and approve.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item("intro") {
             Column(Modifier.padding(horizontal = Space.page, vertical = 8.dp)) {
-                OutlinedTextField(intro, { intro = it; Reach.p(c).edit().putString("call_intro", it).apply() }, Modifier.fillMaxWidth(), label = { Text("How Atlas introduces itself") })
+                OutlinedTextField(intro, { intro = it; Reach.p(c).edit().putString("call_intro", it).apply() }, Modifier.fillMaxWidth(), label = { Text("How Korū introduces itself") })
             }
         }
         item("h") { SectionHeader("Calls") }
@@ -276,7 +276,7 @@ fun KeysScreen() {
     val limits = remember(tick) { Mandates.all(c) }
     AtlasScreen(title = "Logins & spending limits", subtitle = "What the app agent may sign in to, and how much it may spend", hub = Hub.Money) {
         item("kh") { SectionHeader("Saved logins") }
-        item("kn") { Muted("Sealed with your phone's secure hardware key. Never shown again, never sent to the AI, and Atlas asks before each sign-in. Banking and wallet apps stay off-limits.") }
+        item("kn") { Muted("Sealed with your phone's secure hardware key. Never shown again, never sent to the AI, and Korū asks before each sign-in. Banking and wallet apps stay off-limits.") }
         keys.forEach { k -> item("k" + k.optString("id")) { ListRow(k.optString("app"), supporting = k.optString("user") + " · ••••••",
             trailing = { TextButton({ Keyring.remove(c, k.optString("id")); tick++ }) { Text("Remove") } }) } }
         item("kadd") {
@@ -327,7 +327,7 @@ fun CuratorScreen(container: AppContainer) {
     val skills = remember(tick) { com.nizam.app.feature.agent.SkillsPro.all(c) }
     val archived = remember(tick) { SkillCurator.archive(c).all().sortedByDescending { it.optLong("t") } }
     val reports = remember(tick) { SkillCurator.reports(c).all().sortedByDescending { it.optLong("t") }.take(5) }
-    AtlasScreen(title = "Skill curator", subtitle = "Atlas keeps its own skills sharp. It never deletes — archived skills come back with a tap.") {
+    AtlasScreen(title = "Skill curator", subtitle = "Korū keeps its own skills sharp. It never deletes — archived skills come back with a tap.") {
         item("on") { Toggle("Weekly review", "Last run: " + ago(SkillCurator.lastRun(c)), on) { on = it; SkillCurator.setOn(c, it) } }
         item("run") { Button({ busy = true; scope.launch { val r = withContext(Dispatchers.IO) { runCatching { SkillCurator.run(c, container) }.getOrElse { "Couldn't run: " + Feedback.friendly(it) } }; busy = false; tick++; Feedback.show(r.lines().first()) } },
             Modifier.padding(horizontal = Space.page), enabled = !busy) { Text(if (busy) "Reviewing…" else "Review now") } }
@@ -354,9 +354,9 @@ fun SoulPlusScreen(container: AppContainer) {
     var busy by remember { mutableStateOf(false) }
     val proposals = remember(tick) { SoulPlus.proposals(c).all() }
     val versions = remember(tick) { SoulPlus.versions(c).all().sortedByDescending { it.optLong("t") }.take(12) }
-    AtlasScreen(title = "Atlas's living soul", subtitle = "Read before every answer. Every change is kept, so you can go back.") {
+    AtlasScreen(title = "Korū's living soul", subtitle = "Read before every answer. Every change is kept, so you can go back.") {
         if (proposals.isNotEmpty()) {
-            item("ph") { SectionHeader("Atlas proposes") }
+            item("ph") { SectionHeader("Korū proposes") }
             proposals.forEach { o -> item("p" + o.optString("id")) { Card {
                 Text(SoulPlus.PARTS.firstOrNull { it.first == o.optString("part") }?.second.orEmpty(), fontWeight = FontWeight.SemiBold)
                 Text(o.optString("text"), fontSize = 13.sp)
@@ -375,9 +375,9 @@ fun SoulPlusScreen(container: AppContainer) {
         } }
         item("save") { Row(Modifier.padding(horizontal = Space.page, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button({ SoulPlus.save(c, parts.mapValues { it.value.value }, "Edited by you"); tick++; Feedback.show("Soul saved") }) { Text("Save") }
-            OutlinedButton({ busy = true; scope.launch { val r = withContext(Dispatchers.IO) { runCatching { SoulPlus.reflect(c, container) }.getOrElse { Feedback.friendly(it) } }; busy = false; tick++; Feedback.show(r) } }, enabled = !busy) { Text(if (busy) "Reflecting…" else "Let Atlas reflect now") }
+            OutlinedButton({ busy = true; scope.launch { val r = withContext(Dispatchers.IO) { runCatching { SoulPlus.reflect(c, container) }.getOrElse { Feedback.friendly(it) } }; busy = false; tick++; Feedback.show(r) } }, enabled = !busy) { Text(if (busy) "Reflecting…" else "Let Korū reflect now") }
         } }
-        item("ref") { Toggle("Weekly reflection", "Atlas proposes changes to itself; nothing changes until you accept", reflect) { reflect = it; SoulPlus.setReflect(c, it) } }
+        item("ref") { Toggle("Weekly reflection", "Korū proposes changes to itself; nothing changes until you accept", reflect) { reflect = it; SoulPlus.setReflect(c, it) } }
         item("vh") { SectionHeader("Versions") }
         if (versions.isEmpty()) item("ve") { Muted("No earlier versions yet.") }
         versions.forEach { v -> item("v" + v.optString("id")) { ListRow(ago(v.optLong("t")), supporting = v.optString("why"),
@@ -435,7 +435,7 @@ fun JudgmentScreen() {
     var on by remember { mutableStateOf(Judgment.on(c)) }
     var tick by remember { mutableIntStateOf(0) }
     val rules = remember(tick) { Judgment.rules(c).all().sortedByDescending { it.optInt("yes") } }
-    AtlasScreen(title = "Your judgment", subtitle = "What you always approve, Atlas can decide — only where you say so") {
+    AtlasScreen(title = "Your judgment", subtitle = "What you always approve, Korū can decide — only where you say so") {
         item("on") { Toggle("Use my judgment", "High-risk requests always wait for you. One “no” and that rule goes back to asking.", on) { on = it; Judgment.setOn(c, it) } }
         if (rules.isEmpty()) item("e") { Muted("Approve or decline a few things in the approval inbox and the patterns appear here.") }
         rules.forEach { r -> item("r" + r.optString("id") + tick) { Card {
@@ -443,7 +443,7 @@ fun JudgmentScreen() {
             Text("You approved ${r.optInt("yes")} · declined ${r.optInt("no")}", fontSize = 13.sp)
             if (r.optString("example").isNotBlank()) Text("e.g. " + r.optString("example"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (Judgment.ready(r)) "Let Atlas decide these" else "Needs 3 approvals and no declines", Modifier.weight(1f), fontSize = 13.sp)
+                Text(if (Judgment.ready(r)) "Let Korū decide these" else "Needs 3 approvals and no declines", Modifier.weight(1f), fontSize = 13.sp)
                 Switch(r.optBoolean("auto"), { Judgment.setAuto(c, r.optString("id"), it); tick++ }, enabled = Judgment.ready(r))
             }
         } } }

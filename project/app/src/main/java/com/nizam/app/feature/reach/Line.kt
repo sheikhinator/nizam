@@ -58,7 +58,7 @@ object Line {
         if (buttons.isNotEmpty()) form["reply_markup"] = JSONObject().put("inline_keyboard", JSONArray().put(JSONArray().apply {
             buttons.forEach { (label, data) -> put(JSONObject().put("text", label).put("callback_data", data.take(60))) } })).toString()
         val ok = runCatching { Reach.postForm(api(c, "sendMessage"), form); true }.getOrDefault(false)
-        if (ok) addLog(c, "Atlas", text)
+        if (ok) addLog(c, "Korū", text)
         return ok
     }
     /** Fire-and-forget from places that aren't suspending. Plain text only (no markdown parsing). */
@@ -98,14 +98,14 @@ object Line {
             if (text.removePrefix("/start").trim() == code(c)) {
                 p(c).edit().putLong("tg_chat", from).putString("tg_name", m.optJSONObject("from")?.optString("first_name").orEmpty()).apply()
                 newCode(c)
-                send(c, "Paired. This chat is now your line to Atlas. Write to me any time — I can use your apps, data and tools. Things that need your OK will come with buttons.")
+                send(c, "Paired. This chat is now your line to Korū. Write to me any time — I can use your apps, data and tools. Things that need your OK will come with buttons.")
             }
             return
         }
         if (from != chatId(c) || text.isBlank()) return
         addLog(c, "You", text)
         when {
-            text == "/start" || text == "/help" -> { send(c, "Just write normally. Shortcuts:\n/do <task> — Atlas operates your phone's apps\n/call <name or number> | <message> | <question> — Atlas phones someone and reports back\n/pending — things waiting for your OK\n/ends — loose ends Atlas is watching"); return }
+            text == "/start" || text == "/help" -> { send(c, "Just write normally. Shortcuts:\n/do <task> — Korū operates your phone's apps\n/call <name or number> | <message> | <question> — Korū phones someone and reports back\n/pending — things waiting for your OK\n/ends — loose ends Korū is watching"); return }
             text == "/pending" -> { showPending(c); return }
             text == "/ends" -> { send(c, LooseEnds.summary(c)); return }
             text.startsWith("/do ") -> { com.nizam.app.feature.future.AppAgent.start(c, container, text.removePrefix("/do ").trim()); send(c, "On it — working on your phone now. I'll message you when done."); return }
@@ -180,9 +180,9 @@ class LineService : Service() {
     override fun onBind(i: Intent?): IBinder? = null
     override fun onStartCommand(i: Intent?, flags: Int, startId: Int): Int {
         val nm = getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("atlas_line", "Atlas line", NotificationManager.IMPORTANCE_MIN))
-        val n = Notification.Builder(this, "atlas_line").setSmallIcon(android.R.drawable.stat_notify_chat).setContentTitle("Atlas line is open")
-            .setContentText("You can message Atlas from Telegram").setOngoing(true).build()
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("atlas_line", "Korū line", NotificationManager.IMPORTANCE_MIN))
+        val n = Notification.Builder(this, "atlas_line").setSmallIcon(android.R.drawable.stat_notify_chat).setContentTitle("Korū line is open")
+            .setContentText("You can message Korū from Telegram").setOngoing(true).build()
         runCatching { if (Build.VERSION.SDK_INT >= 34) startForeground(5810, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(5810, n) }
         if (!Line.on(this)) { stopSelf(); return START_NOT_STICKY }
         Line.runLoop(applicationContext)

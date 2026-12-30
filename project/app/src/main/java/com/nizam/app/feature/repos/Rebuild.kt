@@ -14,13 +14,13 @@ import org.json.JSONObject
 object Rebuild {
     data class Built(val html: String, val about: String, val color: String, val tools: List<ModTool>, val perms: JSONArray?, val note: String)
 
-    private const val RULES = """You rebuild open-source apps as one self-contained web page that runs inside Atlas on a phone.
+    private const val RULES = """You rebuild open-source apps as one self-contained web page that runs inside Korū on a phone.
 Rules:
 - Make it look like THAT app: its own colours, logo, layout, sidebar or tabs, names of its screens and buttons, taken from the screenshots and README. Never a generic template.
 - It must really work: real screens, real forms, lists that add and remove, settings that stick. Keep data with atlas.set(key, value) and atlas.get(key) (both synchronous, JSON values).
 - Phone first: fits 360px wide, scrolls, big enough to tap. Light and dark follow prefers-color-scheme.
 - Everything in one HTML file: inline CSS and JS, no build step. Only load outside code if it is essential, from https://cdn.jsdelivr.net or https://unpkg.com.
-- Offer 2 to 6 tools to Atlas, for the app's main jobs, with atlas.tool(name, about, ["arg names"], function(args){ ...; return result }). Results are short text or JSON. Tools change the app's own data and screens; the screen updates when a tool runs.
+- Offer 2 to 6 tools to Korū, for the app's main jobs, with atlas.tool(name, about, ["arg names"], function(args){ ...; return result }). Results are short text or JSON. Tools change the app's own data and screens; the screen updates when a tool runs.
 - If its real engine needs a server (a bot platform, a database server, a model server), rebuild its panel fully, keep what it would send as a queue in the app, and show one honest line saying the engine would need a computer.
 - Don't copy secrets, trackers or analytics. Don't invent features the README doesn't describe.
 Reply in exactly two fenced blocks: first ```html with the whole page, then ```json with {"about":"one plain sentence","color":"#hex","tools":[{"name":"","about":"","args":[]}],"perms":[{"id":"internet|notify|chat|ai|files|camera|microphone","why":"","hosts":[]}],"note":"what would still need a computer, or empty"}"""

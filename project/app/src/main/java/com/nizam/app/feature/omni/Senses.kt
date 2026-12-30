@@ -150,7 +150,7 @@ fun EchoScreen() {
         if (!d.startsWith("Couldn't") && !d.startsWith("Listening needs")) Echo.store(c).update(o.optString("id")) { it.put("caption", d.trim()) }; v++ } }
     val list = remember(v) { Echo.store(c).all().sortedByDescending { it.optLong("t") } }
     Column {
-        OCard { OTitle("Atlas Echo"); OMuted("Five seconds of the world around you, once a day. After a year it's an album of your life.")
+        OCard { OTitle("Korū Echo"); OMuted("Five seconds of the world around you, once a day. After a year it's an album of your life.")
             Row { OText("Remind me once a day  "); androidx.compose.material3.Switch(on, { on = it; p.edit().putBoolean("on", it).apply() }) }
             OBtn(if (rec) "Listening…" else "🎙 Capture today's echo", !rec) { record() } }
         if (list.isNotEmpty()) OBtn2("▶ Play the album") { scope.launch { list.reversed().forEach { e -> runCatching { O.play(c, File(e.optString("file")).readBytes()) }; kotlinx.coroutines.delay(5600) } } }
@@ -173,7 +173,7 @@ fun SoundIdScreen() {
             else -> "What is this sound? Identify it as specifically as you can (animal, bird, song, machine, place) with confidence."
         }, w); busy = false } }
     Column {
-        OCard { OTitle("Sound ID"); OMuted("Hold the phone near the sound. Atlas listens for 8 seconds.")
+        OCard { OTitle("Sound ID"); OMuted("Hold the phone near the sound. Korū listens for 8 seconds.")
             OChips(listOf("Anything", "Bird or animal", "Song", "Car or machine"), mode) { mode = it }
             OBtn(if (busy) "Listening…" else "🎧 Listen", !busy) { listen() } }
         if (out.isNotBlank()) OCard { OMd(out) }
@@ -206,7 +206,7 @@ fun ConvoCoachScreen() {
             "3. Where they were clear, and where they rambled or hedged (quote briefly).\n4. Tone overall.\n5. Three things to say or do better next time, concrete.\nUse short headings. Be kind and honest.", w)
         busy = false } }
     Column {
-        OCard { OTitle("Conversation coach"); OMuted("Record an important conversation (with everyone's consent). Afterwards Atlas shows talk time, interruptions, clarity, tone, and what to say better. Up to 8 minutes; nothing is kept.")
+        OCard { OTitle("Conversation coach"); OMuted("Record an important conversation (with everyone's consent). Afterwards Korū shows talk time, interruptions, clarity, tone, and what to say better. Up to 8 minutes; nothing is kept.")
             OChips(listOf("Meeting", "Interview", "Hard talk", "Presentation", "Sales call"), kind) { kind = it }
             if (!rec) OBtn(if (busy) "Analysing…" else "● Start recording", !busy) { start() }
             else { OText("● Recording ${sec / 60}:${"%02d".format(sec % 60)}"); OBtn("■ Stop and analyse") { Rec.stop = true } } }
@@ -229,7 +229,7 @@ fun MorningMirrorScreen() {
             "Speak like a calm co-pilot: one line on how they seem, one small body tip (water, posture, light), then today's plan in 3 lines. Under 90 words. Plain text.", "Warm, brief, spoken.", 300)
         busy = false; com.nizam.app.feature.being.BeingVoice.speak(c, out, "calm") } }
     Column {
-        OCard { OTitle("Morning mirror"); OMuted("Take a selfie in the morning. Atlas reads posture, tiredness and light, then talks you through the day like a calm co-pilot. The photo is deleted straight away.")
+        OCard { OTitle("Morning mirror"); OMuted("Take a selfie in the morning. Korū reads posture, tiredness and light, then talks you through the day like a calm co-pilot. The photo is deleted straight away.")
             OBtn(if (busy) "Looking…" else "🪞 Open the mirror", !busy) { shoot() } }
         if (out.isNotBlank()) OCard { OText(out); OBtn2("🔊 Again") { com.nizam.app.feature.being.BeingVoice.speak(c, out, "calm") } }
     }
@@ -246,7 +246,7 @@ fun FridgeBrainScreen() {
         raw = bmp?.let { O.see(c, "Look inside this fridge or kitchen shelf. Output only JSON: {\"items\":[{\"name\":\"\",\"state\":\"fresh|use soon|going off\",\"days_left\":0}],\"tonight\":{\"dish\":\"a Pakistani or simple home meal that uses what's going off first\",\"uses\":[\"\"],\"steps\":[\"\"]},\"buy\":[\"what's missing for a few staple meals\"]}", it) } ?: ""
         res = com.nizam.app.feature.nx.EngineX.json(raw); busy = false } }
     Column {
-        OCard { OTitle("Fridge brain"); OMuted("Snap your fridge or shelf. Atlas lists what's there, what goes off first, and tonight's meal that uses it up.")
+        OCard { OTitle("Fridge brain"); OMuted("Snap your fridge or shelf. Korū lists what's there, what goes off first, and tonight's meal that uses it up.")
             OBtn(if (busy) "Looking…" else "📷 Snap the fridge", !busy) { shoot() } }
         res?.let { r ->
             OCard { OTitle("What's in there")

@@ -109,7 +109,7 @@ object Lenses {
 
     const val RULES = "Use only the data given and say plainly when it is thin (one line on what to log to sharpen it). " +
         "Be specific: numbers, dates, names of days. Short headings and bullets, under 260 words. Never invent data. " +
-        "Never write Quran verses or hadith text yourself; point to Atlas's Quran and Hadith screens instead. Medical points are never a diagnosis. " +
+        "Never write Quran verses or hadith text yourself; point to Korū's Quran and Hadith screens instead. Medical points are never a diagnosis. " +
         "End with one last line exactly like 'Confidence: high — why' (high, medium or low, from how much data there was)."
 
     /** One reading, written by Atlas from the user's own data. */
@@ -122,13 +122,13 @@ object Lenses {
             append("Today is ").append(LocalDate.now()).append(" (").append(LocalDate.now().dayOfWeek.name.lowercase()).append(").\n")
             if (stats.isNotEmpty()) append("Worked out on the phone: ").append(stats.joinToString("; ") { "${it.first} ${it.second}" }).append("\n")
             append("The user's recorded data, shared by them (newest first):\n")
-            append(dataText(items).ifBlank { "(nothing recorded yet in these parts of Atlas)" })
+            append(dataText(items).ifBlank { "(nothing recorded yet in these parts of Korū)" })
             if (question.isNotBlank()) append("\nWhat they asked: ").append(question.trim())
             append("\n\nTask: ").append(lens.ask)
         }
         Pulse.emit(Pulse.Kind.WORKING, lens.title, "Reading ${items.size} entries", lens.hub.label)
         val out = Ai.generate(container.settingsRepository, prompt,
-            "You are Atlas, reading across the user's life for one feature: ${lens.title} (${lens.what}). $RULES", 900, lens.web)
+            "You are Korū, reading across the user's life for one feature: ${lens.title} (${lens.what}). $RULES", 900, lens.web)
         JsonStore(c, "lens_${lens.id}").let { st -> st.save((st.all() + JSONObject().put("id", System.currentTimeMillis().toString())
             .put("q", question).put("text", out).put("at", System.currentTimeMillis())).takeLast(30)) }
         Pulse.emit(Pulse.Kind.DONE, lens.title, out.lineSequence().firstOrNull { it.isNotBlank() }?.trim('#', ' ', '*')?.take(90).orEmpty(), lens.hub.label)
@@ -143,7 +143,7 @@ object Lenses {
         val tasks = raw.lines().map { it.trim().trimStart('-', '•', '*', ' ').replace(Regex("^\\d+[.)]\\s*"), "").trim() }
             .filter { it.length in 3..90 }.take(4)
         tasks.forEach { t ->
-            ApprovalInbox.add(container.appContext, "Atlas · $source", "add_task", JSONObject().put("title", t),
+            ApprovalInbox.add(container.appContext, "Korū · $source", "add_task", JSONObject().put("title", t),
                 Reviewer.Verdict("low", "approve", "Adds a task to your own list"), "Suggested by $source")
         }
         if (tasks.isNotEmpty()) Pulse.emit(Pulse.Kind.CHANGED, "${tasks.size} tasks waiting for you", source, Hub.Work.label)
@@ -152,7 +152,7 @@ object Lenses {
 
     /** Keep a reading in Notes (after approval). */
     fun proposeNote(container: AppContainer, title: String, text: String) {
-        ApprovalInbox.add(container.appContext, "Atlas · $title", "add_note", JSONObject().put("title", "$title · ${LocalDate.now()}").put("body", text),
+        ApprovalInbox.add(container.appContext, "Korū · $title", "add_note", JSONObject().put("title", "$title · ${LocalDate.now()}").put("body", text),
             Reviewer.Verdict("low", "approve", "Saves a note in your own Notes"), "Keep this reading")
     }
 
@@ -179,7 +179,7 @@ fun LensScreen(lens: Lens, container: AppContainer, open: (String) -> Unit) {
 
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         Text(if (sources.isEmpty()) "Reads from: ${lens.reads.joinToString(", ").ifBlank { "everything" }} (nothing logged yet)"
-            else "Reads from ${sources.size} part${if (sources.size == 1) "" else "s"} of Atlas", style = MaterialTheme.typography.labelLarge,
+            else "Reads from ${sources.size} part${if (sources.size == 1) "" else "s"} of Korū", style = MaterialTheme.typography.labelLarge,
             color = lens.hub.tint())
         if (sources.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
             sources.take(10).forEach { (s, n) -> Capsule("$s · $n", false) {} }
@@ -203,7 +203,7 @@ fun LensScreen(lens: Lens, container: AppContainer, open: (String) -> Unit) {
                 scope.launch {
                     runCatching { Lenses.read(container, lens, q) }
                         .onSuccess { result = it; version++ }
-                        .onFailure { Feedback.show(it.message ?: "Atlas couldn't read it just now") }
+                        .onFailure { Feedback.show(it.message ?: "Korū couldn't read it just now") }
                     busy = false
                 }
             }, enabled = !busy && (lens.input == null || q.isNotBlank() || items.isNotEmpty())) {

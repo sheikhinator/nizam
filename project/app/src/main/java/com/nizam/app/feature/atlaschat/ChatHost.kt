@@ -61,7 +61,7 @@ object ChatNotifier {
     fun show(c: Context, title: String, body: String, pub: String) {
         runCatching {
             val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, "Atlas Messenger", NotificationManager.IMPORTANCE_HIGH))
+            if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, "Korū Messenger", NotificationManager.IMPORTANCE_HIGH))
             if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
             val intent = c.packageManager.getLaunchIntentForPackage(c.packageName)
             val pi = PendingIntent.getActivity(c, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

@@ -158,7 +158,7 @@ fun BoxScope.RightPanel(channel: String, glance: String?) {
                 item {
                     Text("Small choices", style = MaterialTheme.typography.labelLarge, color = cs.tertiary, modifier = Modifier.padding(top = 18.dp, bottom = 2.dp))
                     ToggleRow("Answer in Roman Urdu when I write in it", Harmony.romanMirror) { Harmony.set(ctx, "roman_mirror", it) }
-                    ToggleRow("Lighter words where Atlas is less sure", Harmony.honest) { Harmony.set(ctx, "honest", it) }
+                    ToggleRow("Lighter words where Korū is less sure", Harmony.honest) { Harmony.set(ctx, "honest", it) }
                     ToggleRow("Pictures in the page's colours", Harmony.duotone) { Harmony.set(ctx, "duotone", it) }
                     ToggleRow("Older messages step back", Harmony.readFade) { Harmony.set(ctx, "read_fade", it) }
                     FontRow()
@@ -215,7 +215,7 @@ fun BoxScope.TimeMap(channel: String) {
     Box(Modifier.matchParentSize().background(cs.background.copy(alpha = 0.96f)).clickable(interactionSource = null, indication = null) { Harmony.timeMap = false }) {
         LazyColumn(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
-                Text("Every day with Atlas", style = letterpress(MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)),
+                Text("Every day with Korū", style = letterpress(MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)),
                     color = cs.onSurface, modifier = Modifier.padding(top = 76.dp, bottom = 4.dp))
                 Text("Tap a day to go there. Pinch out or tap outside to come back.", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
             }
@@ -286,7 +286,7 @@ fun QuickAsk(container: AppContainer) {
                 Column(Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         LineArtPlanet(Modifier.size(28.dp))
-                        Text("Ask Atlas", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 10.dp))
+                        Text("Ask Korū", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 10.dp))
                     }
                     OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(top = 12.dp), placeholder = { Text("Anything, from anywhere") },
                         shape = RoundedCornerShape(20.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),

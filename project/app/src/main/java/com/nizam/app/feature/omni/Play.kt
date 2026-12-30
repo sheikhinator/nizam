@@ -118,7 +118,7 @@ fun VillageScreen() {
     val ppl = remember(v) { Village.people(c).all() }
     val days = remember(v) { Village.days(c).all().sortedByDescending { it.optLong("t") } }
     Column {
-        if (!Being.born(c)) { OCard { OText("Your being hasn't hatched yet. Open Your Atlas being first; then it gets neighbours.") }; return@Column }
+        if (!Being.born(c)) { OCard { OText("Your being hasn't hatched yet. Open Your Korū being first; then it gets neighbours.") }; return@Column }
         Box(Modifier.fillMaxWidth().height(170.dp).clip(com.nizam.app.ui.design.labShape(20.dp)).background(Brush.verticalGradient(listOf(Color(0xFF7EC8F2), Color(0xFFBFE6C4))))) {
             Box(Modifier.fillMaxWidth().height(40.dp).align(Alignment.BottomCenter).background(Color(0xFF6FA86A)))
             Row(Modifier.align(Alignment.BottomStart).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
@@ -217,7 +217,7 @@ fun LifeArcadeScreen() {
             else -> {
                 var text by remember { mutableStateOf("") }; var typed by remember { mutableStateOf("") }; var t0 by remember { mutableLongStateOf(0L) }; var result by remember { mutableStateOf("") }
                 OBtn("New race from my notes") { scope.launch { val n = O.container(c).noteRepository.everything().filter { it.body.length > 60 }.randomOrNull()
-                    text = (n?.body ?: "Atlas is a living app that runs your whole life from one place.").replace(Regex("\\s+"), " ").take(140); typed = ""; t0 = 0; result = "" } }
+                    text = (n?.body ?: "Korū is a living app that runs your whole life from one place.").replace(Regex("\\s+"), " ").take(140); typed = ""; t0 = 0; result = "" } }
                 if (text.isNotBlank()) { OCard { OText(text) }
                     OField(typed, "Type it as fast as you can") { if (t0 == 0L) t0 = System.currentTimeMillis(); typed = it
                         if (it.length >= text.length) { val min = (System.currentTimeMillis() - t0) / 60000.0; val acc = text.zip(it).count { (a, b) -> a == b } * 100 / text.length
@@ -394,7 +394,7 @@ fun RandomAdventureScreen() {
         val lat = loc.latitude + d * Math.cos(b) / 111_320.0; val lng = loc.longitude + d * Math.sin(b) / (111_320.0 * Math.cos(Math.toRadians(loc.latitude)))
         spot = JSONObject().put("lat", lat).put("lng", lng).put("theme", themes.random()).put("m", d.toInt()).put("t", System.currentTimeMillis()) }
     Column {
-        OCard { OTitle("Random adventure"); OMuted("Atlas picks a random point near you and a mission. Go, look, log what you found. Location is read only when you tap.")
+        OCard { OTitle("Random adventure"); OMuted("Korū picks a random point near you and a mission. Go, look, log what you found. Location is read only when you tap.")
             OChips(listOf("500 m", "1 km", "3 km"), radius) { radius = it }; OBtn("🎲 Roll an adventure") { go() } }
         spot?.let { s -> OCard { OTitle("🎯 ${s.optString("theme")}"); OText("${s.optInt("m")} m away")
             OBtn("Open in maps") { runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${s.optDouble("lat")},${s.optDouble("lng")}?q=${s.optDouble("lat")},${s.optDouble("lng")}(Adventure)")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
@@ -415,7 +415,7 @@ fun StepOutScreen() {
         "Format: first line 'SAFE: about N minutes' or 'STAY: reason'. Then the score in one line.", "Be current. Use the web.", 250, web = true); busy = false } }
     LaunchedEffect(watching) { com.nizam.app.ui.design.guard { while (watching) { check(); delay(180_000) } } }
     Column {
-        OCard { OTitle("Step-out timer"); OMuted("Watching a match? Atlas watches the live state and tells you the safe moment for a chai or toilet break, then what you missed.")
+        OCard { OTitle("Step-out timer"); OMuted("Watching a match? Korū watches the live state and tells you the safe moment for a chai or toilet break, then what you missed.")
             OField(match, "Match (e.g. Pakistan vs India T20)") { match = it }
             ORow { OBtn(if (busy) "Checking…" else "Can I step out?", !busy) { check() }; OBtn2(if (watching) "Stop watching" else "Watch every 3 min") { watching = !watching } } }
         if (out.isNotBlank()) OCard { OMd(out)

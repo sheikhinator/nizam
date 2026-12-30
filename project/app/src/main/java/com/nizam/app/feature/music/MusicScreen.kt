@@ -646,7 +646,7 @@ private fun DiscoverTab(changed: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Group(Modifier.padding(top = 8.dp)) {
             Text("Your files", style = MaterialTheme.typography.titleMedium)
-            Text("MP3, M4A, FLAC, OGG, WAV — copied into Atlas with their tags and art.", style = MaterialTheme.typography.bodySmall,
+            Text("MP3, M4A, FLAC, OGG, WAV — copied into Korū with their tags and art.", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(onClick = { importer.launch(arrayOf("audio/*")) }, modifier = Modifier.padding(top = 8.dp)) { Text("Import music") }
         }
@@ -1053,7 +1053,7 @@ private fun TrackSheet(t: Track, onClose: () -> Unit, onChanged: () -> Unit) {
                                 runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(pattern.format(Uri.encode("${t.artist} ${t.title}")))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                 menu = false })
                         }
-                        if (t.source != "device") DropdownMenuItem({ Text("Delete from Atlas", color = MaterialTheme.colorScheme.error) },
+                        if (t.source != "device") DropdownMenuItem({ Text("Delete from Korū", color = MaterialTheme.colorScheme.error) },
                             { MusicLibrary.deleteOwn(c, t); menu = false; onChanged(); onClose() })
                     }
                 }
@@ -1107,7 +1107,7 @@ private fun TrackSheet(t: Track, onClose: () -> Unit, onChanged: () -> Unit) {
                 Text("Metadata and covers from Deezer's public catalogue.", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (t.source == "device") Text("Edits to your phone's own files are kept in Atlas; files Atlas downloaded or imported get the tags written in.",
+            if (t.source == "device") Text("Edits to your phone's own files are kept in Korū; files Korū downloaded or imported get the tags written in.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
             HorizontalDivider(Modifier.padding(top = 12.dp), color = Color.Transparent)
         }

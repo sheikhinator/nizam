@@ -159,9 +159,9 @@ object Recall {
         }
         DuetStore.load(c)
         for (w in ws) {
-            runCatching { container.agentMemory.notesLike(w).take(5).forEach { add("What Atlas knows", "Memory", it.text, it.createdAt) } }
-            runCatching { container.agentMemory.turnsLike(w, 6).forEach { add("Chat", if (it.fromUser) "You said" else "Atlas said", it.text, it.createdAt) } }
-            DuetStore.msgs.value.filter { it.text.contains(w, true) && it.kind == "text" }.takeLast(5).forEach { add("Chat", if (it.fromUser) "You said" else "Atlas said", it.text, it.at) }
+            runCatching { container.agentMemory.notesLike(w).take(5).forEach { add("What Korū knows", "Memory", it.text, it.createdAt) } }
+            runCatching { container.agentMemory.turnsLike(w, 6).forEach { add("Chat", if (it.fromUser) "You said" else "Korū said", it.text, it.createdAt) } }
+            DuetStore.msgs.value.filter { it.text.contains(w, true) && it.kind == "text" }.takeLast(5).forEach { add("Chat", if (it.fromUser) "You said" else "Korū said", it.text, it.at) }
             runCatching { container.noteRepository.search(w).first().take(4).forEach { add("Notes", it.title, it.title + ". " + it.body, it.updatedAt) } }
             runCatching { container.diaryRepository.entries().first().filter { it.body.contains(w, true) }.take(3).forEach { add("Diary", it.localDate, it.body, it.createdAt) } }
             DuetStore.tasks.value.filter { it.title.contains(w, true) || it.summary.contains(w, true) || it.outcome.contains(w, true) }.take(3)
@@ -182,7 +182,7 @@ object Recall {
         val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy")
         val block = src.joinToString("\n") { s -> "[${s.n}] (${s.kind}${if (s.at > 0) ", " + java.time.Instant.ofEpochMilli(s.at).atZone(java.time.ZoneId.systemDefault()).toLocalDate().format(fmt) else ""}) ${s.text}" }
         val a = Ai.generate(container.settingsRepository,
-            "Question: $q\n\nWhat Atlas holds:\n$block\n\nAnswer only from these, citing [n] after each fact. If they don't answer it, say plainly \"I don't know\" and what you did find. Two or three sentences.",
+            "Question: $q\n\nWhat Korū holds:\n$block\n\nAnswer only from these, citing [n] after each fact. If they don't answer it, say plainly \"I don't know\" and what you did find. Two or three sentences.",
             system = "You answer from the user's own records only. Never guess. [[group]]", maxOutputTokens = 400)
         Sources.add(src.map { Sources.S(it.n, it.title.ifBlank { it.kind }, it.text, it.url, it.kind) })
         return a.trim() to src
@@ -204,17 +204,17 @@ object Forget {
         val lines = ArrayList<String>(); var total = 0
         fun line(n: Int, what: String) { if (n > 0) { lines += "$what: $n"; total += n } }
         val notes = container.agentMemory.notesLike(t)
-        line(notes.size, "Things Atlas remembered")
+        line(notes.size, "Things Korū remembered")
         if (!dry) notes.forEach { container.agentMemory.forget(it) }
         val turns = container.agentMemory.turnsLike(t, 400).size
-        line(turns, "Lines in Atlas's chat history")
+        line(turns, "Lines in Korū's chat history")
         if (!dry) container.agentMemory.deleteTurnsLike(t)
         DuetStore.load(c)
         val msgs = DuetStore.msgs.value.filter { it.text.contains(t, true) }
         line(msgs.size, "Messages in this chat")
         if (!dry) msgs.forEach { DuetStore.remove(it.id) }
         line(if (dry) Moments.all(c).count { it.toString().contains(t, true) } else Moments.removeWhere(c) { it.toString().contains(t, true) }, "Saved moments")
-        line(if (dry) Lessons.all(c).count { it.toString().contains(t, true) } else Lessons.removeWhere(c) { it.toString().contains(t, true) }, "Lessons Atlas learned")
+        line(if (dry) Lessons.all(c).count { it.toString().contains(t, true) } else Lessons.removeWhere(c) { it.toString().contains(t, true) }, "Lessons Korū learned")
         line(if (dry) Quiet.all(c).count { it.toString().contains(t, true) } else Quiet.removeWhere(c) { it.toString().contains(t, true) }, "Kept-quiet nudges")
         val hands = Hands.all.value.count { it.what.contains(t, true) || it.detail.contains(t, true) }
         line(hands, "Hidden hands entries")
@@ -330,7 +330,7 @@ object Lessons : JStore("lessons.json", 200) {
 
     fun fromCorrection(container: AppContainer, before: String, reply: String, correction: String) = bg.launch {
         val out = runCatching { Ai.generate(container.settingsRepository,
-            "The user asked: $before\nAtlas answered: ${reply.take(600)}\nThe user corrected: $correction\n\nWrite one lesson as JSON {\"when\":\"the situation, short\",\"wrong\":\"what Atlas did wrong\",\"better\":\"what to do next time\"}.",
+            "The user asked: $before\nAtlas answered: ${reply.take(600)}\nThe user corrected: $correction\n\nWrite one lesson as JSON {\"when\":\"the situation, short\",\"wrong\":\"what Korū did wrong\",\"better\":\"what to do next time\"}.",
             system = "You write short, concrete lessons. JSON only. [[group]]", maxOutputTokens = 200) }.getOrNull() ?: return@launch
         val j = com.nizam.app.feature.repos.Rebuild.json(out) ?: return@launch
         put(container.appContext, JSONObject().put("id", newId()).put("when", j.optString("when").take(120)).put("wrong", j.optString("wrong").take(200))

@@ -116,9 +116,9 @@ object Twin {
             val container = com.nizam.app.feature.jarvis.Background.container(c)
             if (busy) {
                 val reply = runCatching { write(c, container, chat, "I'm ${busyWhy(c)} right now. Reply briefly for me; if it's important, say I'll get back soon.") }.getOrNull() ?: return@launch
-                val text = if (signed(c)) "$reply\n— Atlas (my assistant)" else reply
+                val text = if (signed(c)) "$reply\n— Korū (my assistant)" else reply
                 if (send(c, chat, text)) com.nizam.app.feature.notify.Notifications.post(c, com.nizam.app.feature.notify.Notifications.CHANNEL_NUDGE,
-                    1100 + (title.hashCode() and 0xFF), "Atlas replied to $title", text)
+                    1100 + (title.hashCode() and 0xFF), "Korū replied to $title", text)
             } else suggest(c, container, chat)
         }
     }
@@ -214,8 +214,8 @@ fun TwinScreen(container: AppContainer) {
         ChipRow(listOf("Off", "Suggest", "Busy autopilot"), mode, { mode = it; Twin.setMode(c, it) })
         Text(when (mode) {
             "Suggest" -> "New messages get three replies in your style on the notification — tap one to send. Nothing is sent without your tap."
-            "Busy autopilot" -> "While you're marked busy, Atlas answers the people below for you (never groups), and tells you what it sent."
-            else -> "Atlas doesn't touch your messages." }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            "Busy autopilot" -> "While you're marked busy, Korū answers the people below for you (never groups), and tells you what it sent."
+            else -> "Korū doesn't touch your messages." }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (mode == "Busy autopilot") Group(Modifier.padding(top = 10.dp)) {
             val on = System.currentTimeMillis() < busyUntil
             Text(if (on) "Busy until ${java.time.Instant.ofEpochMilli(busyUntil).atZone(java.time.ZoneId.systemDefault()).toLocalTime().toString().take(5)}" else "Not busy",
@@ -228,7 +228,7 @@ fun TwinScreen(container: AppContainer) {
             OutlinedTextField(people, { people = it; Twin.setPeople(c, it) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                 label = { Text("Only for (names, comma-separated — empty = everyone 1-to-1)") })
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                Text("Sign replies “— Atlas (my assistant)”", Modifier.weight(1f)); Switch(signed, { signed = it; Twin.setSigned(c, it) })
+                Text("Sign replies “— Korū (my assistant)”", Modifier.weight(1f)); Switch(signed, { signed = it; Twin.setSigned(c, it) })
             }
         }
         Label("Teach it your style · ${Twin.samples(c).size} of your messages learned")
@@ -253,7 +253,7 @@ fun TwinScreen(container: AppContainer) {
                 missed = "…"
                 scope.launch {
                     val chats = Twin.recentChats().take(15)
-                    missed = if (chats.isEmpty()) "Nothing new in your chats since Atlas started listening." else runCatching {
+                    missed = if (chats.isEmpty()) "Nothing new in your chats since Korū started listening." else runCatching {
                         Ai.generate(container.settingsRepository, chats.joinToString("\n\n") { ch -> "${ch.title}${if (ch.group) " (group)" else ""}:\n" +
                             ch.lines.takeLast(8).joinToString("\n") { "${it.first}: ${it.second}" } } +
                             "\n\nSummarise what I missed: who needs a reply from me first, anything urgent or about money/plans, then the rest in a line each.", maxOutputTokens = 600) }
@@ -262,7 +262,7 @@ fun TwinScreen(container: AppContainer) {
             }) { Text("Catch me up") }
             if (missed.isNotBlank()) Text(missed, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
         }
-        Text("Needs Atlas's notification access. Messages are only read from notifications on this phone.",
+        Text("Needs Korū's notification access. Messages are only read from notifications on this phone.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 14.dp))
         Spacer(Modifier.height(40.dp))
     }

@@ -100,15 +100,15 @@ fun AppearanceScreen(onOpen: (String) -> Unit = {}) {
                 icon = Icons.Outlined.FormatSize, trailing = { Switch(s.boldText, { v -> Comfort.update(ctx) { it.copy(boldText = v) } }) })
         }
         item("warmtint") {
-            ListRow("Night warm tint", supporting = "A soft orange tint over Atlas for late-night reading.",
+            ListRow("Night warm tint", supporting = "A soft orange tint over Korū for late-night reading.",
                 icon = Icons.Outlined.Bedtime, trailing = { Switch(s.warmTint, { v -> Comfort.update(ctx) { it.copy(warmTint = v) } }) })
         }
         item("awake") {
-            ListRow("Keep screen on", supporting = "The screen stays awake while Atlas is open. Uses more battery.",
+            ListRow("Keep screen on", supporting = "The screen stays awake while Korū is open. Uses more battery.",
                 icon = Icons.Outlined.WbSunny, trailing = { Switch(s.keepAwake, { v -> Comfort.update(ctx) { it.copy(keepAwake = v) } }) })
         }
         item("ambient") {
-            ListRow("Ambient mode when charging", supporting = "Plug in while Atlas is open and it becomes a dim bedside clock with the next prayer.",
+            ListRow("Ambient mode when charging", supporting = "Plug in while Korū is open and it becomes a dim bedside clock with the next prayer.",
                 icon = Icons.Outlined.DarkMode, trailing = { Switch(s.ambientOnCharge, { v -> Comfort.update(ctx) { it.copy(ambientOnCharge = v) } }) })
         }
         item("note") {

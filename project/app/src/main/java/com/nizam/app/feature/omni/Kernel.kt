@@ -101,7 +101,7 @@ object Journal {
                 else -> null
             }
         }.getOrNull()
-        add(c, Ghost.source ?: "Atlas", action, args, ok, summary, undo?.takeIf { it.optString("kind") != "none" })
+        add(c, Ghost.source ?: "Korū", action, args, ok, summary, undo?.takeIf { it.optString("kind") != "none" })
     }
 
     suspend fun undo(ct: AppContainer, entryId: String): String {
@@ -143,7 +143,7 @@ class NodeServer(private val c: Context) : NanoHTTPD(Node.PORT) {
         // the agent card is public, like a business card; everything else needs the token
         if (s.uri == "/.well-known/agent.json" || s.uri == "/.well-known/agent-card.json") return json(AgentCard.card(c))
         if (s.uri == "/a2a" && s.method == Method.POST) return json(runBlocking { AgentCard.inbound(c, body(s)) })
-        if (tok != Node.token(c)) return newFixedLengthResponse(Response.Status.UNAUTHORIZED, "text/plain", "Atlas Node: wrong or missing token")
+        if (tok != Node.token(c)) return newFixedLengthResponse(Response.Status.UNAUTHORIZED, "text/plain", "Korū Node: wrong or missing token")
         return when (s.uri) {
             "/mcp" -> json(runBlocking { mcp(body(s)) })
             "/api/chat" -> { val q = runCatching { JSONObject(body(s)).optString("q") }.getOrDefault("")
@@ -181,13 +181,13 @@ class NodeServer(private val c: Context) : NanoHTTPD(Node.PORT) {
     }
 
     companion object {
-        val CONSOLE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas Continuity</title>
+        val CONSOLE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Korū Continuity</title>
 <style>body{font-family:system-ui,sans-serif;background:#0a0d18;color:#e6e8f2;margin:0}main{max-width:820px;margin:auto;padding:20px}h1{font-size:24px;margin:6px 0}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#9aa3c2;font-size:14px}.card{background:#141a30;border-radius:16px;padding:14px;margin:12px 0}
 #log{height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px}.me{align-self:flex-end;background:#7dd3fc;color:#0a0d18}.it{align-self:flex-start;background:#1e2745}
 .b{padding:9px 13px;border-radius:16px;max-width:78%;white-space:pre-wrap}input{flex:1;background:#0a0d18;color:#fff;border:1px solid #2a3355;border-radius:22px;padding:12px 16px;font-size:15px}
 button{background:#7dd3fc;color:#0a0d18;border:0;border-radius:22px;padding:11px 18px;font-weight:700;cursor:pointer}.row{display:flex;gap:8px;margin-top:10px}</style></head>
-<body><main><h1>✦ Atlas Continuity</h1><div class="bar"><span id="being"></span><span id="handoff"></span></div>
+<body><main><h1>✦ Korū Continuity</h1><div class="bar"><span id="being"></span><span id="handoff"></span></div>
 <div class="card"><div id="log"></div><div class="row"><input id="q" placeholder="Carry on where you left off…" onkeydown="if(event.key=='Enter')send()"><button onclick="send()">Send</button></div>
 <div class="row"><button onclick="toPhone()" style="background:#1e2745;color:#e6e8f2">Continue on phone ↗</button></div></div>
 <div class="card" id="today"></div></main>
@@ -210,9 +210,9 @@ class NodeService : Service() {
     override fun onStartCommand(i: Intent?, flags: Int, startId: Int): Int {
         if (i?.action == "stop") { server?.stop(); server = null; Node.running = false; stopSelf(); return START_NOT_STICKY }
         val nm = getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("atlas_node", "Atlas Node", NotificationManager.IMPORTANCE_LOW))
-        val n = Notification.Builder(this, "atlas_node").setSmallIcon(android.R.drawable.ic_menu_share).setContentTitle("Atlas Node is on")
-            .setContentText("Other agents and your browser can reach Atlas on this Wi-Fi").setOngoing(true).build()
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("atlas_node", "Korū Node", NotificationManager.IMPORTANCE_LOW))
+        val n = Notification.Builder(this, "atlas_node").setSmallIcon(android.R.drawable.ic_menu_share).setContentTitle("Korū Node is on")
+            .setContentText("Other agents and your browser can reach Korū on this Wi-Fi").setOngoing(true).build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(5800, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(5800, n)
         if (server == null) server = runCatching { NodeServer(applicationContext).also { it.start(NanoHTTPD.SOCKET_READ_TIMEOUT, false) } }.getOrNull()
         Node.running = server != null
@@ -227,11 +227,11 @@ object AgentCard {
     private fun p(c: Context) = c.getSharedPreferences("omni_card", 0)
     fun rules(c: Context) = p(c).getString("rules", "Share only whether I'm free or busy, never what I'm doing. Meetings on weekdays 10am-6pm. Never agree to payments. Be polite and brief.")!!
     fun setRules(c: Context, r: String) = p(c).edit().putString("rules", r).apply()
-    fun owner(c: Context) = p(c).getString("owner", "Atlas user")!!
+    fun owner(c: Context) = p(c).getString("owner", "Korū user")!!
     fun setOwner(c: Context, n: String) = p(c).edit().putString("owner", n).apply()
     fun inbox(c: Context) = JsonStore(c, "omni_a2a")
 
-    fun card(c: Context) = JSONObject().put("name", "${owner(c)}'s Atlas").put("description", "Personal agent. Can answer availability, take meeting requests, quotes and messages for ${owner(c)}.")
+    fun card(c: Context) = JSONObject().put("name", "${owner(c)}'s Korū").put("description", "Personal agent. Can answer availability, take meeting requests, quotes and messages for ${owner(c)}.")
         .put("url", "http://${Node.ip(c)}:${Node.PORT}/a2a").put("version", "1.0").put("protocolVersion", "0.3")
         .put("capabilities", JSONObject().put("streaming", false)).put("defaultInputModes", JSONArray().put("text/plain")).put("defaultOutputModes", JSONArray().put("text/plain"))
         .put("skills", JSONArray().put(JSONObject().put("id", "availability").put("name", "Availability").put("description", "When is the owner free?"))
@@ -277,9 +277,9 @@ fun KernelScreen() {
     val scope = com.nizam.app.ui.design.rememberSafeScope()
     Column {
         OCard {
-            OTitle("Atlas Node")
-            OMuted("Turns on a server on this phone. Claude, Cursor or any MCP client on the same Wi-Fi can use every Atlas function; your browser gets the Continuity console; other agents can reach your Agent Card.")
-            if (!Node.running) OBtn("Turn on Atlas Node") { androidx.core.content.ContextCompat.startForegroundService(c, Intent(c, NodeService::class.java)) }
+            OTitle("Korū Node")
+            OMuted("Turns on a server on this phone. Claude, Cursor or any MCP client on the same Wi-Fi can use every Korū function; your browser gets the Continuity console; other agents can reach your Agent Card.")
+            if (!Node.running) OBtn("Turn on Korū Node") { androidx.core.content.ContextCompat.startForegroundService(c, Intent(c, NodeService::class.java)) }
             else {
                 OText("MCP server:  http://${Node.ip(c)}:${Node.PORT}/mcp")
                 OText("Token (Bearer):  ${Node.token(c)}")
@@ -287,7 +287,7 @@ fun KernelScreen() {
                 OText("Agent card:  http://${Node.ip(c)}:${Node.PORT}/.well-known/agent.json")
                 ORow { OBtn2("Copy MCP config") { val cfg = JSONObject().put("mcpServers", JSONObject().put("atlas", JSONObject().put("type", "http").put("url", "http://${Node.ip(c)}:${Node.PORT}/mcp")
                         .put("headers", JSONObject().put("Authorization", "Bearer ${Node.token(c)}")))).toString(2)
-                    c.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Atlas MCP", cfg)); com.nizam.app.ui.components.Feedback.show("Copied") }
+                    c.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Korū MCP", cfg)); com.nizam.app.ui.components.Feedback.show("Copied") }
                     OBtn2("Turn off") { c.startService(Intent(c, NodeService::class.java).setAction("stop")) } }
                 OMuted("Reads run straight away. Anything that changes something lands in your approval inbox first.")
             }
@@ -315,7 +315,7 @@ fun JournalScreen() {
     var v by remember { mutableIntStateOf(0) }
     val list = remember(v) { Journal.store(c).all().sortedByDescending { it.optLong("t") }.take(150) }
     Column {
-        OCard { OTitle("Every action, with a way back"); OMuted("Everything Atlas, its agents and outside agents did. Tap Undo where it's possible (tasks, money entries, notes).") }
+        OCard { OTitle("Every action, with a way back"); OMuted("Everything Korū, its agents and outside agents did. Tap Undo where it's possible (tasks, money entries, notes).") }
         if (list.isEmpty()) OMuted("Nothing yet.")
         list.forEach { e -> OCard {
             OText("${if (e.optBoolean("ok")) "✓" else "✗"} ${e.optString("fn").replace('_', ' ')}  ·  ${e.optString("source")}")
@@ -337,7 +337,7 @@ fun AgentCardScreen() {
     Column {
         OCard { OTitle("Your agent's address")
             OMuted("Other people's AI agents (A2A protocol) can ask when you're free, request a meeting, send a quote or a message. Your agent answers within your rules; anything binding waits for you.")
-            OText(if (Node.running) "http://${Node.ip(c)}:${Node.PORT}/.well-known/agent.json" else "Turn on Atlas Node (Atlas Kernel screen) to publish it.")
+            OText(if (Node.running) "http://${Node.ip(c)}:${Node.PORT}/.well-known/agent.json" else "Turn on Korū Node (Korū Kernel screen) to publish it.")
             OField(owner, "Your name") { owner = it; AgentCard.setOwner(c, it) }
             OField(rules, "Rules your agent follows", 3) { rules = it; AgentCard.setRules(c, it) } }
         OCard { OTitle("Talk to another agent"); OField(url, "Their agent URL (…/a2a)") { url = it }; OField(msg, "Message", 2) { msg = it }

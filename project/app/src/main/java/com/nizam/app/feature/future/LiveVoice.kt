@@ -103,11 +103,11 @@ fun LiveVoiceScreen(container: AppContainer, compact: Boolean = false) {
 
     fun think(said: String) {
         turns += true to said; phase = "thinking"; streamDone = false
-        val history = turns.takeLast(10).joinToString("\n") { (me, t) -> (if (me) "Me: " else "Atlas: ") + t }
+        val history = turns.takeLast(10).joinToString("\n") { (me, t) -> (if (me) "Me: " else "Korū: ") + t }
         scope.launch {
             val buf = StringBuilder(); var spokenTo = 0
             val reply = runCatching {
-                Streaming.reply(container.settingsRepository, history, "You are Atlas in a live spoken conversation. Answer in 1–3 short, natural " +
+                Streaming.reply(container.settingsRepository, history, "You are Korū in a live spoken conversation. Answer in 1–3 short, natural " +
                     "spoken sentences — no lists, no markdown, no emojis. Ask a short follow-up question only when it helps.", 400, context = c) { delta ->
                     buf.append(delta)
                     // speak each sentence the moment it's complete

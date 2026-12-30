@@ -22,7 +22,7 @@ object OfflineBrain {
     fun model(c: Context) = prefs(c).getString("model", BASE_MODEL).orEmpty()
 
     /** The router asks for this when there's no internet. */
-    fun endpoint(c: Context): Router.Endpoint? = if (ready(c)) Router.Endpoint("Atlas's offline brain", "OPENAI", URL, "", model(c)) else null
+    fun endpoint(c: Context): Router.Endpoint? = if (ready(c)) Router.Endpoint("Korū's offline brain", "OPENAI", URL, "", model(c)) else null
 
     private const val SERVE = "pgrep -x ollama >/dev/null || (OLLAMA_HOST=127.0.0.1:11434 nohup ollama serve >/root/ollama.log 2>&1 &) ; sleep 3"
 
@@ -51,7 +51,7 @@ object OfflineBrain {
     suspend fun bake(c: Context, rules: String): Boolean {
         if (!ready(c)) return false
         val dir = File(com.nizam.app.feature.linux.LinuxEnv.projects(c), "atlas-brain").apply { mkdirs() }
-        File(dir, "Modelfile").writeText("FROM $BASE_MODEL\nSYSTEM \"\"\"You are Atlas, a personal AI on his phone, running offline. Always honest; never claim to be human.\n$rules\n\"\"\"\n")
+        File(dir, "Modelfile").writeText("FROM $BASE_MODEL\nSYSTEM \"\"\"You are Korū, a personal AI on his phone, running offline. Always honest; never claim to be human.\n$rules\n\"\"\"\n")
         val r = PcAccess.run(c, "$SERVE; cd /root/projects/atlas-brain && ollama create $OWN_MODEL -f Modelfile 2>&1 | tail -2", 600)
         if (r.first) { prefs(c).edit().putString("model", OWN_MODEL).apply(); Providers.PRESETS.firstOrNull { it.id == "ollama" }?.let { Providers.set(c, it, model = OWN_MODEL) } }
         return r.first
@@ -68,7 +68,7 @@ object OfflineBrain {
         val busy = com.nizam.app.feature.pc.PcAgent.running
         val task = com.nizam.app.feature.pc.PcAgent.task
         if (busy) runCatching {
-            PcAccess.run(c, "export DISPLAY=:1; (command -v notify-send >/dev/null && notify-send 'Atlas is working' '${task.replace("'", "").take(80)}') || true", 15)
+            PcAccess.run(c, "export DISPLAY=:1; (command -v notify-send >/dev/null && notify-send 'Korū is working' '${task.replace("'", "").take(80)}') || true", 15)
         }
         com.nizam.app.feature.duet.DuetScreens.show(com.nizam.app.feature.duet.DuetStore.MAIN, com.nizam.app.feature.nx.Nx.route("pc"))
         return if (busy) "Here's my PC live. I'm working on: $task. You'll see the mouse move as I go." else

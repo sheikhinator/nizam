@@ -121,11 +121,11 @@ class SmartStackService : RemoteViewsService() {
             runCatching {
                 val v = com.nizam.app.feature.hq.Hq.views(app.appContext)
                 val need = v.filter { it.status == "needs" }; val busy = v.filter { it.status == "working" }
-                out += Card("Atlas HQ", "🏢", when { need.isNotEmpty() -> "✋ ${need.size} need${if (need.size == 1) "s" else ""} you"; busy.isNotEmpty() -> "${busy.size} working"; else -> "All quiet" },
+                out += Card("Korū HQ", "🏢", when { need.isNotEmpty() -> "✋ ${need.size} need${if (need.size == 1) "s" else ""} you"; busy.isNotEmpty() -> "${busy.size} working"; else -> "All quiet" },
                     v.joinToString(" ") { (when (it.status) { "needs" -> "🔴"; "working" -> "🔵"; "done" -> "🟢"; else -> "⚪" }) + it.emoji }.take(80),
                     Routes.HQ, if (need.isNotEmpty()) 90 else if (busy.isNotEmpty()) 55 else 15)
             }
-            out += Card("Ask Atlas", "🎙", "Say it, Atlas does it", "Tap to open the command bar", Routes.TODAY, 10)
+            out += Card("Ask Korū", "🎙", "Say it, Korū does it", "Tap to open the command bar", Routes.TODAY, 10)
             return out.sortedByDescending { it.score }
         }
     }

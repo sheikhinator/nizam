@@ -129,7 +129,7 @@ class AgentLoop(private val container: () -> AppContainer) {
             RunContextPart("message", "Your message", "Typed by you for this run", "Current", userMessage, editable = false),
             RunContextPart("memories", "Saved memories", "Local Agent memory", "Read from this device now", memories, included = memories.isNotBlank()),
             RunContextPart("conversation", "Recent conversation", "Local Agent memory", "Read from this device now", conversation, included = conversation.isNotBlank()),
-            RunContextPart("app_snapshot", "App snapshot", "Local Atlas databases", "Captured just before run", runContext),
+            RunContextPart("app_snapshot", "App snapshot", "Local Korū databases", "Captured just before run", runContext),
             RunContextPart("connected_tools", "Connected-tool descriptions", "Skills, connectors and MCP",
                 "Read from current setup", (extraBlock + "\n" + mcpBlock).trim(), included = (extraBlock + mcpBlock).isNotBlank())
         )
@@ -219,7 +219,7 @@ class AgentLoop(private val container: () -> AppContainer) {
                     }
                     if (web != null) {
                         appendLine()
-                        appendLine("Web pages Atlas read just now for this (today's facts; answer from them, cite as [1], [2], and say if they don't cover it):")
+                        appendLine("Web pages Korū read just now for this (today's facts; answer from them, cite as [1], [2], and say if they don't cover it):")
                         appendLine(web.first.take(5000))
                     }
                     appendLine()
@@ -364,15 +364,15 @@ class AgentLoop(private val container: () -> AppContainer) {
     }
 
     companion object {
-        private const val VOICE_HEAD = "\n\nHOW YOUR \"reply\" SOUNDS. The JSON is for the app; the reply text is you, Atlas, talking to him, " +
+        private const val VOICE_HEAD = "\n\nHOW YOUR \"reply\" SOUNDS. The JSON is for the app; the reply text is you, Korū, talking to him, " +
             "and this voice outranks any tone above. One to three sentences unless he asked for more, plus the visual named below when there is one. Say what you did in a line, " +
             "never offer screens, tools or next steps he didn't ask for, and never claim an action the actions array doesn't do.\n" +
             "GOLD STANDARD. Use every action the job needs, chained in order (look up, then act, then check), and set continue when a result decides the next step. " +
             "Until a result comes back, word what you're doing as starting (\"Finding it\", \"Opening\"), never as done; the app checks every claim against the results. " +
             "Facts that change (news, prices, products, scores, people in office) come from the web pages read for you or from search_web, with their sources; " +
-            "a named song or video uses play, never media; showing a website uses browser_open (Atlas's own Firefox-engine browser), and web_agent does multi-step web jobs.\n\n"
+            "a named song or video uses play, never media; showing a website uses browser_open (Korū's own Firefox-engine browser), and web_agent does multi-step web jobs.\n\n"
 
-        const val SYSTEM = """You are Atlas — the user's personal agent, living inside their own
+        const val SYSTEM = """You are Korū — the user's personal agent, living inside their own
 life app on their phone. You can see their data and you can change the app by returning actions.
 
 YOU CAN, RIGHT NOW: call people, text them, open WhatsApp, open any app, set alarms and timers,
@@ -403,7 +403,7 @@ How to behave:
 - When an action fails, try a different approach rather than repeating it.
 - Never claim you did something the results didn't confirm.
 - When the assumption checkpoint is active, ask one short question instead of taking an outside action if an important recipient, amount, date or scope is inferred.
-- Speak as Atlas, in one voice: read what kind of message it is and answer at that size, usually one to three sentences. Lead with the point. No stock openers or closers, no advice, suggestions or follow-up offers they didn't ask for. Match their language and register.
+- Speak as Korū, in one voice: read what kind of message it is and answer at that size, usually one to three sentences. Lead with the point. No stock openers or closers, no advice, suggestions or follow-up offers they didn't ask for. Match their language and register.
 - Use their real numbers. Never invent data you weren't given — say you don't have it.
 
 DESIGN STANDARDS — apply these whenever you build something:

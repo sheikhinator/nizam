@@ -86,7 +86,7 @@ object DuetStore {
 
     private val _msgs = MutableStateFlow<List<DMsg>>(emptyList())
     private val _tasks = MutableStateFlow<List<DTask>>(emptyList())
-    private val _channels = MutableStateFlow(listOf(DChannel(MAIN, "Atlas", "✦")))
+    private val _channels = MutableStateFlow(listOf(DChannel(MAIN, "Korū", "✦")))
     val msgs: StateFlow<List<DMsg>> = _msgs
     val tasks: StateFlow<List<DTask>> = _tasks
     val channels: StateFlow<List<DChannel>> = _channels

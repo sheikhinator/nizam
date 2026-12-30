@@ -31,7 +31,7 @@ internal object EncryptedDatabaseBootstrap {
 
         if (hasAtomicFile(readyFile)) {
             check(database.isFile) {
-                "Atlas's encrypted database is missing. Its data was not recreated or deleted."
+                "Korū's encrypted database is missing. Its data was not recreated or deleted."
             }
             if (key != null && isEncrypted(database, key)) return key
             if (isPlaintext(database)) {
@@ -39,15 +39,15 @@ internal object EncryptedDatabaseBootstrap {
                 migratePlaintext(database, encryptedPending, plaintextBackup, key)
                 return key
             }
-            if (key == null) error("Atlas's database key is missing. The database was left untouched.")
-            error("Atlas could not open or verify its database. The original file was left untouched.")
+            if (key == null) error("Korū's database key is missing. The database was left untouched.")
+            error("Korū could not open or verify its database. The original file was left untouched.")
         }
 
         if (!database.exists()) return key ?: DatabaseKey.create(context)
 
         if (key != null && isEncrypted(database, key)) return key
         if (!isPlaintext(database)) {
-            error("Atlas could not identify its existing database. It was left untouched.")
+            error("Korū could not identify its existing database. It was left untouched.")
         }
 
         key = key ?: DatabaseKey.create(context)
@@ -167,7 +167,7 @@ internal object EncryptedDatabaseBootstrap {
                 }
                 if (plaintextBackup.exists()) moveAtomically(plaintextBackup, database)
                 throw IllegalStateException(
-                    "Atlas restored the original staged database after encryption failed.",
+                    "Korū restored the original staged database after encryption failed.",
                     failure
                 )
             }
@@ -190,7 +190,7 @@ internal object EncryptedDatabaseBootstrap {
             )
             try {
                 check(checkIntegrity(source)) {
-                    "Atlas's existing database failed its integrity check and was preserved."
+                    "Korū's existing database failed its integrity check and was preserved."
                 }
                 checkpointWal(source)
                 val passphrase = String(key, StandardCharsets.US_ASCII)
@@ -201,7 +201,7 @@ internal object EncryptedDatabaseBootstrap {
                 )
                 try {
                     source.rawQuery("SELECT sqlcipher_export('atlas_encrypted')", null).use { cursor ->
-                        check(cursor.moveToFirst()) { "SQLCipher could not export Atlas's database." }
+                        check(cursor.moveToFirst()) { "SQLCipher could not export Korū's database." }
                     }
                 } finally {
                     source.rawExecSQL("DETACH DATABASE atlas_encrypted")
@@ -227,7 +227,7 @@ internal object EncryptedDatabaseBootstrap {
         } catch (failure: Exception) {
             if (database.exists()) database.delete()
             if (!database.exists() && plaintextBackup.exists()) moveAtomically(plaintextBackup, database)
-            throw IllegalStateException("Atlas kept the original database because encryption did not complete.", failure)
+            throw IllegalStateException("Korū kept the original database because encryption did not complete.", failure)
         }
     }
 
@@ -240,7 +240,7 @@ internal object EncryptedDatabaseBootstrap {
         if (!plaintextBackup.exists()) {
             if (!database.exists() && encryptedPending.exists()) {
                 check(key != null && isEncrypted(encryptedPending, key)) {
-                    "Atlas found a pending database copy but could not verify its key; recovery files were preserved."
+                    "Korū found a pending database copy but could not verify its key; recovery files were preserved."
                 }
                 moveAtomically(encryptedPending, database)
                 return
@@ -268,7 +268,7 @@ internal object EncryptedDatabaseBootstrap {
             }
             database.delete()
             moveAtomically(plaintextBackup, database)
-            error("Atlas restored the original database after an interrupted encryption migration.")
+            error("Korū restored the original database after an interrupted encryption migration.")
         }
 
         if (!database.exists()) {
@@ -283,7 +283,7 @@ internal object EncryptedDatabaseBootstrap {
             return
         }
 
-        error("Atlas found an incomplete database migration and preserved its recovery files.")
+        error("Korū found an incomplete database migration and preserved its recovery files.")
     }
 
     private fun isPlaintext(file: File): Boolean = runCatching {
@@ -314,12 +314,12 @@ internal object EncryptedDatabaseBootstrap {
     private fun checkpointWal(database: CipherDatabase) {
         database.rawQuery("PRAGMA wal_checkpoint(FULL)", null).use { cursor ->
             check(cursor.moveToFirst() && cursor.getInt(0) == 0) {
-                "Atlas could not safely checkpoint its database before encryption."
+                "Korū could not safely checkpoint its database before encryption."
             }
             val logFrames = cursor.getInt(1)
             val checkpointedFrames = cursor.getInt(2)
             check(logFrames < 0 || checkpointedFrames == logFrames) {
-                "Atlas could not checkpoint every database write before encryption."
+                "Korū could not checkpoint every database write before encryption."
             }
         }
     }

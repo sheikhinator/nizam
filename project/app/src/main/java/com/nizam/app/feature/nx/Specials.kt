@@ -76,7 +76,7 @@ object Specials {
             ScreenSpec("clipboard", "Clipboard brain", "Everything you copied, searchable, encrypted", Icons.Outlined.ContentPaste, Hub.Tools, "clipboard copy paste history") { c, _ -> ClipboardScreen(c) },
             ScreenSpec("letters2future", "Letters to future you", "Sealed until the day you choose", Icons.Outlined.MarkEmailUnread, Hub.Memory, "time capsule future self letter") { _, _ -> FutureLettersScreen() },
             ScreenSpec("heartbeat", "Heartbeat checklist", "Your daily non-negotiables; nudged at night", Icons.Outlined.Checklist, Hub.Work, "daily checklist routine non negotiables") { _, _ -> HeartbeatScreen() },
-            ScreenSpec("soul", "Atlas's soul", "How Atlas talks to you, in your own words", Icons.Outlined.Face, Hub.Tools, "personality style persona system prompt") { _, _ -> SoulScreen() },
+            ScreenSpec("soul", "Korū's soul", "How Korū talks to you, in your own words", Icons.Outlined.Face, Hub.Tools, "personality style persona system prompt") { _, _ -> SoulScreen() },
             ScreenSpec("arena", "Model arena", "Same question to two models; you judge", Icons.Outlined.CompareArrows, Hub.Tools, "compare ai models test") { c, _ -> ArenaScreen(c) },
             ScreenSpec("webwatch", "Website watch", "Get told when a page changes", Icons.Outlined.Visibility, Hub.Tools, "monitor website change result admission notice") { _, _ -> WebWatchScreen() },
             ScreenSpec("readlater", "Read later", "Save articles; read clean, offline", Icons.Outlined.BookmarkAdd, Hub.Learn, "pocket article save reader") { c, _ -> ReadLaterScreen(c) },
@@ -414,7 +414,7 @@ fun ClipboardScreen(container: AppContainer) {
                         Text("✕", Modifier.padding(Space.s).pressable { store.remove(o.optString("id")); list = store.all().reversed() }, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }) {
-                    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Atlas", o.optString("t")))
+                    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Korū", o.optString("t")))
                     Feedback.show("Copied again")
                 }
             }
@@ -502,13 +502,13 @@ fun SoulScreen() {
     val ctx = LocalContext.current
     val p = remember { ctx.getSharedPreferences("soul", 0) }
     var text by remember { mutableStateOf(p.getString("text", "").orEmpty()) }
-    AtlasScreen(title = "Atlas's soul", subtitle = "Written in your words, read before every answer", hub = Hub.Tools) {
+    AtlasScreen(title = "Korū's soul", subtitle = "Written in your words, read before every answer", hub = Hub.Tools) {
         item("t") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 200.dp),
                     placeholder = { Text("e.g. Be direct, no fluff. Call me Rabee. Mix a little Roman Urdu. Remind me of Allah when I'm stressed. Never lecture me about screen time.") })
                 Row(Modifier.padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    Button(onClick = { p.edit().putString("text", text.trim().take(1500)).apply(); Feedback.show("Atlas will talk this way now") }) { Text("Save") }
+                    Button(onClick = { p.edit().putString("text", text.trim().take(1500)).apply(); Feedback.show("Korū will talk this way now") }) { Text("Save") }
                     OutlinedButton(onClick = { text = ""; p.edit().remove("text").apply() }) { Text("Reset") }
                 }
             }
@@ -668,7 +668,7 @@ fun ReadLaterScreen(container: AppContainer) {
                 }, enabled = url.isNotBlank() && !busy) { Text(if (busy) "…" else "Save") }
             }
         }
-        if (list.isEmpty()) item("e") { EmptyState(EmptySpec(Icons.Outlined.BookmarkAdd, "Nothing saved", "Paste a link above, or share one to Atlas.")) }
+        if (list.isEmpty()) item("e") { EmptyState(EmptySpec(Icons.Outlined.BookmarkAdd, "Nothing saved", "Paste a link above, or share one to Korū.")) }
         list.forEach { a ->
             item(a.optString("id")) {
                 val mins = (a.optString("body").split(' ').size / 230).coerceAtLeast(1)

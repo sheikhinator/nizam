@@ -67,7 +67,7 @@ fun MakeScreen(container: AppContainer) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 if (!com.nizam.app.core.LocalEmbedded.current) Text("Make", style = MaterialTheme.typography.headlineMedium)
-                Text("Say what you need and Atlas makes the real file: a document, a deck, a picture, a sheet or a small app.",
+                Text("Say what you need and Korū makes the real file: a document, a deck, a picture, a sheet or a small app.",
                     style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(Deliverables.Kind.entries) { k ->

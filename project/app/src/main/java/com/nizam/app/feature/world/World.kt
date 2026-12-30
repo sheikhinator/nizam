@@ -236,8 +236,8 @@ private fun LegacyTab() {
     var to by remember { mutableStateOf(p.getString("to", "").orEmpty()) }
     var letter by remember { mutableStateOf(p.getString("letter", "").orEmpty()) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Text("If you ever stop opening Atlas for a long time, it can deliver a message to people you choose. You'll be warned " +
-            "7, 3 and 1 day before — opening Atlas once cancels everything.", style = MaterialTheme.typography.bodyMedium)
+        Text("If you ever stop opening Korū for a long time, it can deliver a message to people you choose. You'll be warned " +
+            "7, 3 and 1 day before — opening Korū once cancels everything.", style = MaterialTheme.typography.bodyMedium)
         ChipRow(listOf("30", "60", "90", "180"), days, { days = it }, labels = { "$it days" })
         OutlinedTextField(to, { to = it }, label = { Text("Deliver to (contact names or numbers, one per line)") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(letter, { letter = it }, label = { Text("Your message") }, modifier = Modifier.fillMaxWidth().height(200.dp))
@@ -249,7 +249,7 @@ private fun LegacyTab() {
             Spacer(Modifier.width(10.dp))
             Text(if (on) "Armed · ${days} days" else "Off", color = MaterialTheme.colorScheme.primary)
         }
-        Text("Needs SMS permission (Me > Phone control). Nothing is sent while you keep using Atlas.",
+        Text("Needs SMS permission (Me > Phone control). Nothing is sent while you keep using Korū.",
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

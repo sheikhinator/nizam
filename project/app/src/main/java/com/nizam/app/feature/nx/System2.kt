@@ -193,7 +193,7 @@ class FirewallVpn : VpnService() {
         val blocked = blocked(this)
         if (blocked.isEmpty()) { stopSelf(); return START_NOT_STICKY }
         // Only the blocked apps are routed into this tunnel, and nothing ever reads it: their traffic goes nowhere.
-        val b = Builder().setSession("Atlas app firewall").addAddress("10.215.0.1", 32).addRoute("0.0.0.0", 0)
+        val b = Builder().setSession("Korū app firewall").addAddress("10.215.0.1", 32).addRoute("0.0.0.0", 0)
             .addAddress("fd00:215::1", 128).addRoute("::", 0).setBlocking(false)
         blocked.forEach { runCatching { b.addAllowedApplication(it) } }
         tun = runCatching { b.establish() }.getOrNull()
@@ -315,7 +315,7 @@ fun WalkieScreen() {
         }
     } }
     val live = System.currentTimeMillis() - heard < 600
-    AtlasScreen(title = "Walkie-talkie", subtitle = "Channel $channel · everyone on the same Wi-Fi or hotspot with Atlas open hears you", hub = Hub.Social) {
+    AtlasScreen(title = "Walkie-talkie", subtitle = "Channel $channel · everyone on the same Wi-Fi or hotspot with Korū open hears you", hub = Hub.Social) {
         item("ch") { Row(Modifier.padding(horizontal = Space.page).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             (1..6).forEach { c -> Capsule("$c", channel == c) { channel = c } } } }
         item("btn") { Box(Modifier.fillMaxWidth().padding(Space.xl), contentAlignment = Alignment.Center) {
@@ -346,7 +346,7 @@ class IntruderAdmin : DeviceAdminReceiver() {
             @Suppress("MissingPermission")
             val loc = listOf(android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER)
                 .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
-            val msg = "Atlas alert: $n wrong unlock attempts on my phone at ${java.time.LocalTime.now().toString().take(5)}." +
+            val msg = "Korū alert: $n wrong unlock attempts on my phone at ${java.time.LocalTime.now().toString().take(5)}." +
                 (loc?.let { " Last location: https://maps.google.com/?q=${it.latitude},${it.longitude}" } ?: "")
             val sms = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(android.telephony.SmsManager::class.java) else @Suppress("DEPRECATION") android.telephony.SmsManager.getDefault()
             com.nizam.app.feature.daily.Sos.contacts(context).forEach { sms.sendTextMessage(it, null, msg, null, null) }
@@ -371,9 +371,9 @@ fun IntruderScreen() {
     AtlasScreen(title = "Intruder alert", subtitle = if (active) "Watching for wrong PINs" else "Off", hub = Hub.Tools) {
         item("on") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
             if (!active) {
-                Text("Atlas needs 'device admin' permission only to be told when an unlock fails. It can't lock, wipe or change anything.", style = MaterialTheme.typography.bodyMedium)
+                Text("Korū needs 'device admin' permission only to be told when an unlock fails. It can't lock, wipe or change anything.", style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = { enable.launch(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, comp)
-                    .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Lets Atlas notice wrong unlock attempts and alert your emergency contacts.")) }, modifier = Modifier.padding(top = Space.s)) { Text("Turn on") }
+                    .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Lets Korū notice wrong unlock attempts and alert your emergency contacts.")) }, modifier = Modifier.padding(top = Space.s)) { Text("Turn on") }
             } else {
                 Text("After $limit wrong attempts in a row, your emergency contacts get an SMS with the phone's last location.", style = MaterialTheme.typography.bodyMedium)
                 Row(Modifier.padding(top = Space.s).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
@@ -387,7 +387,7 @@ fun IntruderScreen() {
         item("h") { SectionHeader("Wrong attempts") }
         if (log.isEmpty()) item("e") { Text("None recorded.", Modifier.padding(Space.page)) }
         log.forEachIndexed { i, t -> item("l$i") { ListRow(t.replace('T', ' '), icon = Icons.Outlined.GppMaybe, tint = MaterialTheme.colorScheme.error) } }
-        item("n") { Text("Android no longer lets apps secretly take a photo from the lock screen, so Atlas sends location instead. Lost mode can also ring and locate the phone.",
+        item("n") { Text("Android no longer lets apps secretly take a photo from the lock screen, so Korū sends location instead. Lost mode can also ring and locate the phone.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(Space.page)) }
     }
 }

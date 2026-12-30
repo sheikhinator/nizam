@@ -63,7 +63,7 @@ object Connector {
         val list = Mcp.servers(c).filterNot { it.url == url }
         Mcp.save(c, list + McpServer(name.ifBlank { URL(url).host }, url, token, true))
         Vault.of(c).touch("app", name.ifBlank { url }, "Connected tool server (MCP)")
-        return "Connected ${name.ifBlank { url }}. Atlas can use its tools now."
+        return "Connected ${name.ifBlank { url }}. Korū can use its tools now."
     }
 
     /** Reads an OpenAPI or Swagger description and keeps what each operation does. */
@@ -90,7 +90,7 @@ object Connector {
         File(dir(c), "$name.json").writeText(JSONObject().put("name", name).put("base", api.base).put("auth", auth).put("ops", JSONArray().apply {
             ops.forEach { o -> put(JSONObject().put("id", o.id).put("m", o.method).put("p", o.path).put("a", o.about).put("params", JSONArray(o.params))) } }).toString())
         Vault.of(c).touch("app", name, "Connected API with ${ops.size} operations at ${api.base}")
-        "Connected $name: ${ops.size} things it can do." + if (!Lockbox.has(c, "api:$name")) " If it needs a key, paste it in chat as: key for $name: <your key>. It goes into Atlas's lockbox." else ""
+        "Connected $name: ${ops.size} things it can do." + if (!Lockbox.has(c, "api:$name")) " If it needs a key, paste it in chat as: key for $name: <your key>. It goes into Korū's lockbox." else ""
     }
 
     fun apis(c: Context): List<Api> = dir(c).listFiles().orEmpty().filter { it.extension == "json" }.mapNotNull { f -> runCatching {

@@ -65,7 +65,7 @@ import kotlin.coroutines.CoroutineContext
 
 object AgentPlus {
     val all: List<Spec> = listOf(
-        ScreenSpec("watchlearn", "Watch & learn", "Atlas spots things you repeat and offers to automate them", Icons.Outlined.Visibility, Hub.Tools, "watch learn repeat automate suggest skill pattern") { _, o -> WatchLearnScreen(o) },
+        ScreenSpec("watchlearn", "Watch & learn", "Korū spots things you repeat and offers to automate them", Icons.Outlined.Visibility, Hub.Tools, "watch learn repeat automate suggest skill pattern") { _, o -> WatchLearnScreen(o) },
         ScreenSpec("lifeops", "Overnight Life Ops", "What changed while you slept", Icons.Outlined.NightsStay, Hub.Work, "overnight night report morning reconcile life ops") { c, _ -> LifeOpsScreen(c) },
         ScreenSpec("negotiator", "Negotiator", "Bargains for you — every message waits for your OK", Icons.Outlined.Handshake, Hub.Money, "negotiate bargain haggle price landlord seller olx") { c, _ -> NegotiatorScreen(c) },
         ScreenSpec("pricehunter", "Price hunter", "Watches every shop for what you want", Icons.Outlined.TrackChanges, Hub.Money, "price hunter drop deal daraz olx priceoye alert cheap") { c, _ -> PriceHunterScreen(c) },
@@ -85,7 +85,7 @@ object AgentMeter {
 
     fun record(c: Context?, who: String?, inChars: Int, outChars: Int) {
         c ?: return
-        val name = who ?: "Atlas"
+        val name = who ?: "Korū"
         val tokens = (inChars + outChars) / 4
         val pr = p(c); val k = "${day()}|$name"
         pr.edit().putInt("t:$k", pr.getInt("t:$k", 0) + tokens).putInt("r:$k", pr.getInt("r:$k", 0) + 1)
@@ -242,7 +242,7 @@ object LifeOps {
         }
         val report = runCatching { Ai.generate(container.settingsRepository, facts,
             "You are the user's overnight operations manager. Write a short morning report: what changed, what needs attention today (max 5, most important first), " +
-                "and 2–3 concrete fixes Atlas can do with one tap (reschedule, cancel, pay reminder). Warm, brief, markdown bullets.", 900) }.getOrElse { facts }
+                "and 2–3 concrete fixes Korū can do with one tap (reschedule, cancel, pay reminder). Warm, brief, markdown bullets.", 900) }.getOrElse { facts }
         store(c).add(JSONObject().put("date", key).put("report", report).put("facts", facts).put("at", System.currentTimeMillis()))
         store(c).save(store(c).all().takeLast(30))
         runCatching { com.nizam.app.feature.notify.Notifications.post(c, com.nizam.app.feature.notify.Notifications.CHANNEL_NUDGE, 4700,
@@ -280,7 +280,7 @@ fun NegotiatorScreen(container: AppContainer) {
     var who by remember { mutableStateOf("") }; var style by remember { mutableStateOf("Friendly but firm") }
     val cur = list.firstOrNull { it.optString("id") == openId }
     if (cur != null) { NegotiationThread(container, cur, { o -> store.save(store.all().map { if (it.optString("id") == o.optString("id")) o else it }); list = store.all() }) { openId = null }; return }
-    AtlasScreen(title = "Negotiator", subtitle = "Atlas drafts every move; you approve each message", hub = Hub.Money) {
+    AtlasScreen(title = "Negotiator", subtitle = "Korū drafts every move; you approve each message", hub = Hub.Money) {
         item("f") { Column(Modifier.padding(horizontal = Space.page)) {
             OutlinedTextField(what, { what = it }, Modifier.fillMaxWidth(), label = { Text("What's being negotiated") }, placeholder = { Text("Used Corolla 2016 on OLX listed at 32 lakh") })
             OutlinedTextField(goal, { goal = it }, Modifier.fillMaxWidth(), label = { Text("Your target") }, singleLine = true, placeholder = { Text("28 lakh") })
@@ -466,7 +466,7 @@ fun MemoryTimeScreen(container: AppContainer) {
     var q by remember { mutableStateOf("") }
     var ans by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    AtlasScreen(title = "Memory time machine", subtitle = "Atlas keeps a daily snapshot of what it believes about you", hub = Hub.Memory) {
+    AtlasScreen(title = "Memory time machine", subtitle = "Korū keeps a daily snapshot of what it believes about you", hub = Hub.Memory) {
         if (snaps.size < 2) item("e") { Text("Snapshots start today. Come back in a few days to compare then and now.", modifier = Modifier.padding(Space.page)) }
         else {
             val then = snaps[pick.coerceIn(0, snaps.lastIndex)]; val now = snaps.last()

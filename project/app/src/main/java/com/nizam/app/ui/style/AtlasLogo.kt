@@ -235,7 +235,7 @@ fun LogoStudioScreen() {
         Label("MOTION " + if (L.speed <= 0.01f) "(still)" else "x" + "%.1f".format(L.speed)); Slider(L.speed, { L.speed = it }, valueRange = 0f..3f, onValueChangeFinished = { changed() })
         Label("SIZE"); Slider(L.size, { L.size = it }, valueRange = 0.7f..1.2f, onValueChangeFinished = { changed() })
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Text("Moods", fontWeight = FontWeight.SemiBold); Text("Colour and pace follow what Atlas is doing", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Column(Modifier.weight(1f)) { Text("Moods", fontWeight = FontWeight.SemiBold); Text("Colour and pace follow what Korū is doing", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Switch(L.moods, { L.moods = it; changed() })
         }
         Label("HOME-SCREEN ICON")

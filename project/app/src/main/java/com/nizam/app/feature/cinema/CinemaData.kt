@@ -210,7 +210,7 @@ class CinemaStore(c: Context) {
         val wl = watchlist()
         if (wl.isNotEmpty()) appendLine("On their watchlist: " + wl.take(20).joinToString("; ") { it.optString("title") })
         val h = history()
-        if (h.isNotEmpty()) appendLine("Recently watched in Atlas: " + h.take(10).joinToString("; "))
+        if (h.isNotEmpty()) appendLine("Recently watched in Korū: " + h.take(10).joinToString("; "))
     }
 }
 

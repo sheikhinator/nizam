@@ -43,7 +43,7 @@ object Feedback {
             e is java.net.ConnectException -> "couldn't reach the server — try again in a moment"
             e is javax.net.ssl.SSLException -> "a secure connection couldn't be made — check the date/time on your phone"
             e is org.json.JSONException -> "the service sent back something unexpected — try again"
-            e is SecurityException -> "Atlas needs a permission for that — allow it in the phone's settings"
+            e is SecurityException -> "Korū needs a permission for that — allow it in the phone's settings"
             e is java.io.FileNotFoundException -> if (m.startsWith("http")) "that link no longer exists" else "the file couldn't be found"
             m.contains("404") -> "that wasn't found on the server"
             m.contains("500") || m.contains("502") || m.contains("504") -> "the service is having problems — try again later"

@@ -78,7 +78,7 @@ class AtlasAutofill : AutofillService() {
         val ds = Dataset.Builder()
         usable.forEach { (id, k) ->
             val view = RemoteViews(packageName, android.R.layout.simple_list_item_1).apply {
-                setTextViewText(android.R.id.text1, "Fill with Atlas · ${Profile.FIELDS[k]}")
+                setTextViewText(android.R.id.text1, "Fill with Korū · ${Profile.FIELDS[k]}")
             }
             @Suppress("DEPRECATION")
             ds.setValue(id, AutofillValue.forText(data[k]), view)

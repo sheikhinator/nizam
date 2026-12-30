@@ -181,7 +181,7 @@ fun FamilyBriefScreen(container: AppContainer) {
                     "Maghrib ${com.nizam.app.core.hourToClock(t.maghrib)} · Isha ${com.nizam.app.core.hourToClock(t.isha)}\n")
                 if (tasks.isNotEmpty()) append("✅ Today: " + tasks.joinToString(", ") { it.title } + "\n")
                 if (cuts.isNotEmpty()) append("⚡ Power cuts: " + cuts.joinToString(", ") { "${it.first}–${it.second}" } + "\n")
-                append("— from Atlas")
+                append("— from Korū")
             }
         }
     } }

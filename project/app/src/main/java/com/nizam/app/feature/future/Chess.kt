@@ -198,9 +198,9 @@ fun ChessScreen() {
     var hint by remember { mutableStateOf<ChessPos.Move?>(null) }
     val legal = remember(pos) { pos.legal() }
     val status = when {
-        legal.isEmpty() && pos.inCheck() -> if (pos.side == 1) "Checkmate — Atlas wins" else "Checkmate — you win! 🎉"
+        legal.isEmpty() && pos.inCheck() -> if (pos.side == 1) "Checkmate — Korū wins" else "Checkmate — you win! 🎉"
         legal.isEmpty() -> "Stalemate — a draw"
-        thinking -> "Atlas is thinking…"
+        thinking -> "Korū is thinking…"
         pos.inCheck() -> "Check!"
         else -> "Your move (white)"
     }

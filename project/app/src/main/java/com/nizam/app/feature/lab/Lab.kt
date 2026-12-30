@@ -84,7 +84,7 @@ private fun CourseMaker(container: AppContainer) {
     var busy by remember { mutableStateOf(false) }
     Card {
         Text("Turn anything into a course", style = MaterialTheme.typography.titleMedium)
-        Text("A topic, a book, a skill — Atlas builds lessons, exercises and review questions, saves them to Notes, " +
+        Text("A topic, a book, a skill — Korū builds lessons, exercises and review questions, saves them to Notes, " +
             "and puts the first week's lessons in your Tasks.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(topic, { topic = it }, label = { Text("Topic, book or skill") }, modifier = Modifier.fillMaxWidth())
@@ -121,7 +121,7 @@ private fun Consequences(container: AppContainer) {
     val decisions = remember { DecisionStore(c).all() }
     Card {
         Text("Consequence graph", style = MaterialTheme.typography.titleMedium)
-        Text("${decisions.size} decisions recorded. Atlas traces each one forward through your data — what changed in the " +
+        Text("${decisions.size} decisions recorded. Korū traces each one forward through your data — what changed in the " +
             "weeks after, and whether it was worth it.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Button(enabled = decisions.isNotEmpty() && !busy, onClick = {

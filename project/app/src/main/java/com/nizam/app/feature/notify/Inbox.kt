@@ -69,7 +69,7 @@ object Inbox {
         if (held.isEmpty()) return
         val s = store(c); held.forEach { h -> s.update(h.optString("id")) { it.put("held", false) } }
         bypass = true
-        try { Notifications.post(c, Notifications.CHANNEL_NUDGE, 7600, "${held.size} updates from Atlas", held.take(5).joinToString("\n") { "• ${it.optString("title")}" }) } finally { bypass = false }
+        try { Notifications.post(c, Notifications.CHANNEL_NUDGE, 7600, "${held.size} updates from Korū", held.take(5).joinToString("\n") { "• ${it.optString("title")}" }) } finally { bypass = false }
     }
 }
 

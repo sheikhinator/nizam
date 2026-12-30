@@ -55,7 +55,7 @@ object PcAgent {
             running = false; status = "Done"; cursor = null
             log("✓ $result")
             // the chat that asked gets the outcome
-            runCatching { container.agentMemory.addTurn(false, "🖥 **On Atlas's PC** — $request\n\n$result") }
+            runCatching { container.agentMemory.addTurn(false, "🖥 **On Korū's PC** — $request\n\n$result") }
             runCatching {
                 withContext(Dispatchers.Main) {
                     com.nizam.app.feature.duet.DuetStore.load(c)
@@ -65,7 +65,7 @@ object PcAgent {
         }
     }
 
-    private fun system(w: Int, h: Int) = "You are Atlas, operating your own Linux desktop computer (screen $w×$h pixels) to complete the user's task. " +
+    private fun system(w: Int, h: Int) = "You are Korū, operating your own Linux desktop computer (screen $w×$h pixels) to complete the user's task. " +
         "Each turn you get a screenshot. Reply with ONE JSON object only:\n" +
         "{\"think\":\"what you see and why\",\"action\":\"click|double_click|right_click|move|drag|scroll|type|key|shell|open|wait|ask|done\",…}\n" +
         "click/double_click/right_click/move: \"x\",\"y\" (pixels in THIS screenshot). drag: \"x\",\"y\",\"x2\",\"y2\". scroll: \"x\",\"y\",\"amount\" (+down/−up, in notches). " +
@@ -82,7 +82,7 @@ object PcAgent {
         Vnc.connect()
         var waited = 0
         while (!Vnc.connected && waited < 60) { delay(1000); waited++ }
-        if (!Vnc.connected) return "The PC's screen didn't come up. Open Atlas's PC and try starting it again."
+        if (!Vnc.connected) return "The PC's screen didn't come up. Open Korū's PC and try starting it again."
         delay(1500)
         val memory = StringBuilder()
         for (step in 1..80) {

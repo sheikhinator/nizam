@@ -216,7 +216,7 @@ fun ExpertDesk(expert: Expertise.Expert, container: AppContainer, open: (String)
             LivingIcon(if (expert.sector == "Core") Icons.Outlined.AutoAwesome else expert.hub.icon, tint, size = 40.dp, iconSize = 20.dp)
             Column(Modifier.weight(1f).padding(start = Space.s)) {
                 Text(expert.name, style = MaterialTheme.typography.titleLarge, maxLines = 1)
-                Text("Atlas · ${expert.sector}${if (improved) " · improved" else ""}", style = MaterialTheme.typography.labelMedium, color = tint)
+                Text("Korū · ${expert.sector}${if (improved) " · improved" else ""}", style = MaterialTheme.typography.labelMedium, color = tint)
             }
         }
         Row(Modifier.padding(horizontal = Space.page, vertical = Space.xs), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
@@ -244,7 +244,7 @@ fun ExpertDesk(expert: Expertise.Expert, container: AppContainer, open: (String)
                     Text("From your life", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Text("${items.size} entries", style = MaterialTheme.typography.labelMedium, color = tint)
                 }
-                if (items.isEmpty()) Text("Nothing logged yet in the parts of Atlas this expertise reads (${kit.reads.joinToString(", ").ifBlank { "everything" }}).",
+                if (items.isEmpty()) Text("Nothing logged yet in the parts of Korū this expertise reads (${kit.reads.joinToString(", ").ifBlank { "everything" }}).",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 items.take(5).forEach { Text("· ${it.source}: ${it.text.take(110)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 Spacer(Modifier.size(Space.s))
@@ -289,7 +289,7 @@ fun ExpertDesk(expert: Expertise.Expert, container: AppContainer, open: (String)
 
             Group {
                 Text("Worked examples · ${examples.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Atlas follows the shape of examples you approve. You can also keep any good answer from the chat.",
+                Text("Korū follows the shape of examples you approve. You can also keep any good answer from the chat.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 examples.take(3).forEach { o -> Text("Q: ${o.optString("q").take(80)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Space.xs)) }
                 if (teaching) {

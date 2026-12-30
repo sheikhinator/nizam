@@ -258,7 +258,7 @@ private fun BrainDump(container: AppContainer, close: () -> Unit) {
     AlertDialog(onDismissRequest = close, title = { Text("Brain dump") },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Type or say everything on your mind, messy is fine. Atlas sorts it into tasks, reminders and notes.",
+                Text("Type or say everything on your mind, messy is fine. Korū sorts it into tasks, reminders and notes.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(text, { text = it; ready = false }, Modifier.fillMaxWidth(), minLines = 4,
                     trailingIcon = { com.nizam.app.feature.nx.MicButton({ heard -> text = (text.trimEnd() + " " + heard).trim(); ready = false }) })

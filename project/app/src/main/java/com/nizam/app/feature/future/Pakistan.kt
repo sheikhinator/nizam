@@ -225,7 +225,7 @@ fun PakistanScreen(container: AppContainer) {
                 }
             }
         }
-        Text("Atlas reminds you two days before each due date.", style = MaterialTheme.typography.bodySmall,
+        Text("Korū reminds you two days before each due date.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp))
         Spacer(Modifier.height(50.dp))
     }

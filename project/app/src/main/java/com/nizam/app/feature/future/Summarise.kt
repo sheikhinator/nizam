@@ -94,7 +94,7 @@ object Summariser {
         if (src.text.isNotBlank()) return Ai.generate(s, "Title: ${src.title}\n\nContent:\n${src.text}\n\n$ask",
             "You summarise faithfully. Never invent anything that isn't in the content.", 1400)
         // no captions: let Gemini watch the video itself
-        val key = Router.firstKey(s.geminiApiKey.first()).ifBlank { error("This video has no captions — add a Gemini key and Atlas can watch it for you") }
+        val key = Router.firstKey(s.geminiApiKey.first()).ifBlank { error("This video has no captions — add a Gemini key and Korū can watch it for you") }
         val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray()
             .put(JSONObject().put("file_data", JSONObject().put("file_uri", src.youtube)))
             .put(JSONObject().put("text", ask)))))

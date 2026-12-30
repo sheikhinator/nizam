@@ -158,7 +158,7 @@
         <service
             android:name=".feature.phone.AtlasNotificationListener"
             android:exported="true"
-            android:label="Atlas"
+            android:label="Korū"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
@@ -168,7 +168,7 @@
         <service
             android:name=".feature.phone.AtlasAccessibilityService"
             android:exported="true"
-            android:label="Atlas screen control"
+            android:label="Korū screen control"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
@@ -181,7 +181,7 @@
         <service
             android:name=".feature.phone.AtlasVoiceService"
             android:exported="true"
-            android:label="Atlas"
+            android:label="Korū"
             android:permission="android.permission.BIND_VOICE_INTERACTION">
             <intent-filter>
                 <action android:name="android.service.voice.VoiceInteractionService" />
@@ -210,26 +210,26 @@
 
         <receiver android:name=".feature.jarvis.SalahRestoreReceiver" android:exported="false" />
 
-        <receiver android:name=".feature.wonders.BeingWidget" android:exported="true" android:label="Atlas, alive">
+        <receiver android:name=".feature.wonders.BeingWidget" android:exported="true" android:label="Korū, alive">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_being_info" />
         </receiver>
-        <receiver android:name=".feature.widget.AskWidget" android:exported="true" android:label="Ask Atlas">
+        <receiver android:name=".feature.widget.AskWidget" android:exported="true" android:label="Ask Korū">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ask_info" />
         </receiver>
-        <receiver android:name=".feature.widget.MoneyWidget" android:exported="true" android:label="Atlas money">
+        <receiver android:name=".feature.widget.MoneyWidget" android:exported="true" android:label="Korū money">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_money_info" />
         </receiver>
-        <receiver android:name=".feature.widget.MyWidget" android:exported="true" android:label="My Atlas">
+        <receiver android:name=".feature.widget.MyWidget" android:exported="true" android:label="My Korū">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_mine_info" />
         </receiver>
         <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku"
             android:multiprocess="false" android:enabled="true" android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
-        <service android:name=".feature.wild.AtlasWallpaper" android:exported="true" android:label="Atlas living wallpaper"
+        <service android:name=".feature.wild.AtlasWallpaper" android:exported="true" android:label="Korū living wallpaper"
             android:permission="android.permission.BIND_WALLPAPER">
             <intent-filter><action android:name="android.service.wallpaper.WallpaperService" /></intent-filter>
             <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper" />
@@ -249,7 +249,7 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Floating live pill the user turns on and off themselves, showing the next prayer, a timer or a task running" />
         </service>
         <service android:name=".feature.duet.DuetWorkService" android:exported="false" android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps tasks the user asked Atlas to do running until they finish, with live progress" />
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps tasks the user asked Korū to do running until they finish, with live progress" />
         </service>
         <service android:name=".feature.safe.RepairService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps Repair mode, which the user switched on, reachable for up to 30 minutes" />
@@ -258,22 +258,22 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps the Linux desktop the user started running while they switch apps" />
         </service>
         <service android:name=".feature.reach.LineService" android:exported="false" android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps the user's own Telegram chat with Atlas open so they can message their assistant" />
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps the user's own Telegram chat with Korū open so they can message their assistant" />
         </service>
         <service android:name=".feature.omni.NodeService" android:exported="false" android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Local server the user turns on so their own browser and AI agents on the same Wi-Fi can use Atlas" />
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Local server the user turns on so their own browser and AI agents on the same Wi-Fi can use Korū" />
         </service>
         <activity android:name=".feature.omni.MissionAlarmActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleTask" android:theme="@style/Theme.Atlas" />
         <service android:name=".feature.wild.LaptopService" android:exported="false" android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Local web dashboard the user starts to use Atlas from their own computer" />
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Local web dashboard the user starts to use Korū from their own computer" />
         </service>
-        <receiver android:name=".feature.widget.SmartStackWidget" android:exported="true" android:label="Atlas smart stack">
+        <receiver android:name=".feature.widget.SmartStackWidget" android:exported="true" android:label="Korū smart stack">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_stack_info" />
         </receiver>
         <service android:name=".feature.widget.SmartStackService" android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
-        <receiver android:name=".feature.widget.TodayWidget" android:exported="true" android:label="Atlas today">
+        <receiver android:name=".feature.widget.TodayWidget" android:exported="true" android:label="Korū today">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -289,7 +289,7 @@
         <receiver android:name=".feature.platform.PlaceReceiver" android:exported="false" />
 
         <service android:name=".feature.system.AskAtlasTile" android:exported="true"
-            android:label="Ask Atlas" android:icon="@android:drawable/ic_btn_speak_now"
+            android:label="Ask Korū" android:icon="@android:drawable/ic_btn_speak_now"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
         </service>
@@ -301,7 +301,7 @@
             android:permission="android.permission.BIND_SCREENING_SERVICE">
             <intent-filter><action android:name="android.telecom.CallScreeningService" /></intent-filter>
         </service>
-        <service android:name=".feature.autofill.AtlasAutofill" android:exported="true" android:label="Atlas"
+        <service android:name=".feature.autofill.AtlasAutofill" android:exported="true" android:label="Korū"
             android:permission="android.permission.BIND_AUTOFILL_SERVICE">
             <intent-filter><action android:name="android.service.autofill.AutofillService" /></intent-filter>
         </service>
@@ -310,13 +310,13 @@
             android:launchMode="singleInstance" />
 
         <activity android:name=".feature.arcade.ArcadeActivity" android:exported="false"
-            android:label="Atlas Arcade" android:launchMode="singleTop"
+            android:label="Korū Arcade" android:launchMode="singleTop"
             android:screenOrientation="unspecified" android:hardwareAccelerated="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density"
             android:theme="@style/Theme.Atlas.Game" />
 
         <activity android:name=".feature.toolchain.TerminalActivity" android:exported="false"
-            android:label="Atlas build tools" />
+            android:label="Korū build tools" />
 
         <receiver android:name=".feature.future.TwinReceiver" android:exported="false" />
         <receiver android:name=".feature.future.MoneyReceiver" android:exported="false" />
@@ -331,7 +331,7 @@
         <service android:name=".feature.companion.PetOverlayService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="The user's companion pet floating on screen, shown and hidden by the user" />
         </service>
-        <service android:name=".feature.apps2.AtlasKeyboard" android:label="Atlas keyboard" android:exported="true"
+        <service android:name=".feature.apps2.AtlasKeyboard" android:label="Korū keyboard" android:exported="true"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>
             <meta-data android:name="android.view.im" android:resource="@xml/atlas_keyboard" />
@@ -379,7 +379,7 @@
             android:foregroundServiceType="microphone" />
 
         <service android:name=".feature.jarvis.CopilotTile" android:exported="true"
-            android:label="Atlas co-pilot" android:icon="@drawable/ic_launcher_foreground"
+            android:label="Korū co-pilot" android:icon="@drawable/ic_launcher_foreground"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -402,6 +402,16 @@
         <activity-alias android:name=".IconAliasDefault" android:targetActivity=".MainActivity"
             android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"
             android:label="@string/app_name" android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Ship was the default icon until Korū; kept so it can still be picked -->
+        <activity-alias android:name=".IconAliasShip" android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_ship" android:roundIcon="@mipmap/ic_launcher_ship_round"
+            android:label="@string/app_name" android:enabled="false" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

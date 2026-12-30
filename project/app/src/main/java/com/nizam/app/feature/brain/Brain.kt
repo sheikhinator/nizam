@@ -49,7 +49,7 @@ object Brain {
         // What Atlas itself has seen and done: chats, bot threads, files, autopilots, receipts, messages
         runCatching {
             c.agentMemory.turns().first().groupBy { it.localDate }.forEach { (day, turns) ->
-                add(Doc("Chat", "Chat with Atlas", turns.joinToString("\n") { (if (it.fromUser) "Me: " else "Atlas: ") + it.text }.take(6000), day))
+                add(Doc("Chat", "Chat with Korū", turns.joinToString("\n") { (if (it.fromUser) "Me: " else "Korū: ") + it.text }.take(6000), day))
             }
         }
         runCatching {

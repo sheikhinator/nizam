@@ -142,7 +142,7 @@ fun stillMotion(): Boolean {
 fun AtlasBubble(state: MarkState, size: Dp, modifier: Modifier = Modifier, shape: String? = null) {
     val ctx = LocalContext.current
     val key = shape ?: remember(AppIcons.current(ctx)) { AppIcons.shape(ctx) }
-    val glyph = AtlasGlyphs.find(key) ?: AtlasGlyphs.ALL.first { it.key == "ship" }
+    val glyph = AtlasGlyphs.find(key) ?: AtlasGlyphs.ALL.first { it.key == "dawn" }
     val still = stillMotion()
     val t = rememberInfiniteTransition(label = "mark")
     val breathe by t.animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing)), label = "breathe")

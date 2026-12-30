@@ -179,7 +179,7 @@ fun PhotoSearchScreen() {
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item(span = { GridItemSpan(3) }) {
             Column {
-                ModuleTitle("Photo search", "Describe a photo — Atlas finds it. All on this phone.")
+                ModuleTitle("Photo search", "Describe a photo — Korū finds it. All on this phone.")
                 if (!granted) Button(onClick = { ask.launch(perm) }) { Text("Allow access to photos") }
                 OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Text("receipts, CNIC, beach 2025, whiteboard…") })
                 ChipRow(listOf("Receipts", "CNIC", "Documents", "Screenshots", "Food", "Pets", "Cars", "People", "Notes"), null, { query = it.lowercase() })

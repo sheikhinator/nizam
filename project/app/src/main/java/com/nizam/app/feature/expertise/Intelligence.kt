@@ -98,9 +98,9 @@ object Oracle {
             "Today is ${LocalDate.now()}.\nThe user's recorded data, shared by them:\n$life\n\nFrom their saved notes, files and chats:\n${brain.take(2500)}\n\n" +
                 "Question: $question\n\nReturn ONLY JSON: {\"answer\":\"markdown answer, specific, with numbers and dates\"," +
                 "\"chart\":{\"title\":\"what the chart shows, or empty\",\"labels\":[\"...\"],\"values\":[numbers]}," +
-                "\"sources\":[\"which parts of Atlas you used, e.g. Money, Prayer, Notes\"],\"confidence\":\"high|medium|low — why\"}. " +
+                "\"sources\":[\"which parts of Korū you used, e.g. Money, Prayer, Notes\"],\"confidence\":\"high|medium|low — why\"}. " +
                 "Only include a chart when the data has at least 3 comparable numbers. Never invent data.",
-            "You are Atlas answering from the user's whole life. ${Lenses.RULES}", 1400, web)
+            "You are Korū answering from the user's whole life. ${Lenses.RULES}", 1400, web)
         val o = MindKit.json(raw)
         val ans = if (o == null) Answer(raw, "", emptyList(), emptyList(), "") else {
             val ch = o.optJSONObject("chart")
@@ -234,7 +234,7 @@ fun KnowledgeScreen(container: AppContainer, open: (String) -> Unit) {
             OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("Title") }, singleLine = true)
             OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(top = Space.s), label = { Text("Paste the text, a page or your notes") }, minLines = 5)
             OutlinedTextField(tags, { tags = it }, Modifier.fillMaxWidth().padding(top = Space.s), label = { Text("Tags (optional)") }, singleLine = true)
-            Button(onClick = { Knowledge.add(ctx, title, text, tags); title = ""; text = ""; tags = ""; adding = false; version++; Feedback.show("Atlas can now cite it") },
+            Button(onClick = { Knowledge.add(ctx, title, text, tags); title = ""; text = ""; tags = ""; adding = false; version++; Feedback.show("Korū can now cite it") },
                 Modifier.padding(top = Space.s), enabled = title.isNotBlank() && text.isNotBlank()) { Text("Save") }
         }
         answer?.let { Group { Md(it) }; ResultActions("Knowledge", it) }
@@ -272,7 +272,7 @@ object MemoryGraph {
     private val NOT = setOf("The", "This", "That", "Today", "Tomorrow", "Yesterday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
         "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
         "December", "Logged", "Rs", "Fajr", "Dhuhr", "Asr", "Maghrib", "Isha", "Mood", "Habit", "Task", "Done", "Open", "Note", "Notes", "And",
-        "But", "For", "With", "From", "What", "When", "Where", "How", "Why", "Who", "Atlas", "I", "It", "My", "We", "You", "He", "She", "They",
+        "But", "For", "With", "From", "What", "When", "Where", "How", "Why", "Who", "Korū", "I", "It", "My", "We", "You", "He", "She", "They",
         "Prayed", "Not", "Late", "On", "In", "At", "To", "Of", "A", "An", "If", "So", "Do", "Did", "Go", "Got", "Get", "Also", "Then", "Yes", "No")
 
     private fun prefs(c: Context) = c.getSharedPreferences("memory_graph", 0)
@@ -366,10 +366,10 @@ fun MemoryGraphScreen(container: AppContainer, open: (String) -> Unit) {
             val f = remember(name) { MemoryGraph.facts(ctx, name) }
             f.forEach { ListRow(it.text.take(140), supporting = it.source, icon = Icons.Outlined.Circle) }
             OutlinedButton(onClick = { Expertise.queueAsk("Tell me everything my records say about $name, and what I might be forgetting."); open("nx/atlastalk") }) {
-                Text("Ask Atlas about $name")
+                Text("Ask Korū about $name")
             }
         }
-        AlsoHere(open, "Knowledge graph" to "nx/kgraph", "What Atlas knows" to "knowsme", "What Atlas learned" to "nx/atlaslearned",
+        AlsoHere(open, "Knowledge graph" to "nx/kgraph", "What Korū knows" to "knowsme", "What Korū learned" to "nx/atlaslearned",
             "People" to "people", "Family tree" to "nx/familytree", "Person page" to "nx/personpage")
     }
 }
@@ -467,7 +467,7 @@ fun PredictScreen(container: AppContainer, open: (String) -> Unit) {
                             "Series: ${s.label} (${s.unit}). Last 14 days: ${f.history.takeLast(14).joinToString { "%.1f".format(it) }}. " +
                                 "Forecast in 30 days: ${"%.1f".format(f.ahead.last())} (range ${"%.1f".format(f.low.last())}–${"%.1f".format(f.high.last())}).\n" +
                                 "Recent life context, shared by the user:\n${Roads.relevant(ctx, s.label, 2500)}\n\nExplain what drives this trend and the one change that would bend it the right way.",
-                            "You are Atlas. ${Lenses.RULES}", 600)
+                            "You are Korū. ${Lenses.RULES}", 600)
                     }.onSuccess { why = it }.onFailure { Feedback.show(it.message ?: "Couldn't explain") }
                     busy = false
                 }
@@ -482,7 +482,7 @@ fun PredictScreen(container: AppContainer, open: (String) -> Unit) {
 val IntelligenceSpecs: List<com.nizam.app.feature.nx.Spec> get() = listOf(
     ScreenSpec("oracle", "Oracle", "Ask anything across your whole life, answered with charts and sources", Icons.Outlined.AutoAwesome, Hub.Tools,
         "ask oracle question data chart my life across everything") { c, o -> OracleScreen(c, o) },
-    ScreenSpec("knowledgebase", "Knowledge Base", "Everything Atlas can cite: your documents, notes and every tracker, in one search", Icons.Outlined.LibraryBooks, Hub.Memory,
+    ScreenSpec("knowledgebase", "Knowledge Base", "Everything Korū can cite: your documents, notes and every tracker, in one search", Icons.Outlined.LibraryBooks, Hub.Memory,
         "knowledge base documents cite search notes pages rag") { c, o -> KnowledgeScreen(c, o) },
     ScreenSpec("memorygraph", "Memory Graph", "The people, places and things in your life and how they connect; includes the People Map", Icons.Outlined.Hub, Hub.Memory,
         "memory graph people map entities relationships connections places") { c, o -> MemoryGraphScreen(c, o) },

@@ -123,7 +123,7 @@ fun ToolTidy() {
     val unused = remember(tick) { HubRegistry.all.filter { RecentFeatures.uses(c, it.route) == 0 && it.route !in hidden }.groupBy { it.hub } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("Hiding a tool only removes it from suite lists. Search and Ask can still open it, and you can bring it back here.", style = MaterialTheme.typography.bodySmall)
-        if (ageDays < 30) Text("You've used Atlas for $ageDays days; suggestions get better after 30.", style = MaterialTheme.typography.bodySmall)
+        if (ageDays < 30) Text("You've used Korū for $ageDays days; suggestions get better after 30.", style = MaterialTheme.typography.bodySmall)
         if (hidden.isNotEmpty()) {
             Text("Hidden (${hidden.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             hidden.forEach { r -> val f = HubRegistry.byRoute(r); Row(verticalAlignment = Alignment.CenterVertically) {

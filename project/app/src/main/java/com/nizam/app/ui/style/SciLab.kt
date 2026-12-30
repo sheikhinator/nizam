@@ -111,7 +111,7 @@ internal fun LabToday(x: Sci) {
     SciBox(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val links = snap?.corr.orEmpty().take(4)
-            if (links.isEmpty()) M(if (snap == null) "reading…" else "No links yet. Atlas shows one only after ${LifeGraph.MIN_DAYS} days where two areas both have numbers.", 12, p.dim, mono = false)
+            if (links.isEmpty()) M(if (snap == null) "reading…" else "No links yet. Korū shows one only after ${LifeGraph.MIN_DAYS} days where two areas both have numbers.", 12, p.dim, mono = false)
             links.forEach { c -> Row(Modifier.fillMaxWidth().clickable { x.open(LifeGraph.ROUTES[c.a] ?: Routes.INSIGHTS) }, verticalAlignment = Alignment.CenterVertically) {
                 M((LifeGraph.NAMES[c.a] + " ↔ " + LifeGraph.NAMES[c.b]).padEnd(18), 11, modifier = Modifier.width(132.dp), maxLines = 1)
                 Meter(abs(c.r), if (c.r > 0) p.g else p.r, Modifier.weight(1f), 8.dp); M("  ${"%+.2f".format(c.r)} · ${c.n}d", 10, p.dim) } }

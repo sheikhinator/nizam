@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
 fun JarvisScreen(container: AppContainer) {
     var tab by remember { mutableStateOf("Orders") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("Standing orders", "Atlas acting on its own — on events, on goals, and on your voice")
+        ModuleTitle("Standing orders", "Korū acting on its own — on events, on goals, and on your voice")
         ChipRow(listOf("Orders", "Autopilot", "Radar", "Routines", "Hands-free", "Replay"), tab, { tab = it })
         Spacer(Modifier.height(8.dp))
         when (tab) {
@@ -75,7 +75,7 @@ private fun OrdersTab() {
     var text by remember { mutableStateOf("") }
     var auto by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    Hint("Tell Atlas what to do whenever something happens. It watches your notifications (bank texts, WhatsApp, " +
+    Hint("Tell Korū what to do whenever something happens. It watches your notifications (bank texts, WhatsApp, " +
         "email) and the apps you open. Matching happens on the phone; the AI only wakes when an order fires.")
     OutlinedTextField(text, { text = it }, modifier = Modifier.fillMaxWidth(), minLines = 2,
         label = { Text("Whenever…") },
@@ -141,7 +141,7 @@ private fun AutopilotTab(container: AppContainer) {
     var pilots by remember { mutableStateOf(Autopilot.all(c)) }
     var goal by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    Hint("Give Atlas an outcome. It writes the plan, then works one step every background cycle — searching, " +
+    Hint("Give Korū an outcome. It writes the plan, then works one step every background cycle — searching, " +
         "comparing, adding tasks — and stops to ask when it needs your call.")
     OutlinedTextField(goal, { goal = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, label = { Text("Goal") },
         placeholder = { Text("Plan a 5-day Hunza trip for two under 80,000 in October") })
@@ -217,10 +217,10 @@ private fun HandsFreeTab() {
     val c = LocalContext.current
     var wake by remember { mutableStateOf(WakeService.isOn(c)) }
     val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) { WakeService.start(c); wake = true } else Feedback.show("Microphone permission is needed to hear \"Atlas\"")
+        if (ok) { WakeService.start(c); wake = true } else Feedback.show("Microphone permission is needed to hear \"Korū\"")
     }
-    Text("\"Atlas…\" wake word", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
-    Hint("Say \"Atlas, how much did I spend this week?\" or \"Atlas, remind me to call Ammi at 8\" — answered aloud. " +
+    Text("\"Korū…\" wake word", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
+    Hint("Say \"Korū, how much did I spend this week?\" or \"Korū, remind me to call Ammi at 8\" — answered aloud. " +
         "Listens only while the screen is on, prefers the on-device speech model, and shows a notification while active. " +
         "It costs some battery, and some phones play a short tone when listening restarts.")
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -231,12 +231,12 @@ private fun HandsFreeTab() {
             } else mic.launch(Manifest.permission.RECORD_AUDIO)
         })
         Spacer(Modifier.width(10.dp))
-        Text(if (wake) "Listening for \"Atlas\"" else "Off", style = MaterialTheme.typography.labelLarge)
+        Text(if (wake) "Listening for \"Korū\"" else "Off", style = MaterialTheme.typography.labelLarge)
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f), modifier = Modifier.padding(vertical = 16.dp))
     Text("Screen co-pilot", style = MaterialTheme.typography.titleMedium)
     Hint("Over any app: summarise it, reply for you in your tone, pull tasks and dates out, translate, or check for a scam. " +
-        "Open it from the Quick Settings tile \"Atlas co-pilot\" (edit your quick settings to add it), or long-press the floating " +
+        "Open it from the Quick Settings tile \"Korū co-pilot\" (edit your quick settings to add it), or long-press the floating " +
         "bubble. It needs screen control on, never presses Send unless you say so, and never touches banking or password apps.")
     Button(onClick = { CopilotActivity.open(c) }) { Text("Try the co-pilot now") }
 }

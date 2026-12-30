@@ -195,7 +195,7 @@ fun PrayerDepth(month: List<PrayerDay>) {
         var editing by remember { mutableStateOf<Int?>(null) }
         var tickJ by remember { mutableStateOf(0) }
         Text("My masjid's jamaat", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp))
-        Text("Set them once; Atlas reminds you ten minutes before each.", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+        Text("Set them once; Korū reminds you ten minutes before each.", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             PrayerPlus.KEYS.forEachIndexed { i, k ->
                 val v = remember(tickJ) { PrayerPlus.jamaatHour(c, k) }

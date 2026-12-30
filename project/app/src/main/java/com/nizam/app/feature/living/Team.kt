@@ -65,7 +65,7 @@ object Team {
         val ms = minds(container)
         val pat = Hq.PATTERNS.firstOrNull { it.id == style } ?: pattern(goal)
         val members = Crew.agents(c).map { it.id }.filter { it != "lead" }.take(6)
-        val tools = "\nEveryone may use Atlas's powers through use_atlas: web_agent (its own browser), download, research_deep, engine, scan_file."
+        val tools = "\nEveryone may use Korū's powers through use_atlas: web_agent (its own browser), download, research_deep, engine, scan_file."
         Hq.startMeeting(container, pat, members, goal + tools)
         Vault.of(c).log("team", "${pat.name}: ${goal.take(120)}")
         val mixed = if (ms.size > 1) " Each teammate thinks with a different AI (${ms.filter { it != "local" }.joinToString()})." else ""

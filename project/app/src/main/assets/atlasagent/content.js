@@ -1,4 +1,4 @@
-// Atlas's hands and eyes on a page: it lists what can be tapped or typed into, and does what Atlas asks.
+// Korū's hands and eyes on a page: it lists what can be tapped or typed into, and does what Korū asks.
 (function () {
   if (window.top !== window) return;
   let port = null;
@@ -43,7 +43,7 @@
       el.scrollIntoView({ block: "center" });
       if (m.do === "click") { el.click(); return { ok: true }; }
       if (m.do === "type") {
-        if (el.type === "password") return { ok: false, error: "Atlas never types passwords." };
+        if (el.type === "password") return { ok: false, error: "Korū never types passwords." };
         el.focus();
         const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value");
         if (setter && setter.set) setter.set.call(el, m.text || ""); else el.value = m.text || "";

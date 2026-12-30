@@ -112,7 +112,7 @@ object NightShift {
             Ai.generate(container.settingsRepository, (if (ctx.isBlank()) "" else "$ctx\n\n") +
                 "Overnight job from the user (they're asleep; do it thoroughly so it's ready in the morning): ${job.optString("text")}\n\n" +
                 "Deliver the finished result, not a plan to do it. Use headings and short bullets. If it needs facts that may have changed, check the web. End with 'Next:' and up to three concrete next steps.",
-                system = "You are Atlas working the night shift for one person. Produce finished, practical work. Never claim to have sent, bought or booked anything.",
+                system = "You are Korū working the night shift for one person. Produce finished, practical work. Never claim to have sent, bought or booked anything.",
                 maxOutputTokens = 2200, useWeb = job.optBoolean("web", true))
         }
         s.update(id) { o -> r.onSuccess { o.put("state", "done").put("out", it) }.onFailure { o.put("state", "failed").put("out", it.message ?: "Failed") }; o.put("done_t", System.currentTimeMillis()) }
@@ -146,10 +146,10 @@ fun NightShiftScreen(container: AppContainer) {
     var useData by remember { mutableStateOf(false) }
     var running by remember { mutableStateOf<String?>(null) }
     var openId by remember { mutableStateOf<String?>(null) }
-    AtlasScreen(title = "Night Shift", subtitle = "Queue work before bed. Atlas does it between 1 and 5am and reports in the morning.", hub = Hub.Tools) {
+    AtlasScreen(title = "Night Shift", subtitle = "Queue work before bed. Korū does it between 1 and 5am and reports in the morning.", hub = Hub.Tools) {
         item("add") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
-                OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), minLines = 2, placeholder = { Text("What should Atlas work on tonight?") },
+                OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), minLines = 2, placeholder = { Text("What should Korū work on tonight?") },
                     trailingIcon = { MicButton({ heard -> text = heard }) })
                 LazyRow(Modifier.padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     val presets = listOf("Research the best phone under 80k in Pakistan", "Plan next week's meals on a budget", "Summarise my week and what to fix",
@@ -157,7 +157,7 @@ fun NightShiftScreen(container: AppContainer) {
                     items(presets.size) { i -> Capsule(presets[i], false) { text = presets[i]; if (presets[i].contains("my week")) useData = true } }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = Space.s), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Let it use my Atlas data", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Text("Let it use my Korū data", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     Switch(useData, { useData = it })
                 }
                 Row(Modifier.padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
@@ -336,7 +336,7 @@ object AfterCall {
             val dur = System.currentTimeMillis() - callStart
             callStart = 0
             if (dur > 25_000L) Notifications.post(c, Notifications.CHANNEL_NUDGE, 382, "Anything agreed on that call?",
-                "Tap to say it. Atlas turns it into tasks and reminders.", route = "nx/aftercall")
+                "Tap to say it. Korū turns it into tasks and reminders.", route = "nx/aftercall")
         }
     }
 }
@@ -356,7 +356,7 @@ fun AfterCallScreen(container: AppContainer) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Ask me after every call", style = MaterialTheme.typography.bodyMedium)
-                Text("Needs Atlas's screen control on (Phone control). Only the call screen closing is noticed.", style = MaterialTheme.typography.bodySmall,
+                Text("Needs Korū's screen control on (Phone control). Only the call screen closing is noticed.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Switch(on, { on = it; AfterCall.setOn(c, it) })
@@ -403,12 +403,12 @@ object AtlasCalls {
 
     fun ring(c: Context, kind: String) {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, "Atlas calls", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "When Atlas phones you"; setSound(null, null) })
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, "Korū calls", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "When Korū phones you"; setSound(null, null) })
         val open = Intent(c, AtlasCallActivity::class.java).putExtra("kind", kind).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val pi = PendingIntent.getActivity(c, 950, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.sym_call_incoming)
-            .setContentTitle("Atlas is calling").setContentText(KINDS.firstOrNull { it.first == kind }?.second ?: "Atlas")
+            .setContentTitle("Korū is calling").setContentText(KINDS.firstOrNull { it.first == kind }?.second ?: "Korū")
             .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_CALL)
             .setFullScreenIntent(pi, true).setContentIntent(pi).setAutoCancel(true).setTimeoutAfter(60_000).build()
         runCatching { NotificationManagerCompat.from(c).notify(951, n) }
@@ -417,7 +417,7 @@ object AtlasCalls {
     /** What Atlas says when you pick up: built on the phone from your own day, no internet needed. */
     suspend fun script(c: Context, kind: String): String {
         val container = (c.applicationContext as com.nizam.app.NizamApplication).container
-        val name = runCatching { com.nizam.app.feature.presence.Presence.atlasName(c) }.getOrDefault("Atlas")
+        val name = runCatching { com.nizam.app.feature.presence.Presence.atlasName(c) }.getOrDefault("Korū")
         val tasks = runCatching { container.taskRepository.all().first().filter { it.completedAt == null } }.getOrDefault(emptyList())
         val today = LocalDate.now()
         val zone = ZoneId.systemDefault()
@@ -474,8 +474,8 @@ class AtlasCallActivity : ComponentActivity() {
                 Column(Modifier.fillMaxSize().background(com.nizam.app.ui.design.labBg(Color(0xFF070B14))).padding(28.dp).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(60.dp))
-                    Text(if (answered) "On call with Atlas" else "Atlas is calling…", color = Color(0xFFB8C4D8), fontSize = 16.sp)
-                    Text(AtlasCalls.KINDS.firstOrNull { it.first == kind }?.second ?: "Atlas", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.SemiBold,
+                    Text(if (answered) "On call with Korū" else "Korū is calling…", color = Color(0xFFB8C4D8), fontSize = 16.sp)
+                    Text(AtlasCalls.KINDS.firstOrNull { it.first == kind }?.second ?: "Korū", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(top = 6.dp))
                     Spacer(Modifier.height(36.dp))
                     Box(Modifier.size(150.dp).scale(if (answered) 1f else pulse.value), contentAlignment = Alignment.Center) {
@@ -505,8 +505,8 @@ class AtlasCallActivity : ComponentActivity() {
                                 scope.launch {
                                     val container = (applicationContext as com.nizam.app.NizamApplication).container
                                     val r = runCatching {
-                                        Ai.generate(container.settingsRepository, lines.takeLast(8).joinToString("\n") { (me, t) -> (if (me) "User: " else "Atlas: ") + t } + "\nAtlas:",
-                                            system = "You are Atlas on a short phone call with the user. Reply in one to three spoken sentences, warm and practical. " +
+                                        Ai.generate(container.settingsRepository, lines.takeLast(8).joinToString("\n") { (me, t) -> (if (me) "User: " else "Korū: ") + t } + "\nAtlas:",
+                                            system = "You are Korū on a short phone call with the user. Reply in one to three spoken sentences, warm and practical. " +
                                                 "If they ask you to note or remind something, say you've noted it and repeat it back.", maxOutputTokens = 220)
                                     }.getOrElse { "I couldn't reach my brain just now. I'll keep it short: you've got this." }
                                     lines += false to r.trim(); speaker?.speak(r); busy = false
@@ -545,7 +545,7 @@ fun AtlasCallsScreen() {
     val scope = com.nizam.app.ui.design.rememberSafeScope()
     var tick by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Atlas rings like a real call, even on the lock screen. Pick up and it talks you through it; you can talk back.",
+        Text("Korū rings like a real call, even on the lock screen. Pick up and it talks you through it; you can talk back.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         AtlasCalls.KINDS.forEach { (k, label) ->
             var on by remember(tick) { mutableStateOf(AtlasCalls.on(c, k)) }
@@ -566,18 +566,18 @@ fun AtlasCallsScreen() {
             }
         }
         Button(onClick = { AtlasCalls.ring(c, "morning") }) { Text("Test: call me now") }
-        Text("If the call only shows as a notification, allow Atlas to show full-screen alerts in Android settings.",
+        Text("If the call only shows as a notification, allow Korū to show full-screen alerts in Android settings.",
             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 val NewPowerSpecs: List<Spec> get() = listOf(
-    ScreenSpec("nightshift", "Night Shift", "Queue jobs before bed; Atlas works them overnight and leaves a morning report",
+    ScreenSpec("nightshift", "Night Shift", "Queue jobs before bed; Korū works them overnight and leaves a morning report",
         Icons.Outlined.Bedtime, Hub.Tools, "night shift overnight while i sleep queue jobs research draft morning report") { container, _ -> NightShiftScreen(container) },
     ScreenSpec("raceghost", "Race your ghost", "You today vs yesterday-you at this exact time",
         Icons.Outlined.DirectionsRun, Hub.Tools, "ghost race yesterday compare beat myself progress") { container, _ -> GhostScreen(container) },
     ScreenSpec("aftercall", "After-call catch", "When a call ends, say what was agreed and it becomes tasks",
         Icons.Outlined.PhoneCallback, Hub.Work, "after call agreed promise phone call tasks follow up") { container, _ -> AfterCallScreen(container) },
-    ScreenSpec("atlascalls", "Atlas calls you", "A real incoming call for your morning briefing, Fajr wake-up or evening review",
+    ScreenSpec("atlascalls", "Korū calls you", "A real incoming call for your morning briefing, Fajr wake-up or evening review",
         Icons.Outlined.Call, Hub.Tools, "atlas calls me phone call ring morning briefing fajr wake up evening review talk") { _, _ -> AtlasCallsScreen() },
 )

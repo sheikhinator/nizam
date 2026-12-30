@@ -158,7 +158,7 @@ object ChiefRunner {
             zip.delete()
             prefs.edit().putString("ws_sha", head).apply()
         }
-        if (!Workspace(dir).ready()) return "The code on GitHub is not in the editable layout yet. Ask for the next Atlas build to publish it."
+        if (!Workspace(dir).ready()) return "The code on GitHub is not in the editable layout yet. Ask for the next Korū build to publish it."
         null
     }.getOrElse { "Could not get the code: ${it.message}" }
 
@@ -201,7 +201,7 @@ object ChiefRunner {
                         repeat(6) { if (tag.isBlank()) { delay(5_000); if (gh.releaseByTag("build-${run.third}") != null) tag = "build-${run.third}" } }
                         if (tag.isBlank()) tag = "build-${run.third}"
                         phase(app, "ready", tag)
-                        Notifications.post(app, Notifications.CHANNEL_NUDGE, 7900, "Atlas update ready", "Your change is built. Open Chief to install it.")
+                        Notifications.post(app, Notifications.CHANNEL_NUDGE, 7900, "Korū update ready", "Your change is built. Open Chief to install it.")
                     } else {
                         val hint = gh.failureHint(sha)
                         phase(app, "failed", "The build did not pass.\n$hint".trim())

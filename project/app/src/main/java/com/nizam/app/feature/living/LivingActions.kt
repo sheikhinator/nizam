@@ -14,31 +14,31 @@ object LivingActions {
         "studio_fix", "studio_undo", "studio_list", "browser_version", "app_update", "brain_recall", "learning_report", "site_skills", "advice_score", "set_goal")
     fun handles(a: String) = a in NAMES
 
-    val CATALOGUE = """Atlas's own powers (hidden; use them yourself whenever they help):
-        web_agent      {goal, url?}   use Atlas's own browser by itself: search, read, tap, type, scroll, download. Stops for sign-ins, human checks, payments
+    val CATALOGUE = """Korū's own powers (hidden; use them yourself whenever they help):
+        web_agent      {goal, url?}   use Korū's own browser by itself: search, read, tap, type, scroll, download. Stops for sign-ins, human checks, payments
         web_swarm      {goal, parts[]}  several browser tabs work on parts of a web job at once
-        browser_open   {url}          open a page in Atlas's browser and show it live in chat
-        browser_addon  {url}          add a Firefox add-on to Atlas's browser (asks the user first)
+        browser_open   {url}          open a page in Korū's browser and show it live in chat
+        browser_addon  {url}          add a Firefox add-on to Korū's browser (asks the user first)
         download       {url? | query, type? (book|pdf|table|slides|audio|video), wifi_only?}  free, legal files only; scanned before opening
         downloads_list {}             what's downloading and done
         file_to_phone  {name}         copy a downloaded file to the phone's Downloads folder
-        scan_file      {name|path, deep?}  check a file with Atlas's antivirus (deep = ClamAV)
+        scan_file      {name|path, deep?}  check a file with Korū's antivirus (deep = ClamAV)
         watch          {kind: page|search|expect, what, url?, every_hours?, by? (YYYY-MM-DD for expect)}  keep an eye on something; speaks only on real changes
         unwatch        {words}   ·   watches {}
         research_deep  {question, background?}  many sources, every claim with its source; background = quick answer now, better one later
         team           {goal, style? (debate|lead|split|redblue|panel)}  the HQ team of mixed AI minds, for big jobs
         minds_round    {question}     ask several different AIs at once and merge their answers (for hard or disputed questions)
         connect_mcp    {name, url, token?}   ·   connect_api {name, openapi_url, auth? (bearer|header)}   ·   api_op {api, op, args, confirmed?}
-        engine         {engine?, task, files?[]}  Atlas's Linux engines: ${Engines.ALL.joinToString(", ") { it.id }}
-        linux          {cmd}          run a command on Atlas's own Linux computer
-        private_route  {on, bridges?} Atlas's private route (Tor) for its browsing, downloads and research
+        engine         {engine?, task, files?[]}  Korū's Linux engines: ${Engines.ALL.joinToString(", ") { it.id }}
+        linux          {cmd}          run a command on Korū's own Linux computer
+        private_route  {on, bridges?} Korū's private route (Tor) for its browsing, downloads and research
         apk_digest     {path, deep?}  take an APK into the App library (scan, read, learn)
-        app_library {}  ·  app_install {app} (asks first)  ·  app_open {app}  ·  app_inspired {of, wishes?} Atlas's OWN app inspired by one (never copies)
-        export_apk     {module, name?} package an app Atlas made as a signed APK
+        app_library {}  ·  app_install {app} (asks first)  ·  app_open {app}  ·  app_inspired {of, wishes?} Korū's OWN app inspired by one (never copies)
+        export_apk     {module, name?} package an app Korū made as a signed APK
         studio_make {idea, kind? (web|android|script|bot|native|windows)}  ·  studio_run {name, args?}  ·  studio_fix {name, problem}  ·  studio_undo {name}  ·  studio_list {}
-        browser_version {}            which Firefox engine Atlas's own browser runs. It updates only when Atlas itself updates
+        browser_version {}            which Firefox engine Korū's own browser runs. It updates only when Korū itself updates
         app_update     {app}          an app on the user's PHONE (Firefox, WhatsApp…): says the installed version and opens its Play Store page for the user to tap Update.
-                       Atlas can't update phone apps itself. NEVER use linux or package managers for phone apps, and don't suggest switching browsers unasked
+                       Korū can't update phone apps itself. NEVER use linux or package managers for phone apps, and don't suggest switching browsers unasked
         brain_recall {question}  ·  learning_report {}  ·  site_skills {}  ·  advice_score {}  ·  set_goal {goal}"""
 
     private fun file(c: Context, s: String): File? {
@@ -48,8 +48,8 @@ object LivingActions {
     }
 
     fun browserVersion(): String = runCatching {
-        "Atlas's own browser runs the Firefox engine ${org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION}. It updates when Atlas gets a new build, so there's nothing to install separately."
-    }.getOrDefault("Atlas's browser engine isn't on this build.")
+        "Korū's own browser runs the Firefox engine ${org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION}. It updates when Korū gets a new build, so there's nothing to install separately."
+    }.getOrDefault("Korū's browser engine isn't on this build.")
 
     /** A phone app's installed version, and its Play Store page opened so the user can tap Update. */
     fun appUpdate(c: Context, name: String): Pair<Boolean, String> {
@@ -79,8 +79,8 @@ object LivingActions {
                 val parts = args.optJSONArray("parts")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
                 if (parts.isEmpty()) false to "Name the parts to split the job into." else true to WebAgent.swarm(container, args.optString("goal"), parts)
             }
-            "browser_open" -> if (Gecko.open(c, args.optString("url"))) true to "Opened. [open:living/browser]" else false to "Atlas's browser couldn't open that (or the shield blocked it)."
-            "browser_addon" -> { LivingHooks.ask(c, "addon", args, "Add the Firefox add-on at ${args.optString("url")} to Atlas's browser?"); true to "Asked the user to confirm the add-on." }
+            "browser_open" -> if (Gecko.open(c, args.optString("url"))) true to "Opened. [open:living/browser]" else false to "Korū's browser couldn't open that (or the shield blocked it)."
+            "browser_addon" -> { LivingHooks.ask(c, "addon", args, "Add the Firefox add-on at ${args.optString("url")} to Korū's browser?"); true to "Asked the user to confirm the add-on." }
             "download" -> {
                 val url = args.optString("url").ifBlank {
                     val found = Downloads.findPublic(args.optString("query"), args.optString("type")) ?: return false to "I couldn't find a free, legal copy of \"${args.optString("query")}\"."

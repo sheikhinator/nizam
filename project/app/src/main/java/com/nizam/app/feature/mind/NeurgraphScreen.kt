@@ -55,7 +55,7 @@ fun NeurgraphScreen() {
         ) {
             if (!com.nizam.app.core.LocalEmbedded.current) Text("Neurgraph", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text(
-                "The living graph under everything Atlas remembers.",
+                "The living graph under everything Korū remembers.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp
             )
@@ -76,7 +76,7 @@ fun NeurgraphScreen() {
                 Spacer(Modifier.height(12.dp))
                 if (core.isEmpty()) {
                     Text(
-                        "Nothing yet. Atlas starts keeping memories the moment you use the app.",
+                        "Nothing yet. Korū starts keeping memories the moment you use the app.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp
                     )

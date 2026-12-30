@@ -89,7 +89,7 @@ object OneAtlas {
     )
 
     /** Tabs of the merged pages, by the route that opens them. */
-    val TASK_TABS = listOf("Atlas", "To-dos", "Habits", "Streaks", "Missions")
+    val TASK_TABS = listOf("Korū", "To-dos", "Habits", "Streaks", "Missions")
     val YOU_TABS = listOf("Overview", "Profile", "Character", "Score")
     val KNOW_TABS = listOf("About you", "Beliefs", "Second brain")
     val BOOK_TABS = listOf("Books", "Islamic library")
@@ -202,7 +202,7 @@ fun OneYou(container: AppContainer, start: Int, open: (String) -> Unit) {
 
 @Composable
 fun OneKnows(container: AppContainer, start: Int, back: () -> Unit) {
-    MergedPage("What Atlas knows", OneAtlas.KNOW_TABS, start) { t ->
+    MergedPage("What Korū knows", OneAtlas.KNOW_TABS, start) { t ->
         when (t) {
             0 -> com.nizam.app.feature.duet.DuetMemoryScreen(container, back, showHeader = false)
             1 -> com.nizam.app.feature.brain2.PersonalModelScreen()

@@ -810,7 +810,7 @@ fun PodcastPlayerScreen() {
                 Column(Modifier.padding(top = 14.dp).fillMaxWidth().clip(com.nizam.app.ui.design.labShape(22.dp)).background(cs.primary.copy(alpha = 0.06f)).padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Art3D("sparkles", 30.dp, float = false, shadow = false)
-                        Text("Atlas on this episode", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 6.dp))
+                        Text("Korū on this episode", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 6.dp))
                     }
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PillButton(if (busy) "Reading…" else "Summarise", Icons.Outlined.AutoAwesome, on = true) {

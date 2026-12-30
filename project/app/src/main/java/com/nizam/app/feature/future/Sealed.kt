@@ -116,7 +116,7 @@ class SealedList(private val c: Context, private val name: String) {
         runCatching {
             decode(readPrimaryBytes()).also { lastReadError = null }
         }.getOrElse { failure ->
-            lastReadError = failure.message ?: "This encrypted Atlas store could not be read."
+            lastReadError = failure.message ?: "This encrypted Korū store could not be read."
             emptyList()
         }
     }
@@ -129,7 +129,7 @@ class SealedList(private val c: Context, private val name: String) {
             try {
                 readPrimaryBytes().also(::decode)
             } catch (failure: Exception) {
-                lastReadError = failure.message ?: "This encrypted Atlas store could not be read."
+                lastReadError = failure.message ?: "This encrypted Korū store could not be read."
                 throw IllegalStateException("Recover this encrypted store before saving new data.", failure)
             }
         } else null
@@ -198,7 +198,7 @@ class SealedList(private val c: Context, private val name: String) {
             target.finishWrite(output)
         } catch (failure: Exception) {
             output?.let(target::failWrite)
-            throw IllegalStateException("This encrypted Atlas store could not be saved.", failure)
+            throw IllegalStateException("This encrypted Korū store could not be saved.", failure)
         }
     }
 

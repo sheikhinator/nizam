@@ -75,7 +75,7 @@ object DuetScreens {
         if (r.startsWith("duet/task/")) return "Task"
         if (r == "atlas/forget") return "Forget"
         when (r) {
-            "living/browser" -> return "Atlas's browser"
+            "living/browser" -> return "Korū's browser"
             "living/downloads" -> return "Downloads"
             "living/library" -> return "App library"
             "living/addon" -> return "Browser add-on"

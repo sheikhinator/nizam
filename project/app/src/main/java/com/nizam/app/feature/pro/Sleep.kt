@@ -156,7 +156,7 @@ fun SleepScreen(container: AppContainer) {
                 val l = links
                 when {
                     l == null -> Text("Looking…", color = m.onSurfaceVariant, fontSize = 13.sp)
-                    l.isEmpty() -> Text("Nothing clear yet. This compares your sleep against your own days in Atlas (training, prayers, phone use, spending, tasks, diary) and only speaks up when there are at least 4 nights on each side and a gap of 20 minutes or more.", color = m.onSurfaceVariant, fontSize = 13.sp)
+                    l.isEmpty() -> Text("Nothing clear yet. This compares your sleep against your own days in Korū (training, prayers, phone use, spending, tasks, diary) and only speaks up when there are at least 4 nights on each side and a gap of 20 minutes or more.", color = m.onSurfaceVariant, fontSize = 13.sp)
                     else -> { l.forEach { Text("• " + it.text, fontSize = 14.sp) }; Text("These go together in your data. That doesn't prove one causes the other.", fontSize = 12.sp, color = m.onSurfaceVariant) }
                 }
             }

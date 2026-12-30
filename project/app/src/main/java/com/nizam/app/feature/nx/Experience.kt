@@ -85,7 +85,7 @@ import kotlin.math.sin
 object Experience {
     val all: List<Spec> = listOf(
         ScreenSpec("stories", "Your week in stories", "A swipeable recap of your week", Icons.Outlined.AutoStories, Hub.Memory, "recap week stories summary wrapped") { c, o -> StoriesScreen(c, o) },
-        ScreenSpec("badges", "Badges", "Achievements you've earned across Atlas", Icons.Outlined.EmojiEvents, Hub.Memory, "badges achievements trophies streaks") { c, _ -> BadgesScreen(c) },
+        ScreenSpec("badges", "Badges", "Achievements you've earned across Korū", Icons.Outlined.EmojiEvents, Hub.Memory, "badges achievements trophies streaks") { c, _ -> BadgesScreen(c) },
         ScreenSpec("moodwheel", "Mood wheel", "Check in with a tap; see your month", Icons.Outlined.Mood, Hub.Health, "mood feelings emotion check in") { _, _ -> MoodWheelScreen() },
         ScreenSpec("visionboard", "Vision board", "The life you're building, in pictures", Icons.Outlined.Dashboard, Hub.Memory, "vision board goals dreams pictures") { _, _ -> VisionBoardScreen() },
         ScreenSpec("wisdom", "Daily wisdom & intention", "A verse, a saying and your intention for today", Icons.Outlined.Lightbulb, Hub.Deen, "wisdom quote ayah hadith intention niyyah") { c, _ -> WisdomScreen(c) },
@@ -166,7 +166,7 @@ fun BadgesScreen(container: AppContainer) {
             Badge("Truth seeker", "Fact-check 5 claims", "shield", n("fact_checks") >= 5), Badge("Know thyself", "Log your mood 7 times", "sparkling_heart", moods >= 7),
             Badge("Qaza hero", "Make up 30 missed prayers", "mosque", qaza >= 30), Badge("Memory palace", "Create 20 flashcards", "brain", n("memory_cards") >= 20),
             Badge("Organised", "Note 10 places in Where is it?", "key", n("object_places") >= 10), Badge("Dreamer", "Pin 6 pictures to your vision board", "glowing_star", n("vision_board") >= 6),
-            Badge("Explorer", "Send your pet on 3 adventures", "world_map", n("pet_adventures") >= 3), Badge("Stylist", "Try a different design kit", "artist_palette", com.nizam.app.ui.design.Style.s.kit != "Atlas Glass"),
+            Badge("Explorer", "Send your pet on 3 adventures", "world_map", n("pet_adventures") >= 3), Badge("Stylist", "Try a different design kit", "artist_palette", com.nizam.app.ui.design.Style.s.kit != "Korū Glass"),
         )
     } }
     val b = badges

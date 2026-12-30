@@ -227,7 +227,7 @@ private fun DownloadCard(d: com.nizam.app.net.Download, onDone: () -> Unit) {
                         modifier = Modifier.clickable(role = Role.Button) { ModelHub.cancel() })
                 }
             }
-            "done" -> Text("Installed and active — Atlas answers offline now.", style = MaterialTheme.typography.bodyMedium,
+            "done" -> Text("Installed and active — Korū answers offline now.", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary)
             "failed" -> Text(d.error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             else -> Text("Cancelled — download again to resume where it stopped.", style = MaterialTheme.typography.bodyMedium)

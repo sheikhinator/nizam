@@ -153,7 +153,7 @@ private fun CommandHome(container: AppContainer, open: (String) -> Unit, go: (St
             com.nizam.app.ui.style.AtlasLogo(if (halo.active) com.nizam.app.ui.design.PulseState.THINKING else com.nizam.app.feature.atlascore.PresenceManager.pulse(), diameter = 58.dp)
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text(greeting, style = Cmd.label, color = Cmd.muted)
-                Text(name.ifBlank { "Atlas" }.uppercase(), color = Cmd.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
+                Text(name.ifBlank { "Korū" }.uppercase(), color = Cmd.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Icon(Icons.Outlined.Shield, "Master panel", tint = Cmd.gold, modifier = Modifier.size(36.dp).clip(CircleShape).clickable { open("nx/engineroom") }.padding(4.dp))
@@ -264,7 +264,7 @@ private fun CommandSettings(container: AppContainer, open: (String) -> Unit) {
                 Switch(on, set, colors = SwitchDefaults.colors(checkedTrackColor = Cmd.gold, checkedThumbColor = Color(0xFF1A1405)))
             }
         }
-        toggle("Pick the expert on its own", "Atlas thinks like the right expert for each question", auto) { auto = it; Expertise.setAuto(ctx, it) }
+        toggle("Pick the expert on its own", "Korū thinks like the right expert for each question", auto) { auto = it; Expertise.setAuto(ctx, it) }
         toggle("Zero-cost autopilot", "Free tiers only: paid OpenRouter models are skipped", zero) { zero = it; ZeroCost.set(ctx, it) }
         listOf(
             Triple(Icons.Outlined.Key, "API keys", "keys"), Triple(Icons.Outlined.Shuffle, "AI routing", "nx/hybridrouter"),

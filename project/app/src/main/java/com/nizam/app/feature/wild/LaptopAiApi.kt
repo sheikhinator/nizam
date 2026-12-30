@@ -65,7 +65,7 @@ internal object LaptopAiApi {
         } catch (e: IllegalArgumentException) {
             routeError(session.uri, NanoHTTPD.Response.Status.BAD_REQUEST, e.message ?: "Invalid request.")
         } catch (e: Exception) {
-            routeError(session.uri, NanoHTTPD.Response.Status.INTERNAL_ERROR, e.message?.take(500) ?: "Atlas could not complete the request.")
+            routeError(session.uri, NanoHTTPD.Response.Status.INTERNAL_ERROR, e.message?.take(500) ?: "Korū could not complete the request.")
         }
     }
 
@@ -132,13 +132,13 @@ internal object LaptopAiApi {
         val family = requestedModel.removePrefix("models/").ifBlank { "auto" }
         if (family != "auto" && !family.equals("gemini-embedding-001", true)) {
             throw RequestError(NanoHTTPD.Response.Status.NOT_IMPLEMENTED,
-                "Embedding family '$family' is not available through Atlas's configured providers.")
+                "Embedding family '$family' is not available through Korū's configured providers.")
         }
         if (dimensions != null && dimensions !in 1..3072) {
             throw IllegalArgumentException("dimensions must be between 1 and 3072 for gemini-embedding-001.")
         }
         val endpoints = geminiEndpoints(context).distinctBy { it.key }
-        if (endpoints.isEmpty()) throw IllegalStateException("Add a Gemini API key in Atlas Settings to use embeddings.")
+        if (endpoints.isEmpty()) throw IllegalStateException("Add a Gemini API key in Korū Settings to use embeddings.")
         var lastFailure: Throwable? = null
         for (endpoint in endpoints) {
             try {
@@ -176,7 +176,7 @@ internal object LaptopAiApi {
 
     private fun models(context: Context, session: NanoHTTPD.IHTTPSession): NanoHTTPD.Response {
         val c = context.applicationContext
-        val app = c as? NizamApplication ?: throw IllegalStateException("Atlas is not ready.")
+        val app = c as? NizamApplication ?: throw IllegalStateException("Korū is not ready.")
         val endpoints = runBlocking { Router.endpoints(app.container.settingsRepository, c, Router.Lane.CHAT) }
             .filter { it.kind != "FOLAX" }
         val unique = endpoints.distinctBy { it.model }
@@ -247,7 +247,7 @@ internal object LaptopAiApi {
         value.trim().removeSuffix(":latest").ifBlank { "auto" }
 
     private fun chatEndpoints(context: Context): List<Router.Endpoint> {
-        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Atlas is not ready.")
+        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Korū is not ready.")
         return runBlocking { Router.endpoints(app.container.settingsRepository, context.applicationContext, Router.Lane.CHAT) }
             .filter { it.kind != "FOLAX" }
     }
@@ -263,7 +263,7 @@ internal object LaptopAiApi {
                 .put("done", true).put("done_reason", reason))
         }
         if ((request.optJSONArray("tools")?.length() ?: 0) > 0) {
-            return ollamaError(NanoHTTPD.Response.Status.NOT_IMPLEMENTED, "Tool calling is not yet supported by the Atlas local gateway.")
+            return ollamaError(NanoHTTPD.Response.Status.NOT_IMPLEMENTED, "Tool calling is not yet supported by the Korū local gateway.")
         }
         val parsed = parseOllamaMessages(context, messages)
         val system = ollamaFormatInstruction(request.opt("format"), parsed.system)
@@ -388,7 +388,7 @@ internal object LaptopAiApi {
                 else final.put("response", "")
                 emit(final)
             } catch (e: Throwable) {
-                runCatching { emit(JSONObject().put("error", e.message?.take(500) ?: "Atlas could not complete the request.").put("done", true)) }
+                runCatching { emit(JSONObject().put("error", e.message?.take(500) ?: "Korū could not complete the request.").put("done", true)) }
             } finally {
                 prompt.attachments.forEach { it.file.delete() }
                 runCatching { output.close() }
@@ -407,7 +407,7 @@ internal object LaptopAiApi {
                 .put("baseModelId", endpoint.model)
                 .put("version", "atlas-local")
                 .put("displayName", endpoint.model)
-                .put("description", "Available through Atlas on this device.")
+                .put("description", "Available through Korū on this device.")
                 .put("inputTokenLimit", 32768)
                 .put("outputTokenLimit", 8192)
                 .put("supportedGenerationMethods", JSONArray()
@@ -428,7 +428,7 @@ internal object LaptopAiApi {
                 .put("baseModelId", endpoint.model)
                 .put("version", "atlas-local")
                 .put("displayName", endpoint.model)
-                .put("description", "Available through Atlas on this device.")
+                .put("description", "Available through Korū on this device.")
                 .put("inputTokenLimit", 32768)
                 .put("outputTokenLimit", 8192)
                 .put("supportedGenerationMethods", JSONArray()
@@ -488,18 +488,18 @@ internal object LaptopAiApi {
     }
 
     private fun geminiEndpoints(context: Context): List<Router.Endpoint> {
-        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Atlas is not ready.")
+        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Korū is not ready.")
         return runBlocking { Router.endpoints(app.container.settingsRepository, context.applicationContext, Router.Lane.CHAT) }
             .filter { it.kind.equals("GEMINI", true) }
     }
 
     private fun resolveGeminiEndpoint(context: Context, requestedModel: String): Router.Endpoint {
         val endpoints = geminiEndpoints(context)
-        if (endpoints.isEmpty()) throw IllegalStateException("Add a Gemini API key in Atlas Settings to use the Gemini API.")
+        if (endpoints.isEmpty()) throw IllegalStateException("Add a Gemini API key in Korū Settings to use the Gemini API.")
         val exact = endpoints.firstOrNull { it.model.equals(requestedModel, true) || it.name.equals(requestedModel, true) }
         if (exact != null) return exact
         if (requestedModel.startsWith("gemini-", true)) return endpoints.first()
-        throw IllegalArgumentException("Gemini model “$requestedModel” is not available in Atlas.")
+        throw IllegalArgumentException("Gemini model “$requestedModel” is not available in Korū.")
     }
 
     private fun parseGeminiContents(context: Context, contents: JSONArray): Prompt {
@@ -559,7 +559,7 @@ internal object LaptopAiApi {
         maxTokens: Int,
         sse: Boolean
     ): NanoHTTPD.Response {
-        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Atlas is not ready.")
+        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Korū is not ready.")
         if (sse) {
             return eventStream(prompt.attachments, "error") { output ->
                 runBlocking {
@@ -716,7 +716,7 @@ internal object LaptopAiApi {
             val result = runBlocking { LaptopFusion.run(context, prompt.text, system, maxTokens, fusion) }
             return Answer(result.text, "fusion", result.metadata)
         }
-        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Atlas is not ready.")
+        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Korū is not ready.")
         val servedModel = arrayOf(model)
         val text = runBlocking {
             Streaming.reply(app.container.settingsRepository, prompt.text, system, maxTokens, prompt.attachments,
@@ -750,7 +750,7 @@ internal object LaptopAiApi {
             onRouted("fusion")
             return LaptopFusion.run(context, prompt.text, system, maxTokens, fusion, onDelta).text
         }
-        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Atlas is not ready.")
+        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Korū is not ready.")
         return Streaming.reply(
             app.container.settingsRepository, prompt.text, system, maxTokens, prompt.attachments,
             context.applicationContext, Router.Lane.CHAT, model, allowFolax = false,
@@ -837,12 +837,12 @@ internal object LaptopAiApi {
         tools: JSONArray,
         toolChoice: Any?
     ): ToolAnswer {
-        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Atlas is not ready.")
+        val app = context.applicationContext as? NizamApplication ?: throw IllegalStateException("Korū is not ready.")
         val all = runBlocking { Router.endpoints(app.container.settingsRepository, context.applicationContext, Router.Lane.CHAT) }
             .filter { it.kind == "GEMINI" || it.kind == "OPENAI" }
         val wanted = model.trim().takeUnless { it.isBlank() || it.equals("auto", true) || it.startsWith("auto:", true) }
         val matching = if (wanted == null) all else all.filter { it.model.equals(wanted, true) || it.name.equals(wanted, true) }
-        if (all.isEmpty()) throw IllegalStateException("No tool-capable AI provider is configured in Atlas.")
+        if (all.isEmpty()) throw IllegalStateException("No tool-capable AI provider is configured in Korū.")
         if (matching.isEmpty()) throw IllegalArgumentException("Model “$wanted” is not available for function calling.")
         val endpoints = Health.order(matching).take(8)
         var first: Throwable? = null
@@ -1329,7 +1329,7 @@ internal object LaptopAiApi {
                 action(output)
             } catch (e: Throwable) {
                 runCatching { writeDataEvent(output, JSONObject().put("error", JSONObject()
-                    .put("message", e.message?.take(500) ?: "Atlas could not complete the request.")
+                    .put("message", e.message?.take(500) ?: "Korū could not complete the request.")
                     .put("type", "server_error")).toString()) }
                 runCatching { writeDataEvent(output, "[DONE]") }
             } finally {
@@ -1360,7 +1360,7 @@ internal object LaptopAiApi {
                 runCatching {
                     val payload = JSONObject().put("type", "error")
                         .put("error", JSONObject().put("type", "server_error")
-                            .put("message", e.message?.take(500) ?: "Atlas could not complete the request."))
+                            .put("message", e.message?.take(500) ?: "Korū could not complete the request."))
                     writeEvent(output, errorEvent, payload.toString())
                 }
             } finally {
@@ -1434,7 +1434,7 @@ internal object LaptopAiApi {
                 emit("[DONE]")
             } catch (e: Throwable) {
                 runCatching {
-                    emit(JSONObject().put("error", JSONObject().put("message", e.message?.take(500) ?: "Atlas could not complete the request.")
+                    emit(JSONObject().put("error", JSONObject().put("message", e.message?.take(500) ?: "Korū could not complete the request.")
                         .put("type", "server_error")).toString())
                 }
             } finally {

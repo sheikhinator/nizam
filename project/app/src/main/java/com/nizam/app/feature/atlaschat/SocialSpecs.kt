@@ -8,7 +8,7 @@ import com.nizam.app.ui.design.Hub
 
 object SocialSpecs {
     val all: List<Spec> = listOf(
-        ScreenSpec("atlassocial", "Atlas Social", "Photos, 24-hour stories, a public feed, likes, comments and follows",
+        ScreenSpec("atlassocial", "Korū Social", "Photos, 24-hour stories, a public feed, likes, comments and follows",
             Icons.Outlined.Public, Hub.Social, "social instagram snapchat facebook feed stories photos follow post share friends") { _, _ -> AtlasSocialScreen() },
     )
 }

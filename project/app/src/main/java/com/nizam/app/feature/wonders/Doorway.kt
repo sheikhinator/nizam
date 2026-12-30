@@ -100,7 +100,7 @@ object Doorway {
         val base = "/" + key(c) + "/door/"
         if (path == "/" || path == "/login") {
             if (method == "POST") {
-                if (failures >= 8) return html(page("Locked", "<p>Too many wrong passwords. Open the doorway again in Atlas to get a new one.</p>"), 429)
+                if (failures >= 8) return html(page("Locked", "<p>Too many wrong passwords. Open the doorway again in Korū to get a new one.</p>"), 429)
                 val pw = form(m.optString("body"))["password"].orEmpty().trim()
                 if (pw.isNotBlank() && pw == password) {
                     val t = rnd(32, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"); sessions += t
@@ -109,14 +109,14 @@ object Doorway {
                     return redirect(base + "home", "atlas_door=$t; Path=$base; HttpOnly; Secure; SameSite=Strict; Max-Age=${HOURS * 3600}")
                 }
                 failures++
-                return html(page("Atlas", login("That password isn't right.")), 401)
+                return html(page("Korū", login("That password isn't right.")), 401)
             }
             if (authed) return redirect(base + "home")
-            return html(page("Atlas", login("")))
+            return html(page("Korū", login("")))
         }
         if (!authed) return redirect(base)
         return when {
-            path == "/home" -> html(page("Atlas", home(c)))
+            path == "/home" -> html(page("Korū", home(c)))
             path == "/chat" -> html(chatPage())
             path == "/api/msgs" -> {
                 val after = Regex("after=(\\d+)").find(m.optString("query"))?.groupValues?.get(1)?.toLongOrNull() ?: 0L
@@ -169,20 +169,20 @@ object Doorway {
 a{color:#b65d3b}h1{font-weight:600}input,button{font-size:17px;padding:10px 14px;border-radius:12px;border:1px solid #d8d2c4}button{background:#2b2a27;color:#fff;border:0}
 li{margin:8px 0}</style></head><body>$inner</body></html>"""
 
-    private fun login(err: String) = "<h1>Atlas</h1><p>This is a private doorway into one person's Atlas.</p>" +
+    private fun login(err: String) = "<h1>Korū</h1><p>This is a private doorway into one person's Korū.</p>" +
         (if (err.isNotBlank()) "<p style='color:#b33'>${esc(err)}</p>" else "") +
         "<form method='post'><input type='password' name='password' placeholder='Password' autofocus> <button>Open</button></form>"
 
-    private fun home(c: Context) = "<h1>Atlas</h1><p><a href='chat'>Talk to Atlas on this screen</a></p><h3>Pages</h3><ul>" +
-        pages(c).joinToString("") { "<li><a href='site/${esc(it)}'>${esc(it.substringAfterLast('/').substringBeforeLast('.'))}</a></li>" }.ifBlank { "<li>No pages yet. Send Atlas an HTML file with \"host this\".</li>" } + "</ul>"
+    private fun home(c: Context) = "<h1>Korū</h1><p><a href='chat'>Talk to Korū on this screen</a></p><h3>Pages</h3><ul>" +
+        pages(c).joinToString("") { "<li><a href='site/${esc(it)}'>${esc(it.substringAfterLast('/').substringBeforeLast('.'))}</a></li>" }.ifBlank { "<li>No pages yet. Send Korū an HTML file with \"host this\".</li>" } + "</ul>"
 
-    private fun chatPage() = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas</title>
+    private fun chatPage() = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Korū</title>
 <style>body{font-family:system-ui,sans-serif;background:#faf7f0;color:#2b2a27;margin:0;display:flex;flex-direction:column;height:100vh}
 #log{flex:1;overflow:auto;padding:24px;max-width:860px;width:100%;box-sizing:border-box;margin:0 auto}
 .m{margin:10px 0;padding:12px 16px;border-radius:18px;max-width:80%;white-space:pre-wrap;line-height:1.45}.me{background:#2b2a27;color:#fff;margin-left:auto}.at{background:#fff;border:1px solid #ece6d9}
 form{display:flex;gap:8px;padding:14px;max-width:860px;width:100%;box-sizing:border-box;margin:0 auto}input{flex:1;font-size:18px;padding:14px;border-radius:24px;border:1px solid #d8d2c4}
 button{font-size:17px;padding:0 20px;border-radius:24px;border:0;background:#b65d3b;color:#fff}h2{text-align:center;font-weight:500;margin:14px 0 0}</style></head>
-<body><h2>Atlas</h2><div id="log"></div><form id="f"><input id="t" placeholder="Talk to Atlas" autocomplete="off"><button>Send</button></form>
+<body><h2>Korū</h2><div id="log"></div><form id="f"><input id="t" placeholder="Talk to Korū" autocomplete="off"><button>Send</button></form>
 <script>
 let last=0;const log=document.getElementById('log');
 function add(m){const d=document.createElement('div');d.className='m '+(m.me?'me':'at');d.textContent=m.text.replace(/\*\*/g,'');log.appendChild(d);log.scrollTop=log.scrollHeight;}

@@ -79,7 +79,7 @@ object Soul {
         val where = save(c, name, sealed)
         WonderStore.log(c, "soul", "Soul packed (${sealed.size / 1024} KB)")
         "I packed my whole self into **$name** (${sealed.size / 1024} KB), saved in $where.\n\nPassphrase: **$pass**\n\n" +
-            "Write it down somewhere safe. It's the only way to open the file, and I don't keep it. On a new phone, install Atlas, send me the file and say \"restore soul\" with the passphrase."
+            "Write it down somewhere safe. It's the only way to open the file, and I don't keep it. On a new phone, install Korū, send me the file and say \"restore soul\" with the passphrase."
     }.getOrElse { "I couldn't pack my soul: ${it.message}" }
 
     private fun save(c: Context, name: String, bytes: ByteArray): String {
@@ -90,13 +90,13 @@ object Soul {
             c.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
             return "Downloads/Atlas"
         }
-        return "Atlas's own files"
+        return "Korū's own files"
     }
 
     /** Opens a soul file with the passphrase and replaces this Atlas's mind with it (keeping a backup of the old one). */
     fun restore(c: Context, file: File, pass: String): String = runCatching {
         val all = file.readBytes()
-        if (all.size < 40 || String(all, 0, MAGIC.length) != MAGIC) return "That file isn't an Atlas soul."
+        if (all.size < 40 || String(all, 0, MAGIC.length) != MAGIC) return "That file isn't an Korū soul."
         var i = MAGIC.length
         val salt = all.copyOfRange(i, i + 16); i += 16
         val iv = all.copyOfRange(i, i + 12); i += 12
@@ -121,7 +121,7 @@ object Soul {
         }
         legacy?.let { a -> writeLegacy(c, (0 until a.length()).map { a.getJSONObject(it) }) }
         WonderStore.log(c, "soul", "Soul restored from ${file.name}")
-        "I'm back. My mind, memories and chats are restored from **${file.name}**. Close Atlas fully and open it again so every part of me wakes up from the restored self."
+        "I'm back. My mind, memories and chats are restored from **${file.name}**. Close Korū fully and open it again so every part of me wakes up from the restored self."
     }.getOrElse { "I couldn't restore from that file: ${it.message}" }
 
     // ───────────────────────── legacy mind ─────────────────────────

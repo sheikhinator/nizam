@@ -29,15 +29,15 @@ private class Item(val id: String, val title: String, val blurb: String, val ico
 
 private val ITEMS: List<Item> get() = listOf(
     // Agentic OS
-    Item("kernel", "Atlas Kernel & Node", "Every Atlas function in one library; an MCP server so Claude and other agents can use your phone", Icons.Outlined.Memory, Hub.Tools, "kernel mcp server functions api agents node", "Agentic OS") { KernelScreen() },
-    Item("genshell", "Generative Shell", "No apps: ask for any screen and Atlas builds it live", Icons.Outlined.Dashboard, Hub.Tools, "generative ui shell ask screen app-less build", "Agentic OS") { GenShellScreen() },
+    Item("kernel", "Korū Kernel & Node", "Every Korū function in one library; an MCP server so Claude and other agents can use your phone", Icons.Outlined.Memory, Hub.Tools, "kernel mcp server functions api agents node", "Agentic OS") { KernelScreen() },
+    Item("genshell", "Generative Shell", "No apps: ask for any screen and Korū builds it live", Icons.Outlined.Dashboard, Hub.Tools, "generative ui shell ask screen app-less build", "Agentic OS") { GenShellScreen() },
     Item("missions", "Missions", "Agents that work on one goal for days, with budget, memory and checkpoints", Icons.Outlined.RocketLaunch, Hub.Work, "mission long agent goal days background process", "Agentic OS") { MissionsScreen() },
     Item("ghostrun", "Ghost run", "See a storyboard of every tap before the agent touches your other apps", Icons.Outlined.Visibility, Hub.Tools, "ghost run storyboard preview agent plan apps", "Agentic OS") { GhostRunScreen() },
     Item("journal", "Action journal & undo", "Everything any agent did, with one-tap undo", Icons.Outlined.History, Hub.Tools, "journal undo actions log agent revert", "Agentic OS") { JournalScreen() },
     Item("screenmemory", "Screen memory", "Ask about anything you saw in other apps, remembered privately on the phone", Icons.Outlined.ScreenSearchDesktop, Hub.Memory, "screen memory rewind recall saw remember search", "Agentic OS") { ScreenMemoryScreen() },
     Item("agentcard", "Agent card", "Your agent's address: other agents can ask, book and negotiate; you approve", Icons.Outlined.Badge, Hub.Social, "agent card a2a agent to agent negotiate book availability", "Agentic OS") { AgentCardScreen() },
-    Item("selfevolve", "Self-evolving Atlas", "Atlas studies its mistakes, writes rules for itself, and you approve", Icons.Outlined.AutoFixHigh, Hub.Tools, "self evolving improve learn mistakes rules changelog", "Agentic OS") { EvolveScreen() },
-    Item("link", "Atlas Link", "Phone to phone, no internet: share notes and tools, beings visit", Icons.Outlined.Link, Hub.Social, "link nearby offline share bluetooth phone to phone", "Agentic OS") { LinkScreen() },
+    Item("selfevolve", "Self-evolving Korū", "Korū studies its mistakes, writes rules for itself, and you approve", Icons.Outlined.AutoFixHigh, Hub.Tools, "self evolving improve learn mistakes rules changelog", "Agentic OS") { EvolveScreen() },
+    Item("link", "Korū Link", "Phone to phone, no internet: share notes and tools, beings visit", Icons.Outlined.Link, Hub.Social, "link nearby offline share bluetooth phone to phone", "Agentic OS") { LinkScreen() },
     // Your life as data
     Item("lifediff", "Life diff", "This week vs last, green and red, with blame for bad days", Icons.Outlined.Difference, Hub.Memory, "life diff week compare blame git", "Life as data") { LifeDiffScreen() },
     Item("lifegit", "Life git", "Every day a commit; branch your life to test a new routine", Icons.Outlined.AccountTree, Hub.Memory, "life git branch experiment routine merge revert commit", "Life as data") { LifeGitScreen() },
@@ -52,7 +52,7 @@ private val ITEMS: List<Item> get() = listOf(
     Item("aura", "Phone aura", "A private sense of how you're doing from how you use the phone", Icons.Outlined.Spa, Hub.Health, "aura stress phone usage scrolling nudge", "Senses") { AuraScreen() },
     Item("mirror", "Morning mirror", "A selfie check-in and your day, read by a calm co-pilot", Icons.Outlined.Face, Hub.Health, "morning mirror selfie posture tired plan", "Senses") { MorningMirrorScreen() },
     Item("soundid", "Sound ID", "Identify birds, songs, or what's wrong with the car", Icons.Outlined.Hearing, Hub.Tools, "sound identify bird song car machine noise", "Senses") { SoundIdScreen() },
-    Item("echo", "Atlas Echo", "Five seconds of the world around you, every day", Icons.Outlined.Mic, Hub.Memory, "echo sound diary ambient daily album", "Senses") { EchoScreen() },
+    Item("echo", "Korū Echo", "Five seconds of the world around you, every day", Icons.Outlined.Mic, Hub.Memory, "echo sound diary ambient daily album", "Senses") { EchoScreen() },
     Item("convocoach", "Conversation coach", "Record a talk; see talk time, interruptions and what to say better", Icons.Outlined.RecordVoiceOver, Hub.Work, "conversation coach meeting interview record feedback", "Senses") { ConvoCoachScreen() },
     Item("fridgebrain", "Fridge brain", "Snap the fridge: what's there, what goes off first, tonight's meal", Icons.Outlined.Kitchen, Hub.Home, "fridge photo food expiry meal", "Senses") { FridgeBrainScreen() },
     Item("candid", "Candid me", "A random daily moment: capture real life, unposed", Icons.Outlined.CameraAlt, Hub.Memory, "candid random photo daily bereal", "Senses") { CandidScreen() },
@@ -71,28 +71,28 @@ private val ITEMS: List<Item> get() = listOf(
     Item("ranker", "Pairwise ranker", "Rank anything by picking between two", Icons.Outlined.Leaderboard, Hub.Tools, "rank compare pairwise elo best list", "Tools") { RankerScreen() },
     Item("holdforme", "Hold for me", "Dial a helpline and press through the menu for you", Icons.Outlined.PhoneInTalk, Hub.Tools, "hold helpline ivr dial menu lesco ptcl", "Tools") { HoldForMeScreen() },
     Item("subgraveyard", "Subscription graveyard", "Tombstones for cancelled subscriptions and what they saved", Icons.Outlined.MoneyOff, Hub.Money, "subscription graveyard cancelled saved", "Tools") { SubGraveyardScreen() },
-    Item("lifebugs", "Life bug report", "File anything broken in life; Atlas chases it until fixed", Icons.Outlined.BugReport, Hub.Home, "bug report fix issue broken chase", "Tools") { LifeBugsScreen() },
+    Item("lifebugs", "Life bug report", "File anything broken in life; Korū chases it until fixed", Icons.Outlined.BugReport, Hub.Home, "bug report fix issue broken chase", "Tools") { LifeBugsScreen() },
     Item("crowdofyou", "Crowd of yous", "Five versions of you answer your question", Icons.Outlined.Groups, Hub.Memory, "crowd versions of you council advice", "Tools") { CrowdOfYouScreen() },
     Item("fajrmission", "Fajr mission alarm", "An alarm you can only stop by walking, scanning or reading the dua", Icons.Outlined.Alarm, Hub.Deen, "fajr alarm mission wake walk barcode dua", "Tools") { MissionAlarmScreen() },
     Item("notifjar", "Notification jar", "Heavy notifications sink, junk floats; shake to clear", Icons.Outlined.Notifications, Hub.Tools, "notification jar physics shake", "Tools") { NotificationJarScreen() },
     Item("xray", "X-ray lens", "Drag a lens over any number to see where it came from", Icons.Outlined.Search, Hub.Tools, "xray lens explain number source", "Tools") { XRayScreen() },
-    Item("breathing", "Breathing interface", "Atlas changes shape with your state and the hour", Icons.Outlined.Air, Hub.Tools, "breathing adaptive ui shape stress maghrib", "Tools") { BreathingScreen() },
+    Item("breathing", "Breathing interface", "Korū changes shape with your state and the hour", Icons.Outlined.Air, Hub.Tools, "breathing adaptive ui shape stress maghrib", "Tools") { BreathingScreen() },
 )
 
 @Composable
 private fun AtlasOsScreen(open: (String) -> Unit) {
     Column {
-        OCard { OTitle("Atlas OS"); OMuted("${ITEMS.size} new powers: the agentic layer, your life as data, new senses, play and tools.") }
+        OCard { OTitle("Korū OS"); OMuted("${ITEMS.size} new powers: the agentic layer, your life as data, new senses, play and tools.") }
         ITEMS.groupBy { it.section }.forEach { (sec, list) -> OTitle(sec)
             list.forEach { i -> OCard(onClick = { open("nx/${i.id}") }) { OText(i.title); OMuted(i.blurb) } } }
-        OTitle("Already in Atlas (from the same lists)")
+        OTitle("Already in Korū (from the same lists)")
         listOf("timemachine" to "Time machine (scrub back through any day)", "energyplan" to "Energy-aware planner (your peak hours)", "promisekeeper" to "Promise Keeper",
-            "contradictions" to "Contradiction Catcher", "negotiatecoach" to "Negotiation prep", "keyboard" to "Atlas keyboard", "haptics" to "Haptic language",
+            "contradictions" to "Contradiction Catcher", "negotiatecoach" to "Negotiation prep", "keyboard" to "Korū keyboard", "haptics" to "Haptic language",
             "wishcool" to "Wishlist cooldown (the want jar)", "groupbrain" to "Group brain", "radiohost" to "Your radio show").forEach { (id, t) ->
             OCard(onClick = { open("nx/$id") }) { OText(t) } }
     }
 }
 
 val OmniSpecs: List<Spec> get() = ITEMS.map { i -> ScreenSpec(i.id, i.title, i.blurb, i.icon, i.hub, i.words) { _, _ -> i.ui() } } +
-    ScreenSpec("atlasos", "Atlas OS", "Everything new: Kernel, Missions, Generative Shell, Life git, Parallel you, the village and 40 more", Icons.Outlined.Apps, Hub.Tools,
+    ScreenSpec("atlasos", "Korū OS", "Everything new: Kernel, Missions, Generative Shell, Life git, Parallel you, the village and 40 more", Icons.Outlined.Apps, Hub.Tools,
         "atlas os new omni all features agentic") { _, open -> AtlasOsScreen(open) }

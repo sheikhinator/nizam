@@ -88,7 +88,7 @@ class CopilotActivity : ComponentActivity() {
     @Composable
     private fun NotOn() {
         Text("Co-pilot needs screen control", style = MaterialTheme.typography.titleMedium)
-        Text("Turn on Atlas in Settings → Accessibility → Installed apps, and switch on screen control in Atlas.",
+        Text("Turn on Korū in Settings → Accessibility → Installed apps, and switch on screen control in Korū.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 8.dp))
         Text("Open accessibility settings", color = MaterialTheme.colorScheme.primary,
@@ -166,7 +166,7 @@ class CopilotActivity : ComponentActivity() {
         }
         Composer(
             draft = draft, onDraft = { draft = it }, attachments = emptyList(), onAttachments = {},
-            busy = busy, placeholder = "Ask or tell Atlas about this screen…",
+            busy = busy, placeholder = "Ask or tell Korū about this screen…",
             onSend = { ask(draft) }, showConnections = false
         )
     }

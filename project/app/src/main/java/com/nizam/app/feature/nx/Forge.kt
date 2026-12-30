@@ -136,7 +136,7 @@ Return ONLY JSON:
 Rules: 2 to 8 fields. For a log put the most identifying field first and a date field if timing matters. For calc only use number or choice fields
 (a choice is its option index from 0). Currency is PKR. Keep labels short.""",
             system = "You design compact, genuinely useful tools. Output only one JSON object.", maxOutputTokens = 1400)
-        val o = EngineX.json(raw) ?: throw IllegalStateException("Atlas couldn't design that. Try describing what you want to track or work out.")
+        val o = EngineX.json(raw) ?: throw IllegalStateException("Korū couldn't design that. Try describing what you want to track or work out.")
         if (o.optString("kind") !in setOf("log", "calc", "ask")) o.put("kind", "log")
         toSpec(JSONObject(o.toString()).put("id", "f_preview"))   // validate now, not after install
         return o
@@ -159,7 +159,7 @@ fun ForgeScreen(container: AppContainer, open: (String) -> Unit) {
     var code by remember { mutableStateOf("") }
     val v = Forge.version
     val mine = remember(v) { Forge.raw(c) }
-    AtlasScreen(title = "Tool Forge", subtitle = "Describe a tool. Atlas builds it into itself, no update needed.", hub = Hub.Tools) {
+    AtlasScreen(title = "Tool Forge", subtitle = "Describe a tool. Korū builds it into itself, no update needed.", hub = Hub.Tools) {
         item("ask") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 OutlinedTextField(ask, { ask = it }, Modifier.fillMaxWidth().heightIn(min = 90.dp),
@@ -214,7 +214,7 @@ fun ForgeScreen(container: AppContainer, open: (String) -> Unit) {
                 item("m" + d.optString("id")) {
                     ListRow(d.optString("title"), supporting = d.optString("blurb"), icon = Icons.Outlined.Construction, trailing = {
                         Row {
-                            TextButton(onClick = { Share.text(c, "Install my Atlas tool \"${d.optString("title")}\": open Atlas → Tool Forge → Install from code, and paste:\n\n" + Forge.shareCode(d), "Atlas tool") }) { Text("Share") }
+                            TextButton(onClick = { Share.text(c, "Install my Korū tool \"${d.optString("title")}\": open Korū → Tool Forge → Install from code, and paste:\n\n" + Forge.shareCode(d), "Korū tool") }) { Text("Share") }
                             TextButton(onClick = { Forge.remove(c, d.optString("id")); Feedback.show("Removed") }) { Text("✕") }
                         }
                     }) { open("nx/" + d.optString("id")) }
@@ -237,5 +237,5 @@ fun ForgeScreen(container: AppContainer, open: (String) -> Unit) {
 }
 
 val ForgeSpecs: List<Spec> get() = listOf(
-    ScreenSpec("toolforge", "Tool Forge", "Describe any tool and Atlas builds it into itself: trackers, calculators, AI helpers. Share them with a code.",
+    ScreenSpec("toolforge", "Tool Forge", "Describe any tool and Korū builds it into itself: trackers, calculators, AI helpers. Share them with a code.",
         Icons.Outlined.AutoAwesome, Hub.Tools, "forge build make create my own tool app tracker calculator custom maker exchange share install") { container, open -> ForgeScreen(container, open) })

@@ -40,9 +40,9 @@ object LostMode {
         val trusted = Guardian.contacts(c).any { digits(it.phone).isNotEmpty() && digits(it.phone) == digits(from) }
         if (!trusted) return
         when (parts[1].lowercase()) {
-            "lost" -> { setActive(c, true, from); reply(c, from, "Atlas lost mode is on. Location: ${Guardian.where(c)}") }
+            "lost" -> { setActive(c, true, from); reply(c, from, "Korū lost mode is on. Location: ${Guardian.where(c)}") }
             "ring" -> { ring(c); reply(c, from, "Ringing now. Location: ${Guardian.where(c)}") }
-            "found" -> { setActive(c, false); reply(c, from, "Atlas lost mode is off.") }
+            "found" -> { setActive(c, false); reply(c, from, "Korū lost mode is off.") }
             "where" -> reply(c, from, "Location: ${Guardian.where(c)}")
         }
     }
@@ -53,7 +53,7 @@ object LostMode {
         val last = p(c).getLong("lastPing", 0L)
         if (System.currentTimeMillis() - last < 30 * 60_000L) return
         p(c).edit().putLong("lastPing", System.currentTimeMillis()).apply()
-        p(c).getString("from", null)?.let { reply(c, it, "Atlas lost mode: ${Guardian.where(c)}") }
+        p(c).getString("from", null)?.let { reply(c, it, "Korū lost mode: ${Guardian.where(c)}") }
     }
 
     fun unlock(c: Context, attempt: String): Boolean =

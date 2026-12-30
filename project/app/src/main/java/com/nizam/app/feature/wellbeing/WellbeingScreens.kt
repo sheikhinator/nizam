@@ -100,12 +100,12 @@ fun PauseSettingsScreen() {
     var gentle by remember { mutableStateOf(Gentle.on(c)) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         ModuleTitle("Pause before scrolling", "One breath before the feeds — then you decide")
-        if (AtlasAccessibilityService.instance == null) Text("Needs Atlas's accessibility service — turn it on in Me > Phone control.",
+        if (AtlasAccessibilityService.instance == null) Text("Needs Korū's accessibility service — turn it on in Me > Phone control.",
             color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         val (opened, closed) = Pause.today(c)
         Card {
             Text("Today: $opened pauses · you walked away $closed times", style = MaterialTheme.typography.titleMedium)
-            Text("When you open a chosen app, Atlas shows one slow breath first. Say yes and it's yours for 15 minutes.",
+            Text("When you open a chosen app, Korū shows one slow breath first. Say yes and it's yours for 15 minutes.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Card {

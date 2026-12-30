@@ -59,7 +59,7 @@ object PcEnv {
         val id = name.lowercase().replace(Regex("[^a-z0-9-]"), "-").trim('-').ifBlank { "pc" } + "-" + (System.currentTimeMillis() % 100000)
         val r = root(c, id)
         try {
-            if (!LinuxEnv.available(c)) error("This build of Atlas doesn't include the Linux runtime.")
+            if (!LinuxEnv.available(c)) error("This build of Korū doesn't include the Linux runtime.")
             keepAlive(c, true)
             _progress.value = Progress(id, "Finding $image")
             r.mkdirs()
@@ -99,7 +99,7 @@ object PcEnv {
                     // a network blip or a killed step: wait a moment and continue
                     kotlinx.coroutines.delay(3000)
                 }
-                if (res.first != 0) error("Setup stopped (exit ${res.first})" + (if (res.first == 137) " — Android stopped it. Keep Atlas open on this screen, then tap Finish setup; it continues from where it was." else "") + "\n\nThe last lines:\n" + res.second.takeLast(1200))
+                if (res.first != 0) error("Setup stopped (exit ${res.first})" + (if (res.first == 137) " — Android stopped it. Keep Korū open on this screen, then tap Finish setup; it continues from where it was." else "") + "\n\nThe last lines:\n" + res.second.takeLast(1200))
             }
             meta(c, id).writeText(info(c, id)!!.put("ready", true).toString())
             _progress.value = Progress(id, "Ready", 100)
@@ -206,7 +206,7 @@ object PcEnv {
         else
           echo "Unknown package manager"; exit 1
         fi
-        # one name for "the browser", whichever one this distro got (sandbox off: it can't work inside Atlas)
+        # one name for "the browser", whichever one this distro got (sandbox off: it can't work inside Korū)
         mkdir -p /usr/local/bin /root/Desktop
         cat > /usr/local/bin/atlas-browser <<'EOF'
         #!/bin/sh
@@ -218,8 +218,8 @@ object PcEnv {
         printf '[Desktop Entry]\nType=Application\nName=Web browser\nExec=atlas-browser %%u\nIcon=web-browser\nTerminal=false\n' > /root/Desktop/web-browser.desktop
         chmod +x /root/Desktop/web-browser.desktop
         mkdir -p /root/.config/xfce4 && printf 'WebBrowser=custom-WebBrowser\n' > /root/.config/xfce4/helpers.rc
-        mkdir -p /root/.local/share/xfce4/helpers && printf '[Desktop Entry]\nNoDisplay=true\nVersion=1.0\nEncoding=UTF-8\nType=X-XFCE-Helper\nX-XFCE-Category=WebBrowser\nX-XFCE-CommandsWithParameter=atlas-browser "%%s"\nIcon=web-browser\nName=Atlas browser\nX-XFCE-Commands=atlas-browser\n' > /root/.local/share/xfce4/helpers/custom-WebBrowser.desktop
-        echo "Atlas PC is ready"
+        mkdir -p /root/.local/share/xfce4/helpers && printf '[Desktop Entry]\nNoDisplay=true\nVersion=1.0\nEncoding=UTF-8\nType=X-XFCE-Helper\nX-XFCE-Category=WebBrowser\nX-XFCE-CommandsWithParameter=atlas-browser "%%s"\nIcon=web-browser\nName=Korū browser\nX-XFCE-Commands=atlas-browser\n' > /root/.local/share/xfce4/helpers/custom-WebBrowser.desktop
+        echo "Korū PC is ready"
     """.trimIndent()
 
     // ── running ────────────────────────────────────────────────────────────────
@@ -267,7 +267,7 @@ object PcEnv {
         val script = """
             mkdir -p /tmp/.X11-unix /tmp/runtime-root; chmod 1777 /tmp/.X11-unix; chmod 700 /tmp/runtime-root
             rm -f /tmp/.X1-lock /tmp/.X11-unix/X1
-            # Alpine's screen server needs a keyboard map and its base fonts, which older Atlas setups left out
+            # Alpine's screen server needs a keyboard map and its base fonts, which older Korū setups left out
             if command -v apk >/dev/null && { ! command -v xkbcomp >/dev/null || [ ! -d /usr/share/fonts/misc ]; }; then
               apk add --no-cache xkbcomp xkeyboard-config font-misc-misc font-cursor-misc >/tmp/xvnc-fix.log 2>&1 || true
             fi
@@ -297,8 +297,8 @@ object PcEnv {
         val log = runCatching { File(root(c, id), "tmp/xvnc.log").readText() }.getOrDefault("")
         val bad = log.lines().lastOrNull { Regex("(?i)fatal|error|cannot|could not|failed").containsMatchIn(it) }?.trim().orEmpty()
         return when {
-            log.contains("xkbcomp", true) || log.contains("keymap", true) -> "The screen server is missing its keyboard map. Close the PC and open it again: Atlas adds it on the next start."
-            log.contains("font", true) && bad.isNotBlank() -> "The screen server is missing its fonts. Close the PC and open it again: Atlas adds them on the next start."
+            log.contains("xkbcomp", true) || log.contains("keymap", true) -> "The screen server is missing its keyboard map. Close the PC and open it again: Korū adds it on the next start."
+            log.contains("font", true) && bad.isNotBlank() -> "The screen server is missing its fonts. Close the PC and open it again: Korū adds them on the next start."
             !alive() && bad.isNotBlank() -> "The desktop stopped: ${bad.take(120)}"
             !alive() -> "The desktop stopped before its screen came up. Close the PC and open it again."
             else -> ""
@@ -313,12 +313,12 @@ class PcService : Service() {
         // always go to the foreground first: Android requires it for every start, even one that only stops
         runCatching {
             val nm = getSystemService(NotificationManager::class.java)
-            if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("atlas_pc", "Atlas's PC", NotificationManager.IMPORTANCE_LOW))
+            if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("atlas_pc", "Korū's PC", NotificationManager.IMPORTANCE_LOW))
             val launch = packageManager.getLaunchIntentForPackage(packageName) ?: Intent()
             val open = android.app.PendingIntent.getActivity(this, 0, launch, android.app.PendingIntent.FLAG_IMMUTABLE)
             val n = Notification.Builder(this, "atlas_pc").setSmallIcon(android.R.drawable.ic_menu_manage)
-                .setContentTitle(if (PcEnv.installing) "Setting up Atlas's PC…" else "Atlas's PC is running")
-                .setContentText("Open Atlas to see the desktop").setContentIntent(open).setOngoing(true).build()
+                .setContentTitle(if (PcEnv.installing) "Setting up Korū's PC…" else "Korū's PC is running")
+                .setContentText("Open Korū to see the desktop").setContentIntent(open).setOngoing(true).build()
             if (Build.VERSION.SDK_INT >= 34) startForeground(5710, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(5710, n)
         }
         if (i?.action == "stop" || (PcEnv.running == null && !PcEnv.installing)) {

@@ -53,7 +53,7 @@ private fun Toggle(title: String, detail: String, key: String, default: Boolean 
 fun RadarTab(container: AppContainer) {
     val c = LocalContext.current
     Group {
-        Toggle("Before you reply", "When someone messages, Atlas shows what's still open between you — promises, tasks.", "recall", true)
+        Toggle("Before you reply", "When someone messages, Korū shows what's still open between you — promises, tasks.", "recall", true)
     }
     Label("Family — silah rahmi")
     var family by remember { mutableStateOf(RadarSettings.text(c, "family")) }

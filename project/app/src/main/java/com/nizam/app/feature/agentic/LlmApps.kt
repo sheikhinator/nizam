@@ -216,7 +216,7 @@ private fun WebChatScreen(container: AppContainer) {
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Paste a link, load it, then ask anything about the page. Atlas answers only from what the page actually says.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Paste a link, load it, then ask anything about the page. Korū answers only from what the page actually says.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(url, { url = it }, label = { Text("Web address") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Button(enabled = url.isNotBlank() && !busy, onClick = {
             busy = true; status = "Loading…"; page = ""; log.clear()
@@ -269,7 +269,7 @@ private fun PapersScreen(container: AppContainer) {
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Search the newest research papers on any topic, then have Atlas explain one in plain words. Your recent topics are remembered.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Search the newest research papers on any topic, then have Korū explain one in plain words. Your recent topics are remembered.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(q, { q = it }, label = { Text("Topic, e.g. small language models") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Button(enabled = q.isNotBlank() && !busy, onClick = { search(q) }) { Text(if (busy) "Searching…" else "Search") }
         if (interests.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { interests.take(3).forEach { i -> FilterChip(selected = false, onClick = { q = i; search(i) }, label = { Text(i.take(24)) }) } }
@@ -311,7 +311,7 @@ private fun CitedAnswerScreen(container: AppContainer) {
     var sources by remember { mutableStateOf<List<String>>(emptyList()) }
     var check by remember { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Ask a question about your own notes. Atlas answers only from them, numbers every source, then checks its own answer and searches wider if the first try looks weak.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Ask a question about your own notes. Korū answers only from them, numbers every source, then checks its own answer and searches wider if the first try looks weak.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(q, { q = it }, label = { Text("e.g. What did I decide about the Karachi trip?") }, modifier = Modifier.fillMaxWidth())
         Button(enabled = q.isNotBlank() && !busy, onClick = {
             busy = true; answer = ""; sources = emptyList(); check = ""

@@ -210,7 +210,7 @@ object Nx {
                 val avg = e.map { num(it.optString("marks")) / num(it.optString("total")).coerceAtLeast(1.0) * 100 }.average()
                 val weakest = e.groupBy { it.optString("subject") }.minByOrNull { (_, x) -> x.map { num(it.optString("marks")) / num(it.optString("total")).coerceAtLeast(1.0) }.average() }?.key
                 "$c: average ${avg.toInt()}%${if (weakest != null) " · needs help in $weakest" else ""}" } }),
-        LogSpec("birthdays", "Birthdays & anniversaries", "Never miss one; Atlas reminds you on the day", Icons.Outlined.Cake, Hub.Social, "birthday anniversary salgirah reminder",
+        LogSpec("birthdays", "Birthdays & anniversaries", "Never miss one; Korū reminds you on the day", Icons.Outlined.Cake, Hub.Social, "birthday anniversary salgirah reminder",
             listOf(F("name", "Name"), F("d", "Date", K.DATE, hint = "yyyy-mm-dd (any year)"), F("kind", "", K.CHOICE, options = listOf("Birthday", "Anniversary", "Other"), default = "Birthday")),
             line = { o -> o.optString("name") to "${o.optString("kind")} · ${date(o, "d")?.let { "${it.dayOfMonth} ${it.month.name.lowercase().replaceFirstChar { c -> c.uppercase() }}" } ?: o.optString("d")}" },
             summary = { l -> Specials.upcoming(l).take(4).map { (o, days) -> "${o.optString("name")}'s ${o.optString("kind").lowercase()}: ${if (days == 0L) "today!" else "in $days days"}" } }),

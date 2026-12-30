@@ -46,7 +46,7 @@ fun LychoOrb(state: OrbState, modifier: Modifier = Modifier, diameter: Dp = 52.d
     val ring by t.animateFloat(0f, 360f, infiniteRepeatable(tween(1500, easing = LinearEasing)), label = "ring")
     val gold = lerp(c.primary, Color(0xFFC9A84C), 0.55f)
     val glow = if (state == OrbState.Idle) 0.22f else 0.42f
-    Canvas(modifier.size(diameter).semantics { contentDescription = "LYCHO, Atlas's mind at work" }) {
+    Canvas(modifier.size(diameter).semantics { contentDescription = "LYCHO, Korū's mind at work" }) {
         val r = size.minDimension / 2
         val ctr = Offset(size.width / 2, size.height / 2)
         val swell = if (still) 0.92f else 0.9f + breathe * (if (state == OrbState.Speaking) 0.08f else 0.04f)

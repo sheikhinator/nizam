@@ -99,7 +99,7 @@ object AtlasThread {
     fun clear(c: Context) { runCatching { store(c).save(emptyList()) } }
 
     /** The recent conversation as plain lines, so Atlas recalls what was said. */
-    fun recall(c: Context, n: Int = 12): String = all(c).takeLast(n).joinToString("\n") { (if (it.optString("role") == "me") "User: " else "Atlas: ") + it.optString("text").take(400) }
+    fun recall(c: Context, n: Int = 12): String = all(c).takeLast(n).joinToString("\n") { (if (it.optString("role") == "me") "User: " else "Korū: ") + it.optString("text").take(400) }
 
     /** Which live cards belong with a message. */
     fun cardsFor(text: String): List<String> {
@@ -212,8 +212,8 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
             } else {
                 // 2. everything else: Atlas's agent, with every tool and the conversation so far
                 val prompt = buildString {
-                    appendLine("You are Atlas, the user's personal assistant inside the Atlas app. You can use every Atlas tool. Be warm, brief (under 70 words) and concrete; use real numbers from the tools.")
-                    appendLine("Atlas has about 900 tools (planners, checklists, writers, calculators, logs, Deen, health, money). For anything specialised, call find_tool, then use_tool with the best id, and tell them which tool you used.")
+                    appendLine("You are Korū, the user's personal assistant inside the Korū app. You can use every Korū tool. Be warm, brief (under 70 words) and concrete; use real numbers from the tools.")
+                    appendLine("Korū has about 900 tools (planners, checklists, writers, calculators, logs, Deen, health, money). For anything specialised, call find_tool, then use_tool with the best id, and tell them which tool you used.")
                     appendLine("The app shows live cards under your answer for money, sleep, prayers, tasks and water, so don't repeat long lists of those numbers.")
                     appendLine("Right now (${LocalTime.now().withNano(0)}, ${d.dateLine}): prayers ${d.prayers.joinToString { (n, ok) -> n + if (ok) " done" else " not yet" }}" +
                         (d.nextPrayer?.let { "; next ${it.first} in ${countdown(it.second)}" } ?: "") + "; ${d.openCount} open tasks (${open.take(5).joinToString { it.title }}), ${d.doneToday} done today" +
@@ -225,7 +225,7 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
                         if (due != null || r.above) appendLine("Zakat: " + (if (r.above) "about ${money(r.due, d.currency)} due on wealth of ${money(r.net, d.currency)}" else "below nisab") +
                             (due?.let { ", zakat year ends $it" } ?: "") + ", paid this year ${money(z.paidThisYear(c), d.currency)} (tool: open nx/zakat).") }
                     runCatching { com.nizam.app.feature.brain2.PersonalModel.facts(c).take(12) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { appendLine("What you know about them: " + it.joinToString("; ")) }
-                    com.nizam.app.ui.design.AtlasMemory.recall(c, 14).takeIf { it.isNotBlank() }?.let { appendLine("\nWhat they did recently in Atlas tools (use it to recall and connect things):\n$it") }
+                    com.nizam.app.ui.design.AtlasMemory.recall(c, 14).takeIf { it.isNotBlank() }?.let { appendLine("\nWhat they did recently in Korū tools (use it to recall and connect things):\n$it") }
                     val r = AtlasThread.recall(c, 12); if (r.isNotBlank()) appendLine("\nConversation so far:\n$r")
                     append("\nUser: $q")
                 }
@@ -327,7 +327,7 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
                         }
                     }
                 }
-                if (busy) item("thinking") { Row(verticalAlignment = Alignment.CenterVertically) { Orb(); Text("  Atlas is thinking…", color = cs.onSurfaceVariant, fontSize = 14.sp) } }
+                if (busy) item("thinking") { Row(verticalAlignment = Alignment.CenterVertically) { Orb(); Text("  Korū is thinking…", color = cs.onSurfaceVariant, fontSize = 14.sp) } }
             }
         }
 
@@ -336,12 +336,12 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
             .shadow(16.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(card)) {
             Header("Found", Modifier.padding(start = 16.dp, top = 10.dp, bottom = 2.dp))
             hits.forEachIndexed { i, h -> if (i > 0) Divider(); ListRow(h.emoji, cs.primary.copy(alpha = 0.18f), h.title, h.sub, emojiOnTint = true, onClick = { text = ""; onOpen(h.route) }) }
-            Text("Or press send to ask Atlas", Modifier.padding(16.dp, 8.dp, 16.dp, 12.dp), color = cs.onSurfaceVariant, fontSize = 12.5.sp)
+            Text("Or press send to ask Korū", Modifier.padding(16.dp, 8.dp, 16.dp, 12.dp), color = cs.onSurfaceVariant, fontSize = 12.5.sp)
         }
         // everything else in the app, one tap away
         if (browse) Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(start = 12.dp, end = 12.dp, bottom = 132.dp).fillMaxWidth()
             .shadow(16.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(card).padding(bottom = 8.dp)) {
-            Header("Everything in Atlas", Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp))
+            Header("Everything in Korū", Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp))
             com.nizam.app.ui.design.Hub.values().toList().chunked(3).forEach { row -> Row(Modifier.padding(horizontal = 8.dp)) {
                 row.forEach { h -> Text(h.name, Modifier.weight(1f).padding(4.dp).clip(RoundedCornerShape(12.dp)).background(cs.primary.copy(alpha = 0.08f)).clickable { browse = false; onOpen(Routes.hub(h.name)) }.padding(vertical = 12.dp),
                     color = cs.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
@@ -354,7 +354,7 @@ fun AtlasHome(d: TodayData, container: AppContainer, onOpen: (String) -> Unit) {
             Row(Modifier.fillMaxWidth().shadow(10.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(card).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(cs.onSurface.copy(alpha = 0.07f)).clickable { browse = !browse }, Alignment.Center) { Text(if (browse) "×" else "+", fontSize = 22.sp, color = cs.onSurface) }
                 Box(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                    if (text.isEmpty()) Text("Message Atlas", color = cs.onSurfaceVariant, fontSize = 16.sp)
+                    if (text.isEmpty()) Text("Message Korū", color = cs.onSurfaceVariant, fontSize = 16.sp)
                     BasicTextField(text, { text = it; if (it.isNotEmpty()) browse = false }, Modifier.fillMaxWidth(), textStyle = TextStyle(fontSize = 16.sp, color = cs.onSurface), cursorBrush = SolidColor(cs.primary),
                         maxLines = 4, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send(text) }))
                 }

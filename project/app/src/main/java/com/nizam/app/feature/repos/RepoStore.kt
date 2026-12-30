@@ -51,8 +51,8 @@ data class RepoModule(
     val kindLabel get() = when (kind) {
         "web" -> "Runs its own code"
         "wasm" -> "Runs its own code (WebAssembly)"
-        "server" -> "Rebuilt by Atlas · engine needs a computer"
-        else -> "Rebuilt by Atlas from the repo"
+        "server" -> "Rebuilt by Korū · engine needs a computer"
+        else -> "Rebuilt by Korū from the repo"
     }
 }
 

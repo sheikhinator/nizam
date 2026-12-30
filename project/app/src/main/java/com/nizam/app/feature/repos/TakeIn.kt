@@ -75,10 +75,10 @@ object TakeIn {
         val main = f.languages.firstOrNull().orEmpty()
         val server = main in SERVERISH && SERVER_WORDS.containsMatchIn(f.about + " " + f.readme.take(6000))
         val why = when {
-            server -> "Its engine is $main code that runs as a server, which a phone can't run. Atlas rebuilds its screens and features in its own look, and says plainly what would still need a computer."
-            hasPkg -> "Its web app needs building on a computer first, so Atlas rebuilds it from the repo in its own look instead."
-            main.isNotBlank() -> "It's a $main app made for computers, so Atlas rebuilds it from the repo's screenshots, logo and features, in its own look."
-            else -> "Atlas rebuilds it from the repo's screenshots, logo and features, in its own look."
+            server -> "Its engine is $main code that runs as a server, which a phone can't run. Korū rebuilds its screens and features in its own look, and says plainly what would still need a computer."
+            hasPkg -> "Its web app needs building on a computer first, so Korū rebuilds it from the repo in its own look instead."
+            main.isNotBlank() -> "It's a $main app made for computers, so Korū rebuilds it from the repo's screenshots, logo and features, in its own look."
+            else -> "Korū rebuilds it from the repo's screenshots, logo and features, in its own look."
         }
         return Plan(f, if (server) "server" else "rebuilt", f.branch, "", emptyList(), 0, pics, logo, why)
     }
@@ -146,7 +146,7 @@ object TakeIn {
             val built = Rebuild.make(container, p, shots, logoFile.takeIf { it.isNotBlank() })
             File(site, "index.html").writeText(built.html)
             if (logoFile.isNotBlank()) File(RepoStore.dir(c, id), logoFile).copyTo(File(site, logoFile), overwrite = true)
-            onStep(4, "It offers ${built.tools.size} ${if (built.tools.size == 1) "tool" else "tools"} to Atlas")
+            onStep(4, "It offers ${built.tools.size} ${if (built.tools.size == 1) "tool" else "tools"} to Korū")
             module = RepoModule(id, p.repo, prettyName(p), built.about.ifBlank { p.facts.about }.take(160), p.kind, version = p.facts.sha.take(12),
                 license = p.facts.license, color = built.color, logo = logoFile, tools = built.tools, perms = Perms.from(site, built.perms), on = false,
                 note = built.note)
@@ -177,7 +177,7 @@ ${p.facts.readme.take(9000)}"""
     fun add(c: Context, m: RepoModule) {
         File(RepoStore.dir(c, m.id), "pending.json").delete()
         RepoStore.put(c, m.copy(on = true, addedAt = System.currentTimeMillis()))
-        Hands.note(m, "Added to Atlas. Allowed: " + (m.perms.filter { it.allowed }.joinToString { it.label.lowercase() }.ifBlank { "nothing" }))
+        Hands.note(m, "Added to Korū. Allowed: " + (m.perms.filter { it.allowed }.joinToString { it.label.lowercase() }.ifBlank { "nothing" }))
     }
 
     /** You backed out before adding: its files go. */
@@ -190,7 +190,7 @@ object Perms {
         "internet" to "Reach the internet",
         "notify" to "Send you notifications",
         "chat" to "Write in your chat",
-        "ai" to "Use Atlas's AI",
+        "ai" to "Use Korū's AI",
         "files" to "Open files you pick",
         "camera" to "Use the camera",
         "microphone" to "Use the microphone",
@@ -223,13 +223,13 @@ object Perms {
         if (hosts.isNotEmpty()) want["internet"] = (want["internet"] ?: ModPerm("internet", LABELS["internet"]!!, "Its code reaches these sites.")).let { it.copy(hosts = (it.hosts + hosts).distinct().take(12)) }
         if (uses(site, listOf("Notification(", "atlas.notify"))) want.getOrPut("notify") { ModPerm("notify", LABELS["notify"]!!, "It can send reminders.") }
         if (uses(site, listOf("atlas.say"))) want.getOrPut("chat") { ModPerm("chat", LABELS["chat"]!!, "It can post a line in your chat.") }
-        if (uses(site, listOf("atlas.ask"))) want.getOrPut("ai") { ModPerm("ai", LABELS["ai"]!!, "It asks Atlas's AI for help. That uses your AI key.") }
+        if (uses(site, listOf("atlas.ask"))) want.getOrPut("ai") { ModPerm("ai", LABELS["ai"]!!, "It asks Korū's AI for help. That uses your AI key.") }
         if (uses(site, listOf("type=\"file\"", "type='file'", "showOpenFilePicker"))) want.getOrPut("files") { ModPerm("files", LABELS["files"]!!, "It can open a file you choose.") }
         if (uses(site, listOf("getUserMedia"))) {
             if (uses(site, listOf("video"))) want.getOrPut("camera") { ModPerm("camera", LABELS["camera"]!!, "It can use the camera while open.") }
             if (uses(site, listOf("audio"))) want.getOrPut("microphone") { ModPerm("microphone", LABELS["microphone"]!!, "It can use the microphone while open.") }
         }
-        want.getOrPut("gemini") { ModPerm("gemini", LABELS["gemini"]!!, "Gemini on your phone may call its tools through Atlas. Each call still waits for your OK.") }
+        want.getOrPut("gemini") { ModPerm("gemini", LABELS["gemini"]!!, "Gemini on your phone may call its tools through Korū. Each call still waits for your OK.") }
         return want.values.toList()
     }
 }

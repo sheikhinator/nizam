@@ -133,7 +133,7 @@ object Guardian {
             "⚠️ Likely scam from $from", "It ${v.reasons.first()}. Don't send money, codes or tap its links.")
         if (familyAlerts(c) && System.currentTimeMillis() - lastFamily > 3_600_000) {
             lastFamily = System.currentTimeMillis()
-            contacts(c).take(2).forEach { PhoneActions.sms(c, it.phone, "Atlas guardian: this phone just got a likely scam message from $from (${v.reasons.first()}). You may want to check in.", sendDirectly = true) }
+            contacts(c).take(2).forEach { PhoneActions.sms(c, it.phone, "Korū guardian: this phone just got a likely scam message from $from (${v.reasons.first()}). You may want to check in.", sendDirectly = true) }
         }
     }
 
@@ -148,7 +148,7 @@ object Guardian {
     fun sos(c: Context, why: String = "I need help"): String {
         val list = contacts(c)
         if (list.isEmpty()) return "Add emergency contacts first"
-        val msg = "🆘 $why. My location: ${where(c)} — sent by Atlas SOS"
+        val msg = "🆘 $why. My location: ${where(c)} — sent by Korū SOS"
         list.forEach { PhoneActions.sms(c, it.phone, msg, sendDirectly = true) }
         runCatching { c.startActivity(Intent(Intent.ACTION_CALL, android.net.Uri.parse("tel:${list.first().phone}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         logWarning(c, "${java.time.LocalDateTime.now().toString().take(16).replace('T', ' ')}  SOS sent to ${list.joinToString { it.name }}")
@@ -193,13 +193,13 @@ class GuardianService : Service(), SensorEventListener {
         counting = true
         val ok = PendingIntent.getService(this, 3, Intent(this, GuardianService::class.java).setAction("ok"), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, "guardian_alert").setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle("Are you OK? Atlas detected $what").setContentText("SOS goes to your emergency contacts in 30 seconds")
+            .setContentTitle("Are you OK? Korū detected $what").setContentText("SOS goes to your emergency contacts in 30 seconds")
             .addAction(Notification.Action.Builder(null, "I'm OK", ok).build()).setOngoing(true).build()
         getSystemService(NotificationManager::class.java).notify(22, n)
         runCatching { ringtone = RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))?.apply {
             audioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build(); play() } }
         runCatching { getSystemService(Vibrator::class.java).vibrate(VibrationEffect.createWaveform(longArrayOf(0, 600, 400), 0)) }
-        handler.postDelayed({ if (counting) { stopAlarm(); counting = false; getSystemService(NotificationManager::class.java).cancel(22); Guardian.sos(this, "Atlas detected $what and I didn't respond") } }, 30_000)
+        handler.postDelayed({ if (counting) { stopAlarm(); counting = false; getSystemService(NotificationManager::class.java).cancel(22); Guardian.sos(this, "Korū detected $what and I didn't respond") } }, 30_000)
     }
     private fun stopAlarm() { runCatching { ringtone?.stop() }; runCatching { getSystemService(Vibrator::class.java).cancel() } }
     private fun cancelCountdown() { counting = false; handler.removeCallbacksAndMessages(null); stopAlarm(); getSystemService(NotificationManager::class.java).cancel(22) }
@@ -278,7 +278,7 @@ fun GuardianScreen(container: AppContainer) {
             Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(enabled = check.isNotBlank(), onClick = {
                     val v = Guardian.check(check)
-                    verdict = if (v.score >= 60) "⚠️ Likely a scam: ${v.reasons.joinToString("; ")}." else if (v.reasons.isNotEmpty()) "Be careful: ${v.reasons.joinToString("; ")}." else "No common scam signs — asking Atlas for a closer look…"
+                    verdict = if (v.score >= 60) "⚠️ Likely a scam: ${v.reasons.joinToString("; ")}." else if (v.reasons.isNotEmpty()) "Be careful: ${v.reasons.joinToString("; ")}." else "No common scam signs — asking Korū for a closer look…"
                     scope.launch { runCatching { Ai.generate(container.settingsRepository, "Is this message or link a scam? Answer: verdict (Scam / Suspicious / Looks fine), " +
                         "then 2-3 short reasons and what to do. Pakistan context (JazzCash, Easypaisa, BISP, FBR, PTA).\n\n$check", maxOutputTokens = 350) }
                         .onSuccess { verdict += "\n\n$it" } }

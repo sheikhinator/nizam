@@ -47,7 +47,7 @@ object PhoneActions {
         val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
             putExtra(AlarmClock.EXTRA_HOUR, hour)
             putExtra(AlarmClock.EXTRA_MINUTES, minute)
-            putExtra(AlarmClock.EXTRA_MESSAGE, label.ifBlank { "Atlas" })
+            putExtra(AlarmClock.EXTRA_MESSAGE, label.ifBlank { "Korū" })
             putExtra(AlarmClock.EXTRA_SKIP_UI, true)
             if (days.isNotEmpty()) putExtra(AlarmClock.EXTRA_DAYS, ArrayList(days))
         }
@@ -60,7 +60,7 @@ object PhoneActions {
     fun setTimer(context: Context, seconds: Int, label: String): Outcome {
         val intent = Intent(AlarmClock.ACTION_SET_TIMER).apply {
             putExtra(AlarmClock.EXTRA_LENGTH, seconds.coerceIn(1, 86_400))
-            putExtra(AlarmClock.EXTRA_MESSAGE, label.ifBlank { "Atlas" })
+            putExtra(AlarmClock.EXTRA_MESSAGE, label.ifBlank { "Korū" })
             putExtra(AlarmClock.EXTRA_SKIP_UI, true)
         }
         return if (launch(context, intent)) {
@@ -294,7 +294,7 @@ object PhoneActions {
     fun share(context: Context, text: String): Outcome {
         val intent = Intent.createChooser(
             Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text),
-            "Share from Atlas"
+            "Share from Korū"
         )
         return if (launch(context, intent)) Outcome(true, "Share sheet open") else Outcome(false, "Couldn't share.")
     }
@@ -334,7 +334,7 @@ object PhoneActions {
         val nm = context.getSystemService(NotificationManager::class.java)
         if (!nm.isNotificationPolicyAccessGranted) {
             launch(context, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-            return Outcome(false, "I need Do Not Disturb access — I've opened the screen, allow Atlas there.")
+            return Outcome(false, "I need Do Not Disturb access — I've opened the screen, allow Korū there.")
         }
         nm.setInterruptionFilter(
             if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL

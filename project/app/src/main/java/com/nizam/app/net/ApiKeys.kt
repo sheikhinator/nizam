@@ -37,9 +37,9 @@ object ApiKeys {
         spSlot("jamendo", "Jamendo", "Free music catalogue in Music › Discover", BuildConfig.KEY_JAMENDO, "music", "jamendo"),
         spSlot("tomtom", "TomTom", "Live traffic on Maps (free key at developer.tomtom.com)", BuildConfig.KEY_TOMTOM, "maps", "tomtom"),
         spSlot("hf", "Hugging Face", "Gated offline models (Gemma, Llama)", BuildConfig.KEY_HF, "local_model", "hf_token"),
-        spSlot("telegram", "Telegram bot", "Your Atlas line on Telegram (token from @BotFather)", BuildConfig.KEY_TELEGRAM, "reach", "tg_token"),
-        spSlot("twilio", "Twilio", "Atlas phone calls — AccountSID:AuthToken", BuildConfig.KEY_TWILIO, "reach", "twilio"),
-        spSlot("twilio_from", "Twilio number", "The number Atlas calls from, like +12025550123", BuildConfig.KEY_TWILIO_FROM, "reach", "twilio_from"),
+        spSlot("telegram", "Telegram bot", "Your Korū line on Telegram (token from @BotFather)", BuildConfig.KEY_TELEGRAM, "reach", "tg_token"),
+        spSlot("twilio", "Twilio", "Korū phone calls — AccountSID:AuthToken", BuildConfig.KEY_TWILIO, "reach", "twilio"),
+        spSlot("twilio_from", "Twilio number", "The number Korū calls from, like +12025550123", BuildConfig.KEY_TWILIO_FROM, "reach", "twilio_from"),
     )
 
     private fun state(c: Context) = sp(c, "api_keys")

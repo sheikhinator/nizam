@@ -47,7 +47,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 object KeyboardApp {
-    val all: List<Spec> = listOf(ScreenSpec("keyboard", "Atlas keyboard", "English, Urdu and numbers, with AI fix, formal and translate in any app", Icons.Outlined.Keyboard, Hub.Tools,
+    val all: List<Spec> = listOf(ScreenSpec("keyboard", "Korū keyboard", "English, Urdu and numbers, with AI fix, formal and translate in any app", Icons.Outlined.Keyboard, Hub.Tools,
         "keyboard typing urdu ai rewrite translate ime") { _, _ -> KeyboardSetupScreen() })
 }
 
@@ -55,13 +55,13 @@ object KeyboardApp {
 fun KeyboardSetupScreen() {
     val ctx = LocalContext.current
     var test by remember { mutableStateOf("") }
-    AtlasScreen(title = "Atlas keyboard", subtitle = "Type anywhere with Atlas's AI on the top row", hub = Hub.Tools) {
+    AtlasScreen(title = "Korū keyboard", subtitle = "Type anywhere with Korū's AI on the top row", hub = Hub.Tools) {
         item("s") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
             Text("1 · Turn it on", style = MaterialTheme.typography.titleSmall)
             Button(onClick = { ctx.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }, modifier = Modifier.padding(vertical = Space.s)) { Text("Open keyboard settings") }
             Text("2 · Switch to it", style = MaterialTheme.typography.titleSmall)
             OutlinedButton(onClick = { (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() }, modifier = Modifier.padding(vertical = Space.s)) { Text("Choose keyboard") }
-            Text("Android warns that any keyboard can see what you type. Atlas's keyboard only sends text to your AI when you tap an AI key, and never in password fields.",
+            Text("Android warns that any keyboard can see what you type. Korū's keyboard only sends text to your AI when you tap an AI key, and never in password fields.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } }
         item("t") { OutlinedTextField(test, { test = it }, Modifier.fillMaxWidth().padding(Space.page), label = { Text("Try it here") }, minLines = 3) }
@@ -159,7 +159,7 @@ class AtlasKeyboard : InputMethodService() {
         val selected = ic.getSelectedText(0)?.toString().orEmpty()
         val text = selected.ifBlank { before + after }
         if (text.isBlank() && instr != "REPLY") { status?.apply { this.text = "Type something first"; visibility = View.VISIBLE }; return }
-        status?.apply { this.text = "Atlas is writing…"; visibility = View.VISIBLE }
+        status?.apply { this.text = "Korū is writing…"; visibility = View.VISIBLE }
         scope.launch {
             val out = runCatching {
                 val s = Background.container(this@AtlasKeyboard).settingsRepository

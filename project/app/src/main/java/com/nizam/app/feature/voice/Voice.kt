@@ -38,6 +38,6 @@ class Speaker(context: Context) {
 fun speechIntent(languageTag: String? = null): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
     putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag ?: com.nizam.app.feature.future.Lang.speechTag() ?: Locale.getDefault().toLanguageTag())
-    putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to Atlas")
+    putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to Korū")
     com.nizam.app.net.Router.appContext?.let { if (com.nizam.app.feature.nx.OfflineVoice.prefer(it)) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true) }
 }

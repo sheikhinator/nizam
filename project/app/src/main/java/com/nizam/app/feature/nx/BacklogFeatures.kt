@@ -497,7 +497,7 @@ fun LifeEventWorkspaceScreen(container: AppContainer, open: (String) -> Unit) {
                         Text(when (link.optString("kind")) {
                             "record" -> "${specs.firstOrNull { it.key == link.optString("moduleKey") }?.name ?: link.optString("moduleKey")} · record #${link.optLong("recordId")} · ${link.optString("date")}"
                             "skill" -> "Saved Agent skill"
-                            else -> "Atlas area"
+                            else -> "Korū area"
                         }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (!archived) TextButton(onClick = {

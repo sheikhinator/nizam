@@ -80,11 +80,11 @@ fun ActivityScreen() {
     val ctx = LocalContext.current
     var list by remember { mutableStateOf(Activity.all(ctx)) }
     val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM, h:mm a")
-    AtlasScreen(title = "Activity", subtitle = "Everything Atlas did for you", actions = {
+    AtlasScreen(title = "Activity", subtitle = "Everything Korū did for you", actions = {
         if (list.isNotEmpty()) Text("Clear", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(Space.s).pressable { Activity.clear(ctx); list = emptyList() })
     }) {
-        if (list.isEmpty()) item("e") { EmptyState(EmptySpec(Icons.Outlined.ReceiptLong, "Nothing yet", "When Atlas acts for you (adds, sends, opens, changes), a receipt appears here.")) }
+        if (list.isEmpty()) item("e") { EmptyState(EmptySpec(Icons.Outlined.ReceiptLong, "Nothing yet", "When Korū acts for you (adds, sends, opens, changes), a receipt appears here.")) }
         list.forEach { o ->
             item(o.optString("id")) {
                 val ok = o.optBoolean("ok")
@@ -160,7 +160,7 @@ fun CaptureScreen(container: AppContainer) {
             if (read.isBlank()) { busy = false; Feedback.show("Couldn't read any text in that photo") } else process(read)
         }
     }
-    AtlasScreen(title = "Capture", subtitle = "Throw anything in. Atlas files it.") {
+    AtlasScreen(title = "Capture", subtitle = "Throw anything in. Korū files it.") {
         item("in") {
             Column(Modifier.padding(horizontal = Space.page)) {
                 OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().height(110.dp),
@@ -296,7 +296,7 @@ fun PasswordsScreen() {
     fun reload() { list = Passwords.store(ctx).all() }
     fun copy(v: String) {
         val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-        cm.setPrimaryClip(android.content.ClipData.newPlainText("Atlas", v))
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("Korū", v))
         Feedback.show("Copied, clears in 30 s")
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ runCatching { cm.setPrimaryClip(android.content.ClipData.newPlainText("", "")) } }, 30_000)
     }

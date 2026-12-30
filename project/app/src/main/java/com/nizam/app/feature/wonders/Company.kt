@@ -44,7 +44,7 @@ object Company {
             idea?.trim() ?: return WonderStore.NO_AI
         }
         val plan = WonderStore.aiJson(container, "Job: $job",
-            "You are Atlas, boss of a 4-person AI team (researcher, writer, designer, coder). Return {\"title\":\"\",\"search\":\"web search query\",\"brief\":\"what the finished piece must do for him\",\"tool\":\"a small in-page tool if useful, else empty\"}", 400) ?: return WonderStore.NO_AI
+            "You are Korū, boss of a 4-person AI team (researcher, writer, designer, coder). Return {\"title\":\"\",\"search\":\"web search query\",\"brief\":\"what the finished piece must do for him\",\"tool\":\"a small in-page tool if useful, else empty\"}", 400) ?: return WonderStore.NO_AI
         val facts = runCatching { com.nizam.app.net.WebSearch.gather(plan.optString("search", job), 3, 2500) }.getOrNull().orEmpty().take(9000)
         val research = WonderStore.ai(container, "Job: $job\nSources:\n$facts", "You are Noor, a careful researcher. List the 8 to 12 most useful, checked facts with where each came from. Mark anything uncertain.", 900) ?: ""
         val (writing, toolJs) = coroutineScope {
@@ -73,7 +73,7 @@ object Company {
     fun report(c: Context) {
         val done = WonderStore.lines(c, "company_done", 20)
         val open = WonderStore.lines(c, "company_jobs", 30).filter { !it.optBoolean("done") }
-        WonderStore.card("Atlas & Co. · company report",
+        WonderStore.card("Korū & Co. · company report",
             WonderStore.text(staff.joinToString("\n") { "${it.emoji} **${it.name}**, ${it.role}" }),
             JSONObject().put("t", "list").put("items", JSONArray(done.takeLast(8).reversed().map { "✓ " + it.optString("title") }.ifEmpty { listOf("Nothing finished yet. The team works overnight.") })),
             WonderStore.text(if (open.isEmpty()) "No jobs waiting. Give one with \"company: …\"." else "Waiting: " + open.joinToString("; ") { it.optString("x").take(60) }),

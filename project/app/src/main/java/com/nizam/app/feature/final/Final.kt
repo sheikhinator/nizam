@@ -181,7 +181,7 @@ fun StudioScreen(container: AppContainer) {
             // One day a year
             else -> Card {
                 Text("The last hour", style = MaterialTheme.typography.titleMedium)
-                Text("If today were your last, what would you do differently? Answer honestly, then Atlas compares it with how " +
+                Text("If today were your last, what would you do differently? Answer honestly, then Korū compares it with how " +
                     "you actually spent the day.", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(input, { input = it }, label = { Text("What would you do?") },

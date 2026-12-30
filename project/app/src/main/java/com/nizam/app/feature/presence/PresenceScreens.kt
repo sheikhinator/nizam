@@ -66,10 +66,10 @@ fun VoiceHubScreen(container: AppContainer, onOpen: (String) -> Unit) {
     val c = LocalContext.current
     var status by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("Voice & presence", "Atlas from anywhere, hands-free when you need it")
+        ModuleTitle("Voice & presence", "Korū from anywhere, hands-free when you need it")
         Card {
             Text("Floating bubble", style = MaterialTheme.typography.titleMedium)
-            Text("A small ✦ that floats over every app. Tap it to talk to Atlas; drag it to the bottom to dismiss.",
+            Text("A small ✦ that floats over every app. Tap it to talk to Korū; drag it to the bottom to dismiss.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -77,7 +77,7 @@ fun VoiceHubScreen(container: AppContainer, onOpen: (String) -> Unit) {
                     if (!Settings.canDrawOverlays(c)) {
                         c.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${c.packageName}"))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        status = "Allow “display over other apps” for Atlas, then tap Show again."
+                        status = "Allow “display over other apps” for Korū, then tap Show again."
                     } else { BubbleService.start(c); status = "Bubble on." }
                 }) { Text("Show bubble") }
                 OutlinedButton(onClick = { BubbleService.stop(c); status = "Bubble off." }) { Text("Hide") }
@@ -85,8 +85,8 @@ fun VoiceHubScreen(container: AppContainer, onOpen: (String) -> Unit) {
             status?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium) }
         }
         Card {
-            Text("\"Hey Atlas\"", style = MaterialTheme.typography.titleMedium)
-            Text("Set Atlas as your default assistant (Me > Phone control) and long-press the power button — the Curator " +
+            Text("\"Hey Korū\"", style = MaterialTheme.typography.titleMedium)
+            Text("Set Korū as your default assistant (Me > Phone control) and long-press the power button — the Curator " +
                 "opens ready to listen, from any screen, even the lock screen.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -163,7 +163,7 @@ fun VoiceJournalScreen(container: AppContainer) {
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("Voice journal", "Talk it out. Atlas files the entry and pulls out your to-dos")
+        ModuleTitle("Voice journal", "Talk it out. Korū files the entry and pulls out your to-dos")
         Button(onClick = { mic.launch(speechIntent()) }, modifier = Modifier.fillMaxWidth().height(64.dp)) {
             Text(if (transcript.isBlank()) "🎙  Start talking" else "🎙  Keep talking")
         }

@@ -184,7 +184,7 @@ private fun BotsPane() {
     val c = LocalContext.current
     var bots by remember { mutableStateOf(Bots.all(c)) }
     var sel by remember { mutableStateOf(bots.firstOrNull()) }
-    if (bots.isEmpty()) { Text("Create a bot in Atlas → Bots first."); return }
+    if (bots.isEmpty()) { Text("Create a bot in Korū → Bots first."); return }
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) { bots.take(5).forEach { b -> FilterChip(selected = sel?.id == b.id, onClick = { sel = b }, label = { Text("${b.emoji} ${b.name}".take(16)) }) } }
     val b = sel ?: return
     var pack by remember(b.id) { mutableStateOf(AiLab.pack(c, b.id)) }
@@ -322,7 +322,7 @@ private fun MemoryPane(container: AppContainer) {
     var tick by remember { mutableIntStateOf(0) }
     val today = LocalDate.now().toString()
     val due = notes.filter { val r = AiLab.reviewOn(c, it.id); r.isNotBlank() && r <= today }
-    Text("What Atlas remembers: ${notes.size} notes", style = MaterialTheme.typography.titleMedium)
+    Text("What Korū remembers: ${notes.size} notes", style = MaterialTheme.typography.titleMedium)
     Button(onClick = { busy = true; work.launch { conflicts = runCatching { AiLab.conflicts(container, notes.map { it.id to it.text }) }.getOrDefault(emptyList()); busy = false } }, enabled = notes.size > 1 && !busy) {
         Text(if (busy) "Checking…" else "Find contradictions")
     }

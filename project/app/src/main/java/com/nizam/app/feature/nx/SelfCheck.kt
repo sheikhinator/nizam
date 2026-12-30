@@ -86,7 +86,7 @@ object SelfCheck {
         if (pending > 0) out += Finding("Approvals", Level.WARN, "$pending actions are waiting for your OK", "Open", "open", "nx/trust")
         val acts = runCatching { com.nizam.app.feature.next.Activity.all(c).take(50) }.getOrDefault(emptyList())
         val bad = acts.count { !it.optBoolean("ok") }
-        if (bad >= 5) out += Finding("Agent actions", Level.WARN, "$bad of the last ${acts.size} actions Atlas took failed", "See activity", "open", "activity")
+        if (bad >= 5) out += Finding("Agent actions", Level.WARN, "$bad of the last ${acts.size} actions Korū took failed", "See activity", "open", "activity")
         // backups
         val lastBackup = c.getSharedPreferences("backup", 0).getLong("last", 0L)
         out += if (lastBackup == 0L || System.currentTimeMillis() - lastBackup > 14 * 86_400_000L)
@@ -139,7 +139,7 @@ private fun SelfCheckScreen(container: AppContainer, open: (String) -> Unit) {
 private fun ChangeLedger() {
     val c = LocalContext.current
     val rows = remember {
-        val acts = com.nizam.app.feature.next.Activity.all(c).map { Triple(it.optLong("t"), "${if (it.optBoolean("ok")) "✓" else "✗"} Atlas · ${it.optString("a").replace('_', ' ')}", it.optString("s")) }
+        val acts = com.nizam.app.feature.next.Activity.all(c).map { Triple(it.optLong("t"), "${if (it.optBoolean("ok")) "✓" else "✗"} Korū · ${it.optString("a").replace('_', ' ')}", it.optString("s")) }
         val fails = runCatching { com.nizam.app.feature.agent.AutoRules.failures(c) }.getOrDefault(emptyList())
             .map { Triple(it.optLong("at", it.optLong("t")), "✗ Automation · ${it.optString("rule", it.optString("name"))}", it.optString("error", it.optString("why"))) }
         val packs = JsonStore(c, "nx_carepack_log").all().map { Triple(it.optLong("at"), "✓ Care pack · from ${it.optString("from")}", it.optJSONArray("changes")?.length()?.let { n -> "$n changes" }.orEmpty()) }
@@ -159,7 +159,7 @@ object SelfCheckSpecs {
     val all: List<Spec> by lazy { listOf(
         ScreenSpec("selfcheck", "Self-Check", "Database, saved data, permissions, AI, failed jobs and backups — with one-tap repairs", Icons.Outlined.HealthAndSafety, Hub.Tools,
             "self check health diagnostics repair broken fix doctor it department") { c, open -> SelfCheckScreen(c, open) },
-        ScreenSpec("ledger", "Change ledger", "Every change Atlas, automations and care packs made, newest first", Icons.Outlined.ManageHistory, Hub.Tools,
+        ScreenSpec("ledger", "Change ledger", "Every change Korū, automations and care packs made, newest first", Icons.Outlined.ManageHistory, Hub.Tools,
             "change ledger audit trail history log who changed what") { _, _ -> ChangeLedger() },
     ) }
 }

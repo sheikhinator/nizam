@@ -63,7 +63,7 @@ fun AutoBackupScreen() {
     var status by remember { mutableStateOf("") }
     var files by remember { mutableStateOf(AutoBackup.files(c)) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Atlas saves an encrypted copy of your data every week. Keep your phrase safe — without it a backup can't be opened. Vault files are not included.", style = MaterialTheme.typography.bodyMedium)
+        Text("Korū saves an encrypted copy of your data every week. Keep your phrase safe — without it a backup can't be opened. Vault files are not included.", style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(phrase, { phrase = it; AutoBackup.setPhrase(c, it) }, label = { Text("Backup phrase") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Row(verticalAlignment = Alignment.CenterVertically) { Text("Weekly automatic backup", Modifier.weight(1f)); Switch(on, { on = it; AutoBackup.setOn(c, it) }) }
         TextButton(enabled = phrase.length >= 6, onClick = { scope.launch { status = runCatching { AutoBackup.run(c); files = AutoBackup.files(c); "Backed up." }.getOrElse { "Didn't work: ${it.message}" } } }) { Text("Back up now") }

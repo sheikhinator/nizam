@@ -42,7 +42,7 @@ object Calls {
     /** Places the call and follows it in the background. Returns a line to show the user straight away. */
     fun place(c: Context, who: String, message: String, question: String): String {
         val auth = Reach.twilio(c) ?: return "Add your Twilio key first (Settings › API keys › Twilio: AccountSID:AuthToken)."
-        val from = Reach.twilioFrom(c).ifBlank { return "Add the Twilio number Atlas calls from (Settings › API keys › Twilio number)." }
+        val from = Reach.twilioFrom(c).ifBlank { return "Add the Twilio number Korū calls from (Settings › API keys › Twilio number)." }
         if (message.isBlank() && question.isBlank()) return "Tell me what to say or ask."
         val (name, to) = resolve(c, who) ?: return "I couldn't find a number for “$who”."
         val voice = Reach.p(c).getString("call_voice", "Polly.Aditi").orEmpty()

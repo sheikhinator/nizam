@@ -143,13 +143,13 @@ fun LauncherSetupScreen(open: (String) -> Unit) {
     var on by remember { mutableStateOf(Launcher.enabled(c)) }
     val isDefault = remember(on) { Launcher.isDefault(c) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Make Atlas your home screen. The home button opens your Atlas, and your apps live in an Atlas drawer sorted by what you use.",
+        Text("Make Korū your home screen. The home button opens your Korū, and your apps live in an Korū drawer sorted by what you use.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Group {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Offer Atlas as a home app", fontWeight = FontWeight.SemiBold)
-                    Text(if (isDefault) "Atlas is your home screen now" else if (on) "On. Now pick Atlas as your home app" else "Off: your current launcher stays",
+                    Text("Offer Korū as a home app", fontWeight = FontWeight.SemiBold)
+                    Text(if (isDefault) "Korū is your home screen now" else if (on) "On. Now pick Korū as your home app" else "Off: your current launcher stays",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(on, { v -> runCatching { Launcher.setEnabled(c, v) }; on = v; if (v) Launcher.chooseHome(c) })
@@ -163,7 +163,7 @@ fun LauncherSetupScreen(open: (String) -> Unit) {
 }
 
 val LauncherSpecs: List<Spec> get() = listOf(
-    ScreenSpec("launcher", "Atlas as home screen", "Make Atlas your phone's launcher, with an app drawer sorted by what you use",
+    ScreenSpec("launcher", "Korū as home screen", "Make Korū your phone's launcher, with an app drawer sorted by what you use",
         Icons.Outlined.Home, Hub.Tools, "launcher home screen default home app replace launcher drawer") { _, open -> LauncherSetupScreen(open) },
     ScreenSpec("appdrawer", "App drawer", "All your phone's apps, searchable, most-used first",
         Icons.Outlined.Apps, Hub.Tools, "apps drawer installed apps open app launcher list") { _, _ -> AppDrawerScreen() },

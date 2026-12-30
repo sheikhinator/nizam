@@ -243,7 +243,7 @@ fun HqScreen(container: AppContainer, open: (String) -> Unit) {
         if (!explore) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Atlas HQ", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                    Text("Korū HQ", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                     Text(summary.ifBlank { "Opening the office…" }, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 RoundButton(if (explore) "🎥" else "🚶", if (explore) "Diorama" else "Explore") {
@@ -638,7 +638,7 @@ private fun AgentSheet(container: AppContainer, id: String, views: List<Hq.View>
             Spacer(Modifier.height(12.dp))
             Text("Latest", fontWeight = FontWeight.Bold, fontSize = 13.sp)
             msgs.forEach { m ->
-                val from = if (m.optString("from") == id) v.name else if (m.optString("from") == "you") "You" else Crew.agents(c).firstOrNull { it.id == m.optString("from") }?.name ?: "Atlas"
+                val from = if (m.optString("from") == id) v.name else if (m.optString("from") == "you") "You" else Crew.agents(c).firstOrNull { it.id == m.optString("from") }?.name ?: "Korū"
                 Text("$from: ${m.optString("text").take(400)}", fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp), maxLines = 6, overflow = TextOverflow.Ellipsis)
             }
         }

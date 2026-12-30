@@ -73,7 +73,7 @@ fun PlaygroundScreen(container: AppContainer) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("Playground", "Connect any MCP server — its tools become Atlas's tools")
+        ModuleTitle("Playground", "Connect any MCP server — its tools become Korū's tools")
         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text("Add a server", style = MaterialTheme.typography.titleMedium)
@@ -95,7 +95,7 @@ fun PlaygroundScreen(container: AppContainer) {
                         }.onFailure { Feedback.show("Couldn't connect: ${Feedback.friendly(it)}"); busy = false }
                     }
                 }) { Text(if (busy) "Connecting…" else "Connect") }
-                Text("Atlas speaks MCP over HTTP (JSON-RPC, streamable). Local servers on your Wi-Fi work too.",
+                Text("Korū speaks MCP over HTTP (JSON-RPC, streamable). Local servers on your Wi-Fi work too.",
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -125,8 +125,8 @@ fun PlaygroundScreen(container: AppContainer) {
                                     "You work through the ${s.name} connection. Use its tools to do what they ask, " +
                                         "and report what you did with the actual results.",
                                     "🔌", System.currentTimeMillis(), s.url))
-                                Feedback.show("Thread created for ${s.name} — find it under Atlas > Bots")
-                            } else Feedback.show("${s.name} already has a thread in Atlas > Bots")
+                                Feedback.show("Thread created for ${s.name} — find it under Korū > Bots")
+                            } else Feedback.show("${s.name} already has a thread in Korū > Bots")
                         }.padding(8.dp))
                     Text("✕", color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.clickable(role = Role.Button) {
@@ -221,7 +221,7 @@ fun PlaygroundScreen(container: AppContainer) {
                     Text("copy text", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.clickable(role = Role.Button) {
                             (c.getSystemService(android.content.ClipboardManager::class.java))?.setPrimaryClip(
-                                android.content.ClipData.newPlainText("Atlas", parts.filter { it.kind == "text" }.joinToString("\n") { it.text }))
+                                android.content.ClipData.newPlainText("Korū", parts.filter { it.kind == "text" }.joinToString("\n") { it.text }))
                             Feedback.show("Copied")
                         }.padding(top = 8.dp))
                 }
@@ -235,7 +235,7 @@ fun PlaygroundScreen(container: AppContainer) {
                         Text("copy", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium,
                             modifier = Modifier.clickable(role = Role.Button) {
                                 (c.getSystemService(android.content.ClipboardManager::class.java))
-                                    ?.setPrimaryClip(android.content.ClipData.newPlainText("Atlas", it))
+                                    ?.setPrimaryClip(android.content.ClipData.newPlainText("Korū", it))
                                 Feedback.show("Copied")
                             }.padding(top = 8.dp))
                     }

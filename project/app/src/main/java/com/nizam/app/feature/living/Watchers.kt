@@ -82,7 +82,7 @@ object Watchers {
                     val hash = Integer.toHexString(text.hashCode())
                     if (w.lastHash.isNotBlank() && hash != w.lastHash && com.nizam.app.net.Budget.allowBackground()) {
                         val verdict = Growth.quietly {
-                            com.nizam.app.net.Ai.generate(container.settingsRepository, "The user asked Atlas to watch: ${w.what}\n\nBefore:\n${w.lastText.take(2500)}\n\nNow:\n${text.take(2500)}\n\n" +
+                            com.nizam.app.net.Ai.generate(container.settingsRepository, "The user asked Korū to watch: ${w.what}\n\nBefore:\n${w.lastText.take(2500)}\n\nNow:\n${text.take(2500)}\n\n" +
                                 "Did anything change that the user would want to know? Reply NO, or one or two plain sentences saying what changed.", "[[group]]", 160)
                         }.trim()
                         if (!verdict.startsWith("NO", true) && verdict.isNotBlank()) say(c, verdict + (if (w.url.isNotBlank()) "\n\n${w.url}" else ""), emptyList())

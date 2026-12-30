@@ -49,7 +49,7 @@ fun PresenceScreen(container: AppContainer) {
     var tab by remember { mutableStateOf("Presence") }
     var busy by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("Presence", "How much Atlas notices, decides and interrupts")
+        ModuleTitle("Presence", "How much Korū notices, decides and interrupts")
         ChipRow(listOf("Presence", "Autonomy", "Intentions", "Model", "Review"), tab, { tab = it })
         Spacer(Modifier.height(8.dp))
         when (tab) {
@@ -91,7 +91,7 @@ fun PresenceScreen(container: AppContainer) {
                 }
             }
             "Autonomy" -> {
-                Text("How far Atlas may act on its own, per area. Changed any time.", style = MaterialTheme.typography.bodyMedium,
+                Text("How far Korū may act on its own, per area. Changed any time.", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Presence.AREAS.forEach { area ->
                     var level by remember { mutableStateOf(Presence.autonomy(c, area)) }
@@ -106,7 +106,7 @@ fun PresenceScreen(container: AppContainer) {
                 var text by remember { mutableStateOf("") }
                 Card {
                     Text("Standing intentions", style = MaterialTheme.typography.titleMedium)
-                    Text("State it once. Atlas keeps looking for ways to move it forward, in missions, planning and advice.",
+                    Text("State it once. Korū keeps looking for ways to move it forward, in missions, planning and advice.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(text, { text = it }, label = { Text("e.g. become fluent in Arabic") }, modifier = Modifier.fillMaxWidth())
                     Button(enabled = text.isNotBlank(), onClick = {
@@ -122,7 +122,7 @@ fun PresenceScreen(container: AppContainer) {
                 }
             }
             "Model" -> Card {
-                Text("What Atlas thinks it knows about you", style = MaterialTheme.typography.titleMedium)
+                Text("What Korū thinks it knows about you", style = MaterialTheme.typography.titleMedium)
                 Text("Built from evidence, shown to you in full, and correctable — nothing hidden.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(enabled = !busy, onClick = {
@@ -147,7 +147,7 @@ fun PresenceScreen(container: AppContainer) {
                 val nudges = remember(busy) { Presence.nudges(c).reversed().take(25) }
                 Card {
                     Text("Self-review", style = MaterialTheme.typography.titleMedium)
-                    Text("Mark which nudges were actually useful. Atlas reviews its own record weekly and adjusts what it " +
+                    Text("Mark which nudges were actually useful. Korū reviews its own record weekly and adjusts what it " +
                         "raises.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val rated = nudges.filter { it.third >= 0 }
                     if (rated.isNotEmpty()) Text("${rated.count { it.third == 1 } * 100 / rated.size}% rated useful",

@@ -276,7 +276,7 @@ internal object Comments {
         listOf("diary", "journal", "note") to listOf("I won't read, promise. I keep my own diary.", "Writing something? Me too, all the time."),
         listOf("library", "book", "learn", "course") to listOf("Books! My favourite.", "Learning something? Tell me later."),
         listOf("pc") to listOf("A whole computer inside a phone. Wild.", "Computers are my favourite place."),
-        listOf("chat", "atlas") to listOf("Talking to Atlas? I'm right here too, you know.", "Ask it something hard."),
+        listOf("chat", "atlas") to listOf("Talking to Korū? I'm right here too, you know.", "Ask it something hard."),
         listOf("today") to listOf("This is my favourite screen.", "Just walking through.", "Hiii. Don't mind me."))
     private val ANY = listOf("Just passing through.", "Don't mind me.", "Exploring. Carry on.", "Nice place you've got here.", "Hi! Okay bye. Kidding, I'm staying.")
     fun forRoute(route: String?): String {
@@ -381,7 +381,7 @@ fun BeingActor(mode: Mode, areaW: Dp, areaH: Dp, botW: Dp, floorInset: Dp, conta
                         c.getSharedPreferences("being", 0).edit().putLong("comment_t", System.currentTimeMillis()).apply()
                         if (container != null && Random.nextFloat() < 0.25f && Being.canThink(c)) Being.launch {
                             val label = route?.let { com.nizam.app.ui.design.Feel.label(it) } ?: "this"
-                            Being.ai(container, c, "You just walked onto the '$label' screen of the Atlas app while your human is using it. Say one short casual thing about being here. You can't see any of their data.", 60)
+                            Being.ai(container, c, "You just walked onto the '$label' screen of the Korū app while your human is using it. Say one short casual thing about being here. You can't see any of their data.", 60)
                                 ?.let { Being.say(c, it, "cheeky") }
                         } else Being.say(c, Comments.forRoute(route), "happy")
                     } else Unit
@@ -515,7 +515,7 @@ fun BeingActor(mode: Mode, areaW: Dp, areaH: Dp, botW: Dp, floorInset: Dp, conta
 
 // ─────────────────────────────── its mind ───────────────────────────────
 private val OPTION_NAMES = mapOf("wander" to "Explore the internet", "think" to "Think & write", "decorate" to "Decorate my room", "play" to "Play", "rest" to "Rest", "missyou" to "Wait for you",
-    "gift" to "Make you a gift", "predict" to "Make bets", "score" to "Check my bets", "evolve" to "Change myself", "tidy" to "Look for clutter", "tool" to "Use an Atlas tool",
+    "gift" to "Make you a gift", "predict" to "Make bets", "score" to "Check my bets", "evolve" to "Change myself", "tidy" to "Look for clutter", "tool" to "Use an Korū tool",
     "learn" to "Learn a skill", "create" to "Make something", "project" to "Work on my project", "pc" to "Use my computer", "news" to "Read the news", "visit" to "Visit a screen")
 
 /** How it thought: what it's doing, why, what pushed it, its plan, what it decided against, and where it read things. */

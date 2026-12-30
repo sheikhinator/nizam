@@ -243,7 +243,7 @@ fun BillScanScreen(container: AppContainer) {
                     }
                 }
             }
-            item("raw-h") { SectionHeader("What Atlas read") }
+            item("raw-h") { SectionHeader("What Korū read") }
             item("raw") { SelectionContainer { Text(text.take(1500), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = Space.page)) } }
         }
     }

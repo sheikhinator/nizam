@@ -162,7 +162,7 @@ fun NotesScreen(container: AppContainer) {
                     DropdownMenu(menu, { menu = false }) {
                         DropdownMenuItem({ Text("New template") }, { menu = false; openTitle("Templates/Untitled template") })
                         DropdownMenuItem({ Text("Import .md files") }, { menu = false; import.launch(arrayOf("text/*", "application/octet-stream")) })
-                        DropdownMenuItem({ Text("Export vault (.zip)") }, { menu = false; export.launch("Atlas vault ${LocalDate.now()}.zip") })
+                        DropdownMenuItem({ Text("Export vault (.zip)") }, { menu = false; export.launch("Korū vault ${LocalDate.now()}.zip") })
                     }
                 }
             }

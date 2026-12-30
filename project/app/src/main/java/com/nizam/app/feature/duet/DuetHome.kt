@@ -141,7 +141,7 @@ private data class Space(val label: String, val icon: ImageVector, val route: St
 
 private val SPACES = listOf(
     Space("Today", Icons.Outlined.WbSunny, Routes.TODAY),
-    Space("All of Atlas", Icons.Outlined.Apps, Routes.MODULES),
+    Space("All of Korū", Icons.Outlined.Apps, Routes.MODULES),
     Space("Repos", androidx.compose.material.icons.Icons.Outlined.Extension, "repos"),
     Space("Money", Icons.Outlined.AccountBalanceWallet, Routes.FINANCE),
     Space("Gym", Icons.Outlined.FitnessCenter, Routes.GYM),
@@ -219,7 +219,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { addUris(it) }
     val snap = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp ->
         if (bmp != null) uiScope.launch { val a = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.nizam.app.feature.attach.Attachments.fromBitmap(ctx, bmp) }; attached = attached + a } }
-    val camOk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) snap.launch(null) else com.nizam.app.ui.components.Feedback.show("Atlas needs the camera to take a photo") }
+    val camOk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) snap.launch(null) else com.nizam.app.ui.components.Feedback.show("Korū needs the camera to take a photo") }
     fun openCamera() { if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) snap.launch(null) else camOk.launch(android.Manifest.permission.CAMERA) }
 
     fun send(t0: String) {
@@ -266,7 +266,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
     fun listenOutside() = runCatching {
         listener.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Talk to Atlas"))
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Talk to Korū"))
     }.onFailure { com.nizam.app.ui.components.Feedback.show("Voice input isn't available on this phone") }
 
     val ear = rememberEar({ draft }, { draft = it }, fallback = { listenOutside() })
@@ -373,12 +373,12 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                 DropdownMenuItem(text = { Text("Clear chat") }, leadingIcon = { Icon(Icons.Outlined.Delete, null) }, onClick = { atlasMenu = false; confirmClear = true })
                 }
             }
-            if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) IconButton(onClick = { calling = true }) { Icon(Icons.Outlined.Call, "Talk to Atlas") }
-            if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) IconButton(onClick = { open(Routes.MODULES) }) { Icon(Icons.Outlined.Apps, "All of Atlas") }
+            if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) IconButton(onClick = { calling = true }) { Icon(Icons.Outlined.Call, "Talk to Korū") }
+            if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) IconButton(onClick = { open(Routes.MODULES) }) { Icon(Icons.Outlined.Apps, "All of Korū") }
             if (!com.nizam.app.ui.nav.OneAtlas.SINGLE) Box {
                 IconButton(onClick = { showMenu = true }) { Icon(Icons.Outlined.MoreVert, "More") }
                 DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                    DropdownMenuItem(text = { Text("What Atlas knows") }, leadingIcon = { Icon(Icons.Outlined.Psychology, null) }, onClick = { showMenu = false; open("duet/memory") })
+                    DropdownMenuItem(text = { Text("What Korū knows") }, leadingIcon = { Icon(Icons.Outlined.Psychology, null) }, onClick = { showMenu = false; open("duet/memory") })
                     DropdownMenuItem(text = { Text("Brief and check-ins") }, leadingIcon = { Icon(Icons.Outlined.NotificationsActive, null) }, onClick = { showMenu = false; open("duet/settings") })
                     DropdownMenuItem(text = { Text("Channels") }, leadingIcon = { Icon(Icons.Outlined.Tag, null) }, onClick = { showMenu = false; showChannels = true })
                     DropdownMenuItem(text = { Text("Search") }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, onClick = { showMenu = false; open(Routes.SEARCH) })
@@ -503,7 +503,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         }
         com.nizam.app.ui.harmony.ReplyQuote()
         if (ghost != null) com.nizam.app.ui.harmony.GhostLine(ghost)
-        DuetComposer(draft, { draft = it }, if (attached.isNotEmpty()) "Ask about ${if (attached.size == 1) "this file" else "these files"}" else if (hearing) "Listening…" else if (ch.id == DuetStore.MAIN) "Message Atlas" else "Message ${ch.name}",
+        DuetComposer(draft, { draft = it }, if (attached.isNotEmpty()) "Ask about ${if (attached.size == 1) "this file" else "these files"}" else if (hearing) "Listening…" else if (ch.id == DuetStore.MAIN) "Message Korū" else "Message ${ch.name}",
             onSend = { send(draft) }, onMic = { listen() }, onPlus = { showSpaces = true },
             onVoice = if (com.nizam.app.ui.nav.OneAtlas.SINGLE) { { calling = true } } else null, hasFiles = attached.isNotEmpty(), listening = hearing)
     }
@@ -516,7 +516,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         DrawerRow(Icons.Outlined.AutoAwesome, "Make") { drawer = false; DuetScreens.show(channel, "duet/make") }
         DrawerRow(Icons.Outlined.Power, "Plugins") { drawer = false; DuetScreens.show(channel, "duet/plugins") }
         DrawerRow(Icons.Outlined.Laptop, "Computers") { drawer = false; DuetScreens.show(channel, "duet/computers") }
-        DrawerRow(Icons.Outlined.Psychology, "What Atlas knows") { drawer = false; DuetScreens.show(channel, "duet/memory") }
+        DrawerRow(Icons.Outlined.Psychology, "What Korū knows") { drawer = false; DuetScreens.show(channel, "duet/memory") }
         DrawerRow(Icons.Outlined.WbSunny, "Brief and check-ins") { drawer = false; DuetScreens.show(channel, "duet/settings") }
         DrawerRow(Icons.Outlined.NotificationsActive, if (floating) "Turn off the live pill over other apps" else "Live pill over other apps") { drawer = false; toggleFloating() }
         Spacer(Modifier.weight(1f))
@@ -543,7 +543,7 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
                     SheetRow("Appearance") { profile = false; DuetScreens.show(channel, Routes.APPEARANCE) }
                     SheetRow("AI key") { profile = false; DuetScreens.show(channel, Routes.KEYS) }
                     SheetRow("Brief and check-ins") { profile = false; DuetScreens.show(channel, "duet/settings") }
-                    SheetRow("What Atlas knows") { profile = false; DuetScreens.show(channel, "duet/memory") }
+                    SheetRow("What Korū knows") { profile = false; DuetScreens.show(channel, "duet/memory") }
                     SheetRow("All settings", last = true) { profile = false; DuetScreens.show(channel, Routes.SETTINGS) }
                 }
             }
@@ -553,13 +553,13 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
 
     if (explainFloat) androidx.compose.material3.AlertDialog(onDismissRequest = { explainFloat = false },
         title = { Text("Show the live pill over other apps?") },
-        text = { Text("Android asks you to allow Atlas to \"display over other apps\" first. Turn it on for Atlas on the next screen, then come back.") },
+        text = { Text("Android asks you to allow Korū to \"display over other apps\" first. Turn it on for Korū on the next screen, then come back.") },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { explainFloat = false; floatAsk = true
             runCatching { ctx.startActivity(LivePillService.permissionIntent(ctx)) } }) { Text("Open the setting") } },
         dismissButton = { androidx.compose.material3.TextButton(onClick = { explainFloat = false }) { Text("Not now") } })
     if (confirmClear) androidx.compose.material3.AlertDialog(onDismissRequest = { confirmClear = false },
         title = { Text("Clear this chat?") },
-        text = { Text("The messages go. Your tasks and what Atlas knows about you stay.") },
+        text = { Text("The messages go. Your tasks and what Korū knows about you stay.") },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { DuetStore.clear(channel); DuetUi.seen.clear(); confirmClear = false }) { Text("Clear") } },
         dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
 
@@ -572,9 +572,9 @@ fun DuetHome(container: AppContainer, open: (String) -> Unit) {
         }.distinctBy { it.first.first }
         Column(Modifier.padding(horizontal = 16.dp)) {
             OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(24.dp),
-                placeholder = { Text("Find any tool in Atlas") }, leadingIcon = { Icon(Icons.Outlined.Search, null) })
+                placeholder = { Text("Find any tool in Korū") }, leadingIcon = { Icon(Icons.Outlined.Search, null) })
             Spacer(Modifier.height(6.dp))
-            if (q.isNotBlank() && hits.isEmpty()) Text("Nothing by that name. Try other words, or just ask Atlas.", style = MaterialTheme.typography.bodySmall,
+            if (q.isNotBlank() && hits.isEmpty()) Text("Nothing by that name. Try other words, or just ask Korū.", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp))
             LazyColumn(Modifier.fillMaxWidth().height(440.dp)) {
                 items(hits, key = { it.first.first }) { (rt, blurb) ->
@@ -750,7 +750,7 @@ private fun AtlasDrawer(open: Boolean, onClose: () -> Unit, content: @Composable
                             val ctx = LocalContext.current
                             com.nizam.app.ui.style.AtlasMarkIcon(com.nizam.app.feature.icon.AppIcons.shape(ctx), 34.dp)
                             Spacer(Modifier.width(10.dp))
-                            Text("Atlas", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                            Text("Korū", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         }
                         content()
                     }

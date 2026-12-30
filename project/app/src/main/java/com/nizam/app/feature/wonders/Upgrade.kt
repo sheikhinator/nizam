@@ -44,7 +44,7 @@ object Upgrade {
         if (ChiefRunner.running.value) return "I'm already working on my own code. I'll tell you when the change is ready to review."
         val crash = if (hasCrash(c)) crashes(c) else ""
         val req = buildString {
-            append("Atlas self-upgrade. ")
+            append("Korū self-upgrade. ")
             if (wish.isNotBlank()) append("He asked for: $wish\n")
             if (crash.isNotBlank()) append("Fix the cause of these crash reports from the owner's phone (find the real cause, keep the change small):\n$crash\n")
             if (wish.isBlank() && crash.isBlank()) append("Read the recent logs and fix the most likely bug you find, keeping the change small:\n${com.nizam.app.feature.safe.Reports.logs().takeLast(5000)}\n")

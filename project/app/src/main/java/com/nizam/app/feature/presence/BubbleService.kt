@@ -41,13 +41,13 @@ class BubbleService : Service() {
 
     private fun startForeground() {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("bubble", "Atlas bubble", NotificationManager.IMPORTANCE_MIN))
+        nm.createNotificationChannel(NotificationChannel("bubble", "Korū bubble", NotificationManager.IMPORTANCE_MIN))
         val stop = PendingIntent.getService(this, 1, Intent(this, BubbleService::class.java).setAction("stop"),
             PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, "bubble")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Atlas bubble is on")
-            .setContentText("Tap the bubble to talk to Atlas · hold it to circle anything on screen")
+            .setContentTitle("Korū bubble is on")
+            .setContentText("Tap the bubble to talk to Korū · hold it to circle anything on screen")
             .addAction(Notification.Action.Builder(null, "Hide bubble", stop).build())
             .setOngoing(true).build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -60,7 +60,7 @@ class BubbleService : Service() {
         val view = TextView(this).apply {
             text = "✦"; textSize = 24f; gravity = Gravity.CENTER; setTextColor(0xFF0B0F1A.toInt())
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF4FC3A1.toInt()) }
-            elevation = 12f; contentDescription = "Open Atlas"
+            elevation = 12f; contentDescription = "Open Korū"
         }
         val params = WindowManager.LayoutParams(
             size, size, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,

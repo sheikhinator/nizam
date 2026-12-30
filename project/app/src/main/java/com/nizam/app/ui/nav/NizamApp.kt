@@ -547,7 +547,7 @@ fun NizamApp(container: AppContainer, startOnCurator: Boolean = false, startRout
                                 menu = false
                                 guidedTabs = OneAtlas.Place.entries.map { it.route to it.label }
                                 guidedStep = 0; guidedPaused = false; lastGuidedRoute = currentRoute; guidedVisible = true })
-                            androidx.compose.material3.DropdownMenuItem(text = { Text("Chat with Atlas") }, onClick = {
+                            androidx.compose.material3.DropdownMenuItem(text = { Text("Chat with Korū") }, onClick = {
                                 menu = false; goPlace(Routes.DUET) })
                         }
                     }

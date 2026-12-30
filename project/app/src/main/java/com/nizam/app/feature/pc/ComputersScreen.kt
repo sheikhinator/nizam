@@ -66,12 +66,12 @@ fun ComputersScreen(container: AppContainer) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp)) {
         item {
             if (!com.nizam.app.core.LocalEmbedded.current) Text("Computers", style = MaterialTheme.typography.headlineMedium)
-            Text("Where Atlas can do work for you. A green dot means it's reachable now.", style = MaterialTheme.typography.bodyMedium,
+            Text("Where Korū can do work for you. A green dot means it's reachable now.", style = MaterialTheme.typography.bodyMedium,
                 color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 14.dp))
         }
-        item { Machine(Icons.Outlined.PhoneAndroid, "This phone", "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL} · Atlas runs here", true) }
+        item { Machine(Icons.Outlined.PhoneAndroid, "This phone", "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL} · Korū runs here", true) }
         item {
-            Machine(Icons.Outlined.DesktopWindows, "Atlas's PC", if (pcs.isEmpty()) "A Linux desktop on this phone. Not set up yet" else "${pcs.size} desktop${if (pcs.size == 1) "" else "s"} on this phone",
+            Machine(Icons.Outlined.DesktopWindows, "Korū's PC", if (pcs.isEmpty()) "A Linux desktop on this phone. Not set up yet" else "${pcs.size} desktop${if (pcs.size == 1) "" else "s"} on this phone",
                 if (pcs.isEmpty()) null else true, action = if (pcs.isEmpty()) "Set up" else "Open") { DuetScreens.show(DuetStore.MAIN, "nx/pc") }
         }
         items(servers, key = { it.url }) { s ->
@@ -79,12 +79,12 @@ fun ComputersScreen(container: AppContainer) {
         }
         item {
             Text("Add a computer", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 20.dp, bottom = 6.dp))
-            Text("Run an MCP helper on your laptop on the same Wi-Fi, then add its address. Atlas can then use the laptop's tools from chat, and asks before it changes anything.",
+            Text("Run an MCP helper on your laptop on the same Wi-Fi, then add its address. Korū can then use the laptop's tools from chat, and asks before it changes anything.",
                 style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
             Row(Modifier.padding(top = 12.dp)) {
                 Pill("Add its address") { DuetScreens.show(DuetStore.MAIN, com.nizam.app.ui.nav.Routes.PLAYGROUND) }
                 Spacer(Modifier.width(8.dp))
-                Pill("Show Atlas on my laptop") { DuetScreens.show(DuetStore.MAIN, com.nizam.app.ui.nav.Routes.TOOLS) }
+                Pill("Show Korū on my laptop") { DuetScreens.show(DuetStore.MAIN, com.nizam.app.ui.nav.Routes.TOOLS) }
             }
         }
     }

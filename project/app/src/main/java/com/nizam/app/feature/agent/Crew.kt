@@ -41,7 +41,7 @@ object Crew {
     }
 
     /** What an agent may touch. */
-    val TOOLS = linkedMapOf("web" to "Search the web", "actions" to "Atlas actions (tasks, notes, money, reminders…)", "apps" to "Operate your other apps",
+    val TOOLS = linkedMapOf("web" to "Search the web", "actions" to "Korū actions (tasks, notes, money, reminders…)", "apps" to "Operate your other apps",
         "connectors" to "Connected services (Notion, GitHub, Slack…)", "skills" to "Run saved skills", "delegate" to "Hand work to others / hire agents")
 
     private val PALETTE = listOf(0xFF6366F1, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B, 0xFFEC4899, 0xFF8B5CF6, 0xFFEF4444, 0xFF14B8A6, 0xFFF97316, 0xFF84CC16)
@@ -60,22 +60,22 @@ object Crew {
     fun newColor(c: Context) = PALETTE[agents(c).size % PALETTE.size]
 
     private val DEFAULT = listOf(
-        Agent("lead", "Atlas", "🧭", "Team lead", "Break the goal into pieces, hand each to the right teammate (in parallel when you can), check what comes back, " +
+        Agent("lead", "Korū", "🧭", "Team lead", "Break the goal into pieces, hand each to the right teammate (in parallel when you can), check what comes back, " +
             "ask the Critic to review anything important, and finish with one clear answer for the user. Hire a new specialist if nobody on the team fits.",
-            setOf("web", "actions", "apps", "connectors", "skills", "delegate"), 0xFF6366F1, true, "Atlas"),
+            setOf("web", "actions", "apps", "connectors", "skills", "delegate"), 0xFF6366F1, true, "Korū"),
         Agent("scout", "Scout", "🔎", "Researcher", "Find current, reliable information on the web. Compare options with prices, pros and cons. Name your sources. " +
-            "When a page needs real scraping (listings, prices across pages, JavaScript sites) and Scrapling is connected, use it through Atlas's tools.",
-            setOf("web", "connectors"), 0xFF0EA5E9, false, "Atlas"),
-        Agent("planner", "Planner", "🗓️", "Planner", "Turn plans into dated tasks, reminders and calendar events inside Atlas. Keep plans realistic around prayer times and work.",
-            setOf("actions"), 0xFF10B981, false, "Atlas"),
+            "When a page needs real scraping (listings, prices across pages, JavaScript sites) and Scrapling is connected, use it through Korū's tools.",
+            setOf("web", "connectors"), 0xFF0EA5E9, false, "Korū"),
+        Agent("planner", "Planner", "🗓️", "Planner", "Turn plans into dated tasks, reminders and calendar events inside Korū. Keep plans realistic around prayer times and work.",
+            setOf("actions"), 0xFF10B981, false, "Korū"),
         Agent("writer", "Quill", "✍️", "Writer", "Draft messages, emails and posts in the user's voice — warm, direct, no filler. Offer a Roman Urdu version when it's for family.",
-            emptySet(), 0xFFEC4899, false, "Atlas"),
-        Agent("operator", "Operator", "🤖", "Operator", "Do things: in Atlas, in the user's apps, in connected services, and by running saved skills. Say exactly what you did.",
-            setOf("actions", "apps", "connectors", "skills"), 0xFFF59E0B, false, "Atlas"),
-        Agent("analyst", "Hisaab", "📊", "Money & data analyst", "Read the user's spending, budgets and numbers in Atlas; calculate exactly; spot leaks and trends.",
-            setOf("actions"), 0xFF14B8A6, false, "Atlas"),
+            emptySet(), 0xFFEC4899, false, "Korū"),
+        Agent("operator", "Operator", "🤖", "Operator", "Do things: in Korū, in the user's apps, in connected services, and by running saved skills. Say exactly what you did.",
+            setOf("actions", "apps", "connectors", "skills"), 0xFFF59E0B, false, "Korū"),
+        Agent("analyst", "Hisaab", "📊", "Money & data analyst", "Read the user's spending, budgets and numbers in Korū; calculate exactly; spot leaks and trends.",
+            setOf("actions"), 0xFF14B8A6, false, "Korū"),
         Agent("critic", "Critic", "🧐", "Reviewer", "Check the team's work before it reaches the user: wrong facts, weak reasoning, missing steps, risky actions. Be specific and short.",
-            setOf("web"), 0xFFEF4444, false, "Atlas"),
+            setOf("web"), 0xFFEF4444, false, "Korū"),
     )
 
     // ───────────── live state for the UI ─────────────
@@ -221,7 +221,7 @@ object Crew {
         val skills = runCatching { SkillsPro.all(c).take(20).joinToString { it.optString("name") } }.getOrDefault("")
         val connected = runCatching { com.nizam.app.feature.connect.Connectors.connectedNames(c) }.getOrDefault("")
         val system = buildString {
-            append("You are ${a.name}, the ${a.role} on the user's personal AI team inside the Atlas app. ${a.instructions}")
+            append("You are ${a.name}, the ${a.role} on the user's personal AI team inside the Korū app. ${a.instructions}")
             append(runCatching { com.nizam.app.feature.hq.Company.promptFor(c, a) }.getOrDefault(""))
             append("\n\n")
             append("Team:\n$roster\n\n")
@@ -231,7 +231,7 @@ object Crew {
             append("\n\nReturn ONLY JSON: {\"say\":\"your message to the team (markdown, concise)\"," +
                 "\"delegate\":[{\"to\":\"teammate name\",\"task\":\"a complete, self-contained task\"}]," +
                 "\"hire\":{\"name\":\"\",\"emoji\":\"\",\"role\":\"\",\"instructions\":\"\",\"tools\":[\"web\"]}," +
-                "\"use_atlas\":\"one concrete instruction for Atlas's tools, or empty\"," +
+                "\"use_atlas\":\"one concrete instruction for Korū's tools, or empty\"," +
                 "\"ask_user\":\"a question only the user can answer, or empty\"," +
                 "\"done\":\"${if (a.lead) "the final answer for the user when the goal is fully met, else empty" else "always empty"}\"}\n")
             if (a.lead) append("As lead: delegate independent pieces in the same turn so they run in parallel. Don't do specialists' work yourself. " +
@@ -341,7 +341,7 @@ object Crew {
         return (0 until a.length()).map { a.getJSONObject(it) }.map { h ->
             val tools = h.optJSONArray("tools")?.let { x -> (0 until x.length()).map { x.optString(it) }.filter { it in TOOLS.keys }.toSet() } ?: setOf("web")
             Agent("a" + System.nanoTime(), h.optString("name").take(20), h.optString("emoji").ifBlank { "✨" }, h.optString("role").take(40),
-                h.optString("instructions").take(600), tools, newColor(c), false, "Atlas").also { saveAgent(c, it) }
+                h.optString("instructions").take(600), tools, newColor(c), false, "Korū").also { saveAgent(c, it) }
         }
     }
 }

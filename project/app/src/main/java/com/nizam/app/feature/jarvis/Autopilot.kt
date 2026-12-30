@@ -120,7 +120,7 @@ object Autopilot {
         Timeline.log(c, "autopilot", "Autopilot: ${s.title}", reply.take(160))
         if (finished) {
             Notifications.post(c, Notifications.CHANNEL_NUDGE, (400 + p.id % 50).toInt(), "Autopilot finished",
-                "${p.goal.take(50)} — open Atlas to see everything it found.")
+                "${p.goal.take(50)} — open Korū to see everything it found.")
         }
     }
 }

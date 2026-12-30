@@ -118,7 +118,7 @@ class AtlasGlassesCueActivity : ComponentActivity() {
                 throw cancelled
             } catch (error: Exception) {
                 Log.w("AtlasGlasses", "Could not check projected display support", error)
-                launchMessage = "Android XR couldn't confirm display support. Try opening Atlas from display glasses."
+                launchMessage = "Android XR couldn't confirm display support. Try opening Korū from display glasses."
                 launchState = GlassesLaunchState.ERROR
             }
         }
@@ -138,13 +138,13 @@ private fun AtlasGlassesCueScreen(
     ) {
         when (launchState) {
             GlassesLaunchState.CHECKING ->
-                GlassesStatusContent("Checking display support…", "Atlas is not using the camera or microphone.", onClose)
+                GlassesStatusContent("Checking display support…", "Korū is not using the camera or microphone.", onClose)
             GlassesLaunchState.DISPLAY_NOT_SUPPORTED ->
-                GlassesStatusContent("Display not available", "Use Atlas on supported Android XR display glasses.", onClose)
+                GlassesStatusContent("Display not available", "Use Korū on supported Android XR display glasses.", onClose)
             GlassesLaunchState.PIN_LOCKED ->
-                GlassesStatusContent("Atlas PIN is enabled", "Glasses cues stay hidden because a separate glasses unlock flow is not available.", onClose)
+                GlassesStatusContent("Korū PIN is enabled", "Glasses cues stay hidden because a separate glasses unlock flow is not available.", onClose)
             GlassesLaunchState.LOST_MODE ->
-                GlassesStatusContent("Atlas is in Lost Mode", "Glasses cues stay hidden while Lost Mode is active.", onClose)
+                GlassesStatusContent("Korū is in Lost Mode", "Glasses cues stay hidden while Lost Mode is active.", onClose)
             GlassesLaunchState.ERROR ->
                 GlassesStatusContent("Can't start glasses cues", launchMessage ?: "Try again from display glasses.", onClose)
             GlassesLaunchState.READY ->
@@ -217,14 +217,14 @@ private fun GlassesCueContent(
         GlassesCue(
             label = "NEXT STEP",
             title = nextTask?.title ?: "No open tasks",
-            detail = nextTask?.let { taskDueHint(it, nowMillis) } ?: "Add a task in Atlas to see it here."
+            detail = nextTask?.let { taskDueHint(it, nowMillis) } ?: "Add a task in Korū to see it here."
         ),
         workoutCue(workouts.firstOrNull()),
         GlassesCue(
             label = "REMINDER",
             title = nextPrayer?.name ?: "No prayer time available",
             detail = nextPrayer?.let { formatPrayerHint(it, nowMillis) }
-                ?: "Check your location and prayer method in Atlas."
+                ?: "Check your location and prayer method in Korū."
         )
     )
     val cue = cues[selectedCue % cues.size]
@@ -336,7 +336,7 @@ private fun taskDueHint(task: Task, nowMillis: Long): String {
 
 private fun workoutCue(set: WorkoutSet?): GlassesCue {
     if (set == null) {
-        return GlassesCue("WORKOUT", "No workout logged", "Log a set in Atlas to see your latest cue.")
+        return GlassesCue("WORKOUT", "No workout logged", "Log a set in Korū to see your latest cue.")
     }
     val weight = if (set.weight % 1.0 == 0.0) {
         set.weight.toInt().toString()

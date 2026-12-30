@@ -52,7 +52,7 @@ fun rememberEar(draft: () -> String, onDraft: (String) -> Unit, fallback: () -> 
                 hearing = false
                 Feedback.show(when (code) {
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "I didn't catch that. Tap the mic and try again."
-                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Atlas needs the microphone to hear you."
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Korū needs the microphone to hear you."
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "The mic needs the internet on this phone. Try again when you're online."
                     else -> "The mic stopped before it heard you. Tap it to try again."
                 })

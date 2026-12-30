@@ -1,4 +1,4 @@
-// The privacy route: Atlas tells this script which way pages should go (straight, or through Tor).
+// The privacy route: Korū tells this script which way pages should go (straight, or through Tor).
 let route = { mode: "direct", host: "127.0.0.1", port: 9050, directHosts: [] };
 try {
   const port = browser.runtime.connectNative("atlas");

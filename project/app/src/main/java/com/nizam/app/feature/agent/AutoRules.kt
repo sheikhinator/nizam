@@ -287,7 +287,7 @@ private fun NewRule(container: AppContainer, done: () -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("ALL", "ANY").forEach { m -> FilterChip(selected = match == m, onClick = { match = m }, label = { Text("Match $m") }) } }
     OutlinedTextField(conds, { conds = it }, Modifier.fillMaxWidth(), minLines = 2)
     OutlinedTextField(quiet, { quiet = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Quiet window, e.g. 23-7 (optional)") })
-    OutlinedTextField(thenP, { thenP = it }, Modifier.fillMaxWidth(), label = { Text("Then do (a request to Atlas; {field} uses the record)") }, minLines = 2)
+    OutlinedTextField(thenP, { thenP = it }, Modifier.fillMaxWidth(), label = { Text("Then do (a request to Korū; {field} uses the record)") }, minLines = 2)
     ApprovalRow(thenAp) { thenAp = it }
     OutlinedTextField(elseP, { elseP = it }, Modifier.fillMaxWidth(), label = { Text("Else do (optional)") }, minLines = 1)
     ApprovalRow(elseAp) { elseAp = it }

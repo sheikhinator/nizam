@@ -30,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap
 object GroupAtlas {
     private val APPS = setOf("com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "org.thoughtcrime.securesms",
         "com.google.android.apps.messaging", "com.facebook.orca")
-    const val SIGN = "🤖 Atlas: "
+    const val SIGN = "🤖 Korū: "
 
     private fun p(c: Context) = Reach.p(c)
     private fun list(c: Context, k: String) = p(c).getString(k, "").orEmpty().split('\n').map { it.trim() }.filter { it.isNotBlank() }
@@ -97,7 +97,7 @@ object GroupAtlas {
         val container = Background.container(c)
         val out = runCatching { AgentLoop { container }.run(ask, useWeb = true, autoApprove = false) }.getOrNull() ?: return
         var reply = out.reply.ifBlank { "Done." }
-        if (out.pendingApproval.isNotEmpty()) reply += "\n(Needs your OK in Atlas: " + out.pendingApproval.joinToString { it.first.replace('_', ' ') } + ")"
+        if (out.pendingApproval.isNotEmpty()) reply += "\n(Needs your OK in Korū: " + out.pendingApproval.joinToString { it.first.replace('_', ' ') } + ")"
         out.pendingApproval.forEach { (n, a) ->
             val v = runCatching { com.nizam.app.feature.agent.Reviewer.review(container, n, a, "Chat: $ask") }.getOrElse { com.nizam.app.feature.agent.Reviewer.Verdict("medium", "ask", "needs your OK") }
             if (v.decision != "block") com.nizam.app.feature.agent.ApprovalInbox.add(c, "Chat · $title", n, a, v, ask)
@@ -105,7 +105,7 @@ object GroupAtlas {
         send(c, title, SIGN + reply)
     }
 
-    private const val GROUP_SYSTEM = """[[group]] You are Atlas, an assistant someone added to a group chat. You only know this chat and your notes for this group.
+    private const val GROUP_SYSTEM = """[[group]] You are Korū, an assistant someone added to a group chat. You only know this chat and your notes for this group.
 You have NO access to the owner's personal data, schedule, money, location or private life.
 Reply with ONE JSON object only:
 {"reply":"what to say in the group (short, friendly, same language mix as the group)","notes":["things worth remembering for this group: lists, who brings what, who owes whom, plans, decisions"],"done_notes":["exact text of notes that are now finished or wrong"],"needs_owner":"empty, or the question you must ask the owner before answering (anything about their availability, money, promises in their name, private info)","draft_if_ok":"what you would send if the owner says yes"}
@@ -131,7 +131,7 @@ Keep lists and splits accurate; when asked, show them in full. Never invent fact
                 .put("draft", o.optString("draft_if_ok")).put("t", System.currentTimeMillis()))
             val holding = o.optString("reply").ifBlank { "Let me check with him and get back to you." }
             send(c, title, SIGN + holding)
-            Reach.tell(c, 5900 + (item.optString("id").hashCode() and 0x3F), "$title asks Atlas", "$who: $ask\nAtlas needs: $needs\nDraft: ${o.optString("draft_if_ok")}", "nx/reachgroups")
+            Reach.tell(c, 5900 + (item.optString("id").hashCode() and 0x3F), "$title asks Korū", "$who: $ask\nAtlas needs: $needs\nDraft: ${o.optString("draft_if_ok")}", "nx/reachgroups")
             runCatching { Line.send(c, "Group “$title” — $who asked: $ask\nI need your OK: $needs\nI'd send: ${o.optString("draft_if_ok")}",
                 listOf("✅ Send it" to "gs:" + item.optString("id"), "✖ Don't" to "gx:" + item.optString("id"))) }
             return
@@ -146,7 +146,7 @@ Keep lists and splits accurate; when asked, show them in full. Never invent fact
         if (!ok) return "Okay — I won't share that with ${item.optString("group")}."
         val text = (edited ?: item.optString("draft")).ifBlank { return "There was nothing to send." }
         return if (send(c, item.optString("group"), SIGN + text)) "Sent to ${item.optString("group")}." else
-            "The group's reply button has expired — open the chat once and try again from Atlas › Group Atlas."
+            "The group's reply button has expired — open the chat once and try again from Korū › Group Korū."
     }
 
     fun clearNotes(c: Context, group: String) = notesFor(c, group).forEach { notes(c).remove(it.optString("id")) }

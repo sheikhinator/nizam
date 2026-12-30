@@ -181,7 +181,7 @@ fun BrainScreen(container: AppContainer) {
             Card {
                 Text("Your source shelf", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Import text-based files up to 20 MB and 20,000 extracted characters (up to 50 sources). Atlas stores their text encrypted on this device. PDFs can still be opened in Library or attached to a chat, but their page text is not indexed here.",
+                    "Import text-based files up to 20 MB and 20,000 extracted characters (up to 50 sources). Korū stores their text encrypted on this device. PDFs can still be opened in Library or attached to a chat, but their page text is not indexed here.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -227,7 +227,7 @@ fun BrainScreen(container: AppContainer) {
         AlertDialog(
             onDismissRequest = { sourceToRemove = null },
             title = { Text("Remove “${source.title}”?") },
-            text = { Text("This removes Atlas's encrypted copy only. The original file will not be changed.") },
+            text = { Text("This removes Korū's encrypted copy only. The original file will not be changed.") },
             confirmButton = {
                 TextButton(onClick = {
                     sourceToRemove = null
@@ -356,7 +356,7 @@ fun DayScreen(container: AppContainer) {
     } }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("Timeline", "Step through any day of your life in Atlas")
+        ModuleTitle("Timeline", "Step through any day of your life in Korū")
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { date = date.minusDays(1) }) { Icon(Icons.Filled.KeyboardArrowLeft, "Previous day") }
             Column(Modifier.weight(1f).clickable(role = Role.Button) { picking = true }, horizontalAlignment = Alignment.CenterHorizontally) {

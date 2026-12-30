@@ -62,7 +62,7 @@ fun PlacesScreen() {
     var place by remember { mutableStateOf("") }
     var tick by remember { mutableStateOf(0) }
     val found = remember(q, tick) { Places.find(ctx, q) }
-    AtlasScreen(title = "Where is it?", subtitle = "Tell Atlas where you put things. Ask later, in any words.", hub = Hub.Home) {
+    AtlasScreen(title = "Where is it?", subtitle = "Tell Korū where you put things. Ask later, in any words.", hub = Hub.Home) {
         item("put") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 OutlinedTextField(item, { item = it }, Modifier.fillMaxWidth(), label = { Text("Thing") }, placeholder = { Text("Passport") }, singleLine = true)
@@ -76,7 +76,7 @@ fun PlacesScreen() {
                 placeholder = { Text("Search: spare keys, warranty, charger…") }, singleLine = true)
         }
         if (found.isEmpty()) item("e") { EmptyState(EmptySpec(Icons.Outlined.Place, if (q.isBlank()) "Nothing noted yet" else "Not found",
-            "You can also just tell Atlas: \"I put the car papers in the glovebox\".")) }
+            "You can also just tell Korū: \"I put the car papers in the glovebox\".")) }
         found.forEach { o ->
             item(o.optString("id")) {
                 ListRow(o.optString("item"), supporting = o.optString("place") + (o.optString("before").takeIf { it.isNotBlank() }?.let { "  ·  was: $it" } ?: ""),
@@ -133,7 +133,7 @@ fun CardsScreen(container: AppContainer) {
     }
 
     AtlasScreen(title = "Memory palace", subtitle = "Learn anything for good. Cards return right before you'd forget them.", hub = Hub.Learn) {
-        if (decks.isEmpty()) item("e") { EmptyState(EmptySpec(Icons.Outlined.Style, "No decks yet", "Give Atlas a topic or paste notes below and it makes the cards.")) }
+        if (decks.isEmpty()) item("e") { EmptyState(EmptySpec(Icons.Outlined.Style, "No decks yet", "Give Korū a topic or paste notes below and it makes the cards.")) }
         decks.forEach { (name, cards) ->
             item("d$name") {
                 val due = cards.count { it.optLong("due") <= java.time.LocalDate.now().toEpochDay() }
@@ -247,7 +247,7 @@ fun InboxScreen(container: AppContainer) {
     }) {
         if (!AtlasNotificationListener.connected) item("perm") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
-                Text("Atlas needs notification access to gather your messages.", style = MaterialTheme.typography.bodyMedium)
+                Text("Korū needs notification access to gather your messages.", style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = { runCatching { ctx.startActivity(android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } },
                     modifier = Modifier.padding(top = Space.s)) { Text("Allow") }
             }

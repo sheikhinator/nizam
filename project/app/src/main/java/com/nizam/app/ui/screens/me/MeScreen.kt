@@ -59,14 +59,14 @@ fun MeScreen(container: AppContainer, onOpen: (String) -> Unit) {
         }
 
         Group("Worlds", listOf(
-            Triple("Your AI company, rooms, team and clients", "Atlas HQ", Routes.HQ),
+            Triple("Your AI company, rooms, team and clients", "Korū HQ", Routes.HQ),
             Triple("Your living town, plot planner and museum", "Pixel Town", Routes.TOWN),
             Triple("Your companion: home, games, AR and playdates", "Buddy", "nx/pethome")
         ), onOpen)
         Group("Insights & health of the app", listOf(
             Triple("Live gauges and trends for your whole life", "Dashboards", "nx/dashboards"),
             Triple("Database, saved data, permissions and repairs", "Self-Check", "nx/selfcheck"),
-            Triple("What Atlas can access and what it has done", "Trust Center", "nx/trust"),
+            Triple("What Korū can access and what it has done", "Trust Center", "nx/trust"),
             Triple("Theme, sound, motion and chart style", "Look & sound", "nx/instruments")
         ), onOpen)
         Group("", listOf(
@@ -77,8 +77,8 @@ fun MeScreen(container: AppContainer, onOpen: (String) -> Unit) {
         ), onOpen)
         Group("More", listOf(
             Triple("Cinema, podcasts, TV and more", "Apps", Routes.APPS),
-            Triple("What every AI in Atlas knows about you", "Profile", Routes.PROFILE),
-            Triple("What Atlas may do on this phone", "Phone control", Routes.PHONE),
+            Triple("What every AI in Korū knows about you", "Profile", Routes.PROFILE),
+            Triple("What Korū may do on this phone", "Phone control", Routes.PHONE),
             Triple("Theme, icon, AI, backups", "Settings", Routes.SETTINGS)
         ), onOpen)
         Spacer(Modifier.height(40.dp))

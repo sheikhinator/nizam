@@ -174,7 +174,7 @@ private fun RuneGallery(open: (String) -> Unit, edit: (RuneEditor) -> Unit) {
     val templates = remember { RuneTemplates.all(c) }
     val m = MaterialTheme.colorScheme
 
-    AtlasScreen(title = "Atlas Rune", subtitle = "Design any screen, theme and animation. Everything is editable.") {
+    AtlasScreen(title = "Korū Rune", subtitle = "Design any screen, theme and animation. Everything is editable.") {
         item("new") {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -185,7 +185,7 @@ private fun RuneGallery(open: (String) -> Unit, edit: (RuneEditor) -> Unit) {
                         if (j == null || !j.has("root")) msg = "Copy a Rune design first, then tap Import." else edit(RuneEditor(RuneModel.sanitize(j), null))
                     }, Modifier.weight(1f)) { Text("Import") }
                 }
-                OutlinedTextField(prompt, { prompt = it }, Modifier.fillMaxWidth(), label = { Text("Describe a screen and Atlas designs it") }, minLines = 2)
+                OutlinedTextField(prompt, { prompt = it }, Modifier.fillMaxWidth(), label = { Text("Describe a screen and Korū designs it") }, minLines = 2)
                 Button({
                     busy = true; msg = ""
                     scope.launch {
@@ -393,9 +393,9 @@ private fun ThemeTab(ed: RuneEditor) {
             val ct = com.nizam.app.feature.omni.O.container(c)
             ct.settingsRepository.setCustomPalette(cur.toPaletteJson(ed.doc.optString("name", "Rune")))
             ct.settingsRepository.setAccent("custom")
-            RuneActions.toast(c, "Applied to all of Atlas")
+            RuneActions.toast(c, "Applied to all of Korū")
         }
-    }, Modifier.fillMaxWidth()) { Text("Use this theme for all of Atlas") }
+    }, Modifier.fillMaxWidth()) { Text("Use this theme for all of Korū") }
 }
 
 @Composable
@@ -407,12 +407,12 @@ private fun CodeTab(ed: RuneEditor) {
     var err by remember { mutableStateOf("") }
     var prompt by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    Text("Ask Atlas to change this design", fontWeight = FontWeight.SemiBold)
+    Text("Ask Korū to change this design", fontWeight = FontWeight.SemiBold)
     OutlinedTextField(prompt, { prompt = it }, Modifier.fillMaxWidth(), label = { Text("e.g. make it calmer, add a Quran streak card, use gold accents") }, minLines = 2)
     Button({
         busy = true; err = ""
         scope.launch { val d = RuneAi.design(c, prompt, ed.doc); busy = false; if (d == null) err = "Couldn't change it. Try again." else { ed.replace(d); prompt = "" } }
-    }, Modifier.fillMaxWidth(), enabled = !busy && prompt.isNotBlank()) { Text(if (busy) "Working…" else "Apply with Atlas") }
+    }, Modifier.fillMaxWidth(), enabled = !busy && prompt.isNotBlank()) { Text(if (busy) "Working…" else "Apply with Korū") }
     Text("Design code (edit anything)", fontWeight = FontWeight.SemiBold)
     RuneText("JSON", text, long = true, mono = true) { text = it }
     if (err.isNotEmpty()) Text(err, color = m.error, fontSize = 13.sp)
@@ -426,7 +426,7 @@ private fun CodeTab(ed: RuneEditor) {
 
 /** Atlas designs for you: it writes the same JSON you can edit by hand, then it is checked and cleaned before use. */
 object RuneAi {
-    private const val GRAMMAR = """You design phone screens as JSON for the Atlas Rune engine. Output only one JSON object:
+    private const val GRAMMAR = """You design phone screens as JSON for the Korū Rune engine. Output only one JSON object:
 {"v":1,"name":"short title","theme":{"bg":"#hex","accent":"#hex","accent2":"#hex","text":"#hex optional"},"vars":{},"root":{node}}
 A node is {"id":"unique","t":TYPE, ...props..., "kids":[nodes]} (kids only for container types).
 TYPES: column,row,box(stacked layers),card,grid(cols),hscroll,vscroll,repeat(items:"a|b|c", first kid is the template using {{item}} {{n}}),text,icon,image,button,chip,progress,chart,toggle,slider,input,shape,divider,spacer.

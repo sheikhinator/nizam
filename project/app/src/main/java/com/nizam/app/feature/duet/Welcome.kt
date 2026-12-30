@@ -24,7 +24,7 @@ object Welcome {
     /** Opens the chat for someone new: ask their name, or skip to the key if Atlas already knows it. */
     suspend fun start(c: AppContainer) {
         val name = runCatching { c.settingsRepository.displayName.first() }.getOrDefault("")
-        val atlas = runCatching { com.nizam.app.feature.presence.Presence.atlasName(c.appContext) }.getOrDefault("Atlas")
+        val atlas = runCatching { com.nizam.app.feature.presence.Presence.atlasName(c.appContext) }.getOrDefault("Korū")
         if (name.isBlank()) {
             DuetStore.post(DuetStore.MAIN, "Hi, I'm $atlas. I keep your day in one chat: your tasks, money, prayers, notes and plans, and I can show any of them right here.")
             DuetStore.post(DuetStore.MAIN, "What should I call you?", chips = listOf("Skip"))

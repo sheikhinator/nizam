@@ -74,7 +74,7 @@ object SkillCurator {
         SkillsPro.version++
         val summary = if (lines.isEmpty()) "All skills are healthy — nothing to change." else lines.joinToString("\n")
         reports(c).add(JSONObject().put("t", now).put("text", summary))
-        if (lines.isNotEmpty()) Reach.tell(c, 5600, "Atlas tidied its skills", summary, "nx/reachcurator")
+        if (lines.isNotEmpty()) Reach.tell(c, 5600, "Korū tidied its skills", summary, "nx/reachcurator")
         return summary
     }
 

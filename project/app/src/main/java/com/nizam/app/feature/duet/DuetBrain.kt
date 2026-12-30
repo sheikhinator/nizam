@@ -64,7 +64,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         DuetPrefs.markTips(c)
         val container = runCatching { com.nizam.app.feature.omni.O.container(c) }.getOrNull()
         if (container != null) { scope.launch { runCatching { Welcome.start(container) } }; return }
-        val name = runCatching { com.nizam.app.feature.presence.Presence.atlasName(c) }.getOrDefault("Atlas")
+        val name = runCatching { com.nizam.app.feature.presence.Presence.atlasName(c) }.getOrDefault("Korū")
         DuetStore.post(DuetStore.MAIN, "Hi, I'm $name. I keep your day in one chat: your tasks, money, prayers, notes and plans, and I can show any of them right here.",
             chips = listOf("What's on my plate today?", "Prayer times", "Show my money", "What can you do?"))
     }
@@ -189,7 +189,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
             ?.takeIf { t.replace(Regex("\\b(app|icon|icons|logo|change|set|switch|the|my|to|use|make|it|a|new|please)\\b"), "").isNotBlank() }
         if (v != null) {
             if (com.nizam.app.feature.icon.AppIcons.apply(ctx, v.key))
-                DuetStore.post(channel, "Done, Atlas now wears the ${v.name} icon. Your home screen shows it once you leave Atlas.")
+                DuetStore.post(channel, "Done, Korū now wears the ${v.name} icon. Your home screen shows it once you leave Korū.")
             else DuetStore.post(channel, "This launcher wouldn't take the change. You can still pick one here.")
             DuetScreens.show(channel, "duet/appicon")
             return true
@@ -212,7 +212,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         com.nizam.app.feature.next12.Sources.start()
         val channelNote = if (channel == DuetStore.MAIN) "" else {
             val ch = DuetStore.channel(channel)
-            val recent = DuetStore.inChannel(channel).takeLast(10).joinToString("\n") { (if (it.fromUser) "User: " else "Atlas: ") + it.text.take(300) }
+            val recent = DuetStore.inChannel(channel).takeLast(10).joinToString("\n") { (if (it.fromUser) "User: " else "Korū: ") + it.text.take(300) }
             "This conversation is in the user's \"${ch.name}\" channel, kept for that subject.\nRecent in this channel:\n$recent"
         }
         val waiting = DuetStore.tasks.value.filter { it.readyForYou }.take(5)
@@ -231,8 +231,8 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
                 // "what's new?" is answered from Atlas's own build notes, never from a guess
                 val newsNote = if (!WHATS_NEW_ASK.containsMatchIn(text.lowercase())) "" else runCatching {
                     val log = com.nizam.app.feature.platform2.Changelog.read(c.appContext).take(10)
-                    if (log.isEmpty()) "Atlas has no build notes on this phone. If he asks what's new, say you don't have the list here and offer the What's new screen [open:nx/whatsnew]."
-                    else "Atlas's real recent changes, newest first, from its own build notes. If he asks what's new, answer only from these, in plain words, " +
+                    if (log.isEmpty()) "Korū has no build notes on this phone. If he asks what's new, say you don't have the list here and offer the What's new screen [open:nx/whatsnew]."
+                    else "Korū's real recent changes, newest first, from its own build notes. If he asks what's new, answer only from these, in plain words, " +
                         "and never mention a change that isn't here:\n" + log.joinToString("\n") { "- " + it.text.replace(Regex("\\s*\\[(release|shots)]"), "").take(220) }
                 }.getOrDefault("")
                 val wonders = runCatching { com.nizam.app.feature.wonders.WonderTalk.promptBlock(c.appContext) }.getOrDefault("")
@@ -409,7 +409,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         scope.launch {
             val raw = runCatching {
                 Ai.generate(c.settingsRepository,
-                    "Atlas, a personal assistant app, just sent the user this message:\n\"\"\"\n${reply.take(1800)}\n\"\"\"\n" +
+                    "Korū, a personal assistant app, just sent the user this message:\n\"\"\"\n${reply.take(1800)}\n\"\"\"\n" +
                     (if (said.isNotBlank()) "The user had written: \"${said.take(300)}\"\n" else "") +
                     "Write the replies the user is most likely to tap next, as a JSON array of 0 to 4 strings, each 1 to 5 words, " +
                     "in the user's own voice and language.\n" +
@@ -743,7 +743,7 @@ option's name in bold and a colon. Ask at most one question, at the end. When yo
         runCatching { DuetSignals.offerAutomations(ctx) }
         if (force) typingOn(DuetStore.MAIN)
         try {
-            val talked = DuetStore.inChannel(DuetStore.MAIN).takeLast(12).joinToString("\n") { (if (it.fromUser) "User: " else "Atlas: ") + it.text.take(200) }
+            val talked = DuetStore.inChannel(DuetStore.MAIN).takeLast(12).joinToString("\n") { (if (it.fromUser) "User: " else "Korū: ") + it.text.take(200) }
             val raw = Ai.generate(c.settingsRepository,
                 prompt = context(c) + "\n\nWhat was already said today in the chat:\n$talked\n\n" +
                     "Is there anything that needs the user in the next few hours that they haven't already heard about? " +

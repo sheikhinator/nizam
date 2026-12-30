@@ -90,7 +90,7 @@ fun AttentionMirrorScreen() {
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Use the app for a day. Atlas counts from your own records, and the picture appears on its own.",
+                        "Use the app for a day. Korū counts from your own records, and the picture appears on its own.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )

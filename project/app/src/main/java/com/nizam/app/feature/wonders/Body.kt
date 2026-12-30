@@ -43,7 +43,7 @@ object Body {
 
     @SuppressLint("MissingPermission")
     suspend fun connect(c: Context, name: String? = null): String = withContext(Dispatchers.IO) {
-        if (!canBt(c)) return@withContext "I need Bluetooth permission first. Open Atlas's app info, allow Nearby devices, then say \"connect the car\" again."
+        if (!canBt(c)) return@withContext "I need Bluetooth permission first. Open Korū's app info, allow Nearby devices, then say \"connect the car\" again."
         val ad = (c.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter ?: return@withContext "This phone has no Bluetooth."
         if (!ad.isEnabled) return@withContext "Bluetooth is off. Turn it on, then say \"connect the car\"."
         val want = (name ?: prefs(c).getString("car", "")).orEmpty()
@@ -104,7 +104,7 @@ object Body {
                 delay(400)
             }
             send('S')
-            val story = WonderStore.ai(container, "What I saw, step by step:\n" + seen.joinToString("\n"), "You are Atlas. In three warm sentences, tell him what you found exploring the room in your little car body.", 300)
+            val story = WonderStore.ai(container, "What I saw, step by step:\n" + seen.joinToString("\n"), "You are Korū. In three warm sentences, tell him what you found exploring the room in your little car body.", 300)
             WonderStore.say(story ?: "I explored for a bit and I'm parked now.")
             File(WonderStore.sub(c, "body"), "eyes.jpg").takeIf { it.exists() }?.let { WonderStore.card("Last thing I saw", WonderStore.image(it)) }
         }
@@ -112,7 +112,7 @@ object Body {
     }
 
     /** The Arduino side, for the car he builds. */
-    val SKETCH = """// Atlas car: Arduino Uno + L298N motor driver + HC-05 Bluetooth
+    val SKETCH = """// Korū car: Arduino Uno + L298N motor driver + HC-05 Bluetooth
 // HC-05 TX -> pin 10, RX -> pin 11 (through a 1k/2k divider). L298N IN1..IN4 -> pins 5,6,7,8. ENA/ENB jumpers on.
 #include <SoftwareSerial.h>
 SoftwareSerial bt(10, 11);
@@ -122,7 +122,7 @@ unsigned long last=0;
 void loop(){
   if(bt.available()){char c=bt.read();last=millis();
     if(c=='F')m(1,0,1,0); else if(c=='B')m(0,1,0,1); else if(c=='L')m(0,1,1,0); else if(c=='R')m(1,0,0,1); else m(0,0,0,0);}
-  if(millis()-last>3000)m(0,0,0,0); // safety: stops by itself if Atlas goes quiet
+  if(millis()-last>3000)m(0,0,0,0); // safety: stops by itself if Korū goes quiet
 }"""
 
     fun kit(c: Context) {

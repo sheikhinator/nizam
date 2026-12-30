@@ -31,7 +31,7 @@ object DuetSignals {
             }
         }
         repeats(ctx).takeIf { it.isNotEmpty() }?.let { r ->
-            appendLine("Things they had Atlas do again and again this week: " + r.joinToString("; ") { "${it.first} (${it.second} times)" })
+            appendLine("Things they had Korū do again and again this week: " + r.joinToString("; ") { "${it.first} (${it.second} times)" })
         }
     }.trim()
 

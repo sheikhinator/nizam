@@ -88,9 +88,9 @@ import java.util.UUID
 
 object PhonePlus2 {
     val all: List<Spec> = listOf(
-        ScreenSpec("mesh", "Mesh chat", "Message nearby Atlas phones with no internet or signal", Icons.Outlined.Hub, Hub.Social, "mesh offline chat nearby bluetooth no internet outage") { _, _ -> MeshScreen() },
+        ScreenSpec("mesh", "Mesh chat", "Message nearby Korū phones with no internet or signal", Icons.Outlined.Hub, Hub.Social, "mesh offline chat nearby bluetooth no internet outage") { _, _ -> MeshScreen() },
         ScreenSpec("obd", "Car health", "Read your car's engine and fuel through an OBD-II dongle", Icons.Outlined.DirectionsCar, Hub.Travel, "car obd engine check light fuel rpm diagnostic elm327") { c, _ -> ObdScreen(c) },
-        ScreenSpec("laptop", "Laptop dashboard", "Open Atlas in your computer's browser — plus clipboard bridge", Icons.Outlined.Laptop, Hub.Tools, "laptop computer browser dashboard web clipboard copy paste pc") { _, _ -> LaptopScreen() },
+        ScreenSpec("laptop", "Laptop dashboard", "Open Korū in your computer's browser — plus clipboard bridge", Icons.Outlined.Laptop, Hub.Tools, "laptop computer browser dashboard web clipboard copy paste pc") { _, _ -> LaptopScreen() },
     )
 }
 
@@ -105,7 +105,7 @@ object Mesh {
     val messages = mutableStateListOf<Triple<String, String, Long>>()
     var running by mutableStateOf(false)
     private val seen = HashSet<String>()
-    private var name = "Atlas"
+    private var name = "Korū"
     private var appCtx: Context? = null
 
     private val payloads = object : PayloadCallback() {
@@ -130,7 +130,7 @@ object Mesh {
     }
 
     fun start(c: Context, me: String) {
-        appCtx = c.applicationContext; name = me.ifBlank { "Atlas" }
+        appCtx = c.applicationContext; name = me.ifBlank { "Korū" }
         val cl = Nearby.getConnectionsClient(c)
         cl.startAdvertising(name, SERVICE, lifecycle, AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
         cl.startDiscovery(SERVICE, discovery, DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
@@ -171,7 +171,7 @@ fun MeshScreen() {
             }
             if (Mesh.peers.isNotEmpty()) Text("Near you: " + Mesh.peers.values.joinToString(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(top = 6.dp))
-            Text("Each phone passes messages on, so the chat reaches further than one phone can. Everyone needs Atlas with the mesh open.",
+            Text("Each phone passes messages on, so the chat reaches further than one phone can. Everyone needs Korū with the mesh open.",
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         } }
         Mesh.messages.forEachIndexed { i, (from, t, _) -> item("m$i") { Text("$from: $t", modifier = Modifier.padding(horizontal = Space.page, vertical = 3.dp),
@@ -298,19 +298,19 @@ class LaptopServer(private val c: Context, port: Int, private val pin: String) :
             .put("prayer", com.nizam.app.ui.design.Island.nextPrayer?.let { "${it.first} in ${it.second} min" } ?: "")
     }
     companion object {
-        val PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas</title>
+        val PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Korū</title>
 <style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#e5e7eb;margin:0;padding:24px;max-width:900px;margin:auto}
 h1{font-size:28px}.card{background:#151b33;border-radius:18px;padding:18px;margin:12px 0}input,textarea{width:100%;box-sizing:border-box;background:#0b1020;color:#fff;border:1px solid #334;border-radius:12px;padding:12px;font-size:15px}
 button{background:linear-gradient(90deg,#6366f1,#14b8a6);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-size:15px;margin-top:8px;cursor:pointer}#reply{white-space:pre-wrap;margin-top:12px}</style></head>
-<body><h1>✦ Atlas</h1><div class="card" id="today">Loading…</div>
-<div class="card"><b>Ask Atlas</b><input id="q" placeholder="Add a task, check spending, anything…" onkeydown="if(event.key=='Enter')ask()"><button onclick="ask()">Send</button><div id="reply"></div></div>
+<body><h1>✦ Korū</h1><div class="card" id="today">Loading…</div>
+<div class="card"><b>Ask Korū</b><input id="q" placeholder="Add a task, check spending, anything…" onkeydown="if(event.key=='Enter')ask()"><button onclick="ask()">Send</button><div id="reply"></div></div>
 <div class="card"><b>Clipboard bridge</b><textarea id="clip" rows="3" placeholder="Paste here to send to the phone"></textarea>
 <button onclick="toPhone()">Send to phone</button> <button onclick="fromPhone()">Get phone's last copy</button></div>
 <script>const k='__PIN__';
 fetch('/api/today?k='+k).then(r=>r.json()).then(d=>{today.innerHTML='<b>Next prayer:</b> '+(d.prayer||'—')+'<br><b>Spent today:</b> Rs '+d.spent.toLocaleString()+'<br><b>Open tasks:</b><ul>'+d.tasks.map(t=>'<li>'+t+'</li>').join('')+'</ul>'});
 function ask(){reply.textContent='…';fetch('/api/ask?k='+k,{method:'POST',body:JSON.stringify({q:q.value})}).then(r=>r.json()).then(d=>{reply.textContent=d.reply+(d.waiting?'\n\n('+d.waiting+' action(s) wait for your OK on the phone)':'');q.value=''})}
 function toPhone(){fetch('/api/clip?k='+k,{method:'POST',body:clip.value}).then(()=>alert('Sent to phone clipboard'))}
-function fromPhone(){fetch('/api/clip?k='+k).then(r=>r.json()).then(d=>{clip.value=d.text||'(nothing yet — copy something on the phone with Atlas open)'})}
+function fromPhone(){fetch('/api/clip?k='+k).then(r=>r.json()).then(d=>{clip.value=d.text||'(nothing yet — copy something on the phone with Korū open)'})}
 </script></body></html>"""
     }
 }
@@ -325,8 +325,8 @@ class LaptopService : Service() {
         if (i?.action == "stop") { server?.stop(); server = null; running = false; stopSelf(); return START_NOT_STICKY }
         val nm = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("laptop", "Laptop dashboard", NotificationManager.IMPORTANCE_LOW))
-        val n = Notification.Builder(this, "laptop").setSmallIcon(android.R.drawable.ic_menu_share).setContentTitle("Atlas is serving your laptop")
-            .setContentText("Open the address shown in Atlas on your computer").setOngoing(true).build()
+        val n = Notification.Builder(this, "laptop").setSmallIcon(android.R.drawable.ic_menu_share).setContentTitle("Korū is serving your laptop")
+            .setContentText("Open the address shown in Korū on your computer").setOngoing(true).build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(5700, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(5700, n)
         if (server == null) { pin = (10000000..99999999).random().toString(); server = LaptopServer(applicationContext, 8765, pin).also { it.start(NanoHTTPD.SOCKET_READ_TIMEOUT, false) } }
         running = true
@@ -341,7 +341,7 @@ fun LaptopScreen() {
     LaunchedEffect(Unit) { com.nizam.app.ui.design.guard { Clip.capture(c) } }
     val ip = remember { runCatching { @Suppress("DEPRECATION") c.applicationContext.getSystemService(WifiManager::class.java).connectionInfo.ipAddress.let {
         "%d.%d.%d.%d".format(it and 0xff, it shr 8 and 0xff, it shr 16 and 0xff, it shr 24 and 0xff) } }.getOrDefault("") }
-    AtlasScreen(title = "Laptop dashboard", subtitle = "Atlas in your computer's browser, served from this phone", hub = Hub.Tools) {
+    AtlasScreen(title = "Laptop dashboard", subtitle = "Korū in your computer's browser, served from this phone", hub = Hub.Tools) {
         item("a") { Column(Modifier.padding(horizontal = Space.page)) {
             if (!LaptopService.running) Button(onClick = { ContextCompat.startForegroundService(c, Intent(c, LaptopService::class.java)) }) { Text("Start") }
             else {

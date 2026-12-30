@@ -60,7 +60,7 @@ object Growth {
         val scores = list.indices.map { i -> score(c, kind, i) }
         val i = if (Math.random() < 0.2) (list.indices).random() else scores.indices.maxByOrNull { scores[it] } ?: 0
         prefs(c).edit().putString("last_style", "$kind:$i").apply()
-        return "How to shape this answer (Atlas's own learned style): ${list[i]}"
+        return "How to shape this answer (Korū's own learned style): ${list[i]}"
     }
 
     private fun score(c: Context, kind: String, i: Int): Double {
@@ -114,7 +114,7 @@ object Growth {
      * Before Atlas adopts a new way of working, it sits an exam made of the user's own past asks:
      * the new way has to do better than the old on most of them. Returns (passed, note).
      */
-    suspend fun exam(container: AppContainer, change: String, old: String = "the way Atlas works now"): Pair<Boolean, String> {
+    suspend fun exam(container: AppContainer, change: String, old: String = "the way Korū works now"): Pair<Boolean, String> {
         val c = container.appContext
         val asks = Vault.of(c).ofKind("said", 60).map { it.body.removePrefix("[chat] ").removePrefix("[history] ") }.filter { it.length > 25 }.shuffled().take(5)
         if (asks.isEmpty()) return true to "No past asks to test against yet."

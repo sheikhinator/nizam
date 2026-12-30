@@ -169,8 +169,8 @@ fun BoosterScreen() {
                 Text("Play", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             }
         }
-        Text("Your GT 50 Pro also has XOS Game Space for its cooling fan and RGB lights — Atlas works alongside it. " +
-            "Frame rate can't be read by apps without root, so Atlas shows temperature and memory instead.",
+        Text("Your GT 50 Pro also has XOS Game Space for its cooling fan and RGB lights — Korū works alongside it. " +
+            "Frame rate can't be read by apps without root, so Korū shows temperature and memory instead.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
         Spacer(Modifier.height(40.dp))
     }

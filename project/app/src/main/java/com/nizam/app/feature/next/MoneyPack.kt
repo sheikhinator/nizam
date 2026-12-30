@@ -374,7 +374,7 @@ fun SubscriptionsScreen(container: AppContainer) {
         }
         item("tip") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.l)) {
-                Text("Not using one? Cancel it in its app or with your bank, then ask Atlas to stop tracking it.", style = MaterialTheme.typography.bodySmall,
+                Text("Not using one? Cancel it in its app or with your bank, then ask Korū to stop tracking it.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -432,7 +432,7 @@ fun PriceWatchScreen() {
     var target by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     fun reload() { list = PriceWatch.store(ctx).all() }
-    AtlasScreen(title = "Price tracker", subtitle = "Paste a product link. Atlas checks daily and tells you when it drops.") {
+    AtlasScreen(title = "Price tracker", subtitle = "Paste a product link. Korū checks daily and tells you when it drops.") {
         item("add") {
             Column(Modifier.padding(horizontal = Space.page)) {
                 OutlinedTextField(url, { url = it.trim() }, Modifier.fillMaxWidth(), label = { Text("Product link") }, singleLine = true)
@@ -446,7 +446,7 @@ fun PriceWatchScreen() {
                         }.getOrElse { "Product" to null }
                         PriceWatch.store(ctx).add(JSONObject().put("url", url).put("title", title).put("price", price ?: 0.0).put("low", price ?: 0.0)
                             .put("target", target.toDoubleOrNull() ?: 0.0).put("checked", LocalDate.now().toString()))
-                        if (price == null) Feedback.show("Added. Couldn't read the price yet; Atlas will retry daily.")
+                        if (price == null) Feedback.show("Added. Couldn't read the price yet; Korū will retry daily.")
                         url = ""; target = ""; busy = false; reload()
                     }
                 }, enabled = !busy, modifier = Modifier.padding(top = Space.s)) { Text(if (busy) "Reading page…" else "Watch this") }

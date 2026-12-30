@@ -295,7 +295,7 @@ fun ChiefScreen(container: AppContainer, open: (String) -> Unit = {}) {
         if (showSetup) Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), com.nizam.app.ui.design.labShape(14.dp)).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Setup", fontWeight = FontWeight.SemiBold)
-            Text("A Claude Pro or Max subscription does not include API credit: the API is billed separately (console.anthropic.com, Billing). Or leave the key empty and Chief uses the other AIs you have connected in Atlas. They are weaker at code, so you review changes carefully.",
+            Text("A Claude Pro or Max subscription does not include API credit: the API is billed separately (console.anthropic.com, Billing). Or leave the key empty and Chief uses the other AIs you have connected in Korū. They are weaker at code, so you review changes carefully.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(claudeKey, { claudeKey = it }, label = { Text(if (ChiefStore.claudeKey(c).isBlank()) "Anthropic API key (optional)" else "Anthropic key saved (type to replace)") },
                 singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
@@ -459,7 +459,7 @@ fun ChiefScreen(container: AppContainer, open: (String) -> Unit = {}) {
                         val f = runCatching { com.nizam.app.feature.nx.SelfCheck.run(container) }.getOrDefault(emptyList())
                         attachText += "Self-check" to f.joinToString("\n") { "[${it.level}] ${it.area}: ${it.text}" } } })
                     DropdownMenuItem(text = { Text("Recent crash log") }, onClick = { menu = false; attachText += "Crash log" to com.nizam.app.feature.safe.CrashGuard.report(c).take(2500) })
-                    DropdownMenuItem(text = { Text("What Atlas noticed") }, onClick = { menu = false; attachText += "Atlas notices" to
+                    DropdownMenuItem(text = { Text("What Korū noticed") }, onClick = { menu = false; attachText += "Korū notices" to
                         (runCatching { com.nizam.app.feature.nx.Noticer.scan(c).joinToString("\n") { "${it.title}: ${it.detail}" } }.getOrDefault("").ifBlank { "Nothing right now." }) })
                     DropdownMenuItem(text = { Text("Screenshot or photo") }, onClick = { menu = false; pickImage.launch("image/*") })
                 }

@@ -89,7 +89,7 @@ object Studio {
         ScreenSpec("photomagic", "Photo magic", "Restore old photos, upscale, colourise, erase objects, new background", Icons.Outlined.AutoFixHigh, Hub.Create, "restore old photo upscale enhance colorize remove object eraser background") { c, _ -> PhotoMagicScreen(c) },
         ScreenSpec("cutout", "Cut-out & stickers", "Remove backgrounds on the phone; make WhatsApp stickers", Icons.Outlined.ContentCut, Hub.Create, "remove background sticker whatsapp png transparent rembg") { _, _ -> CutoutScreen() },
         ScreenSpec("offlinetranslate", "Offline translator", "Translate with no internet, 18 languages", Icons.Outlined.Translate, Hub.Travel, "offline translate urdu english chinese arabic no internet") { _, _ -> OfflineTranslatorScreen() },
-        ScreenSpec("myvoice", "My voice", "Atlas speaks in your own voice, in any language", Icons.Outlined.RecordVoiceOver, Hub.Create, "voice clone elevenlabs my voice speak dub") { c, _ -> MyVoiceScreen(c) },
+        ScreenSpec("myvoice", "My voice", "Korū speaks in your own voice, in any language", Icons.Outlined.RecordVoiceOver, Hub.Create, "voice clone elevenlabs my voice speak dub") { c, _ -> MyVoiceScreen(c) },
         ScreenSpec("pictureit", "Comic & dream pictures", "Your week as a comic; a dream as an image", Icons.Outlined.AutoStories, Hub.Create, "comic week dream image story panels") { c, _ -> PictureItScreen(c) },
         ScreenSpec("sky", "Sky & moon", "Where the sun and moon are, moon phase, next full moon", Icons.Outlined.NightsStay, Hub.Deen, "moon phase sky sun position chand full moon") { c, _ -> SkyScreen(c) },
         ScreenSpec("wiki", "Offline library", "Save Wikipedia articles and packs to read with no internet", Icons.Outlined.LocalLibrary, Hub.Learn, "wikipedia offline kiwix library articles first aid") { _, _ -> WikiScreen() },
@@ -368,7 +368,7 @@ fun OfflineTranslatorScreen() {
         } }
         if (out.isNotBlank()) item("o") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
             Text(out, style = MaterialTheme.typography.titleMedium)
-            Row(Modifier.padding(top = Space.s)) { Capsule("Copy", false) { (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Atlas", out)); Feedback.show("Copied") } }
+            Row(Modifier.padding(top = Space.s)) { Capsule("Copy", false) { (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Korū", out)); Feedback.show("Copied") } }
         } }
         item("h") { SectionHeader("Downloaded languages") }
         names.forEach { n -> item("l$n") {
@@ -415,7 +415,7 @@ fun MyVoiceScreen(container: AppContainer) {
                 }) { Text(if (recording) "■ Stop" else "● Record sample") }
                 OutlinedButton(onClick = {
                     busy = "Creating your voice"
-                    scope.launch { runCatching { VoiceClone.create(ctx, sample, "Atlas – me") }.onSuccess { voice = it; Feedback.show("Voice created") }.onFailure { Feedback.show(it.message ?: "Failed") }; busy = null }
+                    scope.launch { runCatching { VoiceClone.create(ctx, sample, "Korū – me") }.onSuccess { voice = it; Feedback.show("Voice created") }.onFailure { Feedback.show(it.message ?: "Failed") }; busy = null }
                 }, enabled = !recording && sample.exists() && key.isNotBlank() && busy == null) { Text("Create voice") }
             }
         } }

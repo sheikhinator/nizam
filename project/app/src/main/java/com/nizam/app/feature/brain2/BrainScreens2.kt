@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
 fun FirewallScreen() {
     val ctx = LocalContext.current
     var tick by remember { mutableStateOf(0) }
-    AtlasScreen(title = "Agent firewall", subtitle = "Switch off whole categories. Atlas can't talk its way past these.") {
+    AtlasScreen(title = "Agent firewall", subtitle = "Switch off whole categories. Korū can't talk its way past these.") {
         Firewall.RULES.forEach { r ->
             item(r.key + tick) {
                 val blocked = Firewall.blocked(ctx, r.key)
@@ -58,7 +58,7 @@ fun FirewallScreen() {
         }
         item("note") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.l)) {
-                Text("Blocked attempts still appear in Activity, so you can see what Atlas tried. Content from websites and messages is also " +
+                Text("Blocked attempts still appear in Activity, so you can see what Korū tried. Content from websites and messages is also " +
                     "checked for hidden instructions before the agent sees it.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -75,8 +75,8 @@ fun SkillsScreen(container: AppContainer) {
     var name by remember { mutableStateOf("") }
     var running by remember { mutableStateOf<String?>(null) }
     fun reload() { skills = Skills.store(ctx).all() }
-    AtlasScreen(title = "Skills", subtitle = "Things Atlas did that you saved, replayed in one tap or by name (\"run morning routine\")") {
-        if (skills.isEmpty()) item("e") { EmptyState(EmptySpec(Icons.Outlined.AutoFixHigh, "No skills yet", "Ask Atlas to do a few things, then pick those steps below and save them as a skill.")) }
+    AtlasScreen(title = "Skills", subtitle = "Things Korū did that you saved, replayed in one tap or by name (\"run morning routine\")") {
+        if (skills.isEmpty()) item("e") { EmptyState(EmptySpec(Icons.Outlined.AutoFixHigh, "No skills yet", "Ask Korū to do a few things, then pick those steps below and save them as a skill.")) }
         skills.forEach { s ->
             item(s.optString("id")) {
                 val steps = s.optJSONArray("steps")?.length() ?: 0
@@ -92,7 +92,7 @@ fun SkillsScreen(container: AppContainer) {
         }
         if (running != null) item("run") { Text("Running $running…", Modifier.padding(horizontal = Space.page), style = MaterialTheme.typography.labelLarge) }
         item("rh") { SectionHeader("Recent actions") }
-        if (recent.isEmpty()) item("re") { ListRow("Nothing yet", supporting = "Actions Atlas runs for you appear here") }
+        if (recent.isEmpty()) item("re") { ListRow("Nothing yet", supporting = "Actions Korū runs for you appear here") }
         recent.forEach { a ->
             item("r" + a.optString("id")) {
                 val on = a.optString("id") in picked
@@ -123,9 +123,9 @@ fun PersonalModelScreen() {
     val log = remember(facts, lessons) { PersonalModel.changelog(ctx) }
     var add by remember { mutableStateOf("") }
     fun reload() { facts = PersonalModel.facts(ctx); lessons = PersonalModel.lessons(ctx) }
-    AtlasScreen(title = "What Atlas knows", subtitle = "Every belief about you, in plain words. Delete any line and it's forgotten.") {
+    AtlasScreen(title = "What Korū knows", subtitle = "Every belief about you, in plain words. Delete any line and it's forgotten.") {
         item("fh") { SectionHeader("About you") }
-        if (facts.isEmpty()) item("fe") { ListRow("Nothing yet", supporting = "Add something below, or Atlas learns as you use it") }
+        if (facts.isEmpty()) item("fe") { ListRow("Nothing yet", supporting = "Add something below, or Korū learns as you use it") }
         facts.forEach { f ->
             item("f$f") {
                 ListRow(f, icon = Icons.Outlined.Person, trailing = {
@@ -140,8 +140,8 @@ fun PersonalModelScreen() {
                 Button(onClick = { PersonalModel.addFact(ctx, add); add = ""; reload() }, enabled = add.isNotBlank()) { Text("Add") }
             }
         }
-        item("lh") { SectionHeader("Lessons Atlas learned") }
-        if (lessons.isEmpty()) item("le") { ListRow("None yet", supporting = "Each night Atlas reviews what went wrong and writes itself a rule") }
+        item("lh") { SectionHeader("Lessons Korū learned") }
+        if (lessons.isEmpty()) item("le") { ListRow("None yet", supporting = "Each night Korū reviews what went wrong and writes itself a rule") }
         lessons.forEach { l ->
             item("l$l") {
                 ListRow(l, icon = Icons.Outlined.Lightbulb, trailing = {
@@ -166,7 +166,7 @@ fun RadarScreen(container: AppContainer, onOpen: (String) -> Unit) {
     var list by remember { mutableStateOf<List<Radar.Signal>?>(null) }
     LaunchedEffect(Unit) { com.nizam.app.ui.design.guard { list = Radar.signals(ctx, container) } }
     AtlasScreen(title = "Radar", subtitle = "Small trends caught early", loading = list == null) {
-        if (list?.isEmpty() == true) item("e") { EmptyState(EmptySpec(Icons.Outlined.Radar, "All clear", "Nothing drifting in the wrong direction. Atlas checks weekly.")) }
+        if (list?.isEmpty() == true) item("e") { EmptyState(EmptySpec(Icons.Outlined.Radar, "All clear", "Nothing drifting in the wrong direction. Korū checks weekly.")) }
         list.orEmpty().forEach { s ->
             item(s.title) {
                 ListRow(s.title, supporting = s.detail, icon = if (s.bad) Icons.Outlined.TrendingDown else Icons.Outlined.Radar,

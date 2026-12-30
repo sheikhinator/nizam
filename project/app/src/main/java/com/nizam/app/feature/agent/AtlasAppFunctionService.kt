@@ -216,9 +216,9 @@ class AtlasAppFunctions {
         withContext(Dispatchers.IO) {
             val c = appFunctionContext.context
             if (!c.getSharedPreferences("gemini", 0).getBoolean("recall", false))
-                return@withContext AtlasText("The user hasn't allowed system agents to ask Atlas about their life. They can allow it in Atlas.")
+                return@withContext AtlasText("The user hasn't allowed system agents to ask Korū about their life. They can allow it in Korū.")
             if (question.isBlank() || question.length > 300) throw AppFunctionInvalidArgumentException("Ask a question of 1 to 300 characters.")
-            gemini("Asked Atlas: ${question.take(60)}")
+            gemini("Asked Korū: ${question.take(60)}")
             val container = (c.applicationContext as com.nizam.app.NizamApplication).container
             val (a, _) = com.nizam.app.feature.next12.Recall.answer(container, question)
             AtlasText(a)
@@ -241,14 +241,14 @@ class AtlasAppFunctions {
             verdict = Reviewer.Verdict(
                 risk = risk,
                 decision = "ask",
-                why = "System-agent writes always wait for your approval in Atlas.",
+                why = "System-agent writes always wait for your approval in Korū.",
             ),
             purpose = purpose,
         )
         return AtlasApprovalReceipt(
             approvalId = entry.optString("id"),
             state = "awaiting_user_approval",
-            message = "Nothing has been saved yet. Review this request in Atlas's Approvals inbox.",
+            message = "Nothing has been saved yet. Review this request in Korū's Approvals inbox.",
         )
     }
 }

@@ -55,7 +55,7 @@ object ScreenMap {
         Triple(Routes.SETTINGS, "Settings", "settings|setting|app settings|preferences|options|config|configuration"),
         Triple(Routes.APPEARANCE, "Appearance", "appearance|theme|themes|dark mode|light mode|colours|colors|font|font size|look"),
         Triple("duet/settings", "Brief and check-ins", "brief|morning brief|check in|check ins|checkins|notifications|quiet hours|brief time|check in settings"),
-        Triple("duet/memory", "What Atlas knows", "memory|my memory|memories|what you know about me|what do you know about me|what you know|forget|knowledge about me"),
+        Triple("duet/memory", "What Korū knows", "memory|my memory|memories|what you know about me|what do you know about me|what you know|forget|knowledge about me"),
         Triple("duet/plugins", "Plugins", "plugins|plugin|connectors|connector|connect apps|connect an app|connected apps|integrations|connect gmail|connect google|connect notion|connect calendar|connect drive"),
         Triple("duet/make", "Make", "make page|things you made|what you made|made for me|my creations|creations|make something"),
         Triple("repos", "Your repos", "repos|repo|my repos|repo library|repository|repositories|github|github repos|repo market|market|marketplace|take in a repo|apps from github|modules from github|open source apps"),
@@ -64,7 +64,7 @@ object ScreenMap {
         Triple("atlas/quiet", "Kept quiet", "kept quiet|quiet log|what you didnt tell me|held back|nudges you held|silent"),
         Triple("atlas/values", "Time and what matters", "values|what matters|time vs values|my values|where my time goes|time audit|priorities check"),
         Triple("atlas/twins", "Talking things", "twins|talking things|my things|object twins|my car|my plant|my bike|things that talk"),
-        Triple("atlas/lessons", "What Atlas learned", "lessons|mistakes|what you learned|learned from mistakes|corrections"),
+        Triple("atlas/lessons", "What Korū learned", "lessons|mistakes|what you learned|learned from mistakes|corrections"),
         Triple("duet/computers", "Computers", "computers|my computers|my laptop|connect my laptop|connected computers|my devices"),
         Triple("duet/appicon", "App icon", "app icon|icon|icons|change icon|change app icon|home screen icon|launcher icon|logo|app logo|change logo"),
         Triple("duet/tasks", "Tasks", "tasks|task|my tasks|todo|todos|to do|to dos|to do list|todo list|task list|tasks page"),
@@ -131,7 +131,7 @@ object ScreenMap {
         Triple(Routes.QUOTES, "Quotes", "quotes|quote|quote of the day"),
         Triple(Routes.PLAYGROUND, "Playground", "playground|mcp playground|test a tool"),
         Triple(Routes.APPSTORE, "App store", "app store|appstore|install apps"),
-        Triple(Routes.MODULES, "All of Atlas", "all of atlas|everything|all tools|tools list|all features|features|modules")
+        Triple(Routes.MODULES, "All of Korū", "all of atlas|everything|all tools|tools list|all features|features|modules")
     )
 
     /** Screens that are open to the model but never shown as a match: hidden pages and pages merged into others. */

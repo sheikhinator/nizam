@@ -259,7 +259,7 @@ object Company {
         fun card(t: JSONObject): Card {
             val goal = t.optString("goal").substringAfter("Topic: ").lines().first().take(80)
             val busy = Crew.busyAgents.filter { it.value == t.optString("id") }.keys.firstOrNull()
-            return Card(goal, busy?.let { names[it] } ?: "🧭 Atlas", t.optString("id"), t.optLong("updated", t.optLong("created")), isUrgent(goal))
+            return Card(goal, busy?.let { names[it] } ?: "🧭 Korū", t.optString("id"), t.optLong("updated", t.optLong("created")), isUrgent(goal))
         }
         val backlog = Hq.queued(c).map { q -> Card(q.optString("text").take(80), names[q.optString("agent")] ?: "Unassigned", null, q.optLong("at"), isUrgent(q.optString("text"))) }
         val doing = threads.filter { it.optString("status") == "running" }.map(::card)
@@ -292,7 +292,7 @@ object Company {
         val dept = DEPTS.firstOrNull { it.id == p.dept }?.name ?: "Research"
         val boss = manager(c, a.id)?.let { m -> Crew.agents(c).firstOrNull { it.id == m }?.name } ?: "the owner (the user)"
         val per = persona(p.persona)
-        return "\n\nCompany: you are ${LEVELS[p.level]} in $dept at Atlas HQ and report to $boss. Your manner: ${per.style} — let it show in your wording, but stay useful." +
+        return "\n\nCompany: you are ${LEVELS[p.level]} in $dept at Korū HQ and report to $boss. Your manner: ${per.style} — let it show in your wording, but stay useful." +
             (if (p.level == 0) " As an intern, propose rather than act, and ask your manager before anything risky." else "")
     }
 

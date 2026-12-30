@@ -90,8 +90,8 @@ private fun hex(s: String, fallback: Color = Color(0xFF3B5BDB)) = runCatching { 
 private fun likely(lang: String) = when (lang) {
     "JavaScript", "TypeScript", "HTML", "CSS", "Vue", "Svelte", "Astro" -> "Likely runs its own code"
     "Rust", "Go", "C", "C++", "Zig" -> "May run as WebAssembly"
-    "" -> "Atlas will check"
-    else -> "Atlas rebuilds it"
+    "" -> "Korū will check"
+    else -> "Korū rebuilds it"
 }
 
 /** A module's own logo, or its first letter in its own colour. */
@@ -152,13 +152,13 @@ fun ReposScreen(container: AppContainer, go: (String) -> Unit) {
         loading = true; err = null
         runCatching { GitHub.search(q, if (q.isBlank()) cat else null) }
             .onSuccess { found.clear(); found.addAll(it) }
-            .onFailure { err = if (it.message?.contains("403") == true) "GitHub asks Atlas to wait a minute before searching again." else "Couldn't reach GitHub. The phone may be offline." }
+            .onFailure { err = if (it.message?.contains("403") == true) "GitHub asks Korū to wait a minute before searching again." else "Couldn't reach GitHub. The phone may be offline." }
         loading = false
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         item {
             if (!com.nizam.app.core.LocalEmbedded.current) Text("Your repos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            Text(if (mods.isEmpty()) "Nothing taken in yet. Pick one below or paste a link." else "${mods.size} taken in. Each runs in its own sealed space, and Atlas can use their tools in chat.",
+            Text(if (mods.isEmpty()) "Nothing taken in yet. Pick one below or paste a link." else "${mods.size} taken in. Each runs in its own sealed space, and Korū can use their tools in chat.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(10.dp))
         }
@@ -168,7 +168,7 @@ fun ReposScreen(container: AppContainer, go: (String) -> Unit) {
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Take in any repo", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Text("Paste a GitHub link. Atlas checks how it can run before anything comes in.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Paste a GitHub link. Korū checks how it can run before anything comes in.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Pill(link, { link = it }, "github.com/owner/repo", Modifier.weight(1f)) { Icon(Icons.Outlined.Link, null, Modifier.size(18.dp)) }
@@ -266,7 +266,7 @@ fun TakeInScreen(container: AppContainer, repo: String, go: (String) -> Unit, ba
         runCatching { TakeIn.plan(repo) }.onSuccess { plan = it }.onFailure {
             err = when {
                 it.message?.contains("404") == true -> "There's no public repo at github.com/$repo."
-                it.message?.contains("403") == true -> "GitHub asks Atlas to wait a minute. Try again shortly."
+                it.message?.contains("403") == true -> "GitHub asks Korū to wait a minute. Try again shortly."
                 else -> "Couldn't read the repo. The phone may be offline."
             }
         }
@@ -293,7 +293,7 @@ fun TakeInScreen(container: AppContainer, repo: String, go: (String) -> Unit, ba
                             }
                         }
                         if (p.facts.about.isNotBlank()) Text(p.facts.about, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
-                        Section("What Atlas will do")
+                        Section("What Korū will do")
                         Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                             Column(Modifier.padding(14.dp)) {
                                 Badge(when (p.kind) { "web" -> "Runs its own code"; "wasm" -> "Runs its own code (WebAssembly)"; "server" -> "Rebuilt · engine needs a computer"; else -> "Rebuilt in its own look" }, MaterialTheme.colorScheme.primary)
@@ -353,15 +353,15 @@ fun TakeInScreen(container: AppContainer, repo: String, go: (String) -> Unit, ba
                             PermRow(perm) { on -> m = m.copy(perms = m.perms.map { if (it.id == perm.id) it.copy(allowed = on) else it }) }
                         }
                         item {
-                            Text("Always: it keeps its own data in its own space, and can't see your files, other repos or anything in Atlas.",
+                            Text("Always: it keeps its own data in its own space, and can't see your files, other repos or anything in Korū.",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 10.dp))
-                            if (m.tools.isNotEmpty()) { Section("Tools Atlas can use in chat"); m.tools.forEach { ToolLine(it) } }
+                            if (m.tools.isNotEmpty()) { Section("Tools Korū can use in chat"); m.tools.forEach { ToolLine(it) } }
                             if (m.note.isNotBlank()) Text(m.note, style = MaterialTheme.typography.bodySmall, color = Color(0xFFE67700), modifier = Modifier.padding(top = 10.dp))
                             Spacer(Modifier.height(16.dp))
                             Row {
                                 OutlinedButton(onClick = { TakeIn.discard(c, m.id); back() }) { Text("Don't add") }
                                 Spacer(Modifier.width(10.dp))
-                                Button(onClick = { TakeIn.add(c, m); made = m; stage = "done" }, modifier = Modifier.weight(1f)) { Text("Add to Atlas") }
+                                Button(onClick = { TakeIn.add(c, m); made = m; stage = "done" }, modifier = Modifier.weight(1f)) { Text("Add to Korū") }
                             }
                         }
                     }
@@ -371,7 +371,7 @@ fun TakeInScreen(container: AppContainer, repo: String, go: (String) -> Unit, ba
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
                         ModLogo(m, 72)
                         Spacer(Modifier.height(14.dp))
-                        Text("${m.name} is in Atlas", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Text("${m.name} is in Korū", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         Text(if (m.tools.isEmpty()) "Open it any time from your repos." else "Ask me in chat to use it, like \"${example(m)}\".",
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, start = 12.dp, end = 12.dp))
                         Spacer(Modifier.height(18.dp))
@@ -415,7 +415,7 @@ fun RepoPage(container: AppContainer, id: String, go: (String) -> Unit, back: ()
     val mods by RepoStore.mods.collectAsState()
     remember { RepoStore.load(c); 0 }
     val m = mods.firstOrNull { it.id == id }
-    if (m == null) { Text("That repo isn't in Atlas any more.", modifier = Modifier.padding(16.dp)); return }
+    if (m == null) { Text("That repo isn't in Korū any more.", modifier = Modifier.padding(16.dp)); return }
     var askChange by remember { mutableStateOf(startChange) }
     var askDelete by remember { mutableStateOf(startDelete) }
     var editPerms by remember { mutableStateOf(false) }
@@ -486,7 +486,7 @@ fun RepoPage(container: AppContainer, id: String, go: (String) -> Unit, back: ()
                 Hands.note(m, (if (v) "Allowed: " else "No longer allowed: ") + perm.label.lowercase()); ModuleRuntime.drop(m.id) }
         }
         item {
-            if (m.tools.isNotEmpty()) { Section("Tools Atlas can use in chat"); m.tools.forEach { ToolLine(it) } }
+            if (m.tools.isNotEmpty()) { Section("Tools Korū can use in chat"); m.tools.forEach { ToolLine(it) } }
             Section("From")
             Text("github.com/${m.repo}" + (if (m.license.isNotBlank()) " · ${m.license}" else ""), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(20.dp))
@@ -522,7 +522,7 @@ fun RepoPage(container: AppContainer, id: String, go: (String) -> Unit, back: ()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Keep a copy of its data", style = MaterialTheme.typography.bodyLarge)
-                    Text("What it saved stays in Atlas, so you could take it in again later.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("What it saved stays in Korū, so you could take it in again later.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(keep, { keep = it })
             }
@@ -532,7 +532,7 @@ fun RepoPage(container: AppContainer, id: String, go: (String) -> Unit, back: ()
                 Spacer(Modifier.width(10.dp))
                 Button(onClick = {
                     val kept = RepoStore.delete(c, m.id, keep); ModuleWeb.forget(m.id)
-                    Hands.add(m.name, "did", "Deleted from Atlas" + if (kept != null) ", its data kept" else "")
+                    Hands.add(m.name, "did", "Deleted from Korū" + if (kept != null) ", its data kept" else "")
                     Feedback.show("${m.name} is gone" + if (kept != null) ". Its data is kept." else "."); askDelete = false; go("repos")
                 }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error), modifier = Modifier.weight(1f)) { Text("Delete") }
             }
@@ -562,7 +562,7 @@ fun ModuleScreen(container: AppContainer, id: String, go: (String) -> Unit) {
     val c = LocalContext.current
     val mods by RepoStore.mods.collectAsState()
     remember { RepoStore.load(c); 0 }
-    val m = mods.firstOrNull { it.id == id } ?: run { Text("That repo isn't in Atlas any more.", modifier = Modifier.padding(16.dp)); return }
+    val m = mods.firstOrNull { it.id == id } ?: run { Text("That repo isn't in Korū any more.", modifier = Modifier.padding(16.dp)); return }
     if (!m.on) {
         Column(Modifier.padding(16.dp)) { Text("${m.name} is turned off."); TextButton(onClick = { go("repos/page/${m.id}") }) { Text("Its page") } }
         return
@@ -576,7 +576,7 @@ fun ModuleScreen(container: AppContainer, id: String, go: (String) -> Unit) {
 fun ChangeScreen(container: AppContainer, id: String, ask: String, go: (String) -> Unit, back: () -> Unit) {
     val c = LocalContext.current
     val scope = com.nizam.app.ui.design.rememberSafeScope()
-    val m = remember(id) { RepoStore.get(c, id) } ?: run { Text("That repo isn't in Atlas any more.", modifier = Modifier.padding(16.dp)); return }
+    val m = remember(id) { RepoStore.get(c, id) } ?: run { Text("That repo isn't in Korū any more.", modifier = Modifier.padding(16.dp)); return }
     var prop by remember(id, ask) { mutableStateOf<RepoChange.Proposal?>(null) }
     var err by remember(id, ask) { mutableStateOf<String?>(null) }
     var showAfter by remember { mutableStateOf(true) }

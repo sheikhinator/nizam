@@ -23,7 +23,7 @@ object WebAgent {
 
     suspend fun run(container: AppContainer, goal: String, start: String = "", tab: String = "atlas", maxSteps: Int = 18): Outcome {
         val c = container.appContext
-        if (!Gecko.supported()) return Outcome(false, "Atlas's browser can't run on this phone.")
+        if (!Gecko.supported()) return Outcome(false, "Korū's browser can't run on this phone.")
         if (NetRoute.shouldAutoOn(c) && !NetRoute.torOn) runCatching { NetRoute.on(c) }
         val first = start.ifBlank { "https://html.duckduckgo.com/html/?q=" + URLEncoder.encode(goal, "UTF-8") }
         if (!Gecko.open(c, first, tab)) return Outcome(false, "The browser couldn't open that page.")
@@ -121,5 +121,5 @@ object SiteSkills {
     fun hint(c: Context, host: String): String = runCatching { Vault.of(c).find("skill", "site:$host")?.body?.takeLast(600).orEmpty() }.getOrDefault("")
 
     fun list(c: Context): String = Vault.of(c).ofKind("skill", 100).filter { it.name.startsWith("site:") }.joinToString("\n") { "- ${it.name.removePrefix("site:")}: ${it.body.lines().lastOrNull().orEmpty().take(120)}" }
-        .ifBlank { "No site skills yet. Atlas learns one each time it finishes a job on a site." }
+        .ifBlank { "No site skills yet. Korū learns one each time it finishes a job on a site." }
 }

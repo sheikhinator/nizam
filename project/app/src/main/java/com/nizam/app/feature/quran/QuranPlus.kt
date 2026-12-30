@@ -111,7 +111,7 @@ fun QuranHome(open: (Int) -> Unit) {
         val today = remember(tick) { QuranPlus.readOn(c, LocalDate.now()) }
         Text("Khatm", fontWeight = FontWeight.SemiBold)
         if (days == 0) {
-            Text("Set a plan and Atlas tells you how much to read each day.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            Text("Set a plan and Korū tells you how much to read each day.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(30, 60, 90, 180, 365).forEach { d -> TextButton(onClick = { QuranPlus.setKhatm(c, d); tick++ }) { Text("$d days") } }
             }

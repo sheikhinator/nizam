@@ -93,7 +93,7 @@ private fun researchReceipt(record: JSONObject): EvidenceReceipt {
     val uncertainty = if (disagreement.isNotBlank()) {
         "Report's disagreement notes:\n$disagreement\n\nNo calibrated confidence score was recorded."
     } else {
-        "No structured confidence score or disagreement section was recorded. Treat the report as provisional; citations are not independently verified by Atlas."
+        "No structured confidence score or disagreement section was recorded. Treat the report as provisional; citations are not independently verified by Korū."
     }
     val id = record.optString("id").ifBlank { record.optLong("t").toString() }
     return EvidenceReceipt(
@@ -113,14 +113,14 @@ private fun factCheckReceipt(record: JSONObject): EvidenceReceipt {
     val references = record.optJSONArray("sources").strings().distinct().take(24)
     val confidence = record.optInt("confidence", -1).takeIf { it in 0..100 }
     val confidenceReported = record.optBoolean("confidenceReported", false)
-    val coverage = "One claim submitted; web search was requested; ${references.size} source reference${if (references.size == 1) "" else "s"} returned by Atlas. Provider search records are not exposed."
+    val coverage = "One claim submitted; web search was requested; ${references.size} source reference${if (references.size == 1) "" else "s"} returned by Korū. Provider search records are not exposed."
     val uncertainty = when {
         confidence == null ->
             "No valid confidence value was recorded. The app does not independently verify the cited references."
         confidenceReported ->
-            "Atlas reported ${confidence}% confidence. This is a model estimate, not a calibrated probability; the app does not independently verify the cited references."
+            "Korū reported ${confidence}% confidence. This is a model estimate, not a calibrated probability; the app does not independently verify the cited references."
         else ->
-            "This older record stores ${confidence}%, but does not show whether Atlas returned it or the app used a fallback. Treat it as unverified; citations are not independently verified either."
+            "This older record stores ${confidence}%, but does not show whether Korū returned it or the app used a fallback. Treat it as unverified; citations are not independently verified either."
     }
     val id = record.optString("id").ifBlank { record.optLong("t").toString() }
     val summary = record.optString("summary")
@@ -156,7 +156,7 @@ fun EvidenceReceiptsScreen() {
         item("receipt-disclosure") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 Text(
-                    "Dates below are when Atlas saved each run, not source publication dates. References and confidence are AI-reported; Atlas does not validate them against the provider's raw search records.",
+                    "Dates below are when Korū saved each run, not source publication dates. References and confidence are AI-reported; Korū does not validate them against the provider's raw search records.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -188,7 +188,7 @@ fun EvidenceReceiptsScreen() {
                         Text("Uncertainty", style = MaterialTheme.typography.labelLarge)
                         Text(receipt.uncertainty, style = MaterialTheme.typography.bodySmall)
 
-                        Text("References reported by Atlas", style = MaterialTheme.typography.labelLarge)
+                        Text("References reported by Korū", style = MaterialTheme.typography.labelLarge)
                         if (receipt.references.isEmpty()) {
                             Text("No references were captured for this run.", style = MaterialTheme.typography.bodySmall)
                         } else {

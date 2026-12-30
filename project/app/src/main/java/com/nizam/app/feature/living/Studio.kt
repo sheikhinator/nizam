@@ -81,7 +81,7 @@ object Studio {
             check.code == 0 -> "It builds and runs its checks."
             else -> "The first build had errors; say \"fix it\" and I'll fix them: " + check.out.takeLast(300)
         }
-        return "I made $name (${files.size} files) in Atlas's studio. $note".trim()
+        return "I made $name (${files.size} files) in Korū's studio. $note".trim()
     }
 
     /** Runs a studio project on the Linux computer. */
@@ -116,7 +116,7 @@ object Studio {
     /** Undo anything: every version of a project is kept with git. */
     private suspend fun history(c: Context, d: File, message: String) {
         val lp = "/root/projects/" + d.path.removePrefix(LinuxEnv.projects(c).path).trimStart('/')
-        Engines.shell(c, "cd '$lp' && (test -d .git || git init -q) && git add -A && git -c user.name=Atlas -c user.email=atlas@localhost commit -qm '${message.replace("'", "")}' || true", 60)
+        Engines.shell(c, "cd '$lp' && (test -d .git || git init -q) && git add -A && git -c user.name=Korū -c user.email=atlas@localhost commit -qm '${message.replace("'", "")}' || true", 60)
     }
 
     suspend fun undo(c: Context, name: String): String {

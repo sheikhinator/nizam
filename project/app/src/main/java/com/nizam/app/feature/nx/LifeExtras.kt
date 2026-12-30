@@ -193,7 +193,7 @@ fun DuaCircleScreen() {
             OutlinedButton(onClick = { Share.text(c, "🤲 Our du'a circle — please remember them:\n\n" + list.joinToString("\n") { "• ${it.optString("who")}" +
                 it.optString("what").takeIf { w -> w.isNotBlank() }?.let { w -> " — $w" }.orEmpty() }) }) { Text("Share with family") }
             OutlinedButton(onClick = { Share.text(c, AtlasCard.encode(JSONObject().put("v", 1).put("kind", "List").put("from", "").put("title", "Du'a circle")
-                .put("body", list.joinToString("\n") { "Du'a for " + it.optString("who") }))) }) { Text("Send to their Atlas") }
+                .put("body", list.joinToString("\n") { "Du'a for " + it.optString("who") }))) }) { Text("Send to their Korū") }
         } }
         list.forEachIndexed { i, o -> item("d$i-${o.optInt("n")}") {
             ListRow(o.optString("who"), supporting = listOf(o.optString("what"), "prayed ${o.optInt("n")}×").filter { it.isNotBlank() }.joinToString(" · "),
@@ -346,7 +346,7 @@ fun OfflineVoiceScreen() {
         } }
         voices.groupBy { it.locale.displayName }.entries.take(60).forEachIndexed { i, (lang, vs) -> item("v$i") {
             ListRow(lang, supporting = "${vs.size} voice${if (vs.size > 1) "s" else ""} · quality ${vs.maxOf { it.quality }}", icon = Icons.Outlined.RecordVoiceOver, trailing = {
-                Capsule("▶ Try", false) { tts?.let { t -> t.voice = vs.maxBy { it.quality }; t.speak(if (vs.first().locale.language == "ur") "السلام علیکم، میں ایٹلس ہوں" else "Assalamu alaikum, I'm Atlas, working offline.", TextToSpeech.QUEUE_FLUSH, null, "try") } }
+                Capsule("▶ Try", false) { tts?.let { t -> t.voice = vs.maxBy { it.quality }; t.speak(if (vs.first().locale.language == "ur") "السلام علیکم، میں ایٹلس ہوں" else "Assalamu alaikum, I'm Korū, working offline.", TextToSpeech.QUEUE_FLUSH, null, "try") } }
             })
         } }
     }
@@ -657,12 +657,12 @@ fun FreezerScreen() {
     }
     AtlasScreen(title = "App freezer", subtitle = "${apps.count { !it.third }} frozen", hub = Hub.Tools) {
         item("s") { Group(Modifier.padding(horizontal = Space.page)) {
-            Text(when { !running -> "Shizuku isn't running"; !granted -> "Shizuku is running — allow Atlas"; else -> "Ready: tap an app to freeze or thaw it" }, style = MaterialTheme.typography.titleMedium)
+            Text(when { !running -> "Shizuku isn't running"; !granted -> "Shizuku is running — allow Korū"; else -> "Ready: tap an app to freeze or thaw it" }, style = MaterialTheme.typography.titleMedium)
             Text("Frozen apps can't run, notify or use battery, and vanish from the launcher until thawed. Needs the free Shizuku app, started once via wireless debugging.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!running) OutlinedButton(onClick = { Share.open(c, "https://shizuku.rikka.app/download/") }) { Text("Get Shizuku") }
-                if (running && !granted) Button(onClick = { Freezer.request() }) { Text("Allow Atlas") }
+                if (running && !granted) Button(onClick = { Freezer.request() }) { Text("Allow Korū") }
                 OutlinedButton(onClick = { tick++ }) { Text("Refresh") }
             }
         } }
@@ -673,7 +673,7 @@ fun FreezerScreen() {
         apps.filter { filter.isBlank() || it.second.contains(filter, true) || it.first.contains(filter, true) }.take(300).forEach { (pkg, label, enabled) -> item(pkg) {
             ListRow(label, supporting = if (enabled) pkg else "❄ frozen · $pkg", icon = if (enabled) Icons.Outlined.Apps else Icons.Outlined.AcUnit,
                 trailing = { Capsule(if (enabled) "Freeze" else "Thaw", !enabled) {
-                    if (!granted) { Feedback.show("Allow Atlas in Shizuku first"); return@Capsule }
+                    if (!granted) { Feedback.show("Allow Korū in Shizuku first"); return@Capsule }
                     scope.launch { val r = withContext(Dispatchers.IO) { runCatching { Freezer.sh(if (enabled) "pm disable-user --user 0 $pkg" else "pm enable $pkg") } }
                         r.onSuccess { (code, out) -> Feedback.show(if (code == 0) (if (enabled) "$label frozen" else "$label thawed") else "Refused: ${out.take(80)}") }
                             .onFailure { Feedback.failed("Freezing", it) }

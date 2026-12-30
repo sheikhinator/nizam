@@ -71,7 +71,7 @@ object FeatureActions {
                 val thing = args.optString("thing").ifBlank { args.optString("query") }.trim()
                 if (thing.length < 3) return false to "Say what to forget, in a few words."
                 val r = Forget.preview(container, thing)
-                if (r.total == 0) true to "Nothing Atlas holds mentions \"$thing\"."
+                if (r.total == 0) true to "Nothing Korū holds mentions \"$thing\"."
                 else true to "Forgetting \"$thing\" would remove ${r.total} things: ${r.lines.joinToString("; ")}. Nothing goes until you tap Forget. [open:atlas/forget?thing=${Uri.encode(thing)}]"
             }
             "make_twin" -> {
@@ -90,7 +90,7 @@ object FeatureActions {
                 val list = args.optJSONArray("values")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: args.optString("values").split(',', ';', '\n')
                 Values.set(c, list)
                 val now = Values.get(c)
-                if (now.isEmpty()) false to "Name what matters to you, like family, health, the Atlas app." else true to "Kept what matters to you: ${now.joinToString(", ")}. [open:atlas/values]"
+                if (now.isEmpty()) false to "Name what matters to you, like family, health, the Korū app." else true to "Kept what matters to you: ${now.joinToString(", ")}. [open:atlas/values]"
             }
             "values_check" -> {
                 val v = Values.get(c)

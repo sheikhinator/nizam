@@ -49,7 +49,7 @@ Block types:
 {"type":"table","headers":[""],"rows":[[""]]}
 {"type":"checklist","items":[""]}
 {"type":"input","key":"name","label":"what to type"}
-{"type":"buttons","items":[{"label":"","ask":"a follow-up request that builds the next screen (may use {inputKey})"}, {"label":"","fn":"an Atlas function e.g. add_task","args":{}}]}
+{"type":"buttons","items":[{"label":"","ask":"a follow-up request that builds the next screen (may use {inputKey})"}, {"label":"","fn":"an Korū function e.g. add_task","args":{}}]}
 Use 3-7 blocks. Make it feel like a purpose-built app screen."""
 }
 
@@ -67,7 +67,7 @@ fun GenShellScreen() {
         screen = O.aiJson(c, "Request: $req\n\n${Shell.SPEC}", 2200, web = true) ?: JSONObject().put("title", "Hmm").put("blocks", JSONArray().put(JSONObject().put("type", "text").put("text", "I couldn't build that screen. Try again or rephrase.")))
         inputs.clear(); busy = false } }
     Column {
-        OCard { OTitle("Ask for any screen"); OMuted("No apps: describe what you need and Atlas builds the screen, live from your data and the web.")
+        OCard { OTitle("Ask for any screen"); OMuted("No apps: describe what you need and Korū builds the screen, live from your data and the web.")
             OField(q, "e.g. my spending vs last month with what to cut", 2) { q = it }
             ORow { OBtn(if (busy) "Building…" else "Build", q.isNotBlank() && !busy) { build(q) } }
             val pins = remember(v) { Shell.pins(c).all() }

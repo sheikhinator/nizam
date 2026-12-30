@@ -43,7 +43,7 @@ fun ShieldScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         ModuleTitle("Focus shield", "Opening a blocked app sends you straight back home")
         if (AtlasAccessibilityService.instance == null) {
-            Text("The shield needs Atlas's accessibility service. Turn it on in Me > Phone control.",
+            Text("The shield needs Korū's accessibility service. Turn it on in Me > Phone control.",
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
         }

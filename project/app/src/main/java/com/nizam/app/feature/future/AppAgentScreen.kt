@@ -51,10 +51,10 @@ fun AppAgentScreen(container: AppContainer) {
         if (r.resultCode == Activity.RESULT_OK) r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { goal = it } }
     val on = AtlasAccessibilityService.instance != null
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("App agent", "Say it — Atlas does it inside your apps")
+        ModuleTitle("App agent", "Say it — Korū does it inside your apps")
         if (!on) Group(Modifier.padding(bottom = 10.dp)) {
             Text("Needs screen control", style = MaterialTheme.typography.titleSmall)
-            Text("Settings › Accessibility › Installed apps › Atlas › On. Atlas then sees the screen and taps for you — never inside banking, " +
+            Text("Settings › Accessibility › Installed apps › Korū › On. Korū then sees the screen and taps for you — never inside banking, " +
                 "payment or password apps, and always asking before sending, ordering or paying.", style = MaterialTheme.typography.bodySmall)
             Button(onClick = { runCatching { c.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) } },
                 modifier = Modifier.padding(top = 8.dp)) { Text("Turn on screen control") }
@@ -94,7 +94,7 @@ fun AppAgentScreen(container: AppContainer) {
                 }
             }
         }
-        Text("Scheduled tasks run on time when the phone is unlocked; if it's locked, Atlas sends a tap-to-run notification.",
+        Text("Scheduled tasks run on time when the phone is unlocked; if it's locked, Korū sends a tap-to-run notification.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 14.dp))
         Spacer(Modifier.height(40.dp))
     }
@@ -115,7 +115,7 @@ object AgentSchedule {
             val locked = c.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked
             if (!locked && AtlasAccessibilityService.instance != null) android.os.Handler(android.os.Looper.getMainLooper()).post { AppAgent.start(c, container, r.name) }
             else com.nizam.app.feature.notify.Notifications.post(c, com.nizam.app.feature.notify.Notifications.CHANNEL_NUDGE, 960,
-                "Time for: ${r.name}", "Unlock and open Atlas › Superpowers › App agent to run it")
+                "Time for: ${r.name}", "Unlock and open Korū › Superpowers › App agent to run it")
         }
     }
 }

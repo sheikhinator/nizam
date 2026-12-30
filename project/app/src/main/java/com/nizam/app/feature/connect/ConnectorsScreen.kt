@@ -133,7 +133,7 @@ fun ConnectorsScreen(container: AppContainer) {
         if (cat == "Popular" && q.isBlank()) item {
             Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(22.dp)).background(Brush.linearGradient(listOf(Color(0xFFF97316).copy(alpha = 0.18f), Color(0xFF8B5CF6).copy(alpha = 0.12f)))).padding(16.dp)) {
                 Text("⚡ One link, thousands of apps", style = MaterialTheme.typography.titleMedium)
-                Text("Gmail, Google Sheets, Outlook, Instagram, LinkedIn and other sign-in-only apps connect through an automation hub. Connect Zapier, Composio or Pipedream once and every app you add there becomes a tool for Atlas.",
+                Text("Gmail, Google Sheets, Outlook, Instagram, LinkedIn and other sign-in-only apps connect through an automation hub. Connect Zapier, Composio or Pipedream once and every app you add there becomes a tool for Korū.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("zapier", "composio", "pipedream").mapNotNull { id -> all.firstOrNull { it.id == id } }.forEach { s -> Capsule((if (status[s.id] == true) "✓ " else "") + s.name.substringBefore(" —"), status[s.id] == true) { open = s } }
@@ -189,28 +189,28 @@ internal fun Detail(container: AppContainer, s: Service, back: () -> Unit) {
         when (s.kind) {
             "device" -> item { Text(s.notes, style = MaterialTheme.typography.bodyMedium) }
             "hub" -> {
-                item { Text("${s.name} only lets approved sign-in apps in, so Atlas reaches it through an automation hub. Connect one hub once, then add ${s.name} inside it — its actions (read, send, create…) appear as Atlas tools.",
+                item { Text("${s.name} only lets approved sign-in apps in, so Korū reaches it through an automation hub. Connect one hub once, then add ${s.name} inside it — its actions (read, send, create…) appear as Korū tools.",
                     style = MaterialTheme.typography.bodyMedium) }
                 item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Zapier" to "https://mcp.zapier.com", "Composio" to "https://mcp.composio.dev", "Pipedream" to "https://mcp.pipedream.com").forEach { (n, u) ->
                         OutlinedButton(onClick = { Share.open(c, u) }) { Text(n) } }
                 } }
-                item { Text(if (Connectors.hubConnected(c)) "✓ You have a hub connected — add ${s.name} in it and ask Atlas to use it." else "No hub connected yet: open Zapier, Composio or Pipedream in Connectors → Automation.",
+                item { Text(if (Connectors.hubConnected(c)) "✓ You have a hub connected — add ${s.name} in it and ask Korū to use it." else "No hub connected yet: open Zapier, Composio or Pipedream in Connectors → Automation.",
                     style = MaterialTheme.typography.labelLarge, color = if (Connectors.hubConnected(c)) Color(0xFF16A34A) else MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             "app" -> {
-                item { Text(if (connected) "Installed. Atlas opens it straight to the right screen, and can operate it for you with screen control." else "Not installed on this phone.",
+                item { Text(if (connected) "Installed. Korū opens it straight to the right screen, and can operate it for you with screen control." else "Not installed on this phone.",
                     style = MaterialTheme.typography.bodyMedium) }
                 item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!connected && s.pkg.isNotBlank()) Button(onClick = { Share.open(c, "market://details?id=${s.pkg}") }) { Text("Get it") }
                     s.links.keys.forEach { k -> OutlinedButton(onClick = { Connectors.openInApp(c, JSONObject().put("app", s.id).put("action", k).put("query", "Lahore").put("text", "Assalamu alaikum")).let { Feedback.show(it.second) } }) {
                         Text("Try: $k") } }
                 } }
-                item { Text("Ask Atlas things like “${when { "send" in s.links -> "send Ali ‘running late’ on ${s.name}"; "search" in s.links -> "search ${s.name} for biryani recipes"
+                item { Text("Ask Korū things like “${when { "send" in s.links -> "send Ali ‘running late’ on ${s.name}"; "search" in s.links -> "search ${s.name} for biryani recipes"
                     "directions" in s.links -> "directions to Liberty Market in ${s.name}"; else -> "open ${s.name}" }}”.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             else -> {
-                if (s.notes.isNotBlank()) item { Text(if (s.kind == "mcp") s.notes else "What Atlas can do: ${s.notes}", style = MaterialTheme.typography.bodyMedium) }
+                if (s.notes.isNotBlank()) item { Text(if (s.kind == "mcp") s.notes else "What Korū can do: ${s.notes}", style = MaterialTheme.typography.bodyMedium) }
                 if (s.tokenUrl.isNotBlank()) item { OutlinedButton(onClick = { Share.open(c, s.tokenUrl) }) { Text(if (s.kind == "mcp") "Open ${s.name.substringBefore(" —")}" else "Get your key ↗") } }
                 if (connected) {
                     item { Text("✓ Connected. Keys are sealed in this phone's hardware keystore and are never shown to the AI.", color = Color(0xFF16A34A), style = MaterialTheme.typography.bodyMedium) }
@@ -255,7 +255,7 @@ private fun CustomApi(back: () -> Unit) {
         if (style == "Header" || style == "Query") item { OutlinedTextField(header, { header = it }, Modifier.fillMaxWidth(), label = { Text(if (style == "Header") "Header name" else "Query parameter") }, singleLine = true) }
         if (style != "None") item { OutlinedTextField(token, { token = it }, Modifier.fillMaxWidth(), label = { Text("Key / token") }, singleLine = true, visualTransformation = PasswordVisualTransformation()) }
         item { OutlinedTextField(test, { test = it }, Modifier.fillMaxWidth(), label = { Text("Test path (optional), e.g. /me") }, singleLine = true) }
-        item { OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text("Notes for Atlas: useful endpoints") }, minLines = 2) }
+        item { OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text("Notes for Korū: useful endpoints") }, minLines = 2) }
         item { Button(onClick = {
             val auth = when (style) { "Bearer" -> Catalog.BEARER; "Header" -> "H:$header={token}"; "Query" -> "Q:$header={token}"; else -> "" }
             Connectors.addCustom(c, name.trim(), base.trim(), auth, test.trim(), notes.trim(), token.trim()); Feedback.show("$name added"); back()

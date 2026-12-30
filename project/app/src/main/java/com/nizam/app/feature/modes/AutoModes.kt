@@ -53,7 +53,7 @@ object AutoModes {
     /** Every Today card, so a mode changes emphasis (tools, order, sound), never hides your buddy or prayer times. */
     val FULL_CARDS = setOf("day-rings", "usually-now", "wind-down", "bento", "companion", "next-prayer", "briefing")
     val ALL = listOf(
-        ModeInfo("full", "Full Atlas", "🌐", "Everything visible", emptyList(), FULL_CARDS),
+        ModeInfo("full", "Full Korū", "🌐", "Everything visible", emptyList(), FULL_CARDS),
         ModeInfo("morning", "Morning", "🌅", "Prayer, plan and briefing", listOf(Hub.Deen, Hub.Health, Hub.Work), FULL_CARDS),
         ModeInfo("work", "Work", "💼", "Tasks, money and tools", listOf(Hub.Work, Hub.Money, Hub.Tools), FULL_CARDS),
         ModeInfo("family", "Family", "🏠", "Home, people and shared time", listOf(Hub.Home, Hub.Social, Hub.Media), FULL_CARDS),

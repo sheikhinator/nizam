@@ -220,7 +220,7 @@ fun CapsulesScreen() {
             }
 
             Text(
-                "Sealed on this phone. Atlas will not open them early, and nothing is sent anywhere.",
+                "Sealed on this phone. Korū will not open them early, and nothing is sent anywhere.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 fontSize = 11.sp,
                 modifier = Modifier.padding(top = 8.dp, bottom = 30.dp)

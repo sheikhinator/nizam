@@ -75,7 +75,7 @@ fun ResearchScreen(container: AppContainer) {
         }
         return
     }
-    AtlasScreen(title = "Deep research", subtitle = "Atlas splits your question, searches every angle at once and writes one report with sources", hub = Hub.Learn) {
+    AtlasScreen(title = "Deep research", subtitle = "Korū splits your question, searches every angle at once and writes one report with sources", hub = Hub.Learn) {
         item("ask") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), placeholder = { Text("e.g. Is solar worth it for a 5 marla house in Lahore in 2026?") }, minLines = 2)
@@ -111,7 +111,7 @@ fun FactCheckScreen(container: AppContainer) {
     var result by remember { mutableStateOf<FactCheck.Verdict?>(null) }
     var history by remember { mutableStateOf(FactCheck.store(ctx).all().reversed()) }
     fun colour(v: String) = when (v) { "TRUE" -> Color(0xFF3FA37C); "FALSE" -> Color(0xFFD9534F); "MISLEADING" -> Color(0xFFE0A030); else -> Color(0xFF8E97B8) }
-    AtlasScreen(title = "Fact check", subtitle = "Paste a forward, a headline or a claim. Atlas checks it against current sources.", hub = Hub.Learn) {
+    AtlasScreen(title = "Fact check", subtitle = "Paste a forward, a headline or a claim. Korū checks it against current sources.", hub = Hub.Learn) {
         item("in") {
             Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
                 OutlinedTextField(claim, { claim = it }, Modifier.fillMaxWidth().heightIn(min = 96.dp), placeholder = { Text("Paste the message here") })

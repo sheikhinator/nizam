@@ -110,9 +110,9 @@ private fun Machines(container: AppContainer, pcs: List<org.json.JSONObject>, on
     val c = LocalContext.current
     val setupScope = com.nizam.app.ui.design.rememberSafeScope()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("🖥  Atlas's PC", color = FG, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
-        Text("Full Linux desktops on your phone. Use them yourself, or give Atlas a task and watch it work.", color = DIM, style = MaterialTheme.typography.bodySmall)
-        if (PcAgent.queued != null) Text("A task is waiting: “${PcAgent.queued}”. Start a PC and Atlas will begin.", color = WARN, style = MaterialTheme.typography.bodySmall)
+        Text("🖥  Korū's PC", color = FG, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+        Text("Full Linux desktops on your phone. Use them yourself, or give Korū a task and watch it work.", color = DIM, style = MaterialTheme.typography.bodySmall)
+        if (PcAgent.queued != null) Text("A task is waiting: “${PcAgent.queued}”. Start a PC and Korū will begin.", color = WARN, style = MaterialTheme.typography.bodySmall)
         pcs.forEach { p ->
             val id = p.optString("id")
             Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(18.dp)).background(CARD).border(1.dp, EDGE, com.nizam.app.ui.design.labShape(18.dp)).padding(16.dp)) {
@@ -129,7 +129,7 @@ private fun Machines(container: AppContainer, pcs: List<org.json.JSONObject>, on
             }
         }
         OutlinedButton(onClick = onAdd) { Text("+ Install another PC") }
-        Text("Tip: in any Atlas chat, switch on 🖥 Use PC and Atlas will do the task here while you watch.", color = DIM, style = MaterialTheme.typography.labelSmall)
+        Text("Tip: in any Korū chat, switch on 🖥 Use PC and Korū will do the task here while you watch.", color = DIM, style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.height(40.dp))
     }
 }
@@ -148,7 +148,7 @@ private fun Installer(onDone: () -> Unit, onCancel: (() -> Unit)?) {
     val view = androidx.compose.ui.platform.LocalView.current
     androidx.compose.runtime.DisposableEffect(busy) { view.keepScreenOn = busy; onDispose { view.keepScreenOn = false } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (busy) Text("Keep Atlas open on this screen while it installs (the screen stays on).", color = WARN, style = MaterialTheme.typography.labelSmall)
+        if (busy) Text("Keep Korū open on this screen while it installs (the screen stays on).", color = WARN, style = MaterialTheme.typography.labelSmall)
         if (!com.nizam.app.core.LocalEmbedded.current) Text("Set up a PC", color = FG, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
         val p = progress
         if (p != null) Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(16.dp)).background(CARD).padding(14.dp)) {
@@ -179,7 +179,7 @@ private fun Installer(onDone: () -> Unit, onCancel: (() -> Unit)?) {
                 PcEnv.SIZES.forEach { s -> Text(s + if (s == "1080x1920") " (portrait)" else "", color = if (size == s) Color.Black else FG,
                     modifier = Modifier.clip(CircleShape).background(if (size == s) TEAL else CARD).clickable { size = s }.padding(horizontal = 12.dp, vertical = 8.dp)) }
             }
-            Text("Download: about 40–200 MB for the system, then 0.5–1.5 GB for the desktop. Use Wi-Fi and keep Atlas open while it installs.", color = DIM, style = MaterialTheme.typography.labelSmall)
+            Text("Download: about 40–200 MB for the system, then 0.5–1.5 GB for the desktop. Use Wi-Fi and keep Korū open while it installs.", color = DIM, style = MaterialTheme.typography.labelSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
                     val image = custom.ifBlank { distro.image }
@@ -347,7 +347,7 @@ private fun Desktop(container: AppContainer, id: String, changed: () -> Unit) {
                     PcAgent.cursor?.let { (x, y) -> if (PcAgent.running) { val p = Offset(ox + x * s, oy + y * s)
                         drawCircle(TEAL.copy(alpha = 0.3f), 26f, p); drawCircle(TEAL, 26f, p, style = Stroke(4f)) } }
                 }
-                if (agentBusy) Text("Atlas is using the PC · tap ✋ to take over", color = Color.Black, style = MaterialTheme.typography.labelSmall,
+                if (agentBusy) Text("Korū is using the PC · tap ✋ to take over", color = Color.Black, style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.align(Alignment.TopCenter).padding(6.dp).clip(CircleShape).background(TEAL).padding(horizontal = 10.dp, vertical = 4.dp))
             } else Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 CircularProgressIndicator(color = TEAL)
@@ -403,7 +403,7 @@ private fun Desktop(container: AppContainer, id: String, changed: () -> Unit) {
         // ── Atlas at work ──
         if (!full || panelOpen) Column(Modifier.fillMaxWidth().background(CARD).padding(10.dp)) {
             PcAgent.confirm?.let { q ->
-                Text("⚠ Atlas wants to: $q", color = WARN)
+                Text("⚠ Korū wants to: $q", color = WARN)
                 Row { Button(onClick = { PcAgent.answerConfirm(true) }) { Text("Allow") }; TextButton(onClick = { PcAgent.answerConfirm(false) }) { Text("No") } }
             }
             PcAgent.question?.let { q ->
@@ -430,7 +430,7 @@ private fun Desktop(container: AppContainer, id: String, changed: () -> Unit) {
                 }
             }
             if (!PcAgent.running) Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(taskText, { taskText = it }, placeholder = { Text("✳ Give Atlas a task on this PC…") }, modifier = Modifier.weight(1f), maxLines = 3)
+                OutlinedTextField(taskText, { taskText = it }, placeholder = { Text("✳ Give Korū a task on this PC…") }, modifier = Modifier.weight(1f), maxLines = 3)
                 Button(enabled = taskText.isNotBlank(), onClick = { PcAgent.start(container, id, taskText); taskText = ""; kb?.hide() }, modifier = Modifier.padding(start = 6.dp)) { Text("Go") }
             }
         }
@@ -442,7 +442,7 @@ private fun Fab(label: String, onClick: () -> Unit) = Box(Modifier.size(42.dp).c
     contentAlignment = Alignment.Center) { Text(label, color = FG, fontSize = 16.sp) }
 
 val PcSpecs: List<com.nizam.app.feature.nx.Spec> get() = listOf(
-    com.nizam.app.feature.nx.ScreenSpec("pc", "Atlas's PC", "A full Linux desktop on your phone, any distro; use it yourself or watch Atlas work on it",
+    com.nizam.app.feature.nx.ScreenSpec("pc", "Korū's PC", "A full Linux desktop on your phone, any distro; use it yourself or watch Korū work on it",
         androidx.compose.material.icons.Icons.Outlined.Computer, com.nizam.app.ui.design.Hub.Work,
         "pc computer desktop linux vm virtual machine ubuntu debian kali fedora arch xfce kde vnc remote use pc computer use agent") { c, o -> PcScreen(c, o) },
 )

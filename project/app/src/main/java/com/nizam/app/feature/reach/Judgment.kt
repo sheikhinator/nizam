@@ -19,7 +19,7 @@ object Judgment {
     fun on(c: Context) = Reach.p(c).getBoolean("jd_on", true)
     fun setOn(c: Context, v: Boolean) = Reach.p(c).edit().putBoolean("jd_on", v).apply()
 
-    private fun kind(source: String) = source.substringBefore(" ·").substringBefore(":").trim().ifBlank { "Atlas" }
+    private fun kind(source: String) = source.substringBefore(" ·").substringBefore(":").trim().ifBlank { "Korū" }
     fun key(action: String, source: String) = action + "|" + kind(source)
 
     fun record(c: Context, item: JSONObject, approved: Boolean) {

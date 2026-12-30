@@ -83,7 +83,7 @@ private fun Cart() {
     val skipped = list.filter { it.optString("state") == "skipped" }.sumOf { it.optDouble("price") }
     Card {
         Text("💰 ${fmtAmount(skipped)} PKR saved by waiting", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        Text("Add a want instead of buying it. Atlas asks again after 48 hours — most of the time, the want is gone.",
+        Text("Add a want instead of buying it. Korū asks again after 48 hours — most of the time, the want is gone.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(name, { name = it }, label = { Text("What do you want?") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(price, { price = it.filter { ch -> ch.isDigit() } }, label = { Text("Price (PKR)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -131,7 +131,7 @@ private fun Stakes(container: AppContainer) {
     Card {
         Text("Stake a goal", style = MaterialTheme.typography.titleMedium)
         Text("Pledge an amount you'll give away if you don't make it — to charity, or to a cause you'd hate supporting, " +
-            "for extra bite. Atlas judges from your data, so there's no fudging. You hold yourself to paying.",
+            "for extra bite. Korū judges from your data, so there's no fudging. You hold yourself to paying.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(title, { title = it }, label = { Text("Goal, e.g. two weeks of all five prayers") }, modifier = Modifier.fillMaxWidth())
         ChipRow(METRICS.keys.filter { it != "spend" }, metric, { metric = it }, labels = { METRICS[it] ?: it })

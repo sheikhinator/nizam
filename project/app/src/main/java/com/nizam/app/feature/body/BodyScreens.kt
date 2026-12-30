@@ -201,7 +201,7 @@ fun VoiceCoachScreen(container: AppContainer) {
     fun announce() = speaker.speak("Set $current of $sets. $exercise, $weight kilos, $reps reps. Go when ready.")
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        ModuleTitle("Gym voice coach", "Earbuds in, phone in your pocket — Atlas calls the sets and rests")
+        ModuleTitle("Gym voice coach", "Earbuds in, phone in your pocket — Korū calls the sets and rests")
         if (current == 0) {
             OutlinedTextField(exercise, { exercise = it }, label = { Text("Exercise") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row {

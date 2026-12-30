@@ -90,7 +90,7 @@ internal fun ToolchainScreen() {
     // which already places its content inside a scrolling LazyColumn — nesting another scrollable
     // Column inside that crashes Compose ("infinity maximum height constraints").
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Build Atlas on this phone — groundwork", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Build Korū on this phone — groundwork", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text("Android only ever runs code that was packaged inside an app when it was installed — never something downloaded afterwards. " +
             "So a real on-phone build needs a second, small companion app with the Java tools built in, which this screen is the first step toward. " +
             "This page checks your phone is ready and fetches the base files, verified byte-for-byte. It does not run anything yet.",
@@ -117,7 +117,7 @@ internal fun ToolchainScreen() {
             }) { Text("Download the base files (33 MB)") }
         }
         if (msg.isNotBlank()) Text(msg, style = MaterialTheme.typography.bodySmall)
-        Text("Next: a separate Atlas Toolchain app, built with these tools packaged in from the start, so Android will actually run them. " +
+        Text("Next: a separate Korū Toolchain app, built with these tools packaged in from the start, so Android will actually run them. " +
             "That's a real, separate build — it isn't part of this screen yet.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -129,7 +129,7 @@ private fun Check(label: String, ok: Boolean) {
 
 object ToolchainSpecs {
     val all: List<Spec> = listOf(
-        ScreenSpec("toolchain", "Build Atlas on this phone", "Groundwork for compiling Atlas without the cloud", Icons.Outlined.Build,
+        ScreenSpec("toolchain", "Build Korū on this phone", "Groundwork for compiling Korū without the cloud", Icons.Outlined.Build,
             Hub.Tools, "toolchain compiler build on device local offline gradle jdk termux") { _, _ -> ToolchainScreen() },
     )
 }

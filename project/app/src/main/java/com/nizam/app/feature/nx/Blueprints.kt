@@ -97,14 +97,14 @@ object Blueprints {
     suspend fun design(container: AppContainer, spec: Spec): JSONObject? {
         val isAi = spec is AiSpec
         val ask = buildString {
-            appendLine("Design the screen for ONE tool in Atlas, a personal Android app for a user in Pakistan (Rs, Urdu/English, Islamic context).")
+            appendLine("Design the screen for ONE tool in Korū, a personal Android app for a user in Pakistan (Rs, Urdu/English, Islamic context).")
             appendLine("Tool: ${spec.title} — ${spec.blurb}")
             appendLine(describe(spec))
             appendLine()
             appendLine("Return JSON only, shaped exactly like this:")
             appendLine("""{"emoji":"one emoji","tagline":"one short line on what this tool does for you","presets":[{"label":"2-4 words","values":{"fieldKey":"value"}}],""" +
                 (if (isAi) """"sections":[{"title":"2-4 words","widget":"one widget name","ask":"what this section must contain"}],""" else "") +
-                """"actions":[{"label":"2-4 words","do":"task|note|expense|share|whatsapp|copy|reminder","what":"the task/note text, or the amount for expense"}],"tips":["short tip"],"uses":"which of the user's Atlas data helps, or empty"}""")
+                """"actions":[{"label":"2-4 words","do":"task|note|expense|share|whatsapp|copy|reminder","what":"the task/note text, or the amount for expense"}],"tips":["short tip"],"uses":"which of the user's Korū data helps, or empty"}""")
             appendLine("Rules: 3 presets that fill real field keys with realistic, specific example values" + (if (spec is ChatSpec) " (for a chat, presets are conversation starters: values {\"say\":\"first message\"})" else "") + ".")
             if (isAi) appendLine("3-5 sections in the best order for THIS tool, each using the widget that fits its content. Widgets: " + WIDGETS.entries.joinToString("; ") { "${it.key} = ${it.value}" } + ".")
             appendLine("2-3 actions specific to this tool (e.g. 'Remind me Friday' → reminder; 'Log the deposit' → expense). 2-3 tips. Plain words, no jargon.")
@@ -226,7 +226,7 @@ fun ToolDesignerScreen(container: AppContainer) {
     val m = MaterialTheme.colorScheme
     val total = remember { Blueprints.targets().size }
     val have = if (Blueprints.running) Blueprints.done else Blueprints.count(c).coerceAtMost(total)
-    AtlasScreen(title = "Tool Designer", subtitle = "Gives every tool in Atlas its own screen: its presets, sections, buttons and tips.", hub = Hub.Tools) {
+    AtlasScreen(title = "Tool Designer", subtitle = "Gives every tool in Korū its own screen: its presets, sections, buttons and tips.", hub = Hub.Tools) {
         item("p") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {
             Text("$have of $total tools designed", fontSize = 20.sp, fontWeight = FontWeight.Bold)
             LinearProgressIndicator(progress = { have / total.toFloat().coerceAtLeast(1f) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
@@ -237,7 +237,7 @@ fun ToolDesignerScreen(container: AppContainer) {
                 if (!Blueprints.running) Capsule(if (have == 0) "Design all tools" else if (have < total) "Continue" else "All done", false) { if (have < total) Blueprints.startAll(container) else Feedback.show("Every tool is designed") }
                 else Capsule("Pause", true) { Blueprints.stop() }
             }
-            Text("Uses your AI provider: about one short request per tool, once. Tools you open before this finishes design themselves on the spot. You can keep using Atlas while it runs.",
+            Text("Uses your AI provider: about one short request per tool, once. Tools you open before this finishes design themselves on the spot. You can keep using Korū while it runs.",
                 fontSize = 12.sp, color = m.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
         } }
         item("redo") { Group(Modifier.padding(horizontal = Space.page, vertical = Space.s)) {

@@ -92,7 +92,7 @@ object Ops {
 object Evolve {
     fun store(c: Context) = JsonStore(c, "omni_evolve")
     fun block(c: Context?): String = c?.let { ctx -> store(ctx).all().filter { it.optString("state") == "approved" }.joinToString("\n") { "- " + it.optString("text") } }
-        ?.takeIf { it.isNotBlank() }?.let { "Lessons Atlas learned from its own mistakes (approved by the user):\n$it" }.orEmpty()
+        ?.takeIf { it.isNotBlank() }?.let { "Lessons Korū learned from its own mistakes (approved by the user):\n$it" }.orEmpty()
 
     suspend fun tick(c: Context) {
         val p = c.getSharedPreferences("omni_evolve", 0)
@@ -108,13 +108,13 @@ object Evolve {
         val undone = Journal.store(c).all().filter { it.optBoolean("undone") && it.optLong("t") > week }.map { "user undid ${it.optString("fn")}: ${it.optJSONObject("args")}" }.take(15)
         if (fails.isEmpty() && undone.isEmpty()) return 0
         val have = store(c).all().joinToString("\n") { "- " + it.optString("text") }
-        val o = O.aiJson(c, "You are Atlas, an AI assistant app, reviewing your own week. Things that went wrong:\n${fails.joinToString("\n")}\nActions the user undid (you got it wrong):\n${undone.joinToString("\n")}\n" +
+        val o = O.aiJson(c, "You are Korū, an AI assistant app, reviewing your own week. Things that went wrong:\n${fails.joinToString("\n")}\nActions the user undid (you got it wrong):\n${undone.joinToString("\n")}\n" +
             "Rules you already have:\n$have\nPropose up to 4 NEW short rules for yourself that would have prevented these. For each, re-check it against the failures (would it have fixed them? any side effects?). " +
             "Output only JSON: {\"rules\":[{\"text\":\"the rule, imperative, one line\",\"why\":\"which failures it fixes\",\"test\":\"how you checked it, result\",\"score\":0-100}]}", 1400) ?: return 0
         var n = 0
         O.arr(o.optJSONArray("rules")).filter { it.optInt("score") >= 50 }.forEach { r -> n++
             store(c).add(JSONObject().put("t", System.currentTimeMillis()).put("text", r.optString("text")).put("why", r.optString("why")).put("test", r.optString("test")).put("score", r.optInt("score")).put("state", "proposed")) }
-        if (n > 0) O.notify(c, 5840, "Atlas upgraded itself: $n proposals", "It studied this week's mistakes. Approve the changes you like.", "nx/selfevolve")
+        if (n > 0) O.notify(c, 5840, "Korū upgraded itself: $n proposals", "It studied this week's mistakes. Approve the changes you like.", "nx/selfevolve")
         return n
     }
 }
@@ -168,7 +168,7 @@ fun GhostRunScreen() {
     var task by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
     var board by remember { mutableStateOf<JSONObject?>(null) }
     Column {
-        OCard { OTitle("Ghost run"); OMuted("Describe something for Atlas to do in your other apps. First you see a storyboard of exactly what it will tap and what will change; it only runs when you say so.")
+        OCard { OTitle("Ghost run"); OMuted("Describe something for Korū to do in your other apps. First you see a storyboard of exactly what it will tap and what will change; it only runs when you say so.")
             OField(task, "Task (e.g. order my usual from foodpanda)", 2) { task = it }
             OBtn(if (busy) "Planning…" else "Show me the plan", task.isNotBlank() && !busy) { busy = true; scope.launch {
                 board = O.aiJson(c, "Plan how a phone agent would do this in Android apps, without doing it: \"$task\". Be realistic about the screens of the actual apps. " +
@@ -205,8 +205,8 @@ fun EvolveScreen() {
     var v by remember { mutableIntStateOf(0) }; var busy by remember { mutableStateOf(false) }
     val list = remember(v) { Evolve.store(c).all().sortedByDescending { it.optLong("t") } }
     Column {
-        OCard { OTitle("Self-evolving Atlas")
-            OMuted("Every week Atlas studies where its agents failed and what you undid, writes new rules for itself, checks each one against those mistakes, and asks you. Approved rules shape every answer from then on.")
+        OCard { OTitle("Self-evolving Korū")
+            OMuted("Every week Korū studies where its agents failed and what you undid, writes new rules for itself, checks each one against those mistakes, and asks you. Approved rules shape every answer from then on.")
             OBtn(if (busy) "Studying…" else "Review this week now", !busy) { busy = true; scope.launch { val n = Evolve.run(c); busy = false; v++
                 com.nizam.app.ui.components.Feedback.show(if (n == 0) "No mistakes worth fixing this week" else "$n proposals") } } }
         OTitle("Changelog")

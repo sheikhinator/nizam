@@ -78,7 +78,7 @@ object ModuleTemplateExchange {
         }
         val root = JSONObject(encoded)
         require(root.optString("format") == FORMAT && root.optInt("version") == VERSION) {
-            "This is not a supported Atlas module template."
+            "This is not a supported Korū module template."
         }
         val module = root.optJSONObject("module")
             ?: error("The template is missing its module schema.")

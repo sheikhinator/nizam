@@ -76,12 +76,12 @@ class WakeService : Service() {
 
     private fun foreground(): Boolean = runCatching {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("wake", "Listening for \"Atlas\"", NotificationManager.IMPORTANCE_MIN))
+        nm.createNotificationChannel(NotificationChannel("wake", "Listening for \"Korū\"", NotificationManager.IMPORTANCE_MIN))
         val stop = PendingIntent.getService(this, 2, Intent(this, WakeService::class.java).setAction("stop"), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, "wake")
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("Listening for \"Atlas…\"")
-            .setContentText("Say \"Atlas\" and what you need. Paused while the screen is off.")
+            .setContentTitle("Listening for \"Korū…\"")
+            .setContentText("Say \"Korū\" and what you need. Paused while the screen is off.")
             .addAction(Notification.Action.Builder(null, "Stop listening", stop).build())
             .setOngoing(true).build()
         if (Build.VERSION.SDK_INT >= 30) startForeground(8, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
@@ -125,7 +125,7 @@ class WakeService : Service() {
         override fun onEvent(eventType: Int, params: Bundle?) {}
     }
 
-    private val WAKE = Regex("\\b(hey |ok |okay )?(atlas|atlus|atlass|atlis)\\b[,.!]?\\s*", RegexOption.IGNORE_CASE)
+    private val WAKE = Regex("\\b(hey |ok |okay )?(korū|koru|kōru|kooroo|kuru|coru|atlas|atlus|atlass|atlis)\\b[,.!]?\\s*", RegexOption.IGNORE_CASE)
 
     private fun handle(heard: List<String>) {
         if (awaitingCommand) {
@@ -154,7 +154,7 @@ class WakeService : Service() {
             }.getOrElse { "Sorry, that didn't work: ${com.nizam.app.ui.components.Feedback.friendly(it)}" }
             container.agentMemory.addTurn(true, "🎙 $command")
             container.agentMemory.addTurn(false, reply)
-            Timeline.log(c, "voice", "Asked Atlas: ${command.take(80)}", reply.take(160))
+            Timeline.log(c, "voice", "Asked Korū: ${command.take(80)}", reply.take(160))
             main.post { say(reply) }
         }
     }

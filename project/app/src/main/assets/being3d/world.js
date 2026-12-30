@@ -1,4 +1,4 @@
-/* Atlas Being 3D home: a cozy cutaway room the Being lives in. Classic script (no modules) so it loads straight from the app. */
+/* Korū Being 3D home: a cozy cutaway room the Being lives in. Classic script (no modules) so it loads straight from the app. */
 (function () {
   'use strict';
   var T = THREE;
@@ -96,7 +96,7 @@
   rb(.5, .6, 2.2, -3.9, .3, -1.9, M(0x3a3f55, .5), .06);
   var tvCanvas = document.createElement('canvas'); tvCanvas.width = 256; tvCanvas.height = 128; var tvTex = new T.CanvasTexture(tvCanvas); tvTex.colorSpace = T.SRGBColorSpace;
   function drawTV(l1, l2) { var g = tvCanvas.getContext('2d'); var gr = g.createLinearGradient(0, 0, 256, 128); gr.addColorStop(0, '#3DF2B0'); gr.addColorStop(1, '#7A6CFF'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128); g.fillStyle = 'rgba(255,255,255,.92)'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.fillText(l1, 128, 66); g.font = '15px sans-serif'; g.fillText(l2, 128, 96); tvTex.needsUpdate = true; }
-  drawTV('Atlas Today', 'your day, at a glance');
+  drawTV('Korū Today', 'your day, at a glance');
   rb(.12, 1.2, 2.1, -4.0, 1.5, -1.9, M(0x15171e, .3), .04);
   var tv = new T.Mesh(new T.PlaneGeometry(1.95, 1.04), new T.MeshBasicMaterial({ map: tvTex })); tv.position.set(-3.93, 1.5, -1.9); tv.rotation.y = Math.PI / 2; scene.add(tv);
   // desk + monitor + chair (front-left)
@@ -205,7 +205,7 @@
   };
 
   // ── state from the app ──
-  var S = { name: 'Atlas', stage: 'Young', age: 0, mood: .6, energy: .6, curiosity: .5, hunger: .4, bond: .7, hour: 16, hue: .62, wants: [], activity: '' };
+  var S = { name: 'Korū', stage: 'Young', age: 0, mood: .6, energy: .6, curiosity: .5, hunger: .4, bond: .7, hour: 16, hue: .62, wants: [], activity: '' };
   var speed = 1, paused = false, frozen = false;
   function applyHour(h) {
     var night = h >= 20 || h < 5, dusk = h >= 17 && h < 20, dawn = h >= 5 && h < 7;

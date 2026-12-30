@@ -69,7 +69,7 @@ fun PhoneControlScreen(container: AppContainer) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)
     ) {
-        ModuleTitle("Phone control", "What Atlas is allowed to do on this phone")
+        ModuleTitle("Phone control", "What Korū is allowed to do on this phone")
 
         Section(
             title = "1 · Direct actions",
@@ -99,7 +99,7 @@ fun PhoneControlScreen(container: AppContainer) {
 
         Section(
             title = "2 · Awareness",
-            body = "Notification access lets Atlas summarise what you missed and reply through a " +
+            body = "Notification access lets Korū summarise what you missed and reply through a " +
                 "notification's reply button. Nothing is written to disk — the last 60 live in " +
                 "memory only."
         ) {
@@ -119,7 +119,7 @@ fun PhoneControlScreen(container: AppContainer) {
 
             Spacer(Modifier.height(12.dp))
             Text(
-                "Default assistant: set Atlas as the digital assistant app and a long-press on " +
+                "Default assistant: set Korū as the digital assistant app and a long-press on " +
                     "power or home opens the Curator instead of Google.",
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -131,7 +131,7 @@ fun PhoneControlScreen(container: AppContainer) {
 
         Section(
             title = "3 · Screen control",
-            body = "Atlas reads the screen and taps, types and scrolls inside other apps. This is " +
+            body = "Korū reads the screen and taps, types and scrolls inside other apps. This is " +
                 "the most powerful permission in the app, so it runs with hard limits:"
         ) {
             listOf(
@@ -162,7 +162,7 @@ fun PhoneControlScreen(container: AppContainer) {
                 )
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("Allow Atlas to control the screen", style = MaterialTheme.typography.bodyLarge)
+                    Text("Allow Korū to control the screen", style = MaterialTheme.typography.bodyLarge)
                     Text(
                         "The kill switch. Off means every screen action refuses, even with the " +
                             "service enabled.",

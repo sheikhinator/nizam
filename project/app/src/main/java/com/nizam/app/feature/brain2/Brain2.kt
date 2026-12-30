@@ -19,7 +19,7 @@ object Firewall {
 
     val RULES = listOf(
         Rule("messages", "Sending messages", "SMS, WhatsApp and replies to notifications") { a -> listOf("sms", "whatsapp", "reply", "send_message", "text_").any { a.contains(it) } },
-        Rule("calls", "Making calls", "Phone calls placed by Atlas") { a -> a == "call" || a.startsWith("call_") || a.contains("dial") },
+        Rule("calls", "Making calls", "Phone calls placed by Korū") { a -> a == "call" || a.startsWith("call_") || a.contains("dial") },
         Rule("delete", "Deleting things", "Tasks, notes, entries, modules") { a -> a.startsWith("delete") || a.contains("remove") || a.contains("clear") },
         Rule("screen", "Operating other apps", "Tapping and typing in other apps") { a -> a.startsWith("screen") || a.startsWith("app_") || a.contains("tap") || a.contains("type_text") },
         Rule("settings", "Changing phone settings", "Volume, Do Not Disturb, Wi-Fi, brightness") { a -> listOf("volume", "dnd", "brightness", "wifi", "bluetooth", "flashlight").any { a.contains(it) } },
@@ -35,7 +35,7 @@ object Firewall {
     fun check(c: Context, action: String): String? {
         val a = action.lowercase()
         val hit = RULES.firstOrNull { blocked(c, it.key) && it.match(a) } ?: return null
-        return "Blocked by your agent firewall: \"${hit.label}\" is switched off in Atlas › Firewall."
+        return "Blocked by your agent firewall: \"${hit.label}\" is switched off in Korū › Firewall."
     }
 }
 

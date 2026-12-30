@@ -38,7 +38,7 @@ object PhoneActions2 {
     fun screenTime(context: Context, days: Int): PhoneActions.Outcome {
         if (!hasUsageAccess(context)) {
             launch(context, Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-            return PhoneActions.Outcome(false, "I need Usage access to see screen time — I've opened the screen, allow Atlas there.")
+            return PhoneActions.Outcome(false, "I need Usage access to see screen time — I've opened the screen, allow Korū there.")
         }
         val usm = context.getSystemService(UsageStatsManager::class.java)
         val start = LocalDate.now().minusDays((days - 1).coerceAtLeast(0).toLong())
@@ -79,7 +79,7 @@ object PhoneActions2 {
     // ── Clipboard ─────────────────────────────────────────────────────────
     fun copy(context: Context, text: String): PhoneActions.Outcome {
         context.getSystemService(ClipboardManager::class.java)
-            .setPrimaryClip(ClipData.newPlainText("Atlas", text))
+            .setPrimaryClip(ClipData.newPlainText("Korū", text))
         return PhoneActions.Outcome(true, "Copied to clipboard")
     }
 

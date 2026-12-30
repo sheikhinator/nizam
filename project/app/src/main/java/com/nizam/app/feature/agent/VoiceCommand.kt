@@ -137,7 +137,7 @@ fun VoiceCommandBar(container: AppContainer, onOpen: (String) -> Unit, modifier:
             override fun onError(e: Int) {
                 listening = false; level = 0f
                 if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) Feedback.show("Didn't catch that — tap and try again")
-                else if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) Feedback.show("Atlas needs the microphone permission")
+                else if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) Feedback.show("Korū needs the microphone permission")
             }
             override fun onResults(b: Bundle?) {
                 listening = false; level = 0f
@@ -151,7 +151,7 @@ fun VoiceCommandBar(container: AppContainer, onOpen: (String) -> Unit, modifier:
         runCatching { rec.startListening(intent) }.onFailure { Feedback.failed("Listening", it) }
     }
     val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) listen() else Feedback.show("Atlas needs the microphone to hear commands")
+        if (ok) listen() else Feedback.show("Korū needs the microphone to hear commands")
     }
     fun tapMic() {
         com.nizam.app.ui.design.UiSound.tick()
@@ -176,10 +176,10 @@ fun VoiceCommandBar(container: AppContainer, onOpen: (String) -> Unit, modifier:
                     }
                     busy -> Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(10.dp))
-                        Text("Atlas is on it…", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
+                        Text("Korū is on it…", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
                     }
                     else -> {
-                        if (text.isEmpty()) Text("Tell Atlas what to do…", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
+                        if (text.isEmpty()) Text("Tell Korū what to do…", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
                         BasicTextField(text, { text = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
                             cursorBrush = SolidColor(cs.primary), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                             keyboardActions = KeyboardActions(onSend = { send(text) }), modifier = Modifier.fillMaxWidth())
@@ -204,7 +204,7 @@ fun VoiceCommandBar(container: AppContainer, onOpen: (String) -> Unit, modifier:
             Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(com.nizam.app.ui.design.labShape(22.dp)).background(cs.primary.copy(alpha = 0.07f)).padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     com.nizam.app.ui.design.Art3D("robot", 28.dp, float = false, shadow = false)
-                    Text("Atlas", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 6.dp).weight(1f))
+                    Text("Korū", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 6.dp).weight(1f))
                     Text(if (speakBack) "🔊" else "🔇", modifier = Modifier.clip(CircleShape).clickable { speakBack = !speakBack; if (!speakBack) speaker.stop() }.padding(6.dp))
                     Icon(Icons.Outlined.Close, "Dismiss", Modifier.size(20.dp).clip(CircleShape).clickable { reply = null; steps = emptyList(); pending = emptyList(); speaker.stop() },
                         tint = cs.onSurfaceVariant)

@@ -118,7 +118,7 @@ fun BarakahScreen(container: AppContainer) {
             Switch(silence, { on ->
                 if (on && nm?.isNotificationPolicyAccessGranted != true) {
                     c.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    com.nizam.app.ui.components.Feedback.show("Allow Atlas Do Not Disturb access, then switch this on")
+                    com.nizam.app.ui.components.Feedback.show("Allow Korū Do Not Disturb access, then switch this on")
                 } else { SalahGuard.setSilence(c, on); silence = on }
             })
         }
@@ -126,7 +126,7 @@ fun BarakahScreen(container: AppContainer) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Move events off prayer times", style = MaterialTheme.typography.bodyLarge)
-                Text("When Atlas adds a calendar event that lands on a prayer, it moves it to just after — and tells you.",
+                Text("When Korū adds a calendar event that lands on a prayer, it moves it to just after — and tells you.",
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Switch(shift, { SalahGuard.setShift(c, it); shift = it })

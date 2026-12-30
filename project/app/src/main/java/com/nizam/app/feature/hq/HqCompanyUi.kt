@@ -83,7 +83,7 @@ private fun stars(v: Float) = "★".repeat(v.toInt().coerceIn(0, 5)) + (if (v - 
 @Composable
 fun CompanySheet(container: AppContainer, startTab: String, chatter: List<String>, openAgent: (String) -> Unit, openHire: () -> Unit, open: (String) -> Unit) {
     var tab by remember { mutableStateOf(startTab) }
-    Text("🏢 Atlas HQ", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    Text("🏢 Korū HQ", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("overview" to "📊 Overview", "insights" to "🧭 Insights", "people" to "👥 People", "goals" to "🎯 Goals", "ops" to "💚 Team", "boardroom" to "🏛️ Boardroom", "clients" to "🤝 Clients", "rival" to "⚔️ Rival", "board" to "📋 Board", "chat" to "💬 Chat", "wiki" to "📚 Wiki", "settings" to "⚙️ Rules").forEach { (id, l) ->
             Capsule(l, tab == id) { tab = id }
@@ -288,7 +288,7 @@ private fun ChatTab(chatter: List<String>) {
             Row(Modifier.padding(top = 8.dp)) {
                 Text(a?.emoji ?: "🧭", fontSize = 20.sp); Spacer(Modifier.width(8.dp))
                 Column {
-                    Text((a?.name ?: "Atlas") + "  ·  " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at)), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text((a?.name ?: "Korū") + "  ·  " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at)), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Text(text, fontSize = 13.sp)
                 }
             }

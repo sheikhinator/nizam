@@ -55,7 +55,7 @@ object AppLibrary {
         val src = File(path)
         if (!src.exists()) return "I can't find that APK."
         val v = Shield.check(c, src)
-        if (!v.safe) return "Atlas's shield stopped this APK: ${v.why}. It's kept aside and won't be opened."
+        if (!v.safe) return "Korū's shield stopped this APK: ${v.why}. It's kept aside and won't be opened."
         val pm = c.packageManager
         @Suppress("DEPRECATION")
         val info = pm.getPackageArchiveInfo(src.path, PackageManager.GET_ACTIVITIES or PackageManager.GET_PERMISSIONS)
@@ -93,7 +93,7 @@ object AppLibrary {
         val entry = Entry(info.packageName, label, info.versionName.orEmpty(), keep.path, icon, summary, perms, screens)
         save(c, all(c).filterNot { it.pkg == entry.pkg } + entry)
         Vault.of(c).touch("app", label, summary.take(1500), 1.0)
-        return "$label is in your App library. $summary\n\nYou can install it with a yes, or I can make an Atlas app inspired by it. [open:living/library]"
+        return "$label is in your App library. $summary\n\nYou can install it with a yes, or I can make an Korū app inspired by it. [open:living/library]"
     }
 
     /** Asks Android to install the APK. Android itself shows the final Install button; this only runs after the user's yes. */
@@ -111,13 +111,13 @@ object AppLibrary {
         c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
     }.getOrDefault(false)
 
-    private const val INSPIRED_RULES = """You design ORIGINAL apps for Atlas, inspired by what another app does, never copying it.
+    private const val INSPIRED_RULES = """You design ORIGINAL apps for Korū, inspired by what another app does, never copying it.
 Rules:
 - Your own name, own colours, own layout and own words. Never use the other app's name, logo, icons, art, sounds or text.
-- Do what the app does well, fix what its users complain about, and add Atlas's strengths (it can call Atlas's AI with atlas.ask(text) which returns a Promise of text).
+- Do what the app does well, fix what its users complain about, and add Korū's strengths (it can call Korū's AI with atlas.ask(text) which returns a Promise of text).
 - It must really work: real screens, real lists and forms, data kept with atlas.set(key, value) and atlas.get(key).
 - Phone first, one self-contained HTML file with inline CSS and JS. Light and dark follow prefers-color-scheme.
-- Offer 2 to 6 tools to Atlas with atlas.tool(name, about, ["args"], function(args){...}).
+- Offer 2 to 6 tools to Korū with atlas.tool(name, about, ["args"], function(args){...}).
 Reply with two fenced blocks: ```html with the page, then ```json with {"name":"your own name","about":"one sentence","color":"#hex","tools":[{"name":"","about":"","args":[]}]}"""
 
     /** Makes Atlas's own app inspired by another: by what it does and what its users wish it did better. */
@@ -131,16 +131,16 @@ Reply with two fenced blocks: ```html with the page, then ```json with {"name":"
         val out = runCatching { com.nizam.app.net.Ai.generate(container.settingsRepository, prompt, "$INSPIRED_RULES [[group]]", 16000) }.getOrDefault("")
         val page = com.nizam.app.feature.repos.Rebuild.html(out) ?: return "The AI didn't manage a working app this time. A model with a big output (Astra or Gemini) does this best."
         val j = com.nizam.app.feature.repos.Rebuild.json(out.substringAfter(page.takeLast(40), out)) ?: JSONObject()
-        val name = j.optString("name").takeIf { it.isNotBlank() && !it.contains(of, true) } ?: "Atlas ${of.split(' ').first()} studio"
+        val name = j.optString("name").takeIf { it.isNotBlank() && !it.contains(of, true) } ?: "Korū ${of.split(' ').first()} studio"
         val id = "made-" + name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').take(24)
         java.io.File(RepoStore.site(c, id), "index.html").writeText(page)
-        val m = RepoModule(id = id, repo = "atlas/$id", name = name, about = j.optString("about").ifBlank { "Atlas's own app, inspired by what $of does." }, kind = "rebuilt",
+        val m = RepoModule(id = id, repo = "atlas/$id", name = name, about = j.optString("about").ifBlank { "Korū's own app, inspired by what $of does." }, kind = "rebuilt",
             version = "1", color = j.optString("color", "#3B5BDB").takeIf { it.startsWith("#") } ?: "#3B5BDB",
-            tools = RepoStore.toolsFrom(j.optJSONArray("tools")), note = "Made by Atlas, inspired by $of. Its own design and code.")
+            tools = RepoStore.toolsFrom(j.optJSONArray("tools")), note = "Made by Korū, inspired by $of. Its own design and code.")
         RepoStore.put(c, m)
         get(c, of)?.let { e -> save(c, all(c).map { if (it.pkg == e.pkg) it.copy(inspired = id) else it }) }
         Vault.of(c).let { v -> v.link(v.touch("app", name, m.about), v.touch("app", of), "inspired by") }
-        return "I made $name, Atlas's own app inspired by $of, with what its users asked for. It's in your App library. [open:repos/open/$id]"
+        return "I made $name, Korū's own app inspired by $of, with what its users asked for. It's in your App library. [open:repos/open/$id]"
     }
 
     /**
@@ -149,9 +149,9 @@ Reply with two fenced blocks: ```html with the page, then ```json with {"name":"
      */
     suspend fun exportApk(container: AppContainer, moduleId: String, appName: String = ""): String {
         val c = container.appContext
-        val m = RepoStore.get(c, moduleId) ?: return "I can't find that app in Atlas."
+        val m = RepoStore.get(c, moduleId) ?: return "I can't find that app in Korū."
         val page = File(RepoStore.site(c, m.id), m.entry).takeIf { it.exists() } ?: return "${m.name} has no page to package."
-        val kit = Engines.find("android") ?: return "Atlas's app-making kit isn't available."
+        val kit = Engines.find("android") ?: return "Korū's app-making kit isn't available."
         Engines.ensure(c, kit)?.let { return it }
         val name = appName.ifBlank { m.name }
         val pkg = "com.atlas.made." + m.id.replace(Regex("[^a-z0-9]"), "").take(30).ifBlank { "app" }
@@ -187,7 +187,7 @@ public class Main extends Activity {
     w.addJavascriptInterface(new Bridge(getSharedPreferences("app", 0)), "AtlasStore");
     w.setWebViewClient(new WebViewClient() {
       @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap f) {
-        v.evaluateJavascript("window.atlas={get:function(k){try{return JSON.parse(AtlasStore.get(k))}catch(e){return null}},set:function(k,v){AtlasStore.set(k,JSON.stringify(v))},tool:function(){},ask:function(){return Promise.resolve('This app runs on its own, without Atlas.')}};", null);
+        v.evaluateJavascript("window.atlas={get:function(k){try{return JSON.parse(AtlasStore.get(k))}catch(e){return null}},set:function(k,v){AtlasStore.set(k,JSON.stringify(v))},tool:function(){},ask:function(){return Promise.resolve('This app runs on its own, without Korū.')}};", null);
       }
     });
     w.loadUrl("file:///android_asset/index.html");
@@ -207,7 +207,7 @@ public class Main extends Activity {
         val safe = name.replace(Regex("[^A-Za-z0-9]+"), "-").trim('-').ifBlank { "app" }
         val r = Engines.shell(c, "cd $outLinux && aapt package -f -M AndroidManifest.xml -A assets -I $jar -F unsigned.apk && aapt add unsigned.apk classes.dex >/dev/null && " +
             "zipalign -f 4 unsigned.apk aligned.apk && (test -f /root/.atlas-made.jks || keytool -genkeypair -keystore /root/.atlas-made.jks -storepass atlas-made -keypass atlas-made " +
-            "-alias made -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Made with Atlas') && apksigner sign --ks /root/.atlas-made.jks --ks-pass pass:atlas-made " +
+            "-alias made -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Made with Korū') && apksigner sign --ks /root/.atlas-made.jks --ks-pass pass:atlas-made " +
             "--out '$safe.apk' aligned.apk && ls -la '$safe.apk'", 900)
         val apk = File(outHost, "$safe.apk")
         if (r.code != 0 || !apk.exists()) return "Building the app failed at packaging: " + r.out.takeLast(400)
@@ -217,6 +217,6 @@ public class Main extends Activity {
         return "I made ${keep.name}, a signed Android app of ${m.name}. It's in your App library; it installs only when you say yes."
     }
 
-    fun summary(c: Context): String = all(c).joinToString("\n") { "- ${it.label} (${it.pkg})" + if (it.inspired.isNotBlank()) ", with Atlas's own inspired version" else "" }
-        .ifBlank { "The App library is empty. Send Atlas an APK to take one in." }
+    fun summary(c: Context): String = all(c).joinToString("\n") { "- ${it.label} (${it.pkg})" + if (it.inspired.isNotBlank()) ", with Korū's own inspired version" else "" }
+        .ifBlank { "The App library is empty. Send Korū an APK to take one in." }
 }

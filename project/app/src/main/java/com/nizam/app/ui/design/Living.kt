@@ -170,7 +170,7 @@ fun ElderHome(greeting: String, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxSize().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
         Text(greeting, style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(vertical = Space.l))
         val tiles = listOf(
-            Triple("Talk to Atlas", Icons.Outlined.Mic, "voice"),
+            Triple("Talk to Korū", Icons.Outlined.Mic, "voice"),
             Triple("Prayer times", Icons.Outlined.Mosque, "prayer"),
             Triple("Medicines", Icons.Outlined.LocalPharmacy, "medicines"),
             Triple("Call family", Icons.Outlined.Call, "power/guardian")

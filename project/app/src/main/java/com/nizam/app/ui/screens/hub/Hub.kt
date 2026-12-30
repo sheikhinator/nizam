@@ -43,7 +43,7 @@ fun HubScreen(title: String, subtitle: String, sections: List<HubSection>, onOpe
             Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 20.dp, bottom = 8.dp)) {
                 androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Text(title, style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
-                    if (title == "Atlas") com.nizam.app.ui.design.AtlasOrb(com.nizam.app.ui.design.OrbState.Idle, diameter = 52.dp)
+                    if (title == "Korū") com.nizam.app.ui.design.AtlasOrb(com.nizam.app.ui.design.OrbState.Idle, diameter = 52.dp)
                 }
                 if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
@@ -85,7 +85,7 @@ fun HubScreen(title: String, subtitle: String, sections: List<HubSection>, onOpe
 // ── The four hubs of Me, and the Atlas tab ──────────────────────────────────
 
 @Composable
-fun AtlasHub(onOpen: (String) -> Unit) = HubScreen("Atlas", "Everything that acts for you", listOf(
+fun AtlasHub(onOpen: (String) -> Unit) = HubScreen("Korū", "Everything that acts for you", listOf(
     HubSection("", listOf(
         HubRow("Chat", "Ask, log, search, act", Routes.ASSISTANT),
         HubRow("Standing orders", "Autopilot, wake word, co-pilot, replay", Routes.JARVIS),
@@ -108,10 +108,10 @@ fun AtlasHub(onOpen: (String) -> Unit) = HubScreen("Atlas", "Everything that act
         HubRow("Teach and scripts", "Corrections it keeps, sequences you run", Routes.YOU),
         HubRow("Plan my day", "Time-blocked around prayers and work", Routes.PLAN),
 HubRow("Agent memory", "What it remembers from your chats", Routes.AGENT),
-        HubRow("What Atlas knows", "Beliefs about you and lessons it learned — edit or forget any", Routes.KNOWSME),
+        HubRow("What Korū knows", "Beliefs about you and lessons it learned — edit or forget any", Routes.KNOWSME),
         HubRow("Skills", "Saved action sequences, run in one tap or by name", Routes.SKILLS),
-        HubRow("Agent firewall", "Categories Atlas is never allowed to do", Routes.FIREWALL),
-        HubRow("Activity", "Receipts for everything Atlas did", Routes.ACTIVITY)
+        HubRow("Agent firewall", "Categories Korū is never allowed to do", Routes.FIREWALL),
+        HubRow("Activity", "Receipts for everything Korū did", Routes.ACTIVITY)
     ))
 ), onOpen)
 
@@ -170,7 +170,7 @@ fun WellbeingHub(onOpen: (String) -> Unit) = HubScreen("Wellbeing", "Attention, 
         HubRow("Thought reframe", "Catch it, check it, rewrite it", Routes.REFRAME),
         HubRow("Night companion", "Set the day down", Routes.NIGHT),
         HubRow("Voice", "Bubble, driving, journal, coach", Routes.VOICE),
-        HubRow("Voice journal", "Talk it out; Atlas files it", Routes.VOICE_JOURNAL),
+        HubRow("Voice journal", "Talk it out; Korū files it", Routes.VOICE_JOURNAL),
         HubRow("Driving mode", "Big buttons, spoken answers", Routes.DRIVE),
         HubRow("Rehearsal coach", "Pace, fillers, structure", Routes.REHEARSE),
         HubRow("Focus shield", "Block apps for a while", Routes.SHIELD)

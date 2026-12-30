@@ -131,7 +131,7 @@ object Mcp {
         rpc(server, "initialize", JSONObject()
             .put("protocolVersion", "2025-06-18")
             .put("capabilities", JSONObject())
-            .put("clientInfo", JSONObject().put("name", "Atlas").put("version", "1.0")))
+            .put("clientInfo", JSONObject().put("name", "Korū").put("version", "1.0")))
 
     suspend fun tools(server: McpServer, refresh: Boolean = false): List<McpTool> {
         if (!refresh && System.currentTimeMillis() - (toolCacheAt[server.url] ?: 0) < TOOL_TTL)

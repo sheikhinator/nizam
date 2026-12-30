@@ -65,7 +65,7 @@ object Engines {
         Engine("jadx", "APK reader", "decompile an APK to see its screens, code and resources", listOf("openjdk-17-jre-headless", "unzip", "curl", "python3"),
             setup = "test -x /opt/jadx/bin/jadx || (cd /tmp && curl -sL \$(curl -s https://api.github.com/repos/skylot/jadx/releases/latest | python3 -c \"import sys,json; print([a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if a['name'].startswith('jadx-') and a['name'].endswith('.zip') and 'gui' not in a['name']][0])\") -o jadx.zip && mkdir -p /opt/jadx && unzip -oq jadx.zip -d /opt/jadx && chmod +x /opt/jadx/bin/jadx)"),
         Engine("clamav", "ClamAV", "deep virus scan with the open ClamAV database", listOf("clamav"), setup = "freshclam --quiet || true", heavy = true),
-        Engine("search", "Own search index", "keep and search Atlas's own index of pages it has read", pip = listOf("whoosh"))
+        Engine("search", "Own search index", "keep and search Korū's own index of pages it has read", pip = listOf("whoosh"))
     )
 
     fun find(id: String) = ALL.firstOrNull { it.id == id || it.title.equals(id, true) }
@@ -84,7 +84,7 @@ object Engines {
     /** Installs an engine the first time; afterwards returns at once. Null means ready; otherwise the reason it isn't. */
     suspend fun ensure(c: Context, e: Engine): String? {
         if (ready(c, e.id)) return null
-        val d = linux(c) ?: return "Atlas's Linux computer couldn't be set up on this phone."
+        val d = linux(c) ?: return "Korū's Linux computer couldn't be set up on this phone."
         val steps = buildList {
             if (e.apt.isNotEmpty()) add("(apt-get update -qq || true) && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ${e.apt.joinToString(" ")}")
             if (e.pip.isNotEmpty()) {
@@ -103,7 +103,7 @@ object Engines {
     }
 
     suspend fun shell(c: Context, cmd: String, timeoutSec: Long = 300): LinuxEnv.Run {
-        val d = linux(c) ?: return LinuxEnv.Run(127, "Atlas's Linux computer isn't available on this phone.", false)
+        val d = linux(c) ?: return LinuxEnv.Run(127, "Korū's Linux computer isn't available on this phone.", false)
         return LinuxEnv.run(c, cmd, "/root/projects", timeoutSec, d)
     }
 

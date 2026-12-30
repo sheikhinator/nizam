@@ -185,7 +185,7 @@ private fun PlaceRemindersScreen() {
     var status by remember { mutableStateOf("") }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Atlas checks the phone's last known location in the background and tells you once a day when you're near a saved place. Nothing is sent anywhere and no trail is kept.", style = MaterialTheme.typography.bodyMedium)
+        Text("Korū checks the phone's last known location in the background and tells you once a day when you're near a saved place. Nothing is sent anywhere and no trail is kept.", style = MaterialTheme.typography.bodyMedium)
         if (!granted) TextButton(onClick = { ask.launch(Manifest.permission.ACCESS_FINE_LOCATION) }) { Text("Allow location") }
         OutlinedTextField(name, { name = it }, label = { Text("Place name (e.g. Sunday market)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(text, { text = it }, label = { Text("Remind me to…") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -207,7 +207,7 @@ private fun EyeBreaksScreen() {
     val c = LocalContext.current
     var on by remember { mutableStateOf(EyeBreaks.on(c)) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Every 45 minutes or so while the screen is on (8am–10pm), Atlas suggests a break: look 20 feet away for 20 seconds, blink, stretch, sit tall. It stays quiet in Worship, Focus, Night and driving modes.", style = MaterialTheme.typography.bodyMedium)
+        Text("Every 45 minutes or so while the screen is on (8am–10pm), Korū suggests a break: look 20 feet away for 20 seconds, blink, stretch, sit tall. It stays quiet in Worship, Focus, Night and driving modes.", style = MaterialTheme.typography.bodyMedium)
         Row(verticalAlignment = Alignment.CenterVertically) { Text("Remind me", Modifier.weight(1f)); Switch(on, { on = it; EyeBreaks.set(c, it) }) }
     }
 }
@@ -320,7 +320,7 @@ private fun RoundUpScreen(container: AppContainer) {
     val ex = txns.filter { it.kind == "EXPENSE" && it.localDate >= since }
     val pot = ex.sumOf { val r = it.amount % step; if (r == 0.0) 0.0 else step - r }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Atlas pretends each expense was rounded up to the next Rs $step. When you decide to move that amount into savings, tap the button and the pot resets.", style = MaterialTheme.typography.bodyMedium)
+        Text("Korū pretends each expense was rounded up to the next Rs $step. When you decide to move that amount into savings, tap the button and the pot resets.", style = MaterialTheme.typography.bodyMedium)
         Row(Modifier.horizontalScroll(rememberScrollState())) { listOf(10, 50, 100).forEach { s -> TextButton(onClick = { step = s; p.edit().putInt("step", s).apply() }) { Text("Rs $s", fontWeight = if (step == s) FontWeight.Bold else FontWeight.Normal) } } }
         com.nizam.app.ui.design.CountUp(pot, prefix = "Rs ", style = MaterialTheme.typography.displaySmall)
         Text("from ${ex.size} expenses since $since", style = MaterialTheme.typography.bodySmall)

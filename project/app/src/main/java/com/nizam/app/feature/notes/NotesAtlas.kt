@@ -83,7 +83,7 @@ fun NoteAtlasDialog(title: String, body: String, notes: List<Note>, onReplace: (
             busy = null
         }
     }
-    AlertDialog(onDismissRequest = close, title = { Text("✦ Atlas, on this note") },
+    AlertDialog(onDismissRequest = close, title = { Text("✦ Korū, on this note") },
         text = {
             Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(

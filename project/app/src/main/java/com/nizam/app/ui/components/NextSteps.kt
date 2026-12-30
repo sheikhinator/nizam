@@ -56,9 +56,9 @@ object NextSteps {
     /** Added to every chat's instructions (inside [RichFormat.GUIDE]). */
     const val GUIDE = " When your answer leads to things the user could do next, end it with a fenced code block whose language is just the word next (three backticks, next, a new line, the JSON array, a new line, three backticks) holding exactly the steps this particular answer calls for (one for a single obvious action, more for a plan with several actions, none when nothing follows) " +
         "[{\"label\":\"Save the budget\",\"kind\":\"do\",\"detail\":\"Create a budget 'Gold launch' of PKR 340,000 for November\"}]. " +
-        "label: a short button text (2–6 words, starts with a verb). kind: \"do\" = Atlas performs it with its tools (add a task, reminder, event or alarm; " +
+        "label: a short button text (2–6 words, starts with a verb). kind: \"do\" = Korū performs it with its tools (add a task, reminder, event or alarm; " +
         "log an expense, income, meal, water, workout or prayer; set a budget or goal; save a note; start a timer; create a tracker) and detail must hold every " +
-        "value needed (amounts, dates, names); \"open\" = show a screen or tool of Atlas, detail = its name (Tasks, Calendar, Budget, Prayer, Notes, Arcade…); " +
+        "value needed (amounts, dates, names); \"open\" = show a screen or tool of Korū, detail = its name (Tasks, Calendar, Budget, Prayer, Notes, Arcade…); " +
         "\"search\" = look it up on the web, detail = the query; \"ask\" = a follow-up for you to answer or write, detail = the message as the user would send it. " +
         "Only steps that truly follow from this answer and that the user will likely want next, never invented figures, none for small talk or a simple fact, " +
         "and never anything about the vault. Do not also list the same steps as plain text buttons."
@@ -244,7 +244,7 @@ internal fun NextStepsCard(steps: List<NextSteps.Step>, context: String) {
                         Text(s.label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(when {
                             st != null && st.note.isNotBlank() -> st.note
-                            else -> s.kind.verb + when (s.kind) { NextSteps.Kind.DO -> " it for me"; NextSteps.Kind.OPEN -> " in Atlas"; NextSteps.Kind.SEARCH -> " the web"; NextSteps.Kind.ASK -> " Atlas" }
+                            else -> s.kind.verb + when (s.kind) { NextSteps.Kind.DO -> " it for me"; NextSteps.Kind.OPEN -> " in Korū"; NextSteps.Kind.SEARCH -> " the web"; NextSteps.Kind.ASK -> " Korū" }
                         }, style = MaterialTheme.typography.labelSmall, color = if (st?.ok == false) cs.error else cs.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     }
                     if (st == null || st.ok == false) Text(if (st?.ok == false) "Retry" else "›", style = MaterialTheme.typography.titleMedium, color = cs.primary, modifier = Modifier.padding(start = 6.dp))

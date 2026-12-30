@@ -231,7 +231,7 @@ object Hq {
         // a meeting you called: everyone invited walks to the table first
         pendingMeeting(c)?.let { pm ->
             return JSONObject().put("members", pm.optJSONArray("members") ?: JSONArray()).put("topic", pm.optString("topic")).put("speaking", "")
-                .put("kind", "meeting").put("gathering", true).put("log", JSONArray().put(JSONObject().put("who", "🧭 Atlas").put("text", "Gathering everyone at the table…").put("kind", "msg")))
+                .put("kind", "meeting").put("gathering", true).put("log", JSONArray().put(JSONObject().put("who", "🧭 Korū").put("text", "Gathering everyone at the table…").put("kind", "msg")))
         }
         fun liveOf(t: JSONObject): Boolean { val id = t.optString("id"); return t.optString("status") == "running" || Crew.busyAgents.values.any { it == id } }
         val table = tableThread(c)?.let { Crew.thread(c, it) }?.takeIf { liveOf(it) }
@@ -250,7 +250,7 @@ object Hq {
         val names = Crew.agents(c).associateBy { it.id }
         val log = JSONArray()
         m.filter { it.optString("kind") in SPOKEN || it.optString("kind") == "tool" }.takeLast(4).forEach { x ->
-            val who = names[x.optString("from")]?.let { "${it.emoji} ${it.name}" } ?: if (x.optString("from") == "you") "🙂 You" else "Atlas"
+            val who = names[x.optString("from")]?.let { "${it.emoji} ${it.name}" } ?: if (x.optString("from") == "you") "🙂 You" else "Korū"
             log.put(JSONObject().put("who", who).put("text", clean(x.optString("text"), 160)).put("kind", x.optString("kind")))
         }
         val speaking = members.firstOrNull { Crew.busyAgents[it] == tid }
@@ -325,7 +325,7 @@ object Hq {
                 out += Change(names[m.optString("from")] ?: "You", clean(txt.removePrefix("✓"), 120), m.optLong("t"))
         } }
         ApprovalInbox.store(c).all().filter { it.optString("state") == "done" && it.optLong("at") > since && it.optString("thread").isBlank() }
-            .forEach { out += Change(it.optString("source").ifBlank { "Atlas" }, clean(it.optString("action").replace('_', ' ') + " — " + it.optString("result"), 120), it.optLong("at")) }
+            .forEach { out += Change(it.optString("source").ifBlank { "Korū" }, clean(it.optString("action").replace('_', ' ') + " — " + it.optString("result"), 120), it.optLong("at")) }
         return out.sortedByDescending { it.t }
     }
 
@@ -372,7 +372,7 @@ object Hq {
         o.put("leaving", JSONArray(gone.toList()))
         val team = Crew.agents(c).associateBy { it.id }
         o.put("chat", JSONArray(Company.chat.toList().takeLast(8).map { ch ->
-            JSONObject().put("from", team[ch.from]?.let { "${it.emoji} ${it.name}" } ?: "Atlas").put("to", team[ch.to]?.name ?: "").put("text", ch.text).put("at", ch.at)
+            JSONObject().put("from", team[ch.from]?.let { "${it.emoji} ${it.name}" } ?: "Korū").put("to", team[ch.to]?.name ?: "").put("text", ch.text).put("at", ch.at)
         }))
         // budget jar
         val names = Crew.agents(c).map { it.name }

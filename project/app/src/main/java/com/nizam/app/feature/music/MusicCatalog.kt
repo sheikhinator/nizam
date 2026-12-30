@@ -17,7 +17,7 @@ data class MusicCard(val id: String, val title: String, val subtitle: String, va
  */
 object Audius {
     @Volatile private var host: String? = null
-    private const val APP = "app_name=Atlas"
+    private const val APP = "app_name=Korū"
 
     private suspend fun host(): String {
         host?.let { return it }

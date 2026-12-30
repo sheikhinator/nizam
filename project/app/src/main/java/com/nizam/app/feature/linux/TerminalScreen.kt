@@ -143,8 +143,8 @@ fun TerminalScreen() {
 
         if (showSetup || (ready.isEmpty() && Terminals.tabs.isEmpty())) {
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Atlas Terminal", style = MaterialTheme.typography.headlineSmall, color = Color.White, fontWeight = FontWeight.Bold)
-                Text("A real Linux on your phone, no root. Install one (or both); your projects folder is shared with Atlas Code at /root/projects. The vault and Atlas's data are never visible here.",
+                Text("Korū Terminal", style = MaterialTheme.typography.headlineSmall, color = Color.White, fontWeight = FontWeight.Bold)
+                Text("A real Linux on your phone, no root. Install one (or both); your projects folder is shared with Korū Code at /root/projects. The vault and Korū's data are never visible here.",
                     color = Color(0xFF94A3B8), style = MaterialTheme.typography.bodyMedium)
                 if (!LinuxEnv.available(c)) Text("This build doesn't include the Linux runtime.", color = Color(0xFFF87171))
                 LinuxEnv.Distro.values().forEach { d ->
@@ -164,8 +164,8 @@ fun TerminalScreen() {
                                 scope.launch { val ok = LinuxEnv.install(c, d); installing = false; refresh++
                                     if (ok) { showSetup = false; Terminals.open(c, d)
                                         // so git and friends are there from the start
-                                        Terminals.send(if (d == LinuxEnv.Distro.ALPINE) "apk update && apk add git bash curl nano python3 && clear && echo 'Atlas Terminal ready ✓'\n"
-                                            else "apt update && DEBIAN_FRONTEND=noninteractive apt install -y git curl nano python3 && clear && echo 'Atlas Terminal ready ✓'\n") } }
+                                        Terminals.send(if (d == LinuxEnv.Distro.ALPINE) "apk update && apk add git bash curl nano python3 && clear && echo 'Korū Terminal ready ✓'\n"
+                                            else "apt update && DEBIAN_FRONTEND=noninteractive apt install -y git curl nano python3 && clear && echo 'Korū Terminal ready ✓'\n") } }
                             }) { Text("Install") }
                             else {
                                 Button(onClick = { showSetup = false; LinuxEnv.setPreferred(c, d); Terminals.open(c, d) }) { Text("Open") }

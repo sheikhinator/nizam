@@ -134,7 +134,7 @@ object WonderTalk {
             busy(channel, "Waking my past self") { Life.talkToPast(container, days, rest.substringAfter(":", rest).trim().ifBlank { "How are you, and what do you care about?" }) }; return true }
         // ── 25. living being
         if (r("^(living being|be alive on my home ?screen|home ?screen being|show me you alive)$").matches(low)) {
-            card("Me, alive", WonderStore.wonder("being"), WonderStore.text("To keep me on your home screen: long-press an empty spot, tap Widgets, find Atlas and drag **Atlas, alive** out. I breathe there and change colour with my mood. Tap me to talk.")); return true }
+            card("Me, alive", WonderStore.wonder("being"), WonderStore.text("To keep me on your home screen: long-press an empty spot, tap Widgets, find Korū and drag **Korū, alive** out. I breathe there and change colour with my mood. Tap me to talk.")); return true }
         // ── 26. weekly animated show
         if (r("^(make|new) (an |this week'?s )?episode$").matches(low)) { busy(channel, "Writing this week's episode") { Life.episode(container) }; return true }
         r("^(play|watch) (your |the )?(show|episode)( (\\d+))?$").find(low)?.let { m -> DuetStore.post(channel, Life.playEpisode(c, m.groupValues[5].toIntOrNull() ?: 0)); return true }

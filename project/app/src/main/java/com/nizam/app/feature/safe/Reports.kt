@@ -115,7 +115,7 @@ object Reports {
         var login = prefs.getString("login", "").orEmpty()
         if (login.isBlank()) {
             val (code, body) = call(token, "GET", "https://api.github.com/user")
-            if (code != 200) return null to "GitHub didn't accept the token saved in Atlas ($code)."
+            if (code != 200) return null to "GitHub didn't accept the token saved in Korū ($code)."
             login = JSONObject(body).optString("login"); prefs.edit().putString("login", login).apply()
         }
         val (code, body) = call(token, "GET", "https://api.github.com/repos/$login/$REPO")
@@ -124,7 +124,7 @@ object Reports {
             else null to "Your $REPO repo on GitHub is public, so I didn't send the report. Make it private and tap Send again."
         }
         val (mk, _) = call(token, "POST", "https://api.github.com/user/repos",
-            JSONObject().put("name", REPO).put("private", true).put("auto_init", true).put("description", "Atlas problem reports (private)"))
+            JSONObject().put("name", REPO).put("private", true).put("auto_init", true).put("description", "Korū problem reports (private)"))
         if (mk in 200..299) { Thread.sleep(1500); return login to null }
         return null to "Your GitHub token can't make the private reports repo ($mk). Make a private repo called $REPO on GitHub, then tap Send again."
     }
@@ -175,7 +175,7 @@ object Reports {
             if (fresh.isEmpty()) return@launch
             val head = fresh.first().lineSequence().first()
             val title = "[crash] " + head.substringAfter("] ").take(100)
-            val r = send(c, title, "Atlas stopped unexpectedly (${fresh.size} crash${if (fresh.size > 1) "es" else ""} since the last report). Sent automatically.", null, null, fresh.joinToString("\n\n"))
+            val r = send(c, title, "Korū stopped unexpectedly (${fresh.size} crash${if (fresh.size > 1) "es" else ""} since the last report). Sent automatically.", null, null, fresh.joinToString("\n\n"))
             if (r.startsWith("Sent")) prefs.edit().putString("crash_sent", head).apply()
         }
     }
@@ -222,7 +222,7 @@ fun ReportButton(modifier: Modifier = Modifier, route: () -> String? = { Reports
             title = { Text("Report a problem") },
             text = {
                 Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-                    Text("Sends this screen, your last steps and Atlas's recent logs to your private $REPO_NAME repo on GitHub. Your chats and files aren't sent.",
+                    Text("Sends this screen, your last steps and Korū's recent logs to your private $REPO_NAME repo on GitHub. Your chats and files aren't sent.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(note, { note = it }, label = { Text("What went wrong? (optional)") }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), minLines = 2)
                     if (needToken) OutlinedTextField(token, { token = it }, label = { Text("GitHub token") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
@@ -267,13 +267,13 @@ private fun RepairPanel() {
                 androidx.compose.foundation.layout.Row {
                     TextButton(onClick = {
                         val cm = c.getSystemService(android.content.ClipboardManager::class.java)
-                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("Atlas repair address", Repair.address))
+                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("Korū repair address", Repair.address))
                     }) { Text("Copy address") }
                     TextButton(onClick = { Repair.stop(c) }) { Text("Turn off") }
                 }
                 if (Repair.check.isNotBlank()) Text(Repair.check, style = MaterialTheme.typography.bodySmall,
                     color = if (Repair.check.startsWith("Relay works")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-                Text(if (Repair.last.isBlank()) "Nothing has reached Atlas yet." else "Last request: " + Repair.last,
+                Text(if (Repair.last.isBlank()) "Nothing has reached Korū yet." else "Last request: " + Repair.last,
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             "starting" -> {
@@ -285,7 +285,7 @@ private fun RepairPanel() {
                 var saved by remember { mutableStateOf(Repair.relay(c)) }
                 var addr by remember { mutableStateOf(Repair.addressFor(c)) }
                 Text((if (Repair.state == "failed") Repair.detail + " " else "") +
-                    "Lets Claude see and use Atlas's own screens and logs for ${Repair.MINUTES} minutes. Not your other apps or files.",
+                    "Lets Claude see and use Korū's own screens and logs for ${Repair.MINUTES} minutes. Not your other apps or files.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 if (saved.isBlank()) {
                     OutlinedTextField(relay, { relay = it }, label = { Text("Relay address") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
@@ -299,7 +299,7 @@ private fun RepairPanel() {
                         TextButton(onClick = { Repair.start(c) }) { Text("Turn on") }
                         TextButton(onClick = {
                             val cm = c.getSystemService(android.content.ClipboardManager::class.java)
-                            cm?.setPrimaryClip(android.content.ClipData.newPlainText("Atlas repair address", addr))
+                            cm?.setPrimaryClip(android.content.ClipData.newPlainText("Korū repair address", addr))
                         }) { Text("Copy") }
                         TextButton(onClick = { Repair.newAddress(c); addr = Repair.addressFor(c) }) { Text("New address") }
                     }

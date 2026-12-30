@@ -91,19 +91,19 @@ object Security {
         }.getOrElse { emptyList() }
         val adb = runCatching { Settings.Global.getInt(c.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1 }.getOrDefault(false)
         return listOf(
-            Check(km.isDeviceSecure, "Screen lock", if (km.isDeviceSecure) "On — Android encrypts Atlas's data on disk with it."
+            Check(km.isDeviceSecure, "Screen lock", if (km.isDeviceSecure) "On — Android encrypts Korū's data on disk with it."
                 else "Off — set a PIN or pattern so your data is encrypted at rest and the phone can't just be opened."),
             Check(
                 true,
                 "No automatic cloud backup or sync",
-                "Atlas does not upload your records in the background. Device transfer happens only through a backup you start."
+                "Korū does not upload your records in the background. Device transfer happens only through a backup you start."
             ),
-            Check(true, "Trusted connections only", "Only the phone's built-in certificates are trusted; user-installed ones can't intercept Atlas."),
-            Check(!rooted, "Device integrity", if (rooted) "This phone looks rooted — any app with root can read Atlas's private files." else "No signs of root."),
-            Check(!Debug.isDebuggerConnected(), "No debugger attached", if (Debug.isDebuggerConnected()) "A debugger is attached to Atlas right now." else "Nothing is attached to Atlas."),
+            Check(true, "Trusted connections only", "Only the phone's built-in certificates are trusted; user-installed ones can't intercept Korū."),
+            Check(!rooted, "Device integrity", if (rooted) "This phone looks rooted — any app with root can read Korū's private files." else "No signs of root."),
+            Check(!Debug.isDebuggerConnected(), "No debugger attached", if (Debug.isDebuggerConnected()) "A debugger is attached to Korū right now." else "Nothing is attached to Korū."),
             Check(!adb, "USB debugging", if (adb) "On — a computer you've allowed can read the phone. Turn it off in Developer options when you're not using it." else "Off."),
             Check(unknownAccess.isEmpty(), "Other apps reading the screen",
-                if (unknownAccess.isEmpty()) "Only Atlas has screen-reading access." else "These can read everything on screen: " +
+                if (unknownAccess.isEmpty()) "Only Korū has screen-reading access." else "These can read everything on screen: " +
                     unknownAccess.joinToString { it.substringBefore('/') }),
         )
     }
@@ -156,7 +156,7 @@ fun SecurityScreen() {
                 if (integrity) "Healthy — encrypted database passed its integrity check."
                 else "Needs attention — the database encryption or integrity check did not pass."
             }.getOrElse {
-                "Could not verify the database. Do not uninstall or reset Atlas; export a backup if possible."
+                "Could not verify the database. Do not uninstall or reset Korū; export a backup if possible."
             }
         }
     }
@@ -197,7 +197,7 @@ fun SecurityScreen() {
             Spacer(Modifier.height(10.dp))
             Text("Automatic sync", style = MaterialTheme.typography.titleSmall)
             Text(
-                "Off. Atlas keeps records on this phone; backup and device transfer are manual.",
+                "Off. Korū keeps records on this phone; backup and device transfer are manual.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -207,7 +207,7 @@ fun SecurityScreen() {
             Spacer(Modifier.height(10.dp))
             Text(
                 "Records live in their feature stores; some temporary logs are cleaned automatically. " +
-                    "Use a feature’s delete control or Settings › Reset to erase Atlas data more broadly.",
+                    "Use a feature’s delete control or Settings › Reset to erase Korū data more broadly.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -215,7 +215,7 @@ fun SecurityScreen() {
 
         Label("ANDROID PERMISSIONS", Modifier.padding(top = 16.dp))
         Text(
-            "These are the current permission grants. Android can revoke them at any time; Atlas asks for optional access only when a related feature needs it.",
+            "These are the current permission grants. Android can revoke them at any time; Korū asks for optional access only when a related feature needs it.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -297,11 +297,11 @@ fun SecurityScreen() {
         }
         Label("Privacy screen", Modifier.padding(top = 16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Block screenshots and hide Atlas in recent apps. Applies next time Atlas opens.", style = MaterialTheme.typography.bodyMedium,
+            Text("Block screenshots and hide Korū in recent apps. Applies next time Korū opens.", style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f))
             Switch(privacy, { privacy = it; Security.setPrivacyScreen(c, it); (c as? Activity)?.let(Security::applyPrivacyScreen) })
         }
-        Label("Lock again after leaving Atlas", Modifier.padding(top = 16.dp))
+        Label("Lock again after leaving Korū", Modifier.padding(top = 16.dp))
         val options = listOf(0L to "Right away", 60_000L to "1 min", 300_000L to "5 min", 1_800_000L to "30 min")
         ChipRow(options.map { it.second }, options.firstOrNull { it.first == lockAfter }?.second ?: "1 min", { v ->
             options.first { it.second == v }.first.let { lockAfter = it; Security.setLockAfter(c, it) } })
@@ -372,39 +372,39 @@ private fun specialAccessStatuses(context: Context): List<SpecialAccessStatus> {
         SpecialAccessStatus(
             "Notification reader",
             serviceIsEnabled("enabled_notification_listeners"),
-            "When on, Atlas can inspect notifications from your apps.",
+            "When on, Korū can inspect notifications from your apps.",
             Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
         ),
         SpecialAccessStatus(
             "Screen control",
             serviceIsEnabled(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES),
-            "When on, Atlas can read and interact with screen content for requested actions.",
+            "When on, Korū can read and interact with screen content for requested actions.",
             Settings.ACTION_ACCESSIBILITY_SETTINGS
         ),
         SpecialAccessStatus(
             "App usage",
             usageAccess,
-            "When on, Atlas can see which apps are in use.",
+            "When on, Korū can see which apps are in use.",
             Settings.ACTION_USAGE_ACCESS_SETTINGS
         ),
         SpecialAccessStatus(
             "Draw over other apps",
             Settings.canDrawOverlays(context),
-            "When on, Atlas can display its floating overlay above other apps.",
+            "When on, Korū can display its floating overlay above other apps.",
             Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             packageScopedAction = true
         ),
         SpecialAccessStatus(
             "Exact alarms",
             Build.VERSION.SDK_INT < 31 || alarmManager?.canScheduleExactAlarms() == true,
-            "When allowed, Atlas can schedule time-sensitive alarms.",
+            "When allowed, Korū can schedule time-sensitive alarms.",
             Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
             packageScopedAction = true
         ),
         SpecialAccessStatus(
             "Install other apps",
             context.packageManager.canRequestPackageInstalls(),
-            "When allowed, Atlas can install an app package after your confirmation.",
+            "When allowed, Korū can install an app package after your confirmation.",
             Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
             packageScopedAction = true
         )

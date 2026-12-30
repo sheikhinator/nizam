@@ -63,7 +63,7 @@ val ATLAS_TODAY_CARD_LABELS = listOf(
 private val DEFAULT_TODAY_CARDS = ATLAS_TODAY_CARD_LABELS.map { it.first }
 
 private val DEFAULT_MODES = listOf(
-    AtlasModeProfile("full", "Full Atlas"),
+    AtlasModeProfile("full", "Full Korū"),
     AtlasModeProfile("deep-work", "Deep Work", visibleCards = setOf("day-rings", "bento", "next-prayer"), missionIntensity = "FOCUSED"),
     AtlasModeProfile("low-energy", "Low Energy", visibleCards = setOf("day-rings", "next-prayer"), missionIntensity = "GENTLE"),
     AtlasModeProfile("travel", "Travel", visibleCards = setOf("day-rings", "usually-now", "next-prayer"), missionIntensity = "NORMAL"),

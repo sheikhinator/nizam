@@ -8,7 +8,7 @@ import com.nizam.app.ui.design.Hub
 
 object AtlasChatSpecs {
     val all: List<Spec> = listOf(
-        ScreenSpec("atlaschat", "Atlas Messenger", "Private end-to-end encrypted chats with other Atlas users, no phone number needed",
+        ScreenSpec("atlaschat", "Korū Messenger", "Private end-to-end encrypted chats with other Korū users, no phone number needed",
             Icons.Outlined.Forum, Hub.Social, "chat messenger message telegram whatsapp signal private encrypted friends dm") { _, _ -> AtlasMessengerScreen() },
     )
 }

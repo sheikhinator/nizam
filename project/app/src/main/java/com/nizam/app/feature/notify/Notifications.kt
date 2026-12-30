@@ -119,7 +119,7 @@ private suspend fun legacyAndNudges(c: Context, now: Double, container: com.niza
         listOf(7L, 3L, 1L).forEach { w ->
             if (daysSilent >= limit - w && "$w" !in warned) {
                 Notifications.post(c, Notifications.CHANNEL_NUDGE, 240, "Legacy vault: $w day${if (w > 1) "s" else ""} left",
-                    "You haven't opened Atlas in $daysSilent days. Open it once to cancel delivery."); warned += "$w"
+                    "You haven't opened Korū in $daysSilent days. Open it once to cancel delivery."); warned += "$w"
             }
         }
         if (daysSilent >= limit && "sent" !in warned) {
@@ -361,7 +361,7 @@ class AtlasWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             if (now >= 9.0 && prefs.getString("letters", "") != today) {
                 val due = com.nizam.app.feature.memory.Letters.dueToday(c)
                 if (due.isNotEmpty()) Notifications.post(c, Notifications.CHANNEL_NUDGE, 220, "✉ A letter from your past self",
-                    "Written ${due.first().written}. Open Atlas > Me > Memory > Letters.")
+                    "Written ${due.first().written}. Open Korū > Me > Memory > Letters.")
                 prefs.edit().putString("letters", today).apply()
             }
             if (java.time.LocalDate.now().dayOfWeek == java.time.DayOfWeek.SUNDAY && now >= 20.0 && prefs.getString("recap", "") != today) {

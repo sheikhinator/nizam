@@ -44,7 +44,7 @@ object Ascended {
         ) { _, _ -> com.nizam.app.feature.shadow.CognitiveShadowScreen() },
         ScreenSpec(
             "neurgraph", "Neurgraph",
-            "The living graph under every memory: what Atlas keeps, fades and returns to",
+            "The living graph under every memory: what Korū keeps, fades and returns to",
             Icons.Outlined.Extension, Hub.Memory,
             "graph memory neurons synapses mind consolidation sleep forgetting"
         ) { _, _ -> com.nizam.app.feature.mind.NeurgraphScreen() },
@@ -68,7 +68,7 @@ object Ascended {
         ) { _, _ -> com.nizam.app.feature.aletheia.AletheiaScreen() },
         ScreenSpec(
             "solitude", "Solitude",
-            "A quiet room where Atlas will not speak first",
+            "A quiet room where Korū will not speak first",
             Icons.Outlined.Favorite, Hub.Health,
             "quiet silence alone rest solitude no interruptions"
         ) { _, _ -> com.nizam.app.feature.solitude.SolitudeScreen() },

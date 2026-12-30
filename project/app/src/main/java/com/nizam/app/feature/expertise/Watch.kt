@@ -87,7 +87,7 @@ object Heal {
                 r.isSuccess -> Check("${e.name} · ${e.model.substringAfterLast('/')}", true, "Answered in ${"%.1f".format(ms / 1000.0)} s")
                 err.contains("401") || err.contains("403") || err.contains("invalid", true) ->
                     Check("${e.name} key", false, "The key was refused.", "Replace the key in Settings › API keys", "keys")
-                err.contains("429") || err.contains("quota", true) -> Check("${e.name}", false, "Out of free quota for now; Atlas uses the others meanwhile.", "Nothing to do: it rests and comes back")
+                err.contains("429") || err.contains("quota", true) -> Check("${e.name}", false, "Out of free quota for now; Korū uses the others meanwhile.", "Nothing to do: it rests and comes back")
                 err.contains("404") -> Check("${e.name} · ${e.model}", false, "This model no longer exists.", "Pick another model in Models", "models")
                 else -> Check("${e.name}", false, err.take(120).ifBlank { "Didn't answer" })
             }
@@ -105,7 +105,7 @@ object Heal {
         }
         val failsToday = EngineLog.today(c).filter { it.calls > 0 && it.ok * 100 / it.calls < 50 }
         failsToday.forEach { out += Check("${it.provider} today", false, "Only ${it.ok} of ${it.calls} calls answered", "Heal has rested it; test again later") }
-        Pulse.emit(if (out.any { !it.ok }) Pulse.Kind.ALERT else Pulse.Kind.DONE, "Heal checked Atlas", "${out.count { !it.ok }} issues", Hub.Tools.label)
+        Pulse.emit(if (out.any { !it.ok }) Pulse.Kind.ALERT else Pulse.Kind.DONE, "Heal checked Korū", "${out.count { !it.ok }} issues", Hub.Tools.label)
         return out
     }
 }
@@ -156,7 +156,7 @@ fun AnalyticsScreen(container: AppContainer, open: (String) -> Unit) {
             StatTile("Entries · 30 days", "${pulse.sum()}", Modifier.weight(1f))
             StatTile("Active days", "${pulse.count { it > 0 }}", Modifier.weight(1f))
         }
-        Heading("Atlas's thinking · 14 days")
+        Heading("Korū's thinking · 14 days")
         if (byDay.isEmpty()) Hint("Model calls appear here from today.")
         else BarChart(byDay.map { (d, l) -> Point(d.takeLast(2), l.sumOf { it.second.calls }.toDouble()) }, tint, 110)
         byProvider.forEach { (p, n, ok) -> ListRow(p, supporting = "$n calls · ${if (n > 0) ok * 100 / n else 0}% answered", icon = Icons.Outlined.Memory) }
@@ -223,7 +223,7 @@ fun EconomyScreen(container: AppContainer, open: (String) -> Unit) {
                 runCatching {
                     val byP = month.groupBy { it.second.provider }.map { (p, l) -> "$p: ${l.sumOf { it.second.calls }} calls, ${l.sumOf { it.second.ok }} answered" }
                     Ai.generate(container.settingsRepository, "AI use this month by provider:\n${byP.joinToString("\n")}\nZero-cost autopilot: ${if (zero) "on" else "off"}.\n" +
-                        "Write a short monthly AI cost report: what was used, that it stayed free (only if autopilot is on), and one way to make Atlas faster within free limits.", null, 400)
+                        "Write a short monthly AI cost report: what was used, that it stayed free (only if autopilot is on), and one way to make Korū faster within free limits.", null, 400)
                 }.onSuccess { report = it }.onFailure { Feedback.show(it.message ?: "Couldn't write it") }
                 busy = false
             }
@@ -268,7 +268,7 @@ fun AuditScreen(container: AppContainer, open: (String) -> Unit) {
                 }
             }
         }
-        Heading("Everything Atlas did")
+        Heading("Everything Korū did")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
             Capsule("All", kind == null) { kind = null }
             Pulse.Kind.entries.filter { it != Pulse.Kind.THINKING }.forEach { k -> Capsule(k.name.lowercase().replaceFirstChar { it.uppercase() }, kind == k.name) { kind = k.name } }
@@ -278,7 +278,7 @@ fun AuditScreen(container: AppContainer, open: (String) -> Unit) {
                 icon = when (o.optString("kind")) { "ALERT" -> Icons.Outlined.ErrorOutline; "CHANGED" -> Icons.Outlined.Edit; "DONE" -> Icons.Outlined.CheckCircle; else -> Icons.Outlined.Bolt })
         }
         AlsoHere(open, "Approvals" to "nx/approvalinbox", "Tamper-evident log" to "nx/chainlog", "Agent ledger" to "nx/agentledger",
-            "Why did Atlas do that" to "nx/whyatlas", "Activity" to "activity", "Pulse" to "nx/pulse")
+            "Why did Korū do that" to "nx/whyatlas", "Activity" to "activity", "Pulse" to "nx/pulse")
     }
 }
 
@@ -289,7 +289,7 @@ fun ApprovalsScreen(container: AppContainer, open: (String) -> Unit) {
     var version by remember { mutableIntStateOf(0) }
     val pending = remember(version, com.nizam.app.feature.agent.Crew.version) { ApprovalInbox.pending(ctx).sortedByDescending { it.optLong("at") } }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        if (pending.isEmpty()) Hint("Nothing is waiting. Anything Atlas wants to change in your life shows up here first.")
+        if (pending.isEmpty()) Hint("Nothing is waiting. Anything Korū wants to change in your life shows up here first.")
         else {
             val low = pending.filter { it.optString("risk") == "low" }
             if (low.size > 1) Button(onClick = { scope.launch { low.forEach { runCatching { ApprovalInbox.decide(container, it.optString("id"), true) } }; version++; Feedback.show("Approved ${low.size}") } }) {
@@ -345,7 +345,7 @@ fun ScoutScreen(container: AppContainer, open: (String) -> Unit) {
     var t by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        Hint("Scout watches topics for you once a day and files what's new where Atlas can use it (Today, Oracle, Sense).")
+        Hint("Scout watches topics for you once a day and files what's new where Korū can use it (Today, Oracle, Sense).")
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(t, { t = it }, Modifier.weight(1f), placeholder = { Text("A topic (petrol price, my field, a team…)") }, singleLine = true)
             Button(onClick = { Scout.topics(ctx).add(JSONObject().put("topic", t.trim())); t = ""; version++ }, Modifier.padding(start = Space.s), enabled = t.isNotBlank()) { Text("Watch") }
@@ -403,7 +403,7 @@ fun SenseScreen(container: AppContainer, open: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         val s = signals
         if (s == null) com.nizam.app.ui.components.Thinking(label = "Noticing")
-        else if (s.isEmpty()) Hint("Nothing needs your attention. Atlas keeps watching quietly.")
+        else if (s.isEmpty()) Hint("Nothing needs your attention. Korū keeps watching quietly.")
         else {
             (if (all) s else s.take(3)).forEach { x -> ListRow(x.title, supporting = x.detail, icon = if (x.weight >= 3) Icons.Outlined.PriorityHigh else Icons.Outlined.Visibility) { open(x.route) } }
             if (s.size > 3 && !all) OutlinedButton(onClick = { all = true }) { Text("Show ${s.size - 3} more") }
@@ -428,7 +428,7 @@ fun ChannelsScreen(container: AppContainer, open: (String) -> Unit) {
     var version by remember { mutableIntStateOf(0) }
     val past = remember(version) { drafts.all().sortedByDescending { it.optLong("at") }.take(8) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        Hint("Paste or share a message into Atlas; it drafts the reply in your voice. You always send it yourself: Atlas never sends SMS or messages on its own.")
+        Hint("Paste or share a message into Korū; it drafts the reply in your voice. You always send it yourself: Korū never sends SMS or messages on its own.")
         OutlinedTextField(incoming, { incoming = it }, Modifier.fillMaxWidth(), label = { Text("The message you got") }, minLines = 3)
         OutlinedTextField(intent, { intent = it }, Modifier.fillMaxWidth(), label = { Text("What you want to say (optional)") }, minLines = 1)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
@@ -469,7 +469,7 @@ fun GatewayScreen(container: AppContainer, open: (String) -> Unit) {
     val tools = remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var busy by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        Hint("Every connector and MCP tool is open to every kind of expertise: in chat, Nexus and Swarm, Atlas can call them, always through approvals and the firewall.")
+        Hint("Every connector and MCP tool is open to every kind of expertise: in chat, Nexus and Swarm, Korū can call them, always through approvals and the firewall.")
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             StatTile("MCP servers", "${servers.size}", Modifier.weight(1f))
             StatTile("Switched on", "${servers.count { it.enabled }}", Modifier.weight(1f))
@@ -484,7 +484,7 @@ fun GatewayScreen(container: AppContainer, open: (String) -> Unit) {
                 busy = false
             }
         }, enabled = servers.isNotEmpty() && !busy) { Text(if (busy) "Checking…" else "Check every server") }
-        AlsoHere(open, "MCP" to "nx/mcpmap", "Connectors" to "nx/connectors", "Atlas tools for other agents" to "nx/toolserver", "Laptop" to "nx/laptop", "Playground" to "playground")
+        AlsoHere(open, "MCP" to "nx/mcpmap", "Connectors" to "nx/connectors", "Korū tools for other agents" to "nx/toolserver", "Laptop" to "nx/laptop", "Playground" to "playground")
     }
 }
 
@@ -500,7 +500,7 @@ fun PortalScreen(container: AppContainer, open: (String) -> Unit) {
         val f = File(ctx.cacheDir, "atlas_${System.currentTimeMillis()}.html")
         f.writeText("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>$title</title>" +
             "<body style='font-family:sans-serif;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.5;background:#0f1115;color:#e8e6e1'>" +
-            "<h1 style='color:#e9c46a'>$title</h1><div>$esc</div><p style='opacity:.5;margin-top:40px'>Made with Atlas</p></body>")
+            "<h1 style='color:#e9c46a'>$title</h1><div>$esc</div><p style='opacity:.5;margin-top:40px'>Made with Korū</p></body>")
         return f
     }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
@@ -510,7 +510,7 @@ fun PortalScreen(container: AppContainer, open: (String) -> Unit) {
             ListRow(e.name, supporting = e.role, icon = Icons.Outlined.IosShare) {
                 val o = JSONObject().put("atlas_expertise", 1).put("name", e.name).put("role", e.role).put("prompt", e.prompt ?: "").put("heavy", e.heavy)
                     .put("examples", org.json.JSONArray(Training.of(ctx, e.id).take(5).map { JSONObject().put("q", it.optString("q")).put("a", it.optString("a")) }))
-                Share.text(ctx, o.toString(), "Atlas expertise: ${e.name}")
+                Share.text(ctx, o.toString(), "Korū expertise: ${e.name}")
             }
         }
         Heading("Import expertise")
@@ -521,14 +521,14 @@ fun PortalScreen(container: AppContainer, open: (String) -> Unit) {
                 val e = Expertise.saveCustom(ctx, null, o.getString("name"), o.optString("role"), o.optString("prompt"), o.optBoolean("heavy"))
                 o.optJSONArray("examples")?.let { a -> for (k in 0 until a.length()) a.optJSONObject(k)?.let { x -> Training.add(ctx, e.id, x.optString("q"), x.optString("a")) } }
                 e.name
-            }.onSuccess { Feedback.show("Atlas can now think as $it"); paste = "" }.onFailure { Feedback.show("That isn't shared Atlas expertise") }
+            }.onSuccess { Feedback.show("Korū can now think as $it"); paste = "" }.onFailure { Feedback.show("That isn't shared Korū expertise") }
         }, enabled = paste.isNotBlank()) { Text("Import") }
         if (runs.isNotEmpty()) {
             Heading("Share a page")
             runs.forEach { r -> ListRow("${r.optString("kind")}: ${r.optString("q").take(70)}", icon = Icons.Outlined.Article) {
                 Share.file(ctx, html("${r.optString("kind")} · ${r.optString("q").take(60)}", r.optString("text")), "text/html") } }
         }
-        AlsoHere(open, "Portable Atlas" to "nx/export", "Deliverables" to "deliverables", "Atlas Circle" to "atlas-circle", "Export my logs" to "nx/exportlogs")
+        AlsoHere(open, "Portable Korū" to "nx/export", "Deliverables" to "deliverables", "Korū Circle" to "atlas-circle", "Export my logs" to "nx/exportlogs")
     }
 }
 
@@ -536,9 +536,9 @@ fun PortalScreen(container: AppContainer, open: (String) -> Unit) {
 fun VoiceHubScreen(container: AppContainer, open: (String) -> Unit) {
     var chosen by remember { mutableStateOf(emptyList<Expertise.Expert>()) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        Hint("Talk to any kind of expertise hands-free, in Urdu or English. Pick one, then speak; Atlas answers aloud as that expert.")
+        Hint("Talk to any kind of expertise hands-free, in Urdu or English. Pick one, then speak; Korū answers aloud as that expert.")
         ExpertPicker(chosen, 1) { chosen = it }
-        Button(onClick = { Expertise.pin(chosen.firstOrNull()); open("voice") }) { Text(if (chosen.isEmpty()) "Talk to Atlas" else "Talk to ${chosen.first().name}") }
+        Button(onClick = { Expertise.pin(chosen.firstOrNull()); open("voice") }) { Text(if (chosen.isEmpty()) "Talk to Korū" else "Talk to ${chosen.first().name}") }
         Hint("The expertise stays with the conversation until you open another desk or clear it here.")
         OutlinedButton(onClick = { Expertise.pin(null); chosen = emptyList() }) { Text("Clear the expertise") }
         AlsoHere(open, "Voice" to "voice", "Conversation mode" to "nx/talk", "Live subtitles" to "nx/livesubs", "Voice to draft" to "nx/voicedraft",
@@ -549,19 +549,19 @@ fun VoiceHubScreen(container: AppContainer, open: (String) -> Unit) {
 val WatchSpecs: List<com.nizam.app.feature.nx.Spec> get() = listOf(
     ScreenSpec("heal", "Heal", "Finds failing models, keys and stuck jobs, and fixes them", Icons.Outlined.Healing, Hub.Tools,
         "heal fix repair diagnose broken models keys health check") { c, o -> HealScreen(c, o) },
-    ScreenSpec("analytics", "Analytics", "Your life logged and Atlas's own thinking, side by side", Icons.Outlined.Insights, Hub.Tools,
+    ScreenSpec("analytics", "Analytics", "Your life logged and Korū's own thinking, side by side", Icons.Outlined.Insights, Hub.Tools,
         "analytics usage stats charts dashboard ai calls") { c, o -> AnalyticsScreen(c, o) },
     ScreenSpec("economy", "Economy", "AI budgets per provider and the zero-cost autopilot", Icons.Outlined.Savings, Hub.Tools,
         "economy budget tokens cost free tier zero cost autopilot") { c, o -> EconomyScreen(c, o) },
-    ScreenSpec("audit", "Audit & Observe", "Everything Atlas did, step by step; undo a whole chain", Icons.Outlined.ReceiptLong, Hub.Tools,
+    ScreenSpec("audit", "Audit & Observe", "Everything Korū did, step by step; undo a whole chain", Icons.Outlined.ReceiptLong, Hub.Tools,
         "audit observe trace log receipts undo chain history") { c, o -> AuditScreen(c, o) },
-    ScreenSpec("approvalinbox", "Approvals", "Everything Atlas wants to change, waiting for your yes", Icons.Outlined.TaskAlt, Hub.Tools,
+    ScreenSpec("approvalinbox", "Approvals", "Everything Korū wants to change, waiting for your yes", Icons.Outlined.TaskAlt, Hub.Tools,
         "approvals approve inbox pending actions firewall") { c, o -> ApprovalsScreen(c, o) },
-    ScreenSpec("scout", "Scout", "Watches topics daily and files what's new where Atlas can use it", Icons.Outlined.TravelExplore, Hub.Learn,
+    ScreenSpec("scout", "Scout", "Watches topics daily and files what's new where Korū can use it", Icons.Outlined.TravelExplore, Hub.Learn,
         "scout watch topics news monitor feeds daily") { c, o -> ScoutScreen(c, o) },
     ScreenSpec("sense", "Sense", "What changed in your life that's worth knowing, said calmly", Icons.Outlined.Sensors, Hub.Tools,
         "sense alerts notice anomalies signals changes") { c, o -> SenseScreen(c, o) },
-    ScreenSpec("channels", "Channels", "Share a message in; Atlas drafts your reply for you to send", Icons.Outlined.Forum, Hub.Social,
+    ScreenSpec("channels", "Channels", "Share a message in; Korū drafts your reply for you to send", Icons.Outlined.Forum, Hub.Social,
         "channels whatsapp sms email reply draft share message") { c, o -> ChannelsScreen(c, o) },
     ScreenSpec("gateway", "Gateway & MCP", "Every connector and MCP tool, open to every expertise", Icons.Outlined.Cable, Hub.Tools,
         "gateway mcp connectors tools api integrations") { c, o -> GatewayScreen(c, o) },

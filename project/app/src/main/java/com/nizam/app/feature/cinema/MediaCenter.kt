@@ -283,7 +283,7 @@ private fun AddonsTab() {
     LaunchedEffect(urls) { com.nizam.app.ui.design.guard { addons = urls.associateWith { u -> runCatching { Stremio.manifest(u) }.getOrNull() } } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
         Text("Add an addon", style = MaterialTheme.typography.titleMedium)
-        Text("Paste a manifest URL or a stremio:// install link. Atlas speaks the Stremio addon protocol, so catalogs, " +
+        Text("Paste a manifest URL or a stremio:// install link. Korū speaks the Stremio addon protocol, so catalogs, " +
             "metadata, streams and subtitles from any addon appear across Cinema. Any addon works, and every source plays " +
             "right here — direct links, HLS and torrents alike.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

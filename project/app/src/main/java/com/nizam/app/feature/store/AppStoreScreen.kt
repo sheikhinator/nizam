@@ -119,7 +119,7 @@ private fun AppRow(app: StoreApp, trailing: @Composable () -> Unit) {
 /** Installs an open-source entry, asking for the one-time "install unknown apps" permission first if needed. */
 private fun installFlow(c: android.content.Context, app: StoreApp) {
     if (!AppStore.canInstall(c)) {
-        Feedback.show("Allow Atlas to install apps, then tap Install again")
+        Feedback.show("Allow Korū to install apps, then tap Install again")
         AppStore.askInstallPermission(c); return
     }
     AppStore.install(c, app)
@@ -277,7 +277,7 @@ private fun PlayTab() {
     var q by remember { mutableStateOf("") }
     var input by remember { mutableStateOf("") }
     val aurora = remember { AppStore.auroraInstalled(c) }
-    Text("Google Play has no public API, so Atlas doesn't browse it directly. Search opens ${if (aurora) "Aurora Store" else "the Play Store"}; " +
+    Text("Google Play has no public API, so Korū doesn't browse it directly. Search opens ${if (aurora) "Aurora Store" else "the Play Store"}; " +
         "add any app to your catalogue by pasting its link or package name, and install or update it from there with one tap.",
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
@@ -307,7 +307,7 @@ private fun GithubTab() {
     var repo by remember { mutableStateOf("") }
     var found by remember { mutableStateOf<StoreApp?>(null) }
     var busy by remember { mutableStateOf(false) }
-    Text("Many open-source apps publish their APK on GitHub. Atlas fetches the latest release's APK.",
+    Text("Many open-source apps publish their APK on GitHub. Korū fetches the latest release's APK.",
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(repo, { repo = it }, singleLine = true, modifier = Modifier.weight(1f), placeholder = { Text("owner/repo") })

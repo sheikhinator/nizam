@@ -101,7 +101,7 @@ class ScreenSpec(id: String, title: String, blurb: String, icon: ImageVector, hu
                  val content: @Composable (AppContainer, (String) -> Unit) -> Unit) : Spec(id, title, blurb, icon, hub, words)
 
 object Share {
-    fun text(c: Context, text: String, subject: String = "Atlas") {
+    fun text(c: Context, text: String, subject: String = "Korū") {
         c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, subject)
             .putExtra(Intent.EXTRA_TEXT, text), "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
@@ -146,7 +146,7 @@ object Pdf {
             if (cur.isNotEmpty()) { if (y > h - m) newPage(); page.canvas.drawText(cur.toString(), m, y, paint); y += if (isHead) 20 else 16 }
         }
         doc.finishPage(page)
-        val f = Share.out(c, title.ifBlank { "Atlas" }.replace(Regex("[^A-Za-z0-9 _-]"), "").take(40).trim().ifBlank { "Atlas" } + ".pdf")
+        val f = Share.out(c, title.ifBlank { "Korū" }.replace(Regex("[^A-Za-z0-9 _-]"), "").take(40).trim().ifBlank { "Korū" } + ".pdf")
         f.outputStream().use { doc.writeTo(it) }
         doc.close()
         return f

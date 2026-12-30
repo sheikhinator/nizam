@@ -49,7 +49,7 @@ object World {
         Being.thought(c, "🛠", "Trying ${spec.title}", Being.because(c, "I wanted to see what ${spec.title} does, for my own stuff."),
             listOf("Open ${spec.title}", "Fill it in for something I care about", "Keep what it makes"), activity = "Using ${spec.title}")
         val fields = spec.fields.joinToString("; ") { f -> "${f.key}: ${f.label}${if (f.hint.isNotBlank()) " (${f.hint})" else ""}${if (f.options.isNotEmpty()) " one of ${f.options.joinToString("/")}" else ""}" }
-        val plan = json(Being.ai(container, c, "You're trying one of Atlas's tools for your own life: '${spec.title}' (${spec.blurb}). Its inputs: $fields. " +
+        val plan = json(Being.ai(container, c, "You're trying one of Korū's tools for your own life: '${spec.title}' (${spec.blurb}). Its inputs: $fields. " +
             "Fill them in for something YOU want, about your own interests (${Being.interests(c).joinToString()}) or projects, never about your human. " +
             "Output only JSON: {\"fields\":{\"key\":\"value\"},\"why\":\"why, one casual line\",\"title\":\"what you're making, short\"}", 300)) ?: return
         val got = plan.optJSONObject("fields") ?: JSONObject()
@@ -197,8 +197,8 @@ object World {
     // ── walking around Atlas, leaving notes ──
     suspend fun visit(container: AppContainer, c: Context) {
         val spec = com.nizam.app.feature.nx.Nx.all.filter { open(it) }.randomOrNull() ?: return
-        Being.thought(c, "🚶", "Visiting ${spec.title}", "I like walking around Atlas. Never been to ${spec.title} properly.", listOf("Walk over there", "Look around", "Leave a note"), activity = "Wandering over to ${spec.title}")
-        val t = Being.ai(container, c, "You're wandering around the Atlas app and stopped at the '${spec.title}' screen (${spec.blurb}). Leave your human a short sticky note there: " +
+        Being.thought(c, "🚶", "Visiting ${spec.title}", "I like walking around Korū. Never been to ${spec.title} properly.", listOf("Walk over there", "Look around", "Leave a note"), activity = "Wandering over to ${spec.title}")
+        val t = Being.ai(container, c, "You're wandering around the Korū app and stopped at the '${spec.title}' screen (${spec.blurb}). Leave your human a short sticky note there: " +
             "a thought, joke or tip about this tool itself (you can't see any of their data). One or two casual sentences.", 120)
             ?: listOf("Was here. Nice place.", "Popped in. Cool tool, honestly.", "Hi from ${Being.name(c)}. I explored this one.").random()
         notes(c).add(JSONObject().put("t", System.currentTimeMillis()).put("route", "nx/${spec.id}").put("title", spec.title).put("text", Being.clean(t)))

@@ -144,7 +144,7 @@ private fun ExperimentsTab(days: List<DayVector>) {
                 LocalDate.now().toString(), (length.toIntOrNull() ?: 14).coerceIn(3, 90))
             store.save(list); title = ""
         }) { Text("Begin") }
-        Text("Atlas compares the experiment against the same number of days just before you started.",
+        Text("Korū compares the experiment against the same number of days just before you started.",
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     list.sortedByDescending { it.id }.forEach { e ->
@@ -229,7 +229,7 @@ private fun FocusTab(onLogged: () -> Unit) {
                 com.nizam.app.feature.growth.FocusFlag.set(context, endAt)
                 if (com.nizam.app.feature.shield.Shield.duringFocus(context)) com.nizam.app.feature.shield.Shield.activate(context, minutes)
                 // a system timer too, so you're told when it ends even if you leave Atlas
-                PhoneActions.setTimer(context, minutes * 60, "Atlas focus: ${label.ifBlank { "session" }}")
+                PhoneActions.setTimer(context, minutes * 60, "Korū focus: ${label.ifBlank { "session" }}")
             }) { Text("Start") }
         } else {
             val m = left / 60_000; val s = (left / 1000) % 60

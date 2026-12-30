@@ -89,7 +89,7 @@ fun CatchUpScreen(container: AppContainer, onOpen: (String) -> Unit) {
 
     AtlasScreen(title = "Catch me up", subtitle = "${seen.size} notifications since you last looked") {
         if (!AtlasNotificationListener.connected) item("perm") {
-            ListRow("Let Atlas see notifications", supporting = "Needed to catch you up. Nothing is stored on disk.",
+            ListRow("Let Korū see notifications", supporting = "Needed to catch you up. Nothing is stored on disk.",
                 icon = Icons.Outlined.NotificationsNone) {
                 runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
             }
@@ -240,7 +240,7 @@ fun SafetyScreen(onOpen: (String) -> Unit) {
                 icon = Icons.Outlined.Call, trailing = { Switch(calls, { calls = it; CallCheck.set(ctx, it) }) })
         }
         if (Build.VERSION.SDK_INT >= 29) item("role") {
-            ListRow("Allow Atlas to check calls", supporting = "Android asks once. Atlas never sees call audio.") {
+            ListRow("Allow Korū to check calls", supporting = "Android asks once. Korū never sees call audio.") {
                 val rm = ctx.getSystemService(RoleManager::class.java)
                 if (rm != null && !rm.isRoleHeld(RoleManager.ROLE_CALL_SCREENING))
                     role.launch(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))

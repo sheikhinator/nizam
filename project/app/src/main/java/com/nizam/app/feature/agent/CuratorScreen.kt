@@ -259,7 +259,7 @@ fun CuratorScreen(container: AppContainer) {
             androidx.compose.material3.IconButton(onClick = { uiScope.launch { runCatching { drawer.open() } } }) {
                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Menu, contentDescription = "Chat history")
             }
-            if (!com.nizam.app.core.LocalEmbedded.current) Text("Atlas", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f)) else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            if (!com.nizam.app.core.LocalEmbedded.current) Text("Korū", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f)) else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             if (turns.isNotEmpty()) Text("New chat", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable(role = Role.Button) { newChat() }
                     .padding(8.dp))
@@ -321,7 +321,7 @@ fun CuratorScreen(container: AppContainer) {
         LazyColumn(Modifier.weight(1f), state = listState) {
             if (turns.isEmpty()) {
                 item {
-                    Text("Ask anything, or tell Atlas what to do. It can act in the app, on your phone and in your connected tools.",
+                    Text("Ask anything, or tell Korū what to do. It can act in the app, on your phone and in your connected tools.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 14.dp))
                     suggestions.take(3).forEach { s ->
@@ -391,11 +391,11 @@ fun CuratorScreen(container: AppContainer) {
             draft = draft, onDraft = { draft = it },
             attachments = attachments, onAttachments = { attachments = it },
             busy = busy,
-            placeholder = if (attachments.isEmpty()) "Tell Atlas what to do…" else "Ask about these files…",
+            placeholder = if (attachments.isEmpty()) "Tell Korū what to do…" else "Ask about these files…",
             onSend = { send(draft) },
             onMic = { listener.launch(speechIntent()) },
             toggles = listOf(
-                com.nizam.app.ui.components.ComposerToggle("Use PC", "Atlas does the task on its own Linux computer while you watch",
+                com.nizam.app.ui.components.ComposerToggle("Use PC", "Korū does the task on its own Linux computer while you watch",
                     androidx.compose.material.icons.Icons.Filled.Computer, usePc) { usePc = it },
                 com.nizam.app.ui.components.ComposerToggle("Web", "Search the web while answering",
                     androidx.compose.material.icons.Icons.Filled.Language, useWeb) { useWeb = it },
@@ -447,7 +447,7 @@ private fun AtlasReply(text: String, live: Boolean = false, onRetry: (() -> Unit
         Row(verticalAlignment = Alignment.CenterVertically) {
             com.nizam.app.ui.design.AtlasOrb(if (live) com.nizam.app.ui.design.OrbState.Speaking else com.nizam.app.ui.design.OrbState.Idle, diameter = 20.dp)
             Spacer(Modifier.width(6.dp))
-            Text("Atlas", style = MaterialTheme.typography.labelMedium, color = c.primary)
+            Text("Korū", style = MaterialTheme.typography.labelMedium, color = c.primary)
         }
         Spacer(Modifier.height(4.dp))
         val glow = if (live) androidx.compose.animation.core.rememberInfiniteTransition(label = "stream").animateFloat(0.72f, 1f,
@@ -456,7 +456,7 @@ private fun AtlasReply(text: String, live: Boolean = false, onRetry: (() -> Unit
         if (!live && text.isNotBlank()) Row(Modifier.padding(top = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
             ReplyAction(androidx.compose.material.icons.Icons.Outlined.ContentCopy, "Copy") {
                 val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("Atlas", com.nizam.app.ui.components.RichFormat.plain(text)))
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Korū", com.nizam.app.ui.components.RichFormat.plain(text)))
                 com.nizam.app.ui.components.Feedback.show("Copied")
             }
             ReplyAction(androidx.compose.material.icons.Icons.Outlined.Share, "Share") {

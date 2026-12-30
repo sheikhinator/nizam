@@ -61,7 +61,7 @@ private fun DroppedSheet(text: String, close: () -> Unit) {
     val container = remember { (c.applicationContext as? com.nizam.app.NizamApplication)?.container }
     val scope = rememberSafeScope()
     var mode by remember { mutableStateOf("") }
-    AlertDialog(onDismissRequest = close, title = { Text("Dropped into Atlas") },
+    AlertDialog(onDismissRequest = close, title = { Text("Dropped into Korū") },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
                 Text(text.take(400) + if (text.length > 400) "…" else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -76,8 +76,8 @@ private fun DroppedSheet(text: String, close: () -> Unit) {
                     TextButton(onClick = {
                         answer = "…"
                         scope.launch { answer = runCatching { com.nizam.app.net.Ai.generate(container.settingsRepository,
-                            "The user dropped this into Atlas. Explain what it is, what matters in it, and what they might want to do about it. Brief.\n\n${text.take(6000)}",
-                            system = "You are Atlas, a practical assistant.", maxOutputTokens = 600) }.getOrElse { it.message ?: "Couldn't answer" } }
+                            "The user dropped this into Korū. Explain what it is, what matters in it, and what they might want to do about it. Brief.\n\n${text.take(6000)}",
+                            system = "You are Korū, a practical assistant.", maxOutputTokens = 600) }.getOrElse { it.message ?: "Couldn't answer" } }
                     }) { Text("✦ What is this? What should I do?") }
                     answer?.let { com.nizam.app.feature.nx.Md(it) }
                 }

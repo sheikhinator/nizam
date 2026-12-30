@@ -219,7 +219,7 @@ fun DuetCall(container: AppContainer, channel: String, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(runCatching { com.nizam.app.feature.presence.Presence.atlasName(c) }.getOrDefault("Atlas"),
+                Text(runCatching { com.nizam.app.feature.presence.Presence.atlasName(c) }.getOrDefault("Korū"),
                     style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 32.dp))
                 Crossfade(phase, label = "callPhase") { p ->
                     Text(when (p) {

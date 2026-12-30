@@ -83,7 +83,7 @@ fun SkillsProScreen(container: AppContainer) {
         // teach by showing
         item { Column(Modifier.fillMaxWidth().clip(com.nizam.app.ui.design.labShape(24.dp)).background(Brush.linearGradient(listOf(Color(0xFFDC2626).copy(alpha = 0.16f), MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)))).padding(16.dp)) {
             Text("🎬 Teach by showing", style = MaterialTheme.typography.titleMedium)
-            Text("Tap Record, do the task once in any app, then tap the red pill. Atlas learns the steps, turns names and messages into inputs, and marks sends and payments for approval. Passwords and banking apps are never recorded.",
+            Text("Tap Record, do the task once in any app, then tap the red pill. Korū learns the steps, turns names and messages into inputs, and marks sends and payments for approval. Passwords and banking apps are never recorded.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(hint, { hint = it }, Modifier.fillMaxWidth().padding(top = 8.dp), singleLine = true, placeholder = { Text("What is it for? (optional) e.g. order my usual from foodpanda") })
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -232,7 +232,7 @@ private fun SkillEditor(container: AppContainer, d: JSONObject, onDone: () -> Un
         item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
             Button(onClick = {
                 SkillsPro.save(c, JSONObject(d.toString()).put("name", name.trim()).put("desc", desc).put("when", trig).put("rules", rules).put("steps", JSONArray(steps)))
-                Feedback.show("Skill saved — say “${trig.split(',').firstOrNull()?.trim()?.ifBlank { name } ?: name}” or ask Atlas to run it"); onDone()
+                Feedback.show("Skill saved — say “${trig.split(',').firstOrNull()?.trim()?.ifBlank { name } ?: name}” or ask Korū to run it"); onDone()
             }, enabled = name.isNotBlank() && steps.isNotEmpty()) { Text("Save skill") }
             OutlinedButton(onClick = onDone) { Text("Cancel") }
         } }

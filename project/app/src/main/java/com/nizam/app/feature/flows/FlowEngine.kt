@@ -147,7 +147,7 @@ object FlowEngine {
         fun p(k: String) = fill(s.optString(k), vars)
         return when (s.optString("type")) {
             "ai" -> {
-                container ?: error("Atlas is still starting.")
+                container ?: error("Korū is still starting.")
                 var prompt = p("prompt")
                 if (s.optString("data").equals("yes", true)) { Roads.warm(container); prompt += "\n\nMy own recorded data:\n" + Roads.relevant(app, prompt, 3000) }
                 Ai.generate(container.settingsRepository, prompt, system = "You run inside the user's automation. Answer with exactly what is asked, no preamble.", maxOutputTokens = 800)

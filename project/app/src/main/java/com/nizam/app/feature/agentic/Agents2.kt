@@ -90,7 +90,7 @@ object ActionUndo {
             }
             val all = store(c).all(); if (all.size > 40) all.sortedBy { it.optLong("t") }.take(all.size - 40).forEach { store(c).remove(it.optString("id")) }
         }
-        Activity.log(c, "Atlas", label, true)
+        Activity.log(c, "Korū", label, true)
     }
 
     fun recent(c: Context) = runCatching { store(c).all().sortedByDescending { it.optLong("t") }.take(8) }.getOrDefault(emptyList())
@@ -106,7 +106,7 @@ object ActionUndo {
         }.getOrDefault(false)
         if (ok) {
             store(c).save(store(c).all().map { if (it.optString("id") == e.optString("id")) it.put("undone", true) else it })
-            Activity.log(c, "Atlas", "Undid: ${e.optString("label")}", true)
+            Activity.log(c, "Korū", "Undid: ${e.optString("label")}", true)
         }
         return ok
     }
@@ -136,7 +136,7 @@ private fun MissionControlScreen(container: AppContainer, open: (String) -> Unit
                 FilterChip(selected = level == "trusted", onClick = { level = "trusted"; AgentTrust.setLevel(c, "trusted") }, label = { Text("Trusted") })
             }
             Text(when (level) {
-                "strict" -> "Agents prepare anything that changes things outside Atlas and wait for your yes, even if a screen has Auto switched on."
+                "strict" -> "Agents prepare anything that changes things outside Korū and wait for your yes, even if a screen has Auto switched on."
                 "trusted" -> "Agents may do reversible things on their own. Messages, calls, payments and deletions always wait for your yes."
                 else -> "Agents follow each screen's own setting. Messages, calls and payments wait for your yes unless Auto is on."
             }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -185,7 +185,7 @@ private fun GoalPlanScreen(container: AppContainer, open: (String) -> Unit) {
     var msg by remember { mutableStateOf("") }
     val steps = remember { mutableStateListOf<Triple<String, Int, Boolean>>() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Say a goal. Atlas breaks it into at most 8 concrete steps with dates. You review them, then add the ones you want as tasks.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Say a goal. Korū breaks it into at most 8 concrete steps with dates. You review them, then add the ones you want as tasks.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(goal, { goal = it }, label = { Text("e.g. Renew my passport") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(days, { days = it.filter { ch -> ch.isDigit() }.take(3) }, label = { Text("Finish within (days)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Button(enabled = goal.isNotBlank() && !busy, onClick = {

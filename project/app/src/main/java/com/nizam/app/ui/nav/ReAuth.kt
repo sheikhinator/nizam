@@ -51,7 +51,7 @@ object ReAuth {
     private fun legacyCredential(b: android.hardware.biometrics.BiometricPrompt.Builder) { b.setDeviceCredentialAllowed(true) }
 
     fun prompt(c: Context, done: (Boolean) -> Unit) {
-        val b = android.hardware.biometrics.BiometricPrompt.Builder(c).setTitle("Unlock").setSubtitle("This part of Atlas is protected")
+        val b = android.hardware.biometrics.BiometricPrompt.Builder(c).setTitle("Unlock").setSubtitle("This part of Korū is protected")
         if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK or
             android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
         else legacyCredential(b)
@@ -77,7 +77,7 @@ fun ReAuthCover(onBack: () -> Unit) {
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Text("🔒", style = MaterialTheme.typography.displayMedium)
         Text("Locked", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("You asked Atlas to protect this screen.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp))
+        Text("You asked Korū to protect this screen.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp))
         Button(onClick = { ReAuth.prompt(c) { } }) { Text("Unlock") }
         androidx.compose.material3.TextButton(onClick = onBack) { Text("Go back") }
     }

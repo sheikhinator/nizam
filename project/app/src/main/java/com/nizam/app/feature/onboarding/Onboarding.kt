@@ -101,7 +101,7 @@ fun OnboardingScreen(settings: SettingsRepository, onDone: () -> Unit) {
         when {
             index == -1 -> {
                 Text(
-                    "Atlas",
+                    "Korū",
                     style = MaterialTheme.typography.displaySmall.copy(fontFamily = DisplayFamily)
                 )
                 Spacer(Modifier.height(10.dp))
@@ -215,7 +215,7 @@ fun OnboardingScreen(settings: SettingsRepository, onDone: () -> Unit) {
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Open Atlas") }
+                ) { Text("Open Korū") }
             }
         }
         Spacer(Modifier.height(60.dp))

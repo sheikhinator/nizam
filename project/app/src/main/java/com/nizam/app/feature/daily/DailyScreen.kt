@@ -76,7 +76,7 @@ fun DailyScreen(container: AppContainer) {
             "Trips" -> TripsTab(container)
             else -> SosTab(container)
         }
-        Text("Maintenance reminders live in the Life tab (🔧 Maintenance) — set a due date and Atlas reminds you on the day.",
+        Text("Maintenance reminders live in the Life tab (🔧 Maintenance) — set a due date and Korū reminds you on the day.",
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
         Spacer(Modifier.height(60.dp))
     }
@@ -112,7 +112,7 @@ private fun AirTab(container: AppContainer) {
                 style = MaterialTheme.typography.bodyMedium, color = Color(0xFFE06A4C))
         }
     }
-    Text("Atlas checks hourly and warns you on bad-air mornings. The Curator also knows today's air when you ask about training.",
+    Text("Korū checks hourly and warns you on bad-air mornings. The Curator also knows today's air when you ask about training.",
         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -260,7 +260,7 @@ private fun SosTab(container: AppContainer) {
         if (list.isEmpty()) { status = "Add at least one emergency contact first."; return }
         val loc = runCatching { lastLocation(c) }.getOrNull()
         val link = loc?.let { "https://maps.google.com/?q=${it.latitude},${it.longitude}" } ?: "location unavailable"
-        val msg = "SOS — I need help. My location: $link (sent from Atlas)"
+        val msg = "SOS — I need help. My location: $link (sent from Korū)"
         val sent = list.map { PhoneActions.sms(c, it, msg, sendDirectly = true) }
         PhoneActions.call(c, list.first())
         status = "Alert sent to ${sent.count { it.ok }} of ${list.size} contacts. Calling ${list.first()}."

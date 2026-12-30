@@ -77,7 +77,7 @@ fun ProfileScreen(container: AppContainer) {
         settings.setProfile(o.toString())
         settings.setFace(face.encode())
         values["Name"]?.takeIf { it.isNotBlank() }?.let { settings.setDisplayName(it) }
-        status = "Saved — every AI in Atlas now knows this."
+        status = "Saved — every AI in Korū now knows this."
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {

@@ -159,10 +159,10 @@ fun ChatsDrawer(container: AppContainer, onNewChat: (projectId: String?) -> Unit
                     item("filters") {
                         val labels = all.filter { !it.optBoolean("archived") }.map { it.optString("label", "Chat") }.distinct()
                         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            (listOf("All", "Atlas", "Agents", "⭐").map { it to (label == null && who == it) } + labels.map { "${ChatHistory.emoji(it)} $it" to (label == it) }).forEach { (t, on) ->
+                            (listOf("All", "Korū", "Agents", "⭐").map { it to (label == null && who == it) } + labels.map { "${ChatHistory.emoji(it)} $it" to (label == it) }).forEach { (t, on) ->
                                 Text(t, style = MaterialTheme.typography.labelMedium, color = if (on) cs.primary else cs.onSurfaceVariant,
                                     modifier = Modifier.clip(CircleShape).border(1.dp, if (on) cs.primary else cs.outlineVariant, CircleShape)
-                                        .clickable { if (t in setOf("All", "Atlas", "Agents", "⭐")) { who = t; label = null } else { label = t.substringAfter(' '); who = "All" } }
+                                        .clickable { if (t in setOf("All", "Korū", "Agents", "⭐")) { who = t; label = null } else { label = t.substringAfter(' '); who = "All" } }
                                         .padding(horizontal = 10.dp, vertical = 5.dp))
                             }
                         }
@@ -171,7 +171,7 @@ fun ChatsDrawer(container: AppContainer, onNewChat: (projectId: String?) -> Unit
                         item("suggest") {
                             Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(com.nizam.app.ui.design.labShape(16.dp)).background(cs.primary.copy(alpha = 0.08f)).padding(12.dp)) {
                                 Text("💡 ${ids.size} chats are about “$word”", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                Text("Gather them into a project so Atlas keeps the shared context.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                                Text("Gather them into a project so Korū keeps the shared context.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                                 androidx.compose.foundation.layout.Row {
                                     TextButton(onClick = { val p = ChatHistory.newProject(c, word, "📁"); ids.forEach { ChatHistory.move(c, it, p) }; tab = "projects"; openProject = p }) { Text("Make project") }
                                     TextButton(onClick = { ChatHistory.dismissSuggestion(c, word) }) { Text("Not now") }
@@ -181,9 +181,9 @@ fun ChatsDrawer(container: AppContainer, onNewChat: (projectId: String?) -> Unit
                     }
                     val list = visible.filter { !it.optBoolean("archived") }.filter { o ->
                         val agent = o.optString("agent").isNotBlank() || o.optString("source") != "atlas"
-                        when { label != null -> o.optString("label", "Chat") == label; who == "Atlas" -> !agent; who == "Agents" -> agent; who == "⭐" -> o.optBoolean("starred"); else -> true }
+                        when { label != null -> o.optString("label", "Chat") == label; who == "Korū" -> !agent; who == "Agents" -> agent; who == "⭐" -> o.optBoolean("starred"); else -> true }
                     }
-                    if (list.isEmpty()) item("empty") { Empty(if (q.isBlank()) "No chats yet. Everything you talk about with Atlas and its agents will gather here." else "Nothing matches “$q”.") }
+                    if (list.isEmpty()) item("empty") { Empty(if (q.isBlank()) "No chats yet. Everything you talk about with Korū and its agents will gather here." else "Nothing matches “$q”.") }
                     val starred = list.filter { it.optBoolean("starred") }
                     if (starred.isNotEmpty() && who != "⭐") { item("h-star") { Header("Starred") }; starred.forEach { o -> item("s" + o.optString("id")) { ChatRow(o) } } }
                     list.filterNot { it.optBoolean("starred") && who != "⭐" }.groupBy { ChatHistory.bucket(it.optLong("updated")) }.forEach { (b, items) ->
@@ -211,7 +211,7 @@ fun ChatsDrawer(container: AppContainer, onNewChat: (projectId: String?) -> Unit
                             Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 TextButton(onClick = { openProject = null }) { Text("‹ All projects") }
                                 Text("${p.optString("emoji")} ${p.optString("name")}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                                Text(p.optString("instructions").ifBlank { "No instructions yet: tell Atlas what this project is about." }, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                                Text(p.optString("instructions").ifBlank { "No instructions yet: tell Korū what this project is about." }, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                                 if (p.optString("notes").isNotBlank()) Text("📌 " + p.optString("notes").take(200), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                                 androidx.compose.foundation.layout.Row {
                                     TextButton(onClick = { onNewChat(p.optString("id")) }) { Text("New chat here") }
@@ -227,11 +227,11 @@ fun ChatsDrawer(container: AppContainer, onNewChat: (projectId: String?) -> Unit
                 "code" -> {
                     item("codehead") {
                         Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(com.nizam.app.ui.design.labShape(18.dp)).background(cs.primary.copy(alpha = 0.10f)).padding(14.dp)) {
-                            Text("✳ Atlas Code", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("✳ Korū Code", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("Your coding agent: any GitHub repo, edits with diffs, a real Linux terminal, commits, pull requests and CI. Coding sessions and code chats gather here.",
                                 style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                             androidx.compose.foundation.layout.Row {
-                                TextButton(onClick = { onOpened(); com.nizam.app.ui.screens.search.AtlasNav.go?.invoke(com.nizam.app.feature.nx.Nx.route("atlascode")) }) { Text("Open Atlas Code") }
+                                TextButton(onClick = { onOpened(); com.nizam.app.ui.screens.search.AtlasNav.go?.invoke(com.nizam.app.feature.nx.Nx.route("atlascode")) }) { Text("Open Korū Code") }
                                 TextButton(onClick = { onOpened(); com.nizam.app.ui.screens.search.AtlasNav.go?.invoke(com.nizam.app.feature.nx.Nx.route("terminal")) }) { Text("Terminal") }
                             }
                         }
@@ -295,7 +295,7 @@ fun ChatsDrawer(container: AppContainer, onNewChat: (projectId: String?) -> Unit
                     OutlinedTextField(emoji, { emoji = it.take(2) }, singleLine = true, modifier = Modifier.width(64.dp))
                     OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.weight(1f))
                 }
-                OutlinedTextField(ins, { ins = it }, label = { Text("Instructions for Atlas") }, placeholder = { Text("e.g. I'm launching a gold trading business in Lahore, budget PKR 340k") }, minLines = 3)
+                OutlinedTextField(ins, { ins = it }, label = { Text("Instructions for Korū") }, placeholder = { Text("e.g. I'm launching a gold trading business in Lahore, budget PKR 340k") }, minLines = 3)
                 OutlinedTextField(notes, { notes = it }, label = { Text("Pinned notes (optional)") }, minLines = 2)
                 if (e != null) TextButton(onClick = { ChatHistory.deleteProject(c, e.optString("id")); editingProject = null; openProject = null }) { Text("Delete project (chats are kept)", color = cs.error) }
             }

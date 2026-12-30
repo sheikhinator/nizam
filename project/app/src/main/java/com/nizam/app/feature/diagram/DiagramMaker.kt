@@ -81,7 +81,7 @@ internal fun DiagramScreen(container: AppContainer) {
     // scrolls its content in a LazyColumn — nesting another scrollable Column crashes Compose.
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Describe it, see it as a diagram", style = MaterialTheme.typography.titleMedium)
-        Text("Explain a process in your own words — how you handle expenses, a morning routine, a recipe's steps — and Atlas draws it as a flowchart on your phone.",
+        Text("Explain a process in your own words — how you handle expenses, a morning routine, a recipe's steps — and Korū draws it as a flowchart on your phone.",
             style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(text, { text = it }, label = { Text("What should the diagram show?") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
         Button(enabled = text.isNotBlank() && !busy, onClick = {

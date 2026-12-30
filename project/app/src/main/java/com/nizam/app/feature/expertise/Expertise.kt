@@ -117,12 +117,12 @@ object Expertise {
     /** The instruction that makes Atlas think with one expertise, without becoming someone else. */
     fun block(e: Expert): String {
         val base = appCtx?.let { Versions.override(it, e.id) } ?: e.prompt ?: (
-            "You are Atlas, thinking with your ${e.name} expertise (${e.sector}). ${e.role} " +
+            "You are Korū, thinking with your ${e.name} expertise (${e.sector}). ${e.role} " +
                 "Be practical, specific and concise; structure longer answers with short headings or bullets. " +
                 "Flag anything with legal, medical or financial risk clearly."
             )
         val facts = if (e.fields.isBlank()) "" else " When useful, end with the key facts (${e.fields.replace(",", ", ")})."
-        return "$MARK\n$base$facts\nYou are still Atlas: the same memory, the same voice and the same care. Never call yourself an agent or by another name."
+        return "$MARK\n$base$facts\nYou are still Korū: the same memory, the same voice and the same care. Never call yourself an agent or by another name."
     }
 
     const val MARK = "ATLAS EXPERTISE"
@@ -171,12 +171,12 @@ object Expertise {
         noteUse(c, e)
         Pulse.emit(Pulse.Kind.THINKING, "Thinking as ${e.name}", e.sector)
         // a short hint, not the full instructions: keeps every request small and fast
-        return "$MARK\nFor this question, answer with the knowledge of a ${e.name.lowercase()} (${e.role.substringBefore('.').lowercase()}). You are still Atlas."
+        return "$MARK\nFor this question, answer with the knowledge of a ${e.name.lowercase()} (${e.role.substringBefore('.').lowercase()}). You are still Korū."
     }
 
     /** The user's latest words, without Atlas's snapshot, history or data blocks around them. */
     fun lastUserText(prompt: String): String {
-        val t = prompt.trimEnd().removeSuffix("You:").removeSuffix("Atlas:").trimEnd()
+        val t = prompt.trimEnd().removeSuffix("You:").removeSuffix("Korū:").trimEnd()
         // Atlas's agent writes "User's latest message:", its fast path "Them:"; older tools use the others
         val cut = listOf("\nUser's latest message:", "\nThem:", "\nYou:", "\nUser:", "\nuser:", "\nMe:", "\nQuestion:", "QUESTION:")
             .maxOfOrNull { t.lastIndexOf(it) } ?: -1

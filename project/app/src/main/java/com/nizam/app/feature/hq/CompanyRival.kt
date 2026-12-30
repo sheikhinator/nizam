@@ -131,7 +131,7 @@ fun RivalTab(container: AppContainer) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("This week vs Nova Labs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         val total = (ours + theirs).coerceAtLeast(1)
-        Row(verticalAlignment = Alignment.CenterVertically) { Text("Atlas $ours", Modifier.weight(1f), fontWeight = FontWeight.SemiBold); Text("$theirs Nova") }
+        Row(verticalAlignment = Alignment.CenterVertically) { Text("Korū $ours", Modifier.weight(1f), fontWeight = FontWeight.SemiBold); Text("$theirs Nova") }
         LinearProgressIndicator(progress = { ours / total.toFloat() }, modifier = Modifier.fillMaxWidth())
         Text(when { ours > theirs -> "You're ahead. Keep shipping."; ours == theirs -> "Neck and neck."; else -> "Nova is ahead by ${theirs - ours}. One deliverable is 10 points, a paid client 15." },
             style = MaterialTheme.typography.bodyMedium)
