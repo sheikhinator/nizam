@@ -1,0 +1,5 @@
+# Signing key: keep it private, never commit it
+*.keystore
+*.jks
+# Build output from build.sh
+nox/build/
